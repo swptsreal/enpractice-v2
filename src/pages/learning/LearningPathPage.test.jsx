@@ -318,20 +318,17 @@ describe('LearningPathPage — the header line, and the placeholder bug', () => 
         expect(screen.getAllByText(/Chưa đặt mục tiêu band/)).toHaveLength(1);
     });
 
-    it('centres the next-unit Lexi with flex, because text-align cannot centre a block image', async () => {
-        /* The app reset makes `img` block-level (src/styles/index.css), so `text-center` alone
-           leaves Lexi flush left while the heading and chips below her are centred — which reads
-           as a broken layout. This pins the flex centring that actually works. */
+    it('renders the next-unit footer as a compact horizontal row with xs Lexi', async () => {
         getPath.mockResolvedValue(envelope(PATH));
         const { container } = renderPage();
 
         await screen.findByText('Unit tiếp theo: Writing — Writing Task 1');
         const lexi = container.querySelector('img[alt=""]');
-        const centred = lexi?.closest('div[class*="items-center"]');
+        const row = lexi?.closest('div[class*="items-center"]');
 
-        expect(centred, 'the next-unit card must centre its children with flex').not.toBeNull();
-        expect(centred.className).toContain('flex-col');
-        expect(centred.className).toContain('text-center');
+        expect(row, 'the next-unit card must align Lexi and text in a compact horizontal row').not.toBeNull();
+        expect(row.className).toContain('flex-wrap');
+        expect(lexi?.getAttribute('width')).toBe('40');
     });
 });
 

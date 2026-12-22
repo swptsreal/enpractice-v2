@@ -92,7 +92,7 @@ export default function LexiPanel({ contextLabel, onClose }) {
             aria-label={t("a11y.askLexi")}
             /* Bottom sheet above the tab bar on phones, 380px popover bottom-right at >=1024px. A
                380px panel next to a 56px button does not fit a 390px screen. */
-            className="fixed inset-x-3 bottom-[calc(var(--shell-tabbar)+88px)] z-40 flex flex-col gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-[0_16px_36px_-14px_rgb(20_35_43/0.4)] lg:inset-x-auto lg:right-4 lg:bottom-[88px] lg:w-[380px]"
+            className="fixed inset-x-3 bottom-[calc(var(--shell-tabbar)+64px)] z-40 flex flex-col gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-[0_16px_36px_-14px_rgb(20_35_43/0.4)] lg:inset-x-auto lg:right-4 lg:bottom-[72px] lg:w-[380px]"
         >
             <header className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5">

@@ -25,6 +25,7 @@ const rail = (active) => `
         <div class="nav__group">Khác</div>
         <div class="nav">
             <a class="nav__item" href="06-path.html">${icon('target', 18)}<span>Lộ trình</span></a>
+            <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
             <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay</span></a>
                 <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
                 <a class="nav__item" href="15-review.html">${icon('clock', 18)}<span>Ôn tập từ vựng</span></a>

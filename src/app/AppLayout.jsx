@@ -200,9 +200,9 @@ function ShellChrome({ title, t, pathname }) {
                         onClick={() =>
                             setOpenedPathname((curr) => (curr === pathname ? null : pathname))
                         }
-                        className="fixed right-4 bottom-[calc(var(--shell-tabbar)+16px)] z-30 grid size-14 place-items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-[var(--surface)] shadow-[0_4px_0_0_var(--border),0_12px_24px_-10px_rgb(20_35_43/0.35)] lg:bottom-4"
+                        className="fixed right-3 bottom-[calc(var(--shell-tabbar)+12px)] z-30 grid size-11 place-items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-[var(--surface)] p-0 shadow-[0_3px_0_0_var(--border),0_8px_16px_-8px_rgb(20_35_43/0.32)] lg:right-4 lg:bottom-4 lg:size-12"
                     >
-                        <Lexi mood={lexiOpen ? 'thinking' : 'idle'} size="xs" />
+                        <Lexi mood={lexiOpen ? 'thinking' : 'idle'} size="xs" className="!size-7 lg:!size-8" />
                     </button>
 
                     {lexiOpen ? (

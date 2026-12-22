@@ -27,6 +27,7 @@ export const screens = {
             <div class="nav__group">Khác</div>
             <div class="nav">
                 <a class="nav__item" href="07-vocabulary-check.html" aria-current="page">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
+                <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
                 <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay từ vựng</span></a>
                 <a class="nav__item" href="08-vocabulary-list.html">${icon('book', 18)}<span>Từ vựng</span></a>
                 <a class="nav__item" href="13-dictionary-review.html">${icon('sparkle', 18)}<span>Ôn flashcard</span></a>
@@ -337,6 +338,197 @@ export const screens = {
     </div>
     ${lexiFab()}
 </div>`,
+},
+
+/* =================================================================== 08b */
+'08b-vocabulary-topics': {
+    file: '08b-vocabulary-topics.html',
+    title: 'Chủ đề từ vựng',
+    subtitle: 'Duyệt & ôn tập tự do theo chủ đề, độ khó CEFR',
+    group: 'Từ vựng',
+    note: 'Mở tự do mọi chủ đề · lọc theo Track, CEFR và trạng thái · tách biệt với luật không nhảy cóc của Lộ trình',
+    body: shell({
+        active: 'home',
+        title: 'Chủ đề từ vựng',
+        subtitle: 'Ôn tập tự do theo chủ đề & độ khó CEFR · miễn phí 0 credit',
+        container: 'wide',
+        headerRight: `<a class="btn btn--ghost btn--sm only-lg" href="06b-vocabulary-path.html">${icon('target', 16)} Lộ trình Từ vựng</a>${accountHeader()}`,
+        body: `
+            <!-- Track filter pills -->
+            <div class="pills" style="margin-bottom:14px" role="group" aria-label="Lọc theo Track">
+                <button class="pill" type="button" aria-pressed="true">Tất cả Track</button>
+                <button class="pill" type="button" aria-pressed="false">Nền tảng A2–B1</button>
+                <button class="pill" type="button" aria-pressed="false">IELTS 5.5–6.5</button>
+                <button class="pill" type="button" aria-pressed="false">IELTS 7.0+</button>
+            </div>
+
+            <!-- Search + CEFR + status toolbar -->
+            <div class="row g12 wrap" style="margin-bottom:18px">
+                <label class="field grow" style="max-width:340px">
+                    <span class="sr-only">Tìm chủ đề từ vựng</span>
+                    <input class="input" placeholder="Tìm chủ đề hoặc từ khóa…" />
+                </label>
+                <div class="segmented" role="group" aria-label="Độ khó CEFR">
+                    <button type="button" aria-pressed="true">Mọi mức</button>
+                    <button type="button" aria-pressed="false">A2</button>
+                    <button type="button" aria-pressed="false">B1</button>
+                    <button type="button" aria-pressed="false">B2</button>
+                    <button type="button" aria-pressed="false">C1</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Trạng thái học">
+                    <button type="button" aria-pressed="true">Tất cả</button>
+                    <button type="button" aria-pressed="false">Đang học</button>
+                    <button type="button" aria-pressed="false">Chưa học</button>
+                    <button type="button" aria-pressed="false">Đã xong</button>
+                </div>
+            </div>
+
+            <!-- Topic grid -->
+            <h2 class="t-h2" style="margin-bottom:12px">15 chủ đề có sẵn</h2>
+            <div class="grid g-3">
+                ${[
+                    ['Environment', 'Biến đổi khí hậu, năng lượng và bảo tồn', 'B2', 'IELTS 5.5–6.5', 18, 32, 'Đang học', 'chip--amber'],
+                    ['Education', 'Chương trình học, nghiên cứu và đánh giá', 'B2', 'IELTS 5.5–6.5', 0, 32, 'Chưa học', ''],
+                    ['Technology', 'Tự động hóa, dữ liệu và tác động xã hội', 'B2', 'IELTS 5.5–6.5', 32, 32, 'Đã xong', 'chip--correct'],
+                    ['Daily Life & Routine', 'Sinh hoạt hằng ngày, thói quen và giao tiếp cơ bản', 'A2', 'Nền tảng A2–B1', 12, 24, 'Đang học', 'chip--amber'],
+                    ['Public Health', 'Dinh dưỡng, phòng bệnh và hệ thống y tế', 'B1', 'Nền tảng A2–B1', 0, 28, 'Chưa học', ''],
+                    ['Global Economy', 'Chính sách tài khóa, lạm phát và thương mại', 'C1', 'IELTS 7.0+', 6, 36, 'Đang học', 'chip--amber'],
+                ].map(([name, desc, cefr, track, learned, total, status, statusTone]) => {
+                    const pct = Math.round((learned / total) * 100);
+                    return `
+                        <article class="card card--edge pad-x stack g12">
+                            <div class="between wrap g8">
+                                <div class="row g8">
+                                    <span class="chip chip--teal">${cefr}</span>
+                                    <span class="chip ${statusTone}">${status}</span>
+                                </div>
+                                <span class="t-micro muted">${track}</span>
+                            </div>
+                            <div class="grow">
+                                <h3 class="t-h3">${name}</h3>
+                                <p class="t-micro muted" style="margin-top:4px">${desc}</p>
+                            </div>
+                            <div>
+                                <div class="between">
+                                    <span class="t-micro muted">${total} từ · ${Math.ceil(total / 8)} bài</span>
+                                    <span class="t-micro mono">${learned}/${total} từ</span>
+                                </div>
+                                <div style="margin-top:6px">${bar(pct, pct === 100 ? '' : 'amber')}</div>
+                            </div>
+                            <a class="btn btn--${learned > 0 ? 'primary' : 'ghost'} btn--sm btn--block" href="08c-vocabulary-topic-detail.html">
+                                Xem &amp; ôn tập ${icon('arrowRight', 16)}
+                            </a>
+                        </article>`;
+                }).join('')}
+            </div>
+        `,
+    }),
+},
+
+/* =================================================================== 08c */
+'08c-vocabulary-topic-detail': {
+    file: '08c-vocabulary-topic-detail.html',
+    title: 'Chi tiết chủ đề · Environment',
+    subtitle: 'Gọn chữ · 3 thao tác nhanh · danh sách từ dễ quét',
+    group: 'Từ vựng',
+    note: 'Đồng bộ nhịp gọn của 06b · bỏ hộp stat và đoạn giải thích dài · mỗi dòng từ chỉ giữ từ, IPA, nghĩa, trạng thái và 2 nút nghe/lưu',
+    body: shell({
+        active: 'home',
+        title: 'Environment',
+        subtitle: 'B2 · IELTS 5.5–6.5 · 32 từ',
+        back: '08b-vocabulary-topics.html',
+        container: 'focus',
+        body: `
+            <!-- Compact Topic Header + 3 Actions (same clean rhythm as 06b unit card) -->
+            <section class="card card--hero pad-l td-hero">
+                <div class="between wrap g12">
+                    <div>
+                        <div class="row g8">
+                            <span class="chip chip--teal">B2</span>
+                            <span class="chip chip--outline">IELTS 5.5–6.5</span>
+                        </div>
+                        <h2 class="t-display" style="font-size:1.75rem;margin-top:8px">Environment</h2>
+                    </div>
+                    <div style="min-width:160px">
+                        <div class="between">
+                            <span class="t-micro muted">Đã học</span>
+                            <span class="t-micro mono">18/32 từ</span>
+                        </div>
+                        <div style="margin-top:6px">${bar(56, 'amber')}</div>
+                        <span class="t-micro muted" style="display:block;margin-top:4px">6 thuộc · 12 đang nhớ · 14 mới</span>
+                    </div>
+                </div>
+
+                <!-- Three concise actions -->
+                <div class="stack g8" style="margin-top:16px">
+                    <a class="btn btn--primary btn--lg btn--block" href="06c-vocabulary-lesson.html">
+                        ${icon('play', 18)} Ôn nhanh · 10 câu
+                    </a>
+                    <div class="row g8 wrap">
+                        <a class="btn btn--ghost btn--sm grow" href="13-dictionary-review.html">
+                            ${icon('sparkle', 15)} Flashcard SRS (12)
+                        </a>
+                        <a class="btn btn--ghost btn--sm grow" href="08-vocabulary-list.html">
+                            ${icon('target', 15)} Tạo bài Test
+                        </a>
+                    </div>
+                </div>
+
+                <p class="t-micro muted" style="margin-top:10px">
+                    Ôn nhanh &amp; Flashcard miễn phí (0 credit) · không ảnh hưởng khóa Lộ trình tuần tự.
+                </p>
+            </section>
+
+            <!-- Compact scannable word list (zero nested cards, no horizontal scroll) -->
+            <section class="card card--edge pad" style="margin-top:16px">
+                <div class="between wrap g8" style="margin-bottom:12px">
+                    <h3 class="t-h3">Danh sách từ <span class="muted mono" style="font-size:.875rem">(32)</span></h3>
+                    <div class="segmented" role="group" aria-label="Lọc mức độ nhớ">
+                        <button type="button" aria-pressed="true">Tất cả</button>
+                        <button type="button" aria-pressed="false">Mới</button>
+                        <button type="button" aria-pressed="false">Đang nhớ</button>
+                        <button type="button" aria-pressed="false">Thuộc</button>
+                    </div>
+                </div>
+
+                <ul class="stack g8">
+                    ${[
+                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt mức độ nghiêm trọng', 'Đang nhớ', 'chip--amber', true],
+                        ['sustainable', '/səˈsteɪnəbl/', 'bền vững, duy trì lâu dài', 'Thuộc', 'chip--correct', true],
+                        ['deforestation', '/ˌdiːˌfɒrɪˈsteɪʃn/', 'nạn phá rừng', 'Đang nhớ', 'chip--amber', true],
+                        ['biodiversity', '/ˌbaɪəʊdaɪˈvɜːsəti/', 'đa dạng sinh học', 'Mới', '', false],
+                        ['conservation', '/ˌkɒnsəˈveɪʃn/', 'sự bảo tồn tài nguyên, thiên nhiên', 'Mới', '', false],
+                    ].map(([w, ipa, mean, state, tone, saved]) => `
+                        <li class="rowbox rowbox--center rowbox--between td-row">
+                            <div class="grow" style="min-width:0">
+                                <div class="row g8 wrap">
+                                    <strong class="t-label">${w}</strong>
+                                    <span class="t-micro mono muted">${ipa}</span>
+                                </div>
+                                <span class="t-micro soft truncate" style="display:block;margin-top:2px">${mean}</span>
+                            </div>
+                            <div class="row g8" style="flex:0 0 auto">
+                                <span class="chip ${tone}">${state}</span>
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe ${w}">${icon('headphones', 16)}</button>
+                                <button class="btn btn--ghost btn--icon btn--sm ${saved ? 'td-saved' : ''}" type="button"
+                                    aria-pressed="${saved ? 'true' : 'false'}"
+                                    aria-label="${saved ? `Đã lưu ${w} vào sổ tay` : `Lưu ${w} vào sổ tay`}">
+                                    ${icon(saved ? 'check' : 'plus', 16)}
+                                </button>
+                            </div>
+                        </li>`).join('')}
+                </ul>
+            </section>
+        `,
+    }),
+    style: `
+.td-hero { border-color: var(--border-strong); }
+.td-row { gap: 10px; }
+.td-saved { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+@media (max-width: 479px) {
+    .td-row { flex-wrap: wrap; }
+}
+`,
 },
 
 /* ==================================================================== 09 */
@@ -664,24 +856,29 @@ export const screens = {
                     <span class="sr-only">Tìm trong sổ tay</span>
                     <input class="input" placeholder="Tìm từ, nghĩa hoặc ghi chú…" />
                 </label>
-                <div class="segmented" role="group" aria-label="Lọc">
+                <div class="segmented" role="group" aria-label="Lọc mức độ nhớ">
                     <button aria-pressed="true">Tất cả</button>
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
+                <div class="segmented" role="group" aria-label="Lọc theo nguồn từ">
+                    <button aria-pressed="true">Mọi nguồn</button>
+                    <button aria-pressed="false">Từ lộ trình</button>
+                    <button aria-pressed="false">Tự tra cứu</button>
+                </div>
                 <div class="grow"></div>
-                <button class="btn btn--ghost btn--sm" type="button">${icon('filter', 16)} Thẻ</button>
+                <button class="btn btn--ghost btn--sm" type="button">${icon('filter', 16)} Chủ đề &amp; CEFR</button>
             </div>
 
             <div class="dict-cols">
                 <!-- List -->
                 <section class="stack g12" aria-label="Danh sách từ">
                     ${[
-                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt', 'Environment', 42, 'wrong'],
-                        ['prevalent', '/ˈprevələnt/', 'phổ biến, thịnh hành', 'Health', 58, 'attention'],
-                        ['sustainable', '/səˈsteɪnəbl/', 'bền vững', 'Environment', 88, ''],
-                        ['allocate', '/ˈæləkeɪt/', 'phân bổ', 'Education', 34, 'wrong'],
-                    ].map(([w, ipa, mean, tag, lvl, tone], i) => `
+                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt', 'Environment', 'B2', 'Từ lộ trình', 42, 'wrong'],
+                        ['prevalent', '/ˈprevələnt/', 'phổ biến, thịnh hành', 'Health', 'B2', 'Tự tra cứu', 58, 'attention'],
+                        ['sustainable', '/səˈsteɪnəbl/', 'bền vững', 'Environment', 'B2', 'Từ lộ trình', 88, ''],
+                        ['allocate', '/ˈæləkeɪt/', 'phân bổ', 'Education', 'C1', 'Tự tra cứu', 34, 'wrong'],
+                    ].map(([w, ipa, mean, tag, cefr, src, lvl, tone], i) => `
                         <article class="card ${i === 0 ? 'card--edge' : ''} pad row g16 dict-row" style="${i === 0 ? 'border-color:var(--teal)' : ''}">
                             <span class="ring" data-lvl="${lvl}" role="img" aria-label="Mức độ nhớ ${lvl}%">
                                 <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
@@ -694,7 +891,11 @@ export const screens = {
                             <span class="grow">
                                 <span class="row g8 wrap"><strong class="t-h3">${w}</strong><span class="mono muted">${ipa}</span></span>
                                 <span class="t-body soft" style="display:block">${mean}</span>
-                                <span class="chip chip--outline" style="margin-top:6px">${tag}</span>
+                                <span class="row g8 wrap" style="margin-top:6px">
+                                    <span class="chip chip--outline">${tag}</span>
+                                    <span class="chip chip--teal">${cefr}</span>
+                                    <span class="chip">${src}</span>
+                                </span>
                             </span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe">${icon('headphones', 16)}</button>
                         </article>`).join('')}
@@ -710,9 +911,11 @@ export const screens = {
                         </div>
                         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Đóng">${icon('cross', 16)}</button>
                     </div>
-                    <div class="row g8" style="margin-top:10px">
+                    <div class="row g8 wrap" style="margin-top:10px">
                         <span class="chip chip--teal">động từ</span>
+                        <span class="chip chip--teal">CEFR B2</span>
                         <span class="chip chip--outline">Environment</span>
+                        <span class="chip">Từ lộ trình</span>
                         <span class="chip chip--wrong">hay quên</span>
                     </div>
                     <dl class="stack g12" style="margin-top:16px">

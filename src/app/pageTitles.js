@@ -2,6 +2,7 @@
 export const PAGE_TITLES = {
     '/home': 'home.title',
     '/path': 'nav.path',
+    '/vocabulary/topics': 'nav.vocabTopics',
     '/dictionary': 'nav.dictionary',
     '/vocabulary/check': 'nav.vocabCheck',
     '/vocabulary': 'nav.vocabTest',
@@ -47,5 +48,7 @@ export function pageTitleKey(pathname) {
     const exact = PAGE_TITLES[pathname];
     if (exact) return exact;
     if (/^\/custom-speaking\/[^/]+$/.test(pathname)) return 'customSpeaking.resultTitle';
+    if (/^\/vocabulary\/topics\/[^/]+$/.test(pathname)) return 'nav.vocabTopics';
+    if (/^\/vocabulary\/lessons\/[^/]+\/result$/.test(pathname)) return 'vocabCurriculum.resultTitle';
     return 'common.appName';
 }

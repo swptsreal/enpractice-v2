@@ -108,15 +108,20 @@
                     <span class="sr-only">Tìm trong sổ tay</span>
                     <input class="input" placeholder="Tìm từ, nghĩa hoặc ghi chú…" />
                 </label>
-                <div class="segmented" role="group" aria-label="Lọc">
+                <div class="segmented" role="group" aria-label="Lọc mức độ nhớ">
                     <button aria-pressed="true">Tất cả</button>
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
+                <div class="segmented" role="group" aria-label="Lọc theo nguồn từ">
+                    <button aria-pressed="true">Mọi nguồn</button>
+                    <button aria-pressed="false">Từ lộ trình</button>
+                    <button aria-pressed="false">Tự tra cứu</button>
+                </div>
                 <div class="grow"></div>
                 <button class="btn btn--ghost btn--sm" type="button"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg> Thẻ</button>
+        aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg> Chủ đề &amp; CEFR</button>
             </div>
 
             <div class="dict-cols">
@@ -135,7 +140,11 @@
                             <span class="grow">
                                 <span class="row g8 wrap"><strong class="t-h3">mitigate</strong><span class="mono muted">/ˈmɪtɪɡeɪt/</span></span>
                                 <span class="t-body soft" style="display:block">làm giảm bớt</span>
-                                <span class="chip chip--outline" style="margin-top:6px">Environment</span>
+                                <span class="row g8 wrap" style="margin-top:6px">
+                                    <span class="chip chip--outline">Environment</span>
+                                    <span class="chip chip--teal">B2</span>
+                                    <span class="chip">Từ lộ trình</span>
+                                </span>
                             </span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -153,7 +162,11 @@
                             <span class="grow">
                                 <span class="row g8 wrap"><strong class="t-h3">prevalent</strong><span class="mono muted">/ˈprevələnt/</span></span>
                                 <span class="t-body soft" style="display:block">phổ biến, thịnh hành</span>
-                                <span class="chip chip--outline" style="margin-top:6px">Health</span>
+                                <span class="row g8 wrap" style="margin-top:6px">
+                                    <span class="chip chip--outline">Health</span>
+                                    <span class="chip chip--teal">B2</span>
+                                    <span class="chip">Tự tra cứu</span>
+                                </span>
                             </span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -171,7 +184,11 @@
                             <span class="grow">
                                 <span class="row g8 wrap"><strong class="t-h3">sustainable</strong><span class="mono muted">/səˈsteɪnəbl/</span></span>
                                 <span class="t-body soft" style="display:block">bền vững</span>
-                                <span class="chip chip--outline" style="margin-top:6px">Environment</span>
+                                <span class="row g8 wrap" style="margin-top:6px">
+                                    <span class="chip chip--outline">Environment</span>
+                                    <span class="chip chip--teal">B2</span>
+                                    <span class="chip">Từ lộ trình</span>
+                                </span>
                             </span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -189,7 +206,11 @@
                             <span class="grow">
                                 <span class="row g8 wrap"><strong class="t-h3">allocate</strong><span class="mono muted">/ˈæləkeɪt/</span></span>
                                 <span class="t-body soft" style="display:block">phân bổ</span>
-                                <span class="chip chip--outline" style="margin-top:6px">Education</span>
+                                <span class="row g8 wrap" style="margin-top:6px">
+                                    <span class="chip chip--outline">Education</span>
+                                    <span class="chip chip--teal">C1</span>
+                                    <span class="chip">Tự tra cứu</span>
+                                </span>
                             </span>
                             <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -209,9 +230,11 @@
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                     </div>
-                    <div class="row g8" style="margin-top:10px">
+                    <div class="row g8 wrap" style="margin-top:10px">
                         <span class="chip chip--teal">động từ</span>
+                        <span class="chip chip--teal">CEFR B2</span>
                         <span class="chip chip--outline">Environment</span>
+                        <span class="chip">Từ lộ trình</span>
                         <span class="chip chip--wrong">hay quên</span>
                     </div>
                     <dl class="stack g12" style="margin-top:16px">
@@ -249,8 +272,8 @@
     
 <button class="lexi-fab" type="button" aria-haspopup="dialog" aria-expanded="false"
         aria-controls="lexi-panel" aria-label="Hỏi Lexi">
-    <img class="lexi lexi--sm " data-mood="idle"
-        src="assets/lexi-yes.webp" width="56" height="59"
+    <img class="lexi lexi--xs " data-mood="idle"
+        src="assets/lexi-yes.webp" width="40" height="42"
         loading="lazy" decoding="async" aria-hidden="true" />
 </button>
 </div>

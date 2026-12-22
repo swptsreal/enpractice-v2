@@ -29,6 +29,7 @@ export const screens = {
             <div class="nav__group">Khác</div>
             <div class="nav">
                 <a class="nav__item" href="06-path.html">${icon('target', 18)}<span>Lộ trình học</span></a>
+                <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
                 <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay từ vựng</span></a>
                 <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
                 <a class="nav__item" href="15-review.html">${icon('clock', 18)}<span>Ôn tập từ vựng</span></a>
@@ -290,9 +291,9 @@ export const screens = {
 '06-path': {
     file: '06-path.html',
     title: 'Lộ trình học',
-    subtitle: 'Unit · node · khoá/mở',
+    subtitle: 'Multi-Path · IELTS & Từ vựng',
     group: 'Học hằng ngày',
-    note: 'Signature surface · node pulse 1.6s (tắt khi reduced-motion)',
+    note: 'Cổng Multi-Path · node pulse 1.6s (tắt khi reduced-motion) · sẵn sàng mở rộng lộ trình mới',
     body: `
 <div class="shell">
     <aside class="shell__rail">
@@ -309,7 +310,11 @@ export const screens = {
                 <a class="nav__item" href="33-profile.html">${icon('user', 20)}<span>Cá nhân</span></a>
             </div>
             <div class="nav__group">Khác</div>
-            <div class="nav"><a class="nav__item" href="06-path.html" aria-current="page">${icon('target', 18)}<span>Lộ trình học</span></a></div>
+            <div class="nav">
+                <a class="nav__item" href="06-path.html" aria-current="page">${icon('target', 18)}<span>Lộ trình học</span></a>
+                <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
+                <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay từ vựng</span></a>
+            </div>
         </nav>
         <div class="shell__foot"><div class="row g8" style="padding:0 4px">
             <span class="chip chip--amber">${icon('flame', 14)} 12 ngày</span>
@@ -325,9 +330,15 @@ export const screens = {
             </div>
             <span class="chip chip--teal">${icon('star', 14)} 2,480 XP</span>
             ${accountHeader()}
-</header>
+        </header>
 
         <main class="shell__content shell__content--focus" id="main">
+            <!-- Multi-Path switcher: IELTS skills path beside Vocabulary path, extensible for future paths -->
+            <nav class="pills" style="margin-bottom:16px" aria-label="Chọn lộ trình">
+                <a class="pill" href="06-path.html" aria-current="page">${icon('target', 16)} Lộ trình IELTS</a>
+                <a class="pill" href="06b-vocabulary-path.html">${icon('book', 16)} Lộ trình Từ vựng</a>
+            </nav>
+
             <!-- Unit header -->
             <section class="card card--hero pad-x unit">
                 <div class="between wrap g12">
@@ -352,7 +363,7 @@ export const screens = {
                     ['locked', 'lock', 'True / False / Not Given', 'Mở sau bài hiện tại'],
                     ['locked', 'lock', 'Summary Completion', 'Khoá'],
                     ['milestone', 'trophy', 'Kiểm tra cuối Unit 2', 'Mở sau 5 bài'],
-                ].map(([state, ic, t, m], i, arr) => `
+                ].map(([state, ic, t, m], i) => `
                     ${i > 0 ? '<span class="path__seg"></span>' : ''}
                     <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
                         <button class="path__node path__node--${state}" type="button" ${state === 'locked' ? 'disabled' : ''}
@@ -367,12 +378,14 @@ export const screens = {
                     </div>`).join('')}
             </div>
 
-            <!-- Unit end / next unit -->
-            <section class="card card--edge pad-x" style="margin-top:28px;text-align:center">
-                <span data-lexi="idle" data-size="md" style="display:inline-block"></span>
-                <h3 class="t-h3" style="margin-top:8px">Unit 3 — Writing Task 1</h3>
-                <p class="t-micro muted">Mở sau khi hoàn thành bài kiểm tra Unit 2</p>
-                <div class="row g8" style="justify-content:center;margin-top:12px">
+            <!-- Unit end / next unit: compact horizontal footer card -->
+            <section class="card card--edge pad row g12 wrap" style="margin-top:24px">
+                <span data-lexi="idle" data-size="xs"></span>
+                <div class="grow" style="min-width:180px">
+                    <h3 class="t-label">Unit 3 — Writing Task 1</h3>
+                    <p class="t-micro muted" style="margin-top:2px">Mở sau khi hoàn thành bài kiểm tra Unit 2</p>
+                </div>
+                <div class="row g8 wrap">
                     <span class="chip">Biểu đồ</span><span class="chip">Quy trình</span><span class="chip">Bản đồ</span>
                 </div>
             </section>
@@ -394,9 +407,473 @@ export const screens = {
 .path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 460px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
 .path__label strong { display: block; }
-.path__node { flex: 0 0 auto; }
+.path__node { flex: 0 0 auto; position: relative; }
 .path__node[disabled] { cursor: not-allowed; }
 @media (max-width: 479px) { .path__label { display: none; } .path__row { justify-content: center; } }
+`,
+},
+
+/* =================================================================== 06b */
+'06b-vocabulary-path': {
+    file: '06b-vocabulary-path.html',
+    title: 'Lộ trình Từ vựng',
+    subtitle: 'So le 2 phía · gọn chữ · 1 chạm vào học',
+    group: 'Học hằng ngày',
+    note: 'Đồng bộ style với 06-path (node so le 2 phía) · bộ chọn Track thu gọn · bấm từng bài để mở thẻ thao tác',
+    body: shell({
+        active: 'home',
+        title: 'Lộ trình của bạn',
+        subtitle: 'IELTS 5.5–6.5 · 14/60 bài',
+        container: 'focus',
+        body: `
+            <!-- Compact top bar: Multi-Path pills + Track picker trigger + open topics shortcut -->
+            <div class="between wrap g8" style="margin-bottom:16px">
+                <nav class="pills" aria-label="Chọn lộ trình">
+                    <a class="pill" href="06-path.html">${icon('target', 16)} Lộ trình IELTS</a>
+                    <a class="pill" href="06b-vocabulary-path.html" aria-current="page">${icon('book', 16)} Lộ trình Từ vựng</a>
+                </nav>
+                <div class="row g8">
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="track-sheet" data-announce="Mở chọn lộ trình từ vựng">
+                        IELTS 5.5–6.5 ${icon('arrowDown', 14)}
+                    </button>
+                    <a class="btn btn--ghost btn--sm" href="08b-vocabulary-topics.html">
+                        ${icon('search', 16)} <span class="only-lg">Chủ đề</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Collapsible Track Picker (hidden until clicked so the path owns the viewport) -->
+            <section class="card card--raised pad" id="track-sheet" hidden style="margin-bottom:16px" aria-label="Chọn lộ trình từ vựng">
+                <div class="between" style="margin-bottom:10px">
+                    <strong class="t-label">Chọn lộ trình từ vựng</strong>
+                    <span class="t-micro muted">Giữ nguyên tiến độ khi đổi</span>
+                </div>
+                <div class="stack g8">
+                    ${[
+                        ['Nền tảng', 'A2–B1', 4, '2/48', false],
+                        ['IELTS 5.5–6.5', 'B1–B2', 23, '14/60', true],
+                        ['IELTS 7.0+', 'B2–C1', 0, '0/60', false],
+                    ].map(([name, cefr, pct, count, active]) => `
+                        <button class="rowbox rowbox--between vtrack-opt ${active ? 'vtrack-opt--on' : ''}" type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">${name}</strong>
+                                    <span class="chip chip--teal">${cefr}</span>
+                                </span>
+                                <span class="vtrack-opt__bar">${bar(pct, active ? 'amber' : '')}</span>
+                            </span>
+                            <span class="t-micro mono muted">${count}</span>
+                            ${active ? `<span style="color:var(--teal)">${icon('check', 18)}</span>` : ''}
+                        </button>`).join('')}
+                </div>
+            </section>
+
+            <!-- Unit header: same clean system surface as 06-path, stripped to essentials -->
+            <section class="card card--hero pad-x unit">
+                <div class="between wrap g12">
+                    <div>
+                        <div class="row g8">
+                            <span class="chip chip--amber">Chủ đề 3</span>
+                            <span class="chip chip--teal">B2</span>
+                        </div>
+                        <h2 class="t-display" style="font-size:1.75rem;margin-top:10px">Environment</h2>
+                    </div>
+                    <div class="row g12 wrap">
+                        <div style="min-width:140px">
+                            <div class="between"><span class="t-micro muted">Tiến độ</span><span class="t-micro mono">2/5</span></div>
+                            <div style="margin-top:6px">${bar(40, 'amber')}</div>
+                        </div>
+                        <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">${icon('book', 16)} Xem từ</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alternating 2-sided node chain: exact 06-path visual language + interactive action card -->
+            <div class="path" data-tabs="vp" style="margin-top:24px">
+                ${[
+                    ['vp-1', 'done', 'check', 'Bài 1 · Ô nhiễm', 'Xong · 100%', false],
+                    ['vp-2', 'done', 'check', 'Bài 2 · Năng lượng', 'Xong · 83%', false],
+                    ['vp-3', 'current', 'play', 'Bài 3 · Biến đổi khí hậu', '6 từ · 4 phút', true],
+                ].map(([id, state, ic, t, m, selected], i) => `
+                    ${i > 0 ? '<span class="path__seg"></span>' : ''}
+                    <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
+                        <button class="path__node path__node--${state}" type="button" data-tab="${id}"
+                            aria-selected="${selected ? 'true' : 'false'}" aria-label="${t} — ${m}">
+                            ${state === 'current' ? '<span class="path__ring" aria-hidden="true"></span>' : ''}
+                            ${icon(ic, 28)}
+                        </button>
+                        <div class="path__label grow">
+                            <strong class="t-label">${t}</strong>
+                            <span class="t-micro muted">${m}</span>
+                        </div>
+                        ${state === 'current' ? '<span class="path__lexi" data-lexi="excited" data-size="sm"></span>' : ''}
+                    </div>`).join('')}
+
+                <!-- Contextual Action Card (swaps when tapping any node along the path) -->
+                <div class="vpop-wrap">
+                    <div class="card card--raised vpop" data-panel="vp-3">
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 3 · Biến đổi khí hậu</strong>
+                                <span class="t-micro muted">6 từ · 4 phút · +25 XP</span>
+                            </div>
+                            <span class="chip chip--teal">0 credit</span>
+                        </div>
+                        <a class="btn btn--primary btn--lg btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            Bắt đầu học ${icon('arrowRight', 18)}
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-1" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 1 · Ô nhiễm</strong>
+                                <span class="t-micro muted">Đã xong · 6 từ · 100%</span>
+                            </div>
+                            <span class="chip chip--correct">${icon('check', 14)} Xong</span>
+                        </div>
+                        <a class="btn btn--ghost btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            ${icon('rotate', 16)} Ôn lại bài này
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-2" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 2 · Năng lượng</strong>
+                                <span class="t-micro muted">Đã xong · 6 từ · 83%</span>
+                            </div>
+                            <span class="chip chip--correct">${icon('check', 14)} Xong</span>
+                        </div>
+                        <a class="btn btn--ghost btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            ${icon('rotate', 16)} Ôn lại bài này
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-4" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 4 · Bảo tồn sinh thái</strong>
+                                <span class="t-micro muted">Xong Bài 3 để mở khóa</span>
+                            </div>
+                            <span class="chip">${icon('lock', 14)} Khóa</span>
+                        </div>
+                        <div class="row g8" style="margin-top:12px">
+                            <a class="btn btn--primary btn--sm grow" href="06c-vocabulary-lesson.html">Làm Bài 3 ngay</a>
+                            <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">Xem từ</a>
+                        </div>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-5" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Kiểm tra cuối chủ đề</strong>
+                                <span class="t-micro muted">Đạt ≥ 80% để mở Chủ đề 4</span>
+                            </div>
+                            <span class="chip chip--amber">${icon('trophy', 14)} Mốc</span>
+                        </div>
+                        <a class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" href="08c-vocabulary-topic-detail.html">
+                            Ôn trước từ vựng chủ đề này
+                        </a>
+                    </div>
+                </div>
+
+                ${[
+                    ['vp-4', 'locked', 'lock', 'Bài 4 · Bảo tồn sinh thái', 'Mở sau Bài 3'],
+                    ['vp-5', 'milestone', 'trophy', 'Kiểm tra cuối chủ đề', 'Đạt ≥ 80%'],
+                ].map(([id, state, ic, t, m], i) => `
+                    <span class="path__seg"></span>
+                    <div class="path__row ${(i + 3) % 2 ? 'path__row--right' : ''}">
+                        <button class="path__node path__node--${state}" type="button" data-tab="${id}"
+                            aria-selected="false" aria-label="${t} — ${m}">
+                            ${icon(ic, state === 'milestone' ? 34 : 28)}
+                        </button>
+                        <div class="path__label grow">
+                            <strong class="t-label">${t}</strong>
+                            <span class="t-micro muted">${m}</span>
+                        </div>
+                    </div>`).join('')}
+            </div>
+
+            <!-- Next topic preview: compact horizontal footer card matching 06-path -->
+            <section class="card card--edge pad row g12 wrap" style="margin-top:24px">
+                <span data-lexi="idle" data-size="xs"></span>
+                <div class="grow" style="min-width:180px">
+                    <h3 class="t-label">Chủ đề 4 — Education · B2</h3>
+                    <p class="t-micro muted" style="margin-top:2px">32 từ · Mở sau khi đạt kiểm tra Chủ đề 3</p>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="08b-vocabulary-topics.html">15 chủ đề khác ${icon('arrowRight', 14)}</a>
+            </section>
+        `,
+    }),
+    style: `
+.unit { border-color: var(--border-strong); }
+.vtrack-opt { width: 100%; border: 2px solid transparent; cursor: pointer; }
+.vtrack-opt--on { border-color: var(--teal); background: var(--teal-soft); }
+.vtrack-opt__bar { display: block; width: 132px; margin-top: 6px; }
+.vtrack-opt__bar .bar { height: 8px; }
+.path { display: flex; flex-direction: column; align-items: center; }
+.path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 460px; }
+.path__row--right { flex-direction: row-reverse; text-align: right; }
+.path__label strong { display: block; }
+.path__node { flex: 0 0 auto; position: relative; }
+.path__node[aria-selected='true']:not(.path__node--current) { outline: 3px solid var(--teal); outline-offset: 4px; }
+.path__lexi { flex: 0 0 auto; }
+.vpop-wrap { width: 100%; max-width: 460px; margin-top: 14px; }
+.vpop { padding: 16px 18px; border-color: var(--teal); }
+@media (max-width: 479px) {
+    .path__row { gap: 12px; }
+    .path__node { width: 72px; height: 72px; }
+    .path__node--milestone { width: 82px; height: 82px; }
+    .path__lexi { display: none; }
+}
+`,
+},
+
+/* =================================================================== 06c */
+'06c-vocabulary-lesson': {
+    file: '06c-vocabulary-lesson.html',
+    title: 'Học từ vựng · Bài 3',
+    subtitle: 'Micro-loop · Thẻ từ → Thực hành → Lặp từ sai',
+    group: 'Học hằng ngày',
+    note: 'Layout Take không shell · gồm 3 bước của micro-loop (Thẻ từ · Điền ngữ cảnh · Nghe & gõ) có nút tạm bỏ qua bài nghe',
+    body: `
+<div class="take">
+    <header class="take__bar">
+        <a class="btn btn--ghost btn--icon btn--sm" href="06b-vocabulary-path.html" aria-label="Thoát bài học">${icon('cross', 18)}</a>
+        <div class="grow" style="max-width:520px">${bar(45)}</div>
+        <span class="t-micro mono muted">Nhóm 1/2 · 4/8</span>
+        <span class="chip chip--amber">${icon('star', 14)} +25 XP</span>
+    </header>
+
+    <main class="take__main" id="main">
+        <!-- Interactive preview tabs for the 3 micro-loop step states -->
+        <div class="row g8 wrap" data-tabs="vl" style="margin-bottom:20px;justify-content:center">
+            <div class="segmented" role="tablist" aria-label="Các bước trong phiên học">
+                <button role="tab" id="vl-intro-tab" aria-controls="vl-intro" aria-selected="true" data-tab="vl-intro">1. Thẻ từ mới</button>
+                <button role="tab" id="vl-cloze-tab" aria-controls="vl-cloze" aria-selected="false" data-tab="vl-cloze">2. Điền ngữ cảnh</button>
+                <button role="tab" id="vl-audio-tab" aria-controls="vl-audio" aria-selected="false" data-tab="vl-audio">3. Nghe &amp; gõ</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Word Card Intro -->
+        <section id="vl-intro" data-panel="vl-intro" role="tabpanel" aria-labelledby="vl-intro-tab">
+            <div class="card card--hero pad-x">
+                <div class="between wrap g8">
+                    <div class="row g8 wrap">
+                        <span class="chip chip--teal">Từ mới 1/3</span>
+                        <span class="chip chip--outline">động từ</span>
+                        <span class="chip chip--outline">CEFR B2</span>
+                    </div>
+                    <span class="t-micro muted">Environment · Bài 3</span>
+                </div>
+
+                <h1 class="t-display" style="margin-top:16px;font-family:var(--font-display)">mitigate</h1>
+                <div class="row g8 wrap" style="margin-top:8px">
+                    <span class="mono" style="color:var(--teal)">/ˈmɪtɪɡeɪt/</span>
+                    <button class="btn btn--ghost btn--sm" type="button">${icon('headphones', 16)} Nghe</button>
+                    <button class="btn btn--ghost btn--sm" type="button">${icon('clock', 16)} Chậm 0.75x</button>
+                </div>
+
+                <div class="stack g12" style="margin-top:20px">
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Nghĩa tiếng Việt</span>
+                            <p class="t-body-lg" style="margin-top:2px;font-weight:700">làm giảm bớt mức độ nghiêm trọng của một tác động xấu</p>
+                        </div>
+                    </div>
+
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Ví dụ trong ngữ cảnh</span>
+                            <p class="t-body" style="margin-top:4px">
+                                Governments should invest in renewable energy to <strong>mitigate</strong> the effects of climate change.
+                            </p>
+                            <p class="t-micro muted" style="margin-top:4px">
+                                Chính phủ nên đầu tư vào năng lượng tái tạo để giảm thiểu tác động của biến đổi khí hậu.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Cụm từ hay đi kèm (Collocations)</span>
+                            <div class="row g8 wrap" style="margin-top:8px">
+                                <span class="chip chip--teal">mitigate the impact</span>
+                                <span class="chip chip--teal">mitigate risks</span>
+                                <span class="chip chip--teal">mitigate damage</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="between wrap g12" style="margin-top:18px;padding-top:14px;border-top:2px solid var(--border)">
+                    <span class="t-micro muted">Học bài này miễn phí (0 credit)</span>
+                    <a class="btn btn--ghost btn--sm" href="07-vocabulary-check.html">
+                        ${icon('sparkle', 15)} Hỏi AI giải thích sâu · −1 credit
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Context Cloze + Verdict (Correct & Wrong/Retry states) -->
+        <section id="vl-cloze" data-panel="vl-cloze" hidden role="tabpanel" aria-labelledby="vl-cloze-tab">
+            <p class="t-micro muted">Điền từ đúng vào ngữ cảnh · Nhóm 1</p>
+            <h2 class="t-h2" style="margin-top:8px">
+                Governments must act quickly to <span class="cloze-blank">______</span> the impact of rising sea levels.
+            </h2>
+            <p class="t-micro muted" style="margin-top:6px">Gợi ý ngữ cảnh: làm giảm bớt mức độ nghiêm trọng</p>
+
+            <div class="take__answers" data-group>
+                <button class="answer" type="button" data-select data-announce="Đã chọn A"><span class="answer__key">A</span><span>escalate</span></button>
+                <button class="answer" type="button" data-select data-announce="Đã chọn B" aria-pressed="true"><span class="answer__key">B</span><span>mitigate</span></button>
+                <button class="answer" type="button" data-select data-announce="Đã chọn C"><span class="answer__key">C</span><span>cultivate</span></button>
+                <button class="answer" type="button" data-select data-announce="Đã chọn D"><span class="answer__key">D</span><span>imitate</span></button>
+            </div>
+
+            <div class="verdict" id="vl-verdict" style="margin-top:16px">
+                <span style="color:var(--correct)">${icon('check', 22)}</span>
+                <div class="grow">
+                    <strong class="t-label">Chính xác</strong>
+                    <p class="t-micro soft">"Mitigate the impact" là cụm học thuật phổ biến trong IELTS Writing &amp; Reading.</p>
+                </div>
+                <span data-lexi="happy" data-size="xs"></span>
+            </div>
+
+            <!-- Wrong state preview: explicitly documents the retry-queue contract -->
+            <div class="verdict verdict--wrong" style="margin-top:12px">
+                <span style="color:var(--wrong)">${icon('cross', 22)}</span>
+                <div class="grow">
+                    <strong class="t-label">Chưa đúng · Đáp án đúng là mitigate</strong>
+                    <p class="t-micro soft">Từ này sẽ tự động quay lại ở cuối bài để bạn luyện thêm một lượt trước khi tổng kết.</p>
+                </div>
+                <span data-lexi="sad" data-size="xs"></span>
+            </div>
+        </section>
+
+        <!-- Step 3: Audio Recognition / Spelling + Honest audio skip -->
+        <section id="vl-audio" data-panel="vl-audio" hidden role="tabpanel" aria-labelledby="vl-audio-tab">
+            <div class="card card--edge pad-x">
+                <span class="chip chip--teal">Nghe &amp; gõ từ</span>
+                <h2 class="t-h2" style="margin-top:12px">Nghe phát âm và gõ lại từ tiếng Anh</h2>
+                <p class="t-micro muted" style="margin-top:4px">Nghĩa gợi ý: làm giảm bớt mức độ nghiêm trọng</p>
+
+                <div class="row g12 wrap" style="margin-top:16px">
+                    <button class="btn btn--primary" type="button">${icon('headphones', 18)} Nghe từ</button>
+                    <button class="btn btn--ghost" type="button">${icon('clock', 18)} Nghe chậm 0.75x</button>
+                </div>
+
+                <label class="field" style="margin-top:20px">
+                    <span class="field__label">Từ tiếng Anh bạn nghe được</span>
+                    <input class="input" placeholder="Gõ từ tiếng Anh…" value="mitigate" autocomplete="off" spellcheck="false" />
+                </label>
+
+                <div class="rowbox rowbox--between rowbox--wrap" style="margin-top:16px">
+                    <div class="grow">
+                        <strong class="t-micro" style="display:block">Không tiện bật loa lúc này?</strong>
+                        <span class="t-micro muted">Tạm bỏ qua bài nghe sẽ đổi sang 1 câu điền ngữ cảnh tương đương.</span>
+                    </div>
+                    <button class="btn btn--ghost btn--sm" type="button">Tạm bỏ qua bài nghe</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner">
+            <a class="btn btn--ghost" href="06b-vocabulary-path.html">${icon('arrowLeft', 18)} Tạm dừng</a>
+            <div class="grow"></div>
+            <a class="btn btn--primary btn--lg" href="06d-vocabulary-lesson-result.html">
+                Tiếp tục ${icon('arrowRight', 18)}
+            </a>
+        </div>
+    </footer>
+</div>`,
+    style: `
+.cloze-blank { display: inline-block; min-width: 96px; padding: 0 8px; text-align: center; border-bottom: 3px solid var(--teal); color: var(--teal); font-family: var(--font-mono); }
+.take__answers { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; text-align: left; }
+.take__answers .answer[aria-pressed='true'] { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 4px 0 0 var(--teal-strong); }
+.take__answers .answer[aria-pressed='true'] .answer__key { border-color: var(--teal); color: var(--teal); }
+`,
+},
+
+/* =================================================================== 06d */
+'06d-vocabulary-lesson-result': {
+    file: '06d-vocabulary-lesson-result.html',
+    title: 'Hoàn thành bài học từ vựng',
+    subtitle: 'Tổng kết · Đồng bộ Sổ tay & SRS',
+    group: 'Học hằng ngày',
+    note: 'Hiện rõ lịch ôn SRS từng từ vừa đồng bộ · giữ nguyên mức nhớ cao hơn nếu từ đã có trong Sổ tay',
+    body: shell({
+        active: 'home',
+        title: 'Kết quả bài học',
+        subtitle: 'Environment · Bài 3 · Biến đổi khí hậu',
+        back: '06b-vocabulary-path.html',
+        container: 'focus',
+        body: `
+            <section class="card card--hero pad-x result-head">
+                <div data-lexi="celebrate" data-size="lg" data-label="Lexi ăn mừng"></div>
+                <div class="grow">
+                    <span class="chip chip--correct">${icon('check', 14)} Đã mở khóa Bài 4</span>
+                    <h2 class="t-display" style="font-size:1.85rem;margin-top:8px">Hoàn thành Bài 3!</h2>
+                    <p class="t-body soft" style="margin-top:4px">
+                        Bạn đã nắm 6 từ mới và hoàn thành lượt lặp từ sai. Tất cả đã vào lịch ôn SRS tự động.
+                    </p>
+                    <div class="row g8 wrap" style="margin-top:12px">
+                        <span class="chip chip--amber">${icon('star', 14)} +25 XP</span>
+                        <span class="chip chip--teal">Chính xác 88%</span>
+                        <span class="chip">4 phút 10 giây</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="grid g-4" style="margin-top:16px">
+                ${stat('6', 'Từ đã học', 'teal', 'book')}
+                ${stat('88%', 'Độ chính xác', '', 'check')}
+                ${stat('4:10', 'Thời lượng', '', 'clock')}
+                ${stat('+25', 'XP nhận được', 'amber', 'star')}
+            </div>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <div class="between wrap g8">
+                    <div>
+                        <h3 class="t-h3">Đã đồng bộ vào Sổ tay &amp; Lịch ôn SRS</h3>
+                        <p class="t-micro muted">Nguồn: Từ lộ trình · Chủ đề Environment · CEFR B2</p>
+                    </div>
+                    <a class="btn btn--ghost btn--sm" href="12-dictionary.html">Mở Sổ tay</a>
+                </div>
+
+                <ul class="stack g8" style="margin-top:14px">
+                    ${[
+                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt mức độ nghiêm trọng', 'Ôn sau 1 ngày · Mức 1/5', 'chip--teal'],
+                        ['emission', '/ɪˈmɪʃn/', 'khí thải, sự phát thải', 'Ôn sau 1 ngày · Mức 1/5', 'chip--teal'],
+                        ['deforestation', '/ˌdiːˌfɒrɪˈsteɪʃn/', 'nạn phá rừng (làm sai 1 lượt)', 'Ôn sớm sau 4 giờ · Mức 0/5', 'chip--amber'],
+                        ['renewable', '/rɪˈnjuːəbl/', 'có thể tái tạo', 'Đã có trong Sổ tay · giữ Mức 3/5', 'chip--correct'],
+                    ].map(([w, ipa, mean, srs, tone]) => `
+                        <li class="rowbox rowbox--between rowbox--wrap">
+                            <div class="grow">
+                                <div class="row g8 wrap">
+                                    <strong class="t-label">${w}</strong>
+                                    <span class="t-micro mono muted">${ipa}</span>
+                                </div>
+                                <span class="t-micro soft" style="display:block;margin-top:2px">${mean}</span>
+                            </div>
+                            <span class="chip ${tone}">${srs}</span>
+                        </li>`).join('')}
+                </ul>
+            </section>
+
+            <div class="row g12 wrap" style="margin-top:20px">
+                <a class="btn btn--primary btn--lg grow" href="06c-vocabulary-lesson.html">
+                    Học tiếp: Bài 4 · Bảo tồn sinh thái ${icon('arrowRight', 18)}
+                </a>
+                <a class="btn btn--ghost btn--lg" href="06b-vocabulary-path.html">Về lộ trình từ vựng</a>
+            </div>
+        `,
+    }),
+    style: `
+.result-head { display: flex; gap: 20px; align-items: center; }
+@media (max-width: 639px) { .result-head { flex-direction: column; text-align: center; } }
 `,
 },
 

@@ -321,7 +321,7 @@ The library carries ten expressions. DESIGN-V2.md's original eight states are re
 | Home | 120px beside today's plan | weighted by streak state | The daily greeting |
 | Answer feedback | 48px inline in the verdict bar | `happy` / `sad` | Never both at once |
 | Results | 120px | `celebrate` / `explain` | Beside the band score |
-| Floating helper | 56px FAB, bottom-right | `idle` | Opens the Lexi panel |
+| Floating helper | 44px mobile / 48px desktop FAB (28–32px Lexi), bottom-right | `idle` | Opens the Lexi panel |
 | Profile | 96px | `idle` | Beside the progression to the next milestone |
 | Empty states | 96px | `sleepy` / `explain` | Replaces generic illustration |
 | Form success | 40px | `approve` | Saved word, confirmed setting |

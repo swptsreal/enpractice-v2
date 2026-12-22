@@ -59,4 +59,5 @@ export { challengeApi } from './challengeApi';
 export { recommendationApi } from './recommendationApi';
 export { achievementApi } from './achievementApi';
 export { learningPathApi } from './learningPathApi';
+export { vocabCurriculumApi } from './vocabCurriculumApi';
 

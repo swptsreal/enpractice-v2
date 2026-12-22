@@ -74,6 +74,7 @@ export const MOBILE_PRIMARY_NAV = [
 
 export const SECONDARY_NAV = [
     { to: '/path', labelKey: 'nav.path', icon: Route },
+    { to: '/vocabulary/topics', labelKey: 'nav.vocabTopics', icon: BookOpen },
     { to: '/dictionary', labelKey: 'nav.dictionary', icon: BookMarked },
     { to: '/vocabulary/check', labelKey: 'nav.vocabCheck', icon: Search },
     { to: '/review', labelKey: 'nav.review', icon: Clock },

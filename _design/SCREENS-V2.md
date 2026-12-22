@@ -14,10 +14,12 @@ i.e. endpoints and a hook with no screen. They are numbered under the screen the
 like 15b and 15c, and screen **24 was rewritten in the same pass** because the mode it drew was not the
 mode the backend offers.
 
-**Eleven frames are variants or sub-screens of a numbered screen, so the 36 numbers draw 47
-frames.** `07b-vocabulary-check-guest.html` is the guest chrome of 07 (same screen, different
-shell); `15b`/`15c` are the two steps of the review flow; `24b`–`24d` are the topic conversation,
-its result and history; `27c`–`27e` are custom speaking's chat, history and result; `33b`
+**Nineteen frames are variants or sub-screens of a numbered screen, so the 36 numbers draw 55
+frames.** `02b`–`02d` are account recovery and email verification; `06b`–`06d` are the Vocabulary
+Path inside Multi-Path, its micro-loop lesson and its SRS-synced result; `07b-vocabulary-check-guest.html`
+is the guest chrome of 07 (same screen, different shell); `08b`–`08c` are the open Vocabulary Topics
+library and topic detail; `15b`/`15c` are the two steps of the review flow; `24b`–`24d` are the topic
+conversation, its result and history; `27c`–`27e` are custom speaking's chat, history and result; `33b`
 and `36b` are the account menu and the Lexi panel. A variant keeps its parent's number because it
 is the same screen reached another way, and every variant is inside the structural gates. `07b`
 exists because `/vocabulary/check` is reachable both signed in and signed out, and those two
@@ -173,12 +175,31 @@ data:
 - **"Để mai làm" is a first-class action**, equal in size to the primary — the easy way out from DESIGN-V2.md §9, at the exact moment a user feels behind.
 - **The background behind the sheet is shown dimmed and skeletonised** so the sheet is judged in its real context, not in isolation.
 
-### 06 · Learning path — new `[route-inferred]`
-- **New surface.** v1 has no visible path; exercises are a flat list. v2 adds it because the product's stated principle is "a daily habit beats long sessions", and a path is the cheapest way to make the next step obvious.
-- **Anatomy:** unit header with progress → vertical node chain → unit-end milestone → next unit preview.
+### 06 · Learning path — `/path` (Multi-Path) `[code-verified]`
+- **Multi-Path hub.** `/path` hosts a top Path Switcher (`.pills`) so learners can move between **Lộ trình IELTS** (`06`) and **Lộ trình Từ vựng** (`06b`), with room to plug in future paths (e.g. Grammar, Writing) without expanding the sidebar rail.
+- **Anatomy (IELTS tab):** Path Switcher → unit header with progress → vertical node chain → unit-end milestone → compact horizontal next-unit card (`pad`, 40px Lexi `xs` on the left, title + unlock hint + topic chips inline).
 - **Node states:** `done` (teal-soft + check), `current` (teal + play + a 1.6s pulse ring), `milestone` (amber + trophy + 96px), `locked` (`surface-alt` + lock, `disabled`).
 - **The pulse is the only perpetual animation in the product** and it stops entirely under `prefers-reduced-motion`.
 - **Nodes alternate left/right** down the column and the label collapses under 480px, leaving a centred chain of big tap targets.
+
+### 06b · Vocabulary path — `/path?tab=vocabulary` `[new]`
+- **Layout:** Focus, inside the app shell. Shares the Multi-Path switcher and the exact alternating 2-sided node style (`.path`, `.path__seg`, `.path__row` / `.path__row--right`, `.path__node--*`) with `06`. Full data contract in [VOCABULARY-SYSTEM.md](VOCABULARY-SYSTEM.md).
+- **Minimal, action-first anatomy:** Compact top bar (Multi-Path pills + `IELTS 5.5–6.5 ▾` collapsible Track trigger + `Chủ đề` shortcut) → single clean `06`-style Unit card (`Chủ đề 3`, `B2`, `Environment`, compact `2/5` progress bar, `Xem từ` button) → **alternating left/right node chain** with Lexi (`excited`) beside the current node and a contextual **Action Popover Card** right under it (1-tap `"Bắt đầu học →"`) → compact horizontal next-topic card (`pad`, 40px Lexi `xs` on the left, `Chủ đề 4 — Education · B2` + unlock hint + shortcut button to `08b`).
+- **Tactile node interaction (no text walls):** Tapping any node (Done / Current / Locked / Checkpoint) swaps the inline action card to show only that node's title, 1-line meta (`6 từ · 4 phút · +25 XP`), and direct action (`Bắt đầu học`, `Ôn lại bài này`, or 1-line lock reason + jump to current lesson / `08c`).
+- **Strict sequential progression, no skipping inside a track.** Completing Lesson `N` unlocks Lesson `N+1`; passing the Topic Checkpoint (≥80%, unlimited free retries) unlocks the next Topic. Locked nodes stay focusable and tappable so the reason is explained without cluttering the canvas.
+- **Multi-track switching is lossless.** Each Track stores progress independently; one Track is marked active for Home/Daily Plan; shared words across tracks automatically sync mastery via `canonical_word_id`.
+
+### 06c · Vocabulary lesson (micro-loop) — `/vocabulary/lessons/:lessonId` `[new]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no sidebar, no tab bar, no floating Lexi FAB). Sticky top progress bar + sticky bottom action footer.
+- **Micro-loop structure (5–8 words split into groups of 3–4):**
+  1. **Word Card Intro:** 1 word per screen with part of speech, CEFR chip, IPA, normal + slow (0.75x) audio, Vietnamese meaning, highlighted example sentence + translation, 2–3 collocations (`.rowbox`, zero nested cards), and an optional AI deep-explain link with cost stated upfront (`−1 credit`).
+  2. **Interactive Drills (1 question per screen):** MCQ (En↔Vi), Context Cloze, and Audio Recognition / Spelling. Every check renders the shared **Verdict bar** (colour + glyph + explanation + 32px Lexi) and stays until the learner advances.
+  3. **Retry queue & audio fallback:** Missed items automatically re-enter at the end of the lesson so the learner finishes with recall verified. Audio drills include a first-class **"Tạm bỏ qua bài nghe"** action that swaps in an equivalent reading/cloze item without blocking progress.
+- **Zero credit for core learning:** Lessons, Checkpoints, and Quick Practice cost `0 credit`.
+
+### 06d · Vocabulary lesson result — `/vocabulary/lessons/:lessonId/result` `[new]`
+- **Layout:** Focus, inside the app shell (exits are navigation once the lesson ends).
+- **Anatomy:** Lexi `celebrate` hero with unlocked-next-lesson chip and XP → 4 stat tiles (words learned, accuracy, duration, XP) → **"Đã đồng bộ vào Sổ tay & Lịch ôn SRS"** list (`.rowbox` rows showing each word's real initial SRS schedule: `level 1 / 1 ngày` for clean recalls, `level 0 / 4 giờ` for missed words, or preserved higher level if the word already existed in the notebook) → primary CTA to the next lesson + secondary links to `06b` and `12`.
 
 ---
 
@@ -225,6 +246,15 @@ way back into the app. The fix is the split above.
 - **Thao tác tạo nhanh (+5, +10, +20 câu):** Không điều hướng sang màn làm bài, giữ người dùng ở lại trang danh sách; hệ thống tự động poll danh sách và cập nhật thẻ bài mới khi hoàn tất.
 - **Tag New:** Hiển thị chip `New` (`chip--amber`) cho các bài test có `createdAt` dưới 1 ngày và chưa hoàn thành.
 
+### 08b · Vocabulary topics — `/vocabulary/topics` `[new]`
+- **Layout:** List, inside the app shell. The open-access counterpart to the strict sequential path (`06b`).
+- **Anatomy:** Track filter pills (`Tất cả Track` / `Nền tảng A2–B1` / `IELTS 5.5–6.5` / `IELTS 7.0+`) → search input + CEFR segmented filter (`A2`/`B1`/`B2`/`C1`) + status filter → responsive 3-column grid of Topic cards.
+- **Every card shows real data:** CEFR chip, status chip, Track label, word/lesson count, true mastery progress bar (`learned/total`), and CTA into `08c`. Every topic is inspectable and reviewable regardless of current path position.
+
+### 08c · Vocabulary topic detail — `/vocabulary/topics/:topicSlug` `[new]`
+- **Layout:** Focus, inside the app shell, back link to `08b`. Uses the same compact header rhythm as `06b`.
+- **Anatomy:** Compact Topic hero card (`pad-l`, CEFR + Track chips, title, inline `18/32 từ` progress bar with 1-line mastery breakdown `6 thuộc · 12 đang nhớ · 14 mới`) → **3 concise actions** (`Ôn nhanh · 10 câu`, `Flashcard SRS (12)`, `Tạo bài Test`) + 1 calm micro line stating free `0 credit` review and that it does not bypass sequential path locks → compact word list (`pad`, `.rowbox` rows showing word, IPA, 1-line meaning, mastery chip, audio button, and compact save toggle icon button; no horizontal-scroll table).
+
 ### 09 · Vocabulary test taking — `/vocabulary/take/:attemptId` `[code-verified]`
 - **Layout:** Take. **One question per screen**, which is the change from v1's batched form.
 - **Why one at a time:** the product promise is feedback you can feel. Per-question feedback at the moment of answering is only possible if the question owns the screen.
@@ -245,7 +275,8 @@ way back into the app. The fix is the split above.
 
 ### 12 · Vocabulary notebook — `/dictionary` `[code-verified]`
 - **Layout:** List + detail aside at ≥1024px; the aside becomes a separate full screen below.
-- **Anatomy:** 4 stat tiles → search + tag filter + read-state filter → word list → detail panel.
+- **Anatomy:** 4 stat tiles → search + memory filter + **source filter (`Mọi nguồn` · `Từ lộ trình` · `Tự tra cứu`)** + topic/CEFR filter → word list (each card shows topic, CEFR level and source chip) → detail panel.
+- **Zero duplication on curriculum sync:** Words learned from `06c` upsert into `/dictionary` by `(user_id, normalized_word)` — keeping any existing higher `proficiencyLevel` and personal notes intact.
 - **The mastery ring** is an SVG `stroke-dasharray` arc with the percentage in `mono` at the centre, tinted by memory tier (`--wrong` under 50, `--amber` 50–75, `--teal` above). A ring is used instead of a bar because the value is a per-item state, not progress through a sequence.
 - **Memory is the organising idea, not alphabetisation:** the "Hay quên" filter and the tier colour are the primary sort affordances.
 

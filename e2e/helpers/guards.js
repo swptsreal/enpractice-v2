@@ -86,7 +86,7 @@ const KNOWN_FAILURES = [];
  * app keys rather than "any word with a dot" — hostnames and decimal numbers must not trip it.
  */
 const RAW_I18N_KEY =
-    /\b(?:ielts|common|home|nav|profilePage|rewards|speaking|writing|vocabulary|dictionary|settings|evaluation|leaderboard|landing|onboarding|learningPath|auth|progress|weeklyReport|credits|challenges|notifications|aiChat|customSpeaking|review)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)+/;
+    /\b(?:ielts|common|home|nav|profilePage|rewards|speaking|writing|vocabulary|vocabCurriculum|dictionary|settings|evaluation|leaderboard|landing|onboarding|learningPath|auth|progress|weeklyReport|credits|challenges|notifications|aiChat|customSpeaking|review)\.[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)+/;
 
 /**
  * An UNSUBSTITUTED i18n variable, e.g. `{{nodes}} bài · 1 bài kiểm tra cuối unit`.
