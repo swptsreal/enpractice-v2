@@ -99,6 +99,7 @@ const MOBILE_TABS = [
 
 const SECONDARY = [
     { label: 'Lộ trình học',      icon: 'target', href: '06-path.html' },
+    { label: 'Chủ đề từ vựng',    icon: 'book',   href: '08b-vocabulary-topics.html' },
     { label: 'Sổ tay từ vựng',    icon: 'book',   href: '12-dictionary.html' },
     /* The two vocabulary destinations that belong to the SAME section as the tab above: the lookup
        (07) and the review (15). Both are listed here so the section is reachable as a set — the tab
@@ -286,7 +287,7 @@ export function lexiFab({ open = false } = {}) {
     return `
 <button class="lexi-fab" type="button" aria-haspopup="dialog" aria-expanded="${open ? 'true' : 'false'}"
         aria-controls="lexi-panel" aria-label="Hỏi Lexi">
-    ${lexi({ mood: open ? 'thinking' : 'idle', size: 'sm' })}
+    ${lexi({ mood: open ? 'thinking' : 'idle', size: 'xs' })}
 </button>${open ? lexiPanel() : ''}`;
 }
 
@@ -481,26 +482,31 @@ export const SHELL_CSS = `
 }
 
 .lexi-fab {
-    position: fixed; right: 18px; bottom: calc(var(--shell-tabbar) + 18px); z-index: 30;
-    width: 60px; height: 60px; display: grid; place-items: center;
+    position: fixed; right: 12px; bottom: calc(var(--shell-tabbar) + 12px); z-index: 30;
+    width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
     border-radius: var(--r-chip); background: var(--surface);
     border: 2px solid var(--border-strong);
-    box-shadow: 0 4px 0 0 var(--border), 0 12px 24px -10px rgb(20 35 43 / .35);
+    box-shadow: 0 3px 0 0 var(--border), 0 8px 16px -8px rgb(20 35 43 / .32);
+    cursor: pointer;
 }
-@media (min-width: 1024px) { .lexi-fab { bottom: 18px; } }
+.lexi-fab .lexi { width: 28px; height: 28px; }
+@media (min-width: 1024px) {
+    .lexi-fab { right: 16px; bottom: 16px; width: 48px; height: 48px; }
+    .lexi-fab .lexi { width: 32px; height: 32px; }
+}
 
 /* Lexi's panel. A genuinely floating surface, so the raised shadow is correct here — and it is
    NON-MODAL: the page behind stays readable, because the question is usually about that page. */
 .lexi-panel {
-    position: fixed; right: 18px; z-index: 35;
-    bottom: calc(var(--shell-tabbar) + 88px);
+    position: fixed; right: 14px; z-index: 35;
+    bottom: calc(var(--shell-tabbar) + 64px);
     width: min(380px, calc(100vw - 28px));
     display: flex; flex-direction: column; gap: 12px;
     padding: 14px;
     background: var(--surface); border: 2px solid var(--border); border-radius: var(--r-card);
     box-shadow: 0 16px 36px -14px rgb(20 35 43 / .4);
 }
-@media (min-width: 1024px) { .lexi-panel { bottom: 88px; } }
+@media (min-width: 1024px) { .lexi-panel { right: 16px; bottom: 72px; } }
 .lexi-panel__head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .lexi-panel__id { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lexi-panel__log { display: flex; flex-direction: column; gap: 10px; max-height: 42vh; overflow-y: auto; }

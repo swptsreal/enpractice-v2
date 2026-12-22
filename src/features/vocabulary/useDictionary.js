@@ -141,6 +141,9 @@ export function useDictionaryWords(query = {}) {
             sortDir: query.sortDir ?? 'desc',
             ...(query.keyword ? { keyword: query.keyword } : {}),
             ...(query.tag ? { tag: query.tag } : {}),
+            ...(query.sourceType ? { sourceType: query.sourceType } : {}),
+            ...(query.topicId ? { topicId: query.topicId } : {}),
+            ...(query.cefrLevel ? { cefrLevel: query.cefrLevel } : {}),
             ...(query.isFavorite ? { isFavorite: true } : {}),
             ...(query.proficiencyLevel !== undefined ? { proficiencyLevel: query.proficiencyLevel } : {}),
         }),
@@ -151,6 +154,9 @@ export function useDictionaryWords(query = {}) {
             query.sortDir,
             query.keyword,
             query.tag,
+            query.sourceType,
+            query.topicId,
+            query.cefrLevel,
             query.isFavorite,
             query.proficiencyLevel,
         ]
@@ -316,10 +322,19 @@ export function useWordMutations() {
 
 /* ------------------------------------------------------------------ review */
 
-export function useDueReview({ words = '', mode = '', size = 50 } = {}) {
-    const key = `${words}|${mode}|${size}`;
+export function useDueReview({ words = '', mode = '', topicId = '', size = 50 } = {}) {
+    const key = `${words}|${mode}|${topicId}|${size}`;
     const loader = useCallback(
-        () => dictionaryApi.getDueReviews({ words, mode, page: 0, size }).then(readPage),
+        () =>
+            dictionaryApi
+                .getDueReviews({
+                    words,
+                    mode,
+                    ...(topicId ? { topicId } : {}),
+                    page: 0,
+                    size,
+                })
+                .then(readPage),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [key]
     );

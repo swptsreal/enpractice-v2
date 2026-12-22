@@ -25,6 +25,7 @@ const rail = (active) => `
         <div class="nav__group">Khác</div>
         <div class="nav">
             <a class="nav__item" href="06-path.html">${icon('target', 18)}<span>Lộ trình</span></a>
+            <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
             <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay</span></a>
                 <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
                 <a class="nav__item" href="15-review.html">${icon('clock', 18)}<span>Ôn tập từ vựng</span></a>
@@ -508,6 +509,16 @@ export const screens = {
                 ${['Task Response', 'Coherence &amp; Cohesion', 'Lexical Resource', 'Grammatical Range'].map((c) => `
                     <li class="row g8 t-micro soft">${icon('check', 14)} ${c}</li>`).join('')}
             </ul>
+            <div class="hr" style="margin:16px 0"></div>
+            <div class="between wrap g8">
+                <h3 class="t-label">Thử dùng từ vừa học</h3>
+                <span class="t-micro mono muted">1/3</span>
+            </div>
+            <div class="row g8 wrap" style="margin-top:8px">
+                <span class="chip chip--correct" title="bền vững">${icon('check', 13)} sustainable</span>
+                <span class="chip chip--teal" title="giảm thiểu">mitigate</span>
+                <span class="chip chip--teal" title="khí thải">emission</span>
+            </div>
             <div class="hr" style="margin:16px 0"></div>
             <div class="row g8"><span data-lexi="explain" data-size="xs"></span>
                 <p class="t-micro soft">Mẹo: mỗi đoạn thân bài nên có một câu chủ đề rõ ràng.</p></div>
@@ -1129,6 +1140,14 @@ On the one hand, supporters of road building point out that…</textarea>
             </ul>
             <div class="row g8" style="margin-top:12px">
                 <span class="chip">1 phút chuẩn bị</span><span class="chip">2 phút nói</span>
+            </div>
+            <div class="rowbox rowbox--between rowbox--wrap" style="margin-top:12px">
+                <span class="t-micro muted">Thử dùng từ vừa học · 1/3</span>
+                <div class="row g8 wrap">
+                    <span class="chip chip--correct" title="bền vững">${icon('check', 13)} sustainable</span>
+                    <span class="chip chip--teal" title="bảo tồn">conserve</span>
+                    <span class="chip chip--teal" title="cảnh đẹp">scenic</span>
+                </div>
             </div>
         </section>
 

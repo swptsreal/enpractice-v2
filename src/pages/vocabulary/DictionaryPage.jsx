@@ -38,6 +38,7 @@ export default function DictionaryPage() {
     const [keywordInput, setKeywordInput] = useState('');
     const [keyword, setKeyword] = useState('');
     const [memory, setMemory] = useState('all');
+    const [sourceType, setSourceType] = useState('');
     const [tag, setTag] = useState(null);
     const [selectedId, setSelectedId] = useState(null);
     const [composing, setComposing] = useState(false);
@@ -50,6 +51,7 @@ export default function DictionaryPage() {
         () => ({
             keyword,
             tag,
+            sourceType,
             /* "forgetful" means the low tiers that are about to lapse; the others map
                straight onto a proficiencyLevel the backend filters on. */
             proficiencyLevel: memory === 'forgetful' ? 1 : memoryFilter.level,
@@ -62,7 +64,7 @@ export default function DictionaryPage() {
             sortDir: memory === 'forgetful' ? 'asc' : 'desc',
             size: 50,
         }),
-        [keyword, tag, memory, memoryFilter.level]
+        [keyword, tag, sourceType, memory, memoryFilter.level]
     );
 
     const words = useDictionaryWords(query);
@@ -255,6 +257,29 @@ export default function DictionaryPage() {
                     ) : null}
                 </div>
 
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('vocabCurriculum.sourceFilterLabel')}>
+                    {[
+                        { id: '', labelKey: 'vocabCurriculum.sourceAll' },
+                        { id: 'CURRICULUM', labelKey: 'vocabCurriculum.sourceCurriculum' },
+                        { id: 'MANUAL', labelKey: 'vocabCurriculum.sourceManual' },
+                    ].map((src) => (
+                        <button
+                            key={src.id || 'all'}
+                            type="button"
+                            aria-pressed={sourceType === src.id}
+                            onClick={() => setSourceType(src.id)}
+                            className={cn(
+                                'min-h-11 rounded-[var(--r-control)] px-3.5 text-sm font-bold',
+                                sourceType === src.id
+                                    ? 'bg-[var(--teal)] text-[var(--on-teal)]'
+                                    : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+                            )}
+                        >
+                            {t(src.labelKey)}
+                        </button>
+                    ))}
+                </div>
+
                 {allTags.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
                         {allTags.map((tg) => (
@@ -289,10 +314,10 @@ export default function DictionaryPage() {
                         ))}
                     </div>
                 }
-                emptyTitle={keyword || tag || memory !== 'all' ? t('dictionary.noMatchTitle') : t('dictionary.emptyTitle')}
-                emptyBody={keyword || tag || memory !== 'all' ? t('dictionary.noMatchBody') : t('dictionary.emptyBody')}
+                emptyTitle={keyword || tag || sourceType || memory !== 'all' ? t('dictionary.noMatchTitle') : t('dictionary.emptyTitle')}
+                emptyBody={keyword || tag || sourceType || memory !== 'all' ? t('dictionary.noMatchBody') : t('dictionary.emptyBody')}
                 emptyAction={
-                    keyword || tag || memory !== 'all' ? (
+                    keyword || tag || sourceType || memory !== 'all' ? (
                         <Button
                             size="sm"
                             variant="secondary"
@@ -300,6 +325,7 @@ export default function DictionaryPage() {
                                 setKeywordInput('');
                                 setKeyword('');
                                 setTag(null);
+                                setSourceType('');
                                 setMemory('all');
                             }}
                         >
@@ -328,7 +354,13 @@ export default function DictionaryPage() {
                                     >
                                         <MasteryRing level={w.proficiencyLevel} size="sm" showLabel={false} />
                                         <span className="min-w-0 flex-1">
-                                            <strong className="t-label block text-[var(--ink)]">{w.word}</strong>
+                                            <span className="flex flex-wrap items-center gap-1.5">
+                                                <strong className="t-label text-[var(--ink)]">{w.word}</strong>
+                                                {w.cefrLevel ? <Chip tone="teal">{w.cefrLevel}</Chip> : null}
+                                                {w.sourceType === 'CURRICULUM' ? (
+                                                    <Chip tone="neutral">{t('vocabCurriculum.sourceCurriculum')}</Chip>
+                                                ) : null}
+                                            </span>
                                             <span className="t-micro muted block truncate">
                                                 {w.ipa ? `${w.ipa} · ` : ''}
                                                 {w.meaning}
@@ -405,9 +437,13 @@ export default function DictionaryPage() {
                                     </ul>
                                 ) : null}
 
-                                {(selected.tags ?? []).length > 0 ? (
+                                {((selected.tags ?? []).length > 0 || selected.cefrLevel || selected.sourceType === 'CURRICULUM') ? (
                                     <div className="flex flex-wrap gap-1.5">
-                                        {selected.tags.map((tg) => (
+                                        {selected.cefrLevel ? <Chip tone="teal">{selected.cefrLevel}</Chip> : null}
+                                        {selected.sourceType === 'CURRICULUM' ? (
+                                            <Chip tone="neutral">{t('vocabCurriculum.sourceCurriculum')}</Chip>
+                                        ) : null}
+                                        {(selected.tags ?? []).map((tg) => (
                                             <Chip key={tg} tone="neutral">
                                                 #{tg}
                                             </Chip>

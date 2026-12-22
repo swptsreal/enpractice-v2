@@ -201,8 +201,8 @@
     
 <button class="lexi-fab" type="button" aria-haspopup="dialog" aria-expanded="false"
         aria-controls="lexi-panel" aria-label="Hỏi Lexi">
-    <img class="lexi lexi--sm " data-mood="idle"
-        src="assets/lexi-yes.webp" width="56" height="59"
+    <img class="lexi lexi--xs " data-mood="idle"
+        src="assets/lexi-yes.webp" width="40" height="42"
         loading="lazy" decoding="async" aria-hidden="true" />
 </button>
 </div>
@@ -253,6 +253,15 @@
                 el.hidden = false;
                 el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 announce(reveal.dataset.announce || '');
+            }
+            return;
+        }
+        var dismiss = e.target.closest('[data-dismiss]');
+        if (dismiss) {
+            var target = document.getElementById(dismiss.dataset.dismiss);
+            if (target) {
+                target.hidden = true;
+                announce(dismiss.dataset.announce || '');
             }
         }
     });

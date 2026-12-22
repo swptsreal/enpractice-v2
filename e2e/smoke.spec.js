@@ -30,7 +30,9 @@ const SIGNED_IN_SCREENS = [
     ['ielts-list', '/ielts'],
     ['ielts-history', '/ielts/history'],
     ['learning-path', '/path'],
+    ['vocabulary-path', '/path?tab=vocabulary'],
     ['vocabulary', '/vocabulary'],
+    ['vocabulary-topics', '/vocabulary/topics'],
     /* THE SAME URL TWICE, ON PURPOSE. `/vocabulary/check` is the one screen with two chromes —
        full-bleed for a visitor (see GUEST_SCREENS, below) and inside the shell for a learner
        (`VocabularyCheckLayout`). One visit cannot prove both, and asserting the shell contract on

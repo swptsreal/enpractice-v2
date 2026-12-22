@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Lộ trình Từ vựng · EN Practice v2</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/shell.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
+<style>
+.vtrack-opt { width: 100%; border: 2px solid transparent; cursor: pointer; }
+.vtrack-opt--on { border-color: var(--teal); background: var(--teal-soft); }
+.vtrack-opt__bar { display: block; width: 132px; margin-top: 6px; }
+.vtrack-opt__bar .bar { height: 8px; }
+.path { display: flex; flex-direction: column; align-items: center; }
+.path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 480px; }
+.path__row--right { flex-direction: row-reverse; text-align: right; }
+.path__label strong { display: block; }
+.path__node { flex: 0 0 auto; position: relative; }
+.path__node[aria-selected='true']:not(.path__node--current) { outline: 3px solid var(--teal); outline-offset: 4px; }
+.path__lexi { flex: 0 0 auto; }
+.vpop-wrap { width: 100%; max-width: 480px; margin-top: 14px; }
+.vpop { padding: 16px 18px; border-color: var(--teal); }
+.vfinish {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 22px 0 16px;
+}
+.vfinish:first-child { margin-top: 4px; }
+.vfinish__tape {
+    flex: 1;
+    height: 2px;
+    border-radius: var(--r-chip);
+    background: var(--border-strong);
+}
+.vfinish__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--r-chip);
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.vfinish__cefr {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    opacity: .88;
+}
+.vbatch-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+.vbatch-more[hidden] { display: none; }
+.vload-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 14px;
+    width: 100%;
+    max-width: 480px;
+}
+@media (max-width: 479px) {
+    .path__row { gap: 12px; }
+    .path__node { width: 72px; height: 72px; }
+    .path__node--milestone { width: 82px; height: 82px; }
+    .path__lexi { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
+
+<div class="shell">
+    <aside class="shell__rail">
+        <a class="shell__brand" href="04-home.html">
+            <img class="lexi lexi--xs " data-mood="idle"
+        src="assets/lexi-yes.webp" width="40" height="42"
+        loading="lazy" decoding="async" aria-hidden="true" />
+            <span class="grow">
+                <span class="t-h3" style="display:block">EN Practice</span>
+                <span class="t-micro muted">Mỗi ngày một bước</span>
+            </span>
+        </a>
+        <nav class="shell__nav" aria-label="Điều hướng chính">
+            <div class="nav"><a class="nav__item" href="04-home.html" aria-current="page">
+            <svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Trang chủ</span></a><a class="nav__item" href="36-ai-chat.html" >
+            <svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg><span>AI Coach</span></a><a class="nav__item" href="16-ielts-list.html" >
+            <svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Luyện tập</span></a><a class="nav__item" href="29-weekly-report.html" >
+            <svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Tiến độ</span></a><a class="nav__item" href="33-profile.html" >
+            <svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>Cá nhân</span></a></div>
+            <div class="nav__group">Khác</div>
+            <div class="nav"><a class="nav__item" href="06-path.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Lộ trình học</span></a><a class="nav__item" href="08b-vocabulary-topics.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg><span>Chủ đề từ vựng</span></a><a class="nav__item" href="12-dictionary.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg><span>Sổ tay từ vựng</span></a><a class="nav__item" href="07-vocabulary-check.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Tra từ & hỏi AI</span></a><a class="nav__item" href="15-review.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Ôn tập từ vựng</span></a><a class="nav__item" href="21-writing-list.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 20l3.5-.8L20 6.7a2 2 0 0 0-2.8-2.8L4.8 16.5z"/><path d="M15.5 5.5 18.5 8.5"/></svg><span>Luyện Writing</span></a><a class="nav__item" href="24-speaking-list.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg><span>Luyện Speaking</span></a><a class="nav__item" href="27-custom-speaking.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8.5 10h7"/><path d="M8.5 13.5h4"/></svg><span>Hội thoại tự chọn</span></a><a class="nav__item" href="08-vocabulary-list.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg><span>Từ vựng</span></a><a class="nav__item" href="28-leaderboard.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg><span>Bảng xếp hạng</span></a><a class="nav__item" href="31-rewards.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg><span>Phần thưởng</span></a><a class="nav__item" href="32-credits.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg><span>Ví credit</span></a><a class="nav__item" href="34-notifications.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6.5 17V11a5.5 5.5 0 0 1 11 0v6"/><path d="M4.5 17h15"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Thông báo</span></a><a class="nav__item" href="35-settings.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.5 7.5l2.2 1.3M17.3 15.2l2.2 1.3M4.5 16.5l2.2-1.3M17.3 8.8l2.2-1.3"/></svg><span>Cài đặt</span></a></div>
+        </nav>
+        <div class="shell__foot">
+            <div class="row g8" style="padding:0 4px">
+                <span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg> 12 ngày</span>
+                <span class="chip chip--teal"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 240</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="shell__main">
+        <header class="shell__header">
+            
+            <div class="grow" style="min-width:0">
+                <h1 class="t-h1 truncate">Lộ trình của bạn</h1>
+                <p class="t-micro muted truncate">IELTS 5.5–6.5 · 2/28 bài</p>
+            </div>
+            <!-- The account block is the DEFAULT now, not an empty string: an undefined right-hand
+                 side is how the top-right profile went undesigned for the whole first build. A
+                 screen can still override it. -->
+            
+<div class="acct">
+    <a class="chip chip--teal only-mobile" href="32-credits.html" aria-label="Ví credit" style="text-decoration:none"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 240</a>
+    <button class="acct__icon" type="button" aria-label="Thông báo"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6.5 17V11a5.5 5.5 0 0 1 11 0v6"/><path d="M4.5 17h15"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="acct__dot">3</span></button>
+    <span class="chip chip--teal only-lg">Premium</span>
+    <button class="acct__avatar" type="button" aria-haspopup="true" aria-expanded="false"
+            aria-controls="account-panel" aria-label="Menu tài khoản">M</button>
+    
+</div>
+        </header>
+        <main class="shell__content shell__content--focus">
+            <!-- Compact top bar: Multi-Path pills + Track picker trigger + open topics shortcut -->
+            <div class="between wrap g8" style="margin-bottom:16px">
+                <nav class="pills" aria-label="Chọn lộ trình">
+                    <a class="pill" href="06-path.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> Lộ trình IELTS</a>
+                    <a class="pill" href="06b-vocabulary-path.html" aria-current="page"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg> Lộ trình Từ vựng</a>
+                </nav>
+                <div class="row g8">
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="track-sheet" data-announce="Mở chọn lộ trình từ vựng">
+                        IELTS 5.5–6.5 <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 4.5v15"/><path d="M6 13.5l6 6 6-6"/></svg>
+                    </button>
+                    <a class="btn btn--ghost btn--sm" href="08b-vocabulary-topics.html">
+                        <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> <span class="only-lg">Chủ đề</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Collapsible Track Picker (all 5 tracks, hidden until clicked) -->
+            <section class="card card--raised pad" id="track-sheet" hidden style="margin-bottom:16px" aria-label="Chọn lộ trình từ vựng">
+                <div class="between" style="margin-bottom:10px">
+                    <strong class="t-label">Chọn lộ trình từ vựng</strong>
+                    <span class="t-micro muted">Giữ nguyên tiến độ khi đổi</span>
+                </div>
+                <div class="stack g8">
+                    
+                        <button class="rowbox rowbox--between vtrack-opt " type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">Nền tảng A2–B1</strong>
+                                    <span class="chip chip--teal">A2–B1</span>
+                                </span>
+                                <span class="vtrack-opt__bar"><div class="bar" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:8%"></div>
+    </div></span>
+                            </span>
+                            <span class="t-micro mono muted">2/24</span>
+                            
+                        </button>
+                        <button class="rowbox rowbox--between vtrack-opt vtrack-opt--on" type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">IELTS 5.5–6.5</strong>
+                                    <span class="chip chip--teal">B1–B2</span>
+                                </span>
+                                <span class="vtrack-opt__bar"><div class="bar" role="progressbar" aria-valuenow="7" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill bar__fill--amber" style="width:7%"></div>
+    </div></span>
+                            </span>
+                            <span class="t-micro mono muted">2/28</span>
+                            <span style="color:var(--teal)"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                        </button>
+                        <button class="rowbox rowbox--between vtrack-opt " type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">IELTS 7.0+</strong>
+                                    <span class="chip chip--teal">B2–C1</span>
+                                </span>
+                                <span class="vtrack-opt__bar"><div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:0%"></div>
+    </div></span>
+                            </span>
+                            <span class="t-micro mono muted">0/24</span>
+                            
+                        </button>
+                        <button class="rowbox rowbox--between vtrack-opt " type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">Tiếng Anh Công sở</strong>
+                                    <span class="chip chip--teal">B1–B2</span>
+                                </span>
+                                <span class="vtrack-opt__bar"><div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:0%"></div>
+    </div></span>
+                            </span>
+                            <span class="t-micro mono muted">0/16</span>
+                            
+                        </button>
+                        <button class="rowbox rowbox--between vtrack-opt " type="button">
+                            <span class="grow" style="text-align:left">
+                                <span class="row g8">
+                                    <strong class="t-label">Academic Writing</strong>
+                                    <span class="chip chip--teal">B2–C1</span>
+                                </span>
+                                <span class="vtrack-opt__bar"><div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:0%"></div>
+    </div></span>
+                            </span>
+                            <span class="t-micro mono muted">0/12</span>
+                            
+                        </button>
+                </div>
+            </section>
+
+            <!-- Continuous lesson chain across ALL topics in the track (5 lessons per batch, scroll to load more) -->
+            <div class="path" data-tabs="vp" style="margin-top:8px">
+                <!-- Topic 1 finish-line header -->
+                <div class="vfinish" aria-label="Chủ đề 1 · Environment · B2">
+                    <span class="vfinish__tape" aria-hidden="true"></span>
+                    <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                        <span class="t-micro">Environment</span>
+                        <span class="vfinish__cefr">B2</span>
+                    </a>
+                </div>
+
+                <!-- Batch 1: Lessons 1–3 of Environment -->
+                
+                    
+                    <div class="path__row ">
+                        <button class="path__node path__node--done" type="button" data-tab="vp-1"
+                            aria-selected="false" aria-label="Bài 1 · Biến đổi khí hậu & khí thải — Xong · 100%">
+                            
+                            <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg>
+                        </button>
+                        <div class="path__label grow">
+                            <strong class="t-label">Bài 1 · Biến đổi khí hậu & khí thải</strong>
+                            <span class="t-micro muted">Xong · 100%</span>
+                        </div>
+                        
+                    </div>
+                    <span class="path__seg"></span>
+                    <div class="path__row path__row--right">
+                        <button class="path__node path__node--done" type="button" data-tab="vp-2"
+                            aria-selected="false" aria-label="Bài 2 · Năng lượng & bảo tồn — Xong · 83%">
+                            
+                            <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg>
+                        </button>
+                        <div class="path__label grow">
+                            <strong class="t-label">Bài 2 · Năng lượng & bảo tồn</strong>
+                            <span class="t-micro muted">Xong · 83%</span>
+                        </div>
+                        
+                    </div>
+                    <span class="path__seg"></span>
+                    <div class="path__row ">
+                        <button class="path__node path__node--current" type="button" data-tab="vp-3"
+                            aria-selected="true" aria-label="Bài 3 · Ô nhiễm & hệ sinh thái — 6 từ · 4 phút">
+                            <span class="path__ring" aria-hidden="true"></span>
+                            <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4.5 19 12 7 19.5z"/></svg>
+                        </button>
+                        <div class="path__label grow">
+                            <strong class="t-label">Bài 3 · Ô nhiễm & hệ sinh thái</strong>
+                            <span class="t-micro muted">6 từ · 4 phút</span>
+                        </div>
+                        <span class="path__lexi"><img class="lexi lexi--sm " data-mood="excited"
+        src="assets/lexi-love.webp" width="56" height="58"
+        loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    </div>
+
+                <!-- Contextual Action Card (swaps when tapping any node along the continuous stream) -->
+                <div class="vpop-wrap">
+                    <div class="card card--raised vpop" data-panel="vp-3">
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 3 · Ô nhiễm &amp; hệ sinh thái</strong>
+                                <span class="t-micro muted">Environment · 6 từ · 4 phút · +25 XP</span>
+                            </div>
+                            <span class="chip chip--teal">0 credit</span>
+                        </div>
+                        <a class="btn btn--primary btn--lg btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            Bắt đầu học <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-1" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 1 · Biến đổi khí hậu &amp; khí thải</strong>
+                                <span class="t-micro muted">Environment · Đã xong · 100%</span>
+                            </div>
+                            <span class="chip chip--correct"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Xong</span>
+                        </div>
+                        <a class="btn btn--ghost btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg> Ôn lại bài này
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-2" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 2 · Năng lượng &amp; bảo tồn</strong>
+                                <span class="t-micro muted">Environment · Đã xong · 83%</span>
+                            </div>
+                            <span class="chip chip--correct"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Xong</span>
+                        </div>
+                        <a class="btn btn--ghost btn--block" style="margin-top:12px" href="06c-vocabulary-lesson.html">
+                            <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg> Ôn lại bài này
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-4" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Kiểm tra cuối chủ đề · Environment</strong>
+                                <span class="t-micro muted">Đạt ≥ 80% để mở chủ đề Education</span>
+                            </div>
+                            <span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg> Mốc</span>
+                        </div>
+                        <a class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" href="08c-vocabulary-topic-detail.html">
+                            Ôn trước từ vựng chủ đề này
+                        </a>
+                    </div>
+
+                    <div class="card card--raised vpop" data-panel="vp-5" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 1 · Chương trình &amp; phương pháp học</strong>
+                                <span class="t-micro muted">Education · Hoàn thành mốc Environment để mở</span>
+                            </div>
+                            <span class="chip"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg> Khóa</span>
+                        </div>
+                        <div class="row g8" style="margin-top:12px">
+                            <a class="btn btn--primary btn--sm grow" href="06c-vocabulary-lesson.html">Học bài hiện tại</a>
+                            <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">Xem từ</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 4: Checkpoint Environment -->
+                <span class="path__seg"></span>
+                <div class="path__row path__row--right">
+                    <button class="path__node path__node--milestone" type="button" data-tab="vp-4"
+                        aria-selected="false" aria-label="Kiểm tra cuối chủ đề · Environment — Đạt ≥ 80%">
+                        <svg class="" width="34" height="34" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg>
+                    </button>
+                    <div class="path__label grow">
+                        <strong class="t-label">Kiểm tra cuối chủ đề · Environment</strong>
+                        <span class="t-micro muted">Đạt ≥ 80%</span>
+                    </div>
+                </div>
+
+                <!-- Checkered finish-line divider between Topic 1 (Environment) and Topic 2 (Education) -->
+                <div class="vfinish" aria-label="Chủ đề 2 · Education · B2">
+                    <span class="vfinish__tape" aria-hidden="true"></span>
+                    <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                        <span class="t-micro">Education</span>
+                        <span class="vfinish__cefr">B2</span>
+                    </a>
+                </div>
+
+                <!-- Lesson 5: Education L1 (still inside Batch 1 of 5) -->
+                <div class="path__row">
+                    <button class="path__node path__node--locked" type="button" data-tab="vp-5"
+                        aria-selected="false" aria-label="Bài 1 · Chương trình &amp; phương pháp học — Mở sau Checkpoint Environment">
+                        <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                    </button>
+                    <div class="path__label grow">
+                        <strong class="t-label">Bài 1 · Chương trình &amp; phương pháp học</strong>
+                        <span class="t-micro muted">Mở sau Checkpoint Environment</span>
+                    </div>
+                </div>
+
+                <!-- Batch 2 preview (revealed on click/scroll: Lessons 6–10) -->
+                <div class="vbatch-more" id="vp-batch-2" hidden>
+                    
+                        <span class="path__seg"></span>
+                        <div class="path__row path__row--right">
+                            <button class="path__node path__node--locked" type="button" aria-label="Bài 2 · Đánh giá & cơ hội học tập — 6 từ · 4 phút">
+                                <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">Bài 2 · Đánh giá & cơ hội học tập</strong>
+                                <span class="t-micro muted">6 từ · 4 phút</span>
+                            </div>
+                        </div>
+                        <span class="path__seg"></span>
+                        <div class="path__row ">
+                            <button class="path__node path__node--locked" type="button" aria-label="Bài 3 · Học phí & gia sư — 6 từ · 4 phút">
+                                <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">Bài 3 · Học phí & gia sư</strong>
+                                <span class="t-micro muted">6 từ · 4 phút</span>
+                            </div>
+                        </div>
+                        <span class="path__seg"></span>
+                        <div class="path__row path__row--right">
+                            <button class="path__node path__node--milestone" type="button" aria-label="Kiểm tra cuối chủ đề · Education — Đạt ≥ 80%">
+                                <svg class="" width="34" height="34" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg>
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">Kiểm tra cuối chủ đề · Education</strong>
+                                <span class="t-micro muted">Đạt ≥ 80%</span>
+                            </div>
+                        </div>
+                        <div class="vfinish" aria-label="Technology · B2">
+                                <span class="vfinish__tape" aria-hidden="true"></span>
+                                <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                                    <span class="t-micro">Technology</span>
+                                    <span class="vfinish__cefr">B2</span>
+                                </a>
+                               </div>
+                        <div class="path__row ">
+                            <button class="path__node path__node--locked" type="button" aria-label="Bài 1 · Đổi mới & tự động hóa — 6 từ · 4 phút">
+                                <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">Bài 1 · Đổi mới & tự động hóa</strong>
+                                <span class="t-micro muted">6 từ · 4 phút</span>
+                            </div>
+                        </div>
+                        <span class="path__seg"></span>
+                        <div class="path__row path__row--right">
+                            <button class="path__node path__node--locked" type="button" aria-label="Bài 2 · Dữ liệu & quyền riêng tư — 6 từ · 4 phút">
+                                <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">Bài 2 · Dữ liệu & quyền riêng tư</strong>
+                                <span class="t-micro muted">6 từ · 4 phút</span>
+                            </div>
+                        </div>
+                </div>
+
+                <!-- Infinite-scroll load-more trigger (5 lessons per batch) -->
+                <div class="vload-more">
+                    <span class="t-micro muted">Đang hiển thị 5 / 28 bài · Kéo xuống để tải thêm</span>
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="vp-batch-2" data-announce="Đã tải thêm 5 bài học">
+                        Tải thêm 5 bài <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 4.5v15"/><path d="M6 13.5l6 6 6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+        <nav class="tabbar only-mobile" aria-label="Điều hướng chính"><a class="tabbar__item" href="04-home.html" aria-current="page">
+            <svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Trang chủ</span></a><a class="tabbar__item" href="36-ai-chat.html" >
+            <svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg><span>AI Coach</span></a><a class="tabbar__item" href="16-ielts-list.html" >
+            <svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>Luyện tập</span></a><a class="tabbar__item" href="29-weekly-report.html" >
+            <svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Tiến độ</span></a><a class="tabbar__item" href="33b-account-menu.html" >
+            <svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span>Thêm</span></a></nav>
+    </div>
+
+    
+<button class="lexi-fab" type="button" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="lexi-panel" aria-label="Hỏi Lexi">
+    <img class="lexi lexi--xs " data-mood="idle"
+        src="assets/lexi-yes.webp" width="40" height="42"
+        loading="lazy" decoding="async" aria-hidden="true" />
+</button>
+</div>
+
+<div id="live" class="sr-only" role="status" aria-atomic="true"></div>
+<script>
+/* A mockup that cannot be pressed cannot be judged, so the interactions that
+   carry the design — tab switching, answer selection, switch toggles, revealing
+   a verdict — are live. Tab panels are keyed off data-panel, which is also what
+   the aria-controls wiring documents, so the mockup and the accessibility tree
+   cannot disagree. Plain <script>, no module, so file:// works. */
+(function () {
+    var live = document.getElementById('live');
+    function announce(text) { if (live) live.textContent = text; }
+
+    document.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-tab]');
+        if (tab) {
+            var group = tab.closest('[data-tabs]');
+            group.querySelectorAll('[data-tab]').forEach(function (t) {
+                t.setAttribute('aria-selected', String(t === tab));
+            });
+            var scope = group.dataset.tabs;
+            document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {
+                p.hidden = p.dataset.panel !== tab.dataset.tab;
+            });
+            return;
+        }
+        var sel = e.target.closest('[data-select]');
+        if (sel) {
+            var box = sel.closest('[data-group]');
+            if (box) box.querySelectorAll('[data-select]').forEach(function (s) {
+                s.setAttribute('aria-pressed', String(s === sel));
+            });
+            announce(sel.dataset.announce || 'Đã chọn');
+            return;
+        }
+        var tog = e.target.closest('[data-toggle]');
+        if (tog) {
+            var on = (tog.getAttribute('aria-checked') || tog.getAttribute('aria-pressed')) === 'true';
+            tog.setAttribute('aria-checked', String(!on));
+            tog.setAttribute('aria-pressed', String(!on));
+            return;
+        }
+        var reveal = e.target.closest('[data-reveal]');
+        if (reveal) {
+            var el = document.getElementById(reveal.dataset.reveal);
+            if (el) {
+                el.hidden = false;
+                el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                announce(reveal.dataset.announce || '');
+            }
+            return;
+        }
+        var dismiss = e.target.closest('[data-dismiss]');
+        if (dismiss) {
+            var target = document.getElementById(dismiss.dataset.dismiss);
+            if (target) {
+                target.hidden = true;
+                announce(dismiss.dataset.announce || '');
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>

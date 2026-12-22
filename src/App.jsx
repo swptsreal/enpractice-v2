@@ -48,6 +48,10 @@ const VocabularyListPage = lazy(() => import('./pages/vocabulary/VocabularyListP
 const VocabularyTakePage = lazy(() => import('./pages/vocabulary/VocabularyTakePage'));
 const VocabularyResultPage = lazy(() => import('./pages/vocabulary/VocabularyResultPage'));
 const VocabularyHistoryPage = lazy(() => import('./pages/vocabulary/VocabularyHistoryPage'));
+const VocabularyTopicsPage = lazy(() => import('./pages/vocabulary/VocabularyTopicsPage'));
+const VocabularyTopicDetailPage = lazy(() => import('./pages/vocabulary/VocabularyTopicDetailPage'));
+const VocabularyLessonPage = lazy(() => import('./pages/vocabulary/VocabularyLessonPage'));
+const VocabularyLessonResultPage = lazy(() => import('./pages/vocabulary/VocabularyLessonResultPage'));
 const DictionaryPage = lazy(() => import('./pages/vocabulary/DictionaryPage'));
 const DictionaryReviewPage = lazy(() => import('./pages/vocabulary/DictionaryReviewPage'));
 const VocabularyCheckPage = lazy(() => import('./pages/vocabulary/VocabularyCheckPage'));
@@ -158,6 +162,30 @@ export default function App() {
                         element={
                             <RequireAuth>
                                 <VocabularyResultPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/topics"
+                        element={
+                            <RequireAuth>
+                                <VocabularyTopicsPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/topics/:topicSlug"
+                        element={
+                            <RequireAuth>
+                                <VocabularyTopicDetailPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/lessons/:lessonId/result"
+                        element={
+                            <RequireAuth>
+                                <VocabularyLessonResultPage />
                             </RequireAuth>
                         }
                     />
@@ -479,6 +507,22 @@ export default function App() {
                     <Route
                         path="/custom-speaking/conversation/:conversationId"
                         element={<CustomSpeakingConversationPage />}
+                    />
+                    <Route
+                        path="/vocabulary/lessons/:lessonId"
+                        element={
+                            <RequireAuth>
+                                <VocabularyLessonPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/topics/:topicSlug/practice"
+                        element={
+                            <RequireAuth>
+                                <VocabularyLessonPage mode="quick" />
+                            </RequireAuth>
+                        }
                     />
                 </Route>
                 <Route element={<VocabularyCheckLayout />}>

@@ -8,6 +8,8 @@ import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Lexi } from '../../components/mascot/Lexi';
 import { RecordingControl } from '../../components/speaking/RecordingControl';
+import { VocabUsageHints } from '../../components/vocabulary/VocabUsageHints';
+import { useVocabUsageHints } from '../../features/vocabulary/useVocabCurriculum';
 import { useSpeechRecording } from '../../hooks/useSpeechRecording';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { CREDIT_ACTIONS } from '../../features/credits/creditConstants';
@@ -50,6 +52,7 @@ export default function SpeakingPracticePage() {
     const { topicId } = useParams();
 
     const { topic, loading, error, reload } = useSpeakingTopic(topicId);
+    const vocabHints = useVocabUsageHints(topic?.question || '', 3);
     const { submit, submitting } = useSubmitSpeaking();
     const credit = useCredit();
 
@@ -207,6 +210,8 @@ export default function SpeakingPracticePage() {
                         ) : null}
 
                         <p className="t-micro muted">{t('speaking.timingRule')}</p>
+
+                        <VocabUsageHints hints={vocabHints} text={transcript} variant="strip" />
                     </Card>
 
                     {/* --- preparation --------------------------------------- */}

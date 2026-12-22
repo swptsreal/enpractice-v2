@@ -46,8 +46,9 @@ export default function DictionaryReviewPage() {
      */
     const mode = params.get('mode') ?? '';
     const filter = params.get('filter') ?? 'due';
+    const topicId = params.get('topicId') ?? '';
 
-    const { items: fetched, loading, error } = useDueReview({ mode, size: 50 });
+    const { items: fetched, loading, error } = useDueReview({ mode, topicId, size: 50 });
 
     /** Client-side filters over fields the fetch already carries. */
     const items = useMemo(() => {

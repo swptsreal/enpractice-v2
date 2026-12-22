@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { Coins, Star } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { BookOpen, Coins, Star, Target } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Chip, ProgressBar } from '../../components/ui/Primitives';
@@ -11,6 +11,7 @@ import { cn } from '../../lib/cn';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
+import VocabularyPathPanel from './VocabularyPathPanel';
 import {
     NODE_STATES,
     REASON_LABEL_KEYS,
@@ -51,6 +52,49 @@ import {
  * because the ordering rule lives on the server and the client must not re-derive it.
  */
 export default function LearningPathPage() {
+    const { t } = useTranslation();
+    const [searchParams] = useSearchParams();
+    const activeTab = searchParams.get('tab') === 'vocabulary' ? 'vocabulary' : 'ielts';
+
+    const pathSwitcher = (
+        <nav className="flex flex-wrap items-center gap-2" aria-label={t('vocabCurriculum.pathSwitcherAria')}>
+            <Link
+                to="/path"
+                aria-current={activeTab === 'ielts' ? 'page' : undefined}
+                className={cn(
+                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--r-chip)] border-2 px-3.5 text-sm font-bold transition-colors',
+                    activeTab === 'ielts'
+                        ? 'border-[var(--teal)] bg-[var(--teal)] text-[var(--on-teal)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]'
+                )}
+            >
+                <Target size={16} aria-hidden="true" />
+                {t('vocabCurriculum.pathTabIelts')}
+            </Link>
+            <Link
+                to="/path?tab=vocabulary"
+                aria-current={activeTab === 'vocabulary' ? 'page' : undefined}
+                className={cn(
+                    'inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--r-chip)] border-2 px-3.5 text-sm font-bold transition-colors',
+                    activeTab === 'vocabulary'
+                        ? 'border-[var(--teal)] bg-[var(--teal)] text-[var(--on-teal)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]'
+                )}
+            >
+                <BookOpen size={16} aria-hidden="true" />
+                {t('vocabCurriculum.pathTabVocab')}
+            </Link>
+        </nav>
+    );
+
+    if (activeTab === 'vocabulary') {
+        return <VocabularyPathPanel switcher={pathSwitcher} />;
+    }
+
+    return <IeltsPathPanel switcher={pathSwitcher} />;
+}
+
+function IeltsPathPanel({ switcher }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { path, loading, error, reload } = useLearningPath();
@@ -120,6 +164,7 @@ export default function LearningPathPage() {
                 still the thing on screen. */}
             {unit ? (
                 <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
+                {switcher}
                 {/* --- what is measured, and the XP total ---------------------- */}
                 {/* The GOAL is not here any more: it is the header subtitle (see above), which is
                     where the mockup puts it. What remains is the one honest statement about
@@ -280,24 +325,18 @@ export default function LearningPathPage() {
 
                 {/* --- the next unit ----------------------------------------- */}
                 {path?.nextUnit ? (
-                    /* FLEX, NOT `text-align: center`.
-                       `text-center` only centres INLINE content, and the app reset makes images
-                       block-level (`img, svg { display: block }` — src/styles/index.css), so Lexi's
-                       <img> sat flush left while the heading and chips below her were centred. The
-                       result read as a broken layout rather than a deliberate one. The mockup avoids
-                       it with an inline-block wrapper (mockup/06-path.html); this is the same fix in
-                       the pattern the rest of the app already uses (`EmptyState`, and the review /
-                       writing / speaking result screens).
-                       The surface follows the mockup too: `edge`, not `flat`. `flat` is "an inset
-                       block inside a card — no border, no shadow", which is not what this is. */
-                    <Card level="edge" padding="xl" className="flex flex-col items-center text-center">
-                        <Lexi mood="idle" size="md" />
-                        <h3 className="t-h3 mt-2">{t('learningPath.nextUnitTitle', { unit: unitTitle(path.nextUnit) })}</h3>
-                        <p className="t-micro muted mt-1">
-                            {t('learningPath.nextUnitHint', { index: unit?.index ?? 1 })}
-                        </p>
+                    <Card level="edge" padding="md" className="flex flex-wrap items-center gap-3">
+                        <Lexi mood="idle" size="xs" />
+                        <div className="min-w-[180px] flex-1">
+                            <h3 className="t-label">
+                                {t('learningPath.nextUnitTitle', { unit: unitTitle(path.nextUnit) })}
+                            </h3>
+                            <p className="t-micro muted mt-0.5">
+                                {t('learningPath.nextUnitHint', { index: unit?.index ?? 1 })}
+                            </p>
+                        </div>
                         {Array.isArray(path.nextUnit.topics) && path.nextUnit.topics.length > 0 ? (
-                            <div className="mt-3 flex flex-wrap justify-center gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 {path.nextUnit.topics.map((topic) => (
                                     <Chip key={topic}>{topic}</Chip>
                                 ))}
