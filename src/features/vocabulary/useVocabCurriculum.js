@@ -53,7 +53,7 @@ export function useVocabTopics(query = {}) {
     const params = useMemo(
         () => ({
             page: query.page ?? 0,
-            size: query.size ?? 24,
+            size: query.size ?? 60,
             ...(query.trackSlug ? { trackSlug: query.trackSlug } : {}),
             ...(query.cefrLevel ? { cefrLevel: query.cefrLevel } : {}),
             ...(query.status ? { status: query.status } : {}),
