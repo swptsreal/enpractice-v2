@@ -17,6 +17,7 @@ import { AnswerTile, Verdict } from '../../components/ui/AnswerTile';
 import { Chip, ProgressBar } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Lexi } from '../../components/mascot/Lexi';
+import { VocabDeepExplainDrawer } from '../../components/vocabulary/VocabDeepExplainDrawer';
 import { vocabCurriculumApi } from '../../api';
 import { unwrapData } from '../../api/envelope';
 import { buildMicroLoopSteps } from '../../features/vocabulary/useVocabCurriculum';
@@ -73,6 +74,7 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
     const [quickResult, setQuickResult] = useState(null);
+    const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
     const [sessionNonce, setSessionNonce] = useState(0);
 
     const wrongCountByWordRef = useRef({});
@@ -185,6 +187,7 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
         setMatchError(false);
         setHadMatchMistake(false);
         setVerdict(null);
+        setAiDrawerOpen(false);
     }
 
     function handlePickRightPair(rightPair) {
@@ -495,14 +498,14 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
 
                             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--border)] pt-3.5">
                                 <span className="t-micro muted">{t('vocabCurriculum.freeNote')}</span>
-                                <ButtonLink
-                                    to={`/vocabulary/check?word=${encodeURIComponent(currentStep.word.word)}`}
+                                <Button
                                     variant="ghost"
                                     size="sm"
+                                    onClick={() => setAiDrawerOpen(true)}
                                 >
                                     <Sparkles size={16} aria-hidden="true" />
                                     {t('vocabCurriculum.askAiDeep')}
-                                </ButtonLink>
+                                </Button>
                             </div>
                         </Card>
                     ) : null}
@@ -851,6 +854,14 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
                     </Button>
                 </div>
             </footer>
+
+            {aiDrawerOpen && currentStep?.kind === 'INTRO' && currentStep.word ? (
+                <VocabDeepExplainDrawer
+                    word={currentStep.word}
+                    onSpeak={speakText}
+                    onClose={() => setAiDrawerOpen(false)}
+                />
+            ) : null}
         </div>
     );
 }

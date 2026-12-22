@@ -17,20 +17,119 @@ export function toPathNodeState(lesson) {
     return lesson.state ?? 'LOCKED';
 }
 
+export const VOCAB_PATH_BATCH_SIZE = 5;
+
+export function flattenTopicsToStream(topics = [], fallbackActiveTopic = null) {
+    const sourceTopics =
+        Array.isArray(topics) && topics.length > 0
+            ? topics
+            : fallbackActiveTopic
+              ? [fallbackActiveTopic]
+              : [];
+    const out = [];
+    for (const topic of sourceTopics) {
+        const topicLessons = Array.isArray(topic?.lessons) ? topic.lessons : [];
+        topicLessons.forEach((lesson, idx) => {
+            out.push({
+                ...lesson,
+                globalIndex: out.length,
+                topicId: topic.id,
+                topicSlug: topic.slug,
+                topicTitle: topic.title,
+                topicCefrLevel: topic.cefrLevel,
+                topicOrderIndex: topic.orderIndex,
+                firstInTopic: idx === 0,
+            });
+        });
+    }
+    return out;
+}
+
 export function useVocabPath(trackId = null) {
     const key = trackId ? `vocab-path:${trackId}` : 'vocab-path:active';
     const loader = useCallback(
-        () => vocabCurriculumApi.getPath(trackId).then(unwrapData),
+        () => vocabCurriculumApi.getPath(trackId, { offset: 0, limit: VOCAB_PATH_BATCH_SIZE }).then(unwrapData),
         [trackId]
     );
     const { data, loading, error, reload } = useAsyncData(loader, key);
     const [activatingId, setActivatingId] = useState(null);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [extraState, setExtraState] = useState({ trackKey: null, items: [], hasMore: null });
+    const [localLimitState, setLocalLimitState] = useState({ trackKey: null, limit: VOCAB_PATH_BATCH_SIZE });
+
+    const currentTrackKey = `${data?.track?.id ?? trackId ?? 'active'}:${data?.totalLessons ?? 0}`;
+    const serverLessons = data?.lessons;
+    const hasServerStream = Array.isArray(serverLessons);
+
+    const legacyFlattened = useMemo(
+        () => (hasServerStream ? [] : flattenTopicsToStream(data?.topics, data?.activeTopic)),
+        [data?.activeTopic, data?.topics, hasServerStream]
+    );
+
+    const lessons = useMemo(() => {
+        if (hasServerStream) {
+            const base = serverLessons ?? [];
+            const extras = extraState.trackKey === currentTrackKey ? extraState.items : [];
+            if (!extras.length) return base;
+            const seen = new Set(base.map((l) => l.id));
+            return [...base, ...extras.filter((l) => !seen.has(l.id))];
+        }
+        const visibleLimit =
+            localLimitState.trackKey === currentTrackKey ? localLimitState.limit : VOCAB_PATH_BATCH_SIZE;
+        return legacyFlattened.slice(0, visibleLimit);
+    }, [currentTrackKey, serverLessons, extraState, hasServerStream, legacyFlattened, localLimitState]);
+
+    const totalLessons = hasServerStream
+        ? Number(data?.totalLessons ?? lessons.length)
+        : legacyFlattened.length;
+
+    const hasMore = hasServerStream
+        ? extraState.trackKey === currentTrackKey && extraState.hasMore !== null
+            ? extraState.hasMore
+            : Boolean(data?.hasMore) && lessons.length < totalLessons
+        : lessons.length < legacyFlattened.length;
+
+    const loadMore = useCallback(async () => {
+        if (loadingMore || !hasMore) return;
+        if (!hasServerStream) {
+            setLocalLimitState((prev) => ({
+                trackKey: currentTrackKey,
+                limit:
+                    (prev.trackKey === currentTrackKey ? prev.limit : VOCAB_PATH_BATCH_SIZE) +
+                    VOCAB_PATH_BATCH_SIZE,
+            }));
+            return;
+        }
+        setLoadingMore(true);
+        try {
+            const nextRes = await vocabCurriculumApi
+                .getPath(trackId ?? data?.track?.id ?? null, {
+                    offset: lessons.length,
+                    limit: VOCAB_PATH_BATCH_SIZE,
+                })
+                .then(unwrapData);
+            const incoming = Array.isArray(nextRes?.lessons) ? nextRes.lessons : [];
+            setExtraState((prev) => {
+                const existing = prev.trackKey === currentTrackKey ? prev.items : [];
+                const seen = new Set(existing.map((l) => l.id));
+                return {
+                    trackKey: currentTrackKey,
+                    items: [...existing, ...incoming.filter((l) => !seen.has(l.id))],
+                    hasMore: Boolean(nextRes?.hasMore) && incoming.length > 0,
+                };
+            });
+        } finally {
+            setLoadingMore(false);
+        }
+    }, [currentTrackKey, data?.track?.id, hasMore, hasServerStream, lessons.length, loadingMore, trackId]);
 
     const activateTrack = useCallback(
         async (nextTrackId) => {
             setActivatingId(nextTrackId);
             try {
                 await vocabCurriculumApi.activateTrack(nextTrackId);
+                setExtraState({ trackKey: null, items: [], hasMore: null });
+                setLocalLimitState({ trackKey: null, limit: VOCAB_PATH_BATCH_SIZE });
                 reload();
             } finally {
                 setActivatingId(null);
@@ -41,6 +140,11 @@ export function useVocabPath(trackId = null) {
 
     return {
         path: data ?? null,
+        lessons,
+        totalLessons,
+        hasMore,
+        loadingMore,
+        loadMore,
         loading,
         error,
         reload,

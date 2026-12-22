@@ -301,9 +301,13 @@ async function stubVocabCurriculum(page) {
         dictionaryQueries: [],
     };
 
-    await page.route('**/api/vocab/path', (route) =>
-        route.fulfill({ status: 200, contentType: 'application/json', body: envelope(PATH_DATA) })
-    );
+    const handlePathRoute = (route) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: envelope(PATH_DATA) });
+
+    await page.route('**/api/vocab/path', handlePathRoute);
+    await page.route('**/api/vocab/path?*', handlePathRoute);
+    await page.route('**/api/vocab/tracks/*/path', handlePathRoute);
+    await page.route('**/api/vocab/tracks/*/path?*', handlePathRoute);
     await page.route('**/api/vocab/tracks', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: envelope([TRACK_A2, TRACK_B2]) })
     );
@@ -406,7 +410,7 @@ test.describe('vocabulary learning system', () => {
         const calls = await stubVocabCurriculum(page);
 
         await gotoWithRetry(page, '/path?tab=vocabulary');
-        await waitForVisible(page.getByRole('heading', { name: 'Environment' }));
+        await waitForVisible(page.getByRole('link', { name: /Environment/i }));
 
         await expectNoErrorOverlay(page);
         await expectNoRawKeyOrCrash(page);
@@ -477,7 +481,16 @@ test.describe('vocabulary learning system', () => {
         await expectNoRawKeyOrCrash(page);
         await captureScreen(page, `e2e/__screenshots__/${testInfo.project.name}/06c-vocabulary-lesson.png`);
 
-        /* Step 1: Word Card Intro -> continue */
+        /* Step 1: Word Card Intro -> open & close right-side AI Deep Explain drawer without leaving lesson */
+        await page.getByRole('button', { name: /Hỏi AI giải thích sâu/i }).click();
+        const aiDrawer = page.getByRole('dialog');
+        await waitForVisible(aiDrawer);
+        await expect(page).toHaveURL(new RegExp(`/vocabulary/lessons/${LESSON_START.lessonId}`));
+        await expect(aiDrawer.getByRole('heading', { name: 'conserve' })).toBeVisible();
+        await aiDrawer.getByRole('button', { name: /Quay lại bài học/i }).click();
+        await expect(aiDrawer).toBeHidden();
+
+        /* Step 1 -> continue */
         await page.getByRole('button', { name: /Tiếp tục/i }).click();
 
         /* Step 2: MCQ meaning -> answer correctly */

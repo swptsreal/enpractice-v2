@@ -26,8 +26,20 @@ vi.mock('../../api', async () => {
     };
 });
 
+const explainMocks = {
+    start: vi.fn(),
+    cancel: vi.fn(),
+    requestsById: {},
+    isConnected: true,
+    costEntry: { cost: 1, mode: 'ENABLED' },
+};
+
 vi.mock('../../contexts/CreditContextCore', () => ({
     useCredit: () => ({ availableBalance: 100, getCost: () => null }),
+}));
+
+vi.mock('../../contexts/VocabularyExplainContextCore', () => ({
+    useVocabularyExplain: () => explainMocks,
 }));
 
 const { i18nReady } = await import('../../i18n');
@@ -148,10 +160,13 @@ beforeAll(async () => {
 
 beforeEach(() => {
     Object.values(apiMocks).forEach((fn) => fn.mockReset());
+    explainMocks.start.mockReset();
+    explainMocks.cancel.mockReset();
+    explainMocks.requestsById = {};
 });
 
 describe('VocabularyPathPanel via /path?tab=vocabulary', () => {
-    it('renders active topic, lets user switch tracks, and swaps action card when tapping a locked checkpoint', async () => {
+    it('renders continuous topic stream, lets user switch tracks, and swaps action card when tapping a locked checkpoint', async () => {
         apiMocks.getPath.mockResolvedValue(envelope(PATH_PAYLOAD));
         apiMocks.activateTrack.mockResolvedValue(envelope(PATH_PAYLOAD.tracks[1]));
 
@@ -164,7 +179,10 @@ describe('VocabularyPathPanel via /path?tab=vocabulary', () => {
             </MemoryRouter>
         );
 
-        expect(await screen.findByRole('heading', { name: 'Environment' })).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: /Environment/ })).toHaveAttribute(
+            'href',
+            '/vocabulary/topics/environment'
+        );
         expect(screen.getByRole('link', { name: /Bắt đầu học/ })).toHaveAttribute(
             'href',
             '/vocabulary/lessons/l-2'
@@ -176,6 +194,66 @@ describe('VocabularyPathPanel via /path?tab=vocabulary', () => {
         await user.click(screen.getByRole('button', { name: /IELTS 5\.5–6\.5/ }));
         await user.click(screen.getByRole('button', { name: /IELTS 7\.0\+/ }));
         expect(apiMocks.activateTrack).toHaveBeenCalledWith('t-70');
+    });
+
+    it('loads 5 lessons per batch across topics and appends next batch on click', async () => {
+        const batch1 = [
+            { id: 's-1', title: 'Env L1', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'DONE', bestAccuracy: 100, topicId: 'tp-env', topicSlug: 'environment', topicTitle: 'Environment', topicCefrLevel: 'B2', firstInTopic: true },
+            { id: 's-2', title: 'Env L2', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'CURRENT', bestAccuracy: 0, topicId: 'tp-env', topicSlug: 'environment', topicTitle: 'Environment', topicCefrLevel: 'B2', firstInTopic: false },
+            { id: 's-3', title: 'Env L3', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'LOCKED', bestAccuracy: 0, topicId: 'tp-env', topicSlug: 'environment', topicTitle: 'Environment', topicCefrLevel: 'B2', firstInTopic: false },
+            { id: 's-4', title: 'Env CP', lessonType: 'CHECKPOINT', wordCount: 18, estimatedMinutes: 6, xpReward: 50, state: 'LOCKED', bestAccuracy: 0, topicId: 'tp-env', topicSlug: 'environment', topicTitle: 'Environment', topicCefrLevel: 'B2', firstInTopic: false },
+            { id: 's-5', title: 'Edu L1', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'LOCKED', bestAccuracy: 0, topicId: 'tp-edu', topicSlug: 'education', topicTitle: 'Education', topicCefrLevel: 'B2', firstInTopic: true },
+        ];
+        const batch2 = [
+            { id: 's-6', title: 'Edu L2', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'LOCKED', bestAccuracy: 0, topicId: 'tp-edu', topicSlug: 'education', topicTitle: 'Education', topicCefrLevel: 'B2', firstInTopic: false },
+            { id: 's-7', title: 'Tech L1', lessonType: 'LEARN', wordCount: 6, estimatedMinutes: 4, xpReward: 25, state: 'LOCKED', bestAccuracy: 0, topicId: 'tp-tech', topicSlug: 'technology', topicTitle: 'Technology', topicCefrLevel: 'B2', firstInTopic: true },
+        ];
+
+        apiMocks.getPath.mockImplementation((_trackId, params) => {
+            if ((params?.offset ?? 0) === 0) {
+                return Promise.resolve(
+                    envelope({
+                        track: PATH_PAYLOAD.track,
+                        tracks: PATH_PAYLOAD.tracks,
+                        lessons: batch1,
+                        offset: 0,
+                        limit: 5,
+                        totalLessons: 7,
+                        hasMore: true,
+                    })
+                );
+            }
+            return Promise.resolve(
+                envelope({
+                    track: PATH_PAYLOAD.track,
+                    tracks: PATH_PAYLOAD.tracks,
+                    lessons: batch2,
+                    offset: 5,
+                    limit: 5,
+                    totalLessons: 7,
+                    hasMore: false,
+                })
+            );
+        });
+
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter initialEntries={['/path?tab=vocabulary']}>
+                <PageHeaderProvider>
+                    <LearningPathPage />
+                </PageHeaderProvider>
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByText('Edu L1')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Environment/ })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Education/ })).toBeInTheDocument();
+        expect(screen.getByText(/Đang hiển thị 5 \/ 7 bài/)).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Tải thêm 2 bài/ }));
+        expect(await screen.findByText('Tech L1')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Technology/ })).toBeInTheDocument();
+        expect(apiMocks.getPath).toHaveBeenCalledWith('t-core', { offset: 5, limit: 5 });
     });
 });
 
@@ -362,8 +440,27 @@ describe('VocabularyLessonPage micro-loop & VocabularyLessonResultPage', () => {
             </MemoryRouter>
         );
 
-        // Step 1: Word Intro Card
+        // Step 1: Word Intro Card -> open right-side AI deep explain drawer without leaving lesson
         expect(await screen.findByRole('heading', { name: 'mitigate' })).toBeInTheDocument();
+        explainMocks.start.mockResolvedValueOnce('req-1');
+        explainMocks.requestsById = {
+            'req-1': {
+                requestId: 'req-1',
+                word: 'mitigate',
+                status: 'complete',
+                markdown: '**Mitigate** đi với tác động xấu.',
+            },
+        };
+        await user.click(screen.getByRole('button', { name: /Hỏi AI giải thích sâu/ }));
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(screen.getByText('Bạn còn 100 credit')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Giải thích/ }));
+        expect(explainMocks.start).toHaveBeenCalledWith('mitigate');
+        expect(screen.getByText(/đi với tác động xấu/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Quay lại bài học' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+        // Lesson state stays untouched -> continue to next step
         await user.click(screen.getByRole('button', { name: /Tiếp tục/ }));
 
         // Step 2: Audio Spelling -> Skip audio swaps to fallback Cloze

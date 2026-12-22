@@ -417,13 +417,13 @@ export const screens = {
 '06b-vocabulary-path': {
     file: '06b-vocabulary-path.html',
     title: 'Lộ trình Từ vựng',
-    subtitle: 'So le 2 phía · gọn chữ · 1 chạm vào học',
+    subtitle: 'Chuỗi bài học liên tục · phân tách gọn theo chủ đề',
     group: 'Học hằng ngày',
-    note: 'Đồng bộ style với 06-path (node so le 2 phía) · bộ chọn Track thu gọn · bấm từng bài để mở thẻ thao tác',
+    note: 'Chuỗi liên tục toàn bộ bài học của Track (tải 5 bài/lượt, kéo xuống tải thêm) · giữa các bài dùng đường nối dọc đơn giản, giữa các chủ đề phân tách bằng đường kẻ ngang mảnh kèm tên chủ đề ở cạnh · node so le 2 bên + thẻ thao tác tại chỗ',
     body: shell({
         active: 'home',
         title: 'Lộ trình của bạn',
-        subtitle: 'IELTS 5.5–6.5 · 14/60 bài',
+        subtitle: 'IELTS 5.5–6.5 · 2/28 bài',
         container: 'focus',
         body: `
             <!-- Compact top bar: Multi-Path pills + Track picker trigger + open topics shortcut -->
@@ -442,7 +442,7 @@ export const screens = {
                 </div>
             </div>
 
-            <!-- Collapsible Track Picker (hidden until clicked so the path owns the viewport) -->
+            <!-- Collapsible Track Picker (all 5 tracks, hidden until clicked) -->
             <section class="card card--raised pad" id="track-sheet" hidden style="margin-bottom:16px" aria-label="Chọn lộ trình từ vựng">
                 <div class="between" style="margin-bottom:10px">
                     <strong class="t-label">Chọn lộ trình từ vựng</strong>
@@ -450,9 +450,11 @@ export const screens = {
                 </div>
                 <div class="stack g8">
                     ${[
-                        ['Nền tảng', 'A2–B1', 4, '2/48', false],
-                        ['IELTS 5.5–6.5', 'B1–B2', 23, '14/60', true],
-                        ['IELTS 7.0+', 'B2–C1', 0, '0/60', false],
+                        ['Nền tảng A2–B1', 'A2–B1', 8, '2/24', false],
+                        ['IELTS 5.5–6.5', 'B1–B2', 7, '2/28', true],
+                        ['IELTS 7.0+', 'B2–C1', 0, '0/24', false],
+                        ['Tiếng Anh Công sở', 'B1–B2', 0, '0/16', false],
+                        ['Academic Writing', 'B2–C1', 0, '0/12', false],
                     ].map(([name, cefr, pct, count, active]) => `
                         <button class="rowbox rowbox--between vtrack-opt ${active ? 'vtrack-opt--on' : ''}" type="button">
                             <span class="grow" style="text-align:left">
@@ -468,32 +470,22 @@ export const screens = {
                 </div>
             </section>
 
-            <!-- Unit header: same clean system surface as 06-path, stripped to essentials -->
-            <section class="card card--hero pad-x unit">
-                <div class="between wrap g12">
-                    <div>
-                        <div class="row g8">
-                            <span class="chip chip--amber">Chủ đề 3</span>
-                            <span class="chip chip--teal">B2</span>
-                        </div>
-                        <h2 class="t-display" style="font-size:1.75rem;margin-top:10px">Environment</h2>
-                    </div>
-                    <div class="row g12 wrap">
-                        <div style="min-width:140px">
-                            <div class="between"><span class="t-micro muted">Tiến độ</span><span class="t-micro mono">2/5</span></div>
-                            <div style="margin-top:6px">${bar(40, 'amber')}</div>
-                        </div>
-                        <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">${icon('book', 16)} Xem từ</a>
-                    </div>
+            <!-- Continuous lesson chain across ALL topics in the track (5 lessons per batch, scroll to load more) -->
+            <div class="path" data-tabs="vp" style="margin-top:8px">
+                <!-- Topic 1 finish-line header -->
+                <div class="vfinish" aria-label="Chủ đề 1 · Environment · B2">
+                    <span class="vfinish__tape" aria-hidden="true"></span>
+                    <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                        <span class="t-micro">Environment</span>
+                        <span class="vfinish__cefr">B2</span>
+                    </a>
                 </div>
-            </section>
 
-            <!-- Alternating 2-sided node chain: exact 06-path visual language + interactive action card -->
-            <div class="path" data-tabs="vp" style="margin-top:24px">
+                <!-- Batch 1: Lessons 1–3 of Environment -->
                 ${[
-                    ['vp-1', 'done', 'check', 'Bài 1 · Ô nhiễm', 'Xong · 100%', false],
-                    ['vp-2', 'done', 'check', 'Bài 2 · Năng lượng', 'Xong · 83%', false],
-                    ['vp-3', 'current', 'play', 'Bài 3 · Biến đổi khí hậu', '6 từ · 4 phút', true],
+                    ['vp-1', 'done', 'check', 'Bài 1 · Biến đổi khí hậu & khí thải', 'Xong · 100%', false],
+                    ['vp-2', 'done', 'check', 'Bài 2 · Năng lượng & bảo tồn', 'Xong · 83%', false],
+                    ['vp-3', 'current', 'play', 'Bài 3 · Ô nhiễm & hệ sinh thái', '6 từ · 4 phút', true],
                 ].map(([id, state, ic, t, m, selected], i) => `
                     ${i > 0 ? '<span class="path__seg"></span>' : ''}
                     <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
@@ -509,13 +501,13 @@ export const screens = {
                         ${state === 'current' ? '<span class="path__lexi" data-lexi="excited" data-size="sm"></span>' : ''}
                     </div>`).join('')}
 
-                <!-- Contextual Action Card (swaps when tapping any node along the path) -->
+                <!-- Contextual Action Card (swaps when tapping any node along the continuous stream) -->
                 <div class="vpop-wrap">
                     <div class="card card--raised vpop" data-panel="vp-3">
                         <div class="between g12">
                             <div>
-                                <strong class="t-h3" style="display:block">Bài 3 · Biến đổi khí hậu</strong>
-                                <span class="t-micro muted">6 từ · 4 phút · +25 XP</span>
+                                <strong class="t-h3" style="display:block">Bài 3 · Ô nhiễm &amp; hệ sinh thái</strong>
+                                <span class="t-micro muted">Environment · 6 từ · 4 phút · +25 XP</span>
                             </div>
                             <span class="chip chip--teal">0 credit</span>
                         </div>
@@ -527,8 +519,8 @@ export const screens = {
                     <div class="card card--raised vpop" data-panel="vp-1" hidden>
                         <div class="between g12">
                             <div>
-                                <strong class="t-h3" style="display:block">Bài 1 · Ô nhiễm</strong>
-                                <span class="t-micro muted">Đã xong · 6 từ · 100%</span>
+                                <strong class="t-h3" style="display:block">Bài 1 · Biến đổi khí hậu &amp; khí thải</strong>
+                                <span class="t-micro muted">Environment · Đã xong · 100%</span>
                             </div>
                             <span class="chip chip--correct">${icon('check', 14)} Xong</span>
                         </div>
@@ -540,8 +532,8 @@ export const screens = {
                     <div class="card card--raised vpop" data-panel="vp-2" hidden>
                         <div class="between g12">
                             <div>
-                                <strong class="t-h3" style="display:block">Bài 2 · Năng lượng</strong>
-                                <span class="t-micro muted">Đã xong · 6 từ · 83%</span>
+                                <strong class="t-h3" style="display:block">Bài 2 · Năng lượng &amp; bảo tồn</strong>
+                                <span class="t-micro muted">Environment · Đã xong · 83%</span>
                             </div>
                             <span class="chip chip--correct">${icon('check', 14)} Xong</span>
                         </div>
@@ -553,22 +545,8 @@ export const screens = {
                     <div class="card card--raised vpop" data-panel="vp-4" hidden>
                         <div class="between g12">
                             <div>
-                                <strong class="t-h3" style="display:block">Bài 4 · Bảo tồn sinh thái</strong>
-                                <span class="t-micro muted">Xong Bài 3 để mở khóa</span>
-                            </div>
-                            <span class="chip">${icon('lock', 14)} Khóa</span>
-                        </div>
-                        <div class="row g8" style="margin-top:12px">
-                            <a class="btn btn--primary btn--sm grow" href="06c-vocabulary-lesson.html">Làm Bài 3 ngay</a>
-                            <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">Xem từ</a>
-                        </div>
-                    </div>
-
-                    <div class="card card--raised vpop" data-panel="vp-5" hidden>
-                        <div class="between g12">
-                            <div>
-                                <strong class="t-h3" style="display:block">Kiểm tra cuối chủ đề</strong>
-                                <span class="t-micro muted">Đạt ≥ 80% để mở Chủ đề 4</span>
+                                <strong class="t-h3" style="display:block">Kiểm tra cuối chủ đề · Environment</strong>
+                                <span class="t-micro muted">Đạt ≥ 80% để mở chủ đề Education</span>
                             </div>
                             <span class="chip chip--amber">${icon('trophy', 14)} Mốc</span>
                         </div>
@@ -576,51 +554,158 @@ export const screens = {
                             Ôn trước từ vựng chủ đề này
                         </a>
                     </div>
-                </div>
 
-                ${[
-                    ['vp-4', 'locked', 'lock', 'Bài 4 · Bảo tồn sinh thái', 'Mở sau Bài 3'],
-                    ['vp-5', 'milestone', 'trophy', 'Kiểm tra cuối chủ đề', 'Đạt ≥ 80%'],
-                ].map(([id, state, ic, t, m], i) => `
-                    <span class="path__seg"></span>
-                    <div class="path__row ${(i + 3) % 2 ? 'path__row--right' : ''}">
-                        <button class="path__node path__node--${state}" type="button" data-tab="${id}"
-                            aria-selected="false" aria-label="${t} — ${m}">
-                            ${icon(ic, state === 'milestone' ? 34 : 28)}
-                        </button>
-                        <div class="path__label grow">
-                            <strong class="t-label">${t}</strong>
-                            <span class="t-micro muted">${m}</span>
+                    <div class="card card--raised vpop" data-panel="vp-5" hidden>
+                        <div class="between g12">
+                            <div>
+                                <strong class="t-h3" style="display:block">Bài 1 · Chương trình &amp; phương pháp học</strong>
+                                <span class="t-micro muted">Education · Hoàn thành mốc Environment để mở</span>
+                            </div>
+                            <span class="chip">${icon('lock', 14)} Khóa</span>
                         </div>
-                    </div>`).join('')}
-            </div>
-
-            <!-- Next topic preview: compact horizontal footer card matching 06-path -->
-            <section class="card card--edge pad row g12 wrap" style="margin-top:24px">
-                <span data-lexi="idle" data-size="xs"></span>
-                <div class="grow" style="min-width:180px">
-                    <h3 class="t-label">Chủ đề 4 — Education · B2</h3>
-                    <p class="t-micro muted" style="margin-top:2px">32 từ · Mở sau khi đạt kiểm tra Chủ đề 3</p>
+                        <div class="row g8" style="margin-top:12px">
+                            <a class="btn btn--primary btn--sm grow" href="06c-vocabulary-lesson.html">Học bài hiện tại</a>
+                            <a class="btn btn--ghost btn--sm" href="08c-vocabulary-topic-detail.html">Xem từ</a>
+                        </div>
+                    </div>
                 </div>
-                <a class="btn btn--ghost btn--sm" href="08b-vocabulary-topics.html">15 chủ đề khác ${icon('arrowRight', 14)}</a>
-            </section>
+
+                <!-- Lesson 4: Checkpoint Environment -->
+                <span class="path__seg"></span>
+                <div class="path__row path__row--right">
+                    <button class="path__node path__node--milestone" type="button" data-tab="vp-4"
+                        aria-selected="false" aria-label="Kiểm tra cuối chủ đề · Environment — Đạt ≥ 80%">
+                        ${icon('trophy', 34)}
+                    </button>
+                    <div class="path__label grow">
+                        <strong class="t-label">Kiểm tra cuối chủ đề · Environment</strong>
+                        <span class="t-micro muted">Đạt ≥ 80%</span>
+                    </div>
+                </div>
+
+                <!-- Checkered finish-line divider between Topic 1 (Environment) and Topic 2 (Education) -->
+                <div class="vfinish" aria-label="Chủ đề 2 · Education · B2">
+                    <span class="vfinish__tape" aria-hidden="true"></span>
+                    <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                        <span class="t-micro">Education</span>
+                        <span class="vfinish__cefr">B2</span>
+                    </a>
+                </div>
+
+                <!-- Lesson 5: Education L1 (still inside Batch 1 of 5) -->
+                <div class="path__row">
+                    <button class="path__node path__node--locked" type="button" data-tab="vp-5"
+                        aria-selected="false" aria-label="Bài 1 · Chương trình &amp; phương pháp học — Mở sau Checkpoint Environment">
+                        ${icon('lock', 28)}
+                    </button>
+                    <div class="path__label grow">
+                        <strong class="t-label">Bài 1 · Chương trình &amp; phương pháp học</strong>
+                        <span class="t-micro muted">Mở sau Checkpoint Environment</span>
+                    </div>
+                </div>
+
+                <!-- Batch 2 preview (revealed on click/scroll: Lessons 6–10) -->
+                <div class="vbatch-more" id="vp-batch-2" hidden>
+                    ${[
+                        ['vp-6', 'locked', 'lock', 'Bài 2 · Đánh giá & cơ hội học tập', '6 từ · 4 phút', false, null, null],
+                        ['vp-7', 'locked', 'lock', 'Bài 3 · Học phí & gia sư', '6 từ · 4 phút', false, null, null],
+                        ['vp-8', 'milestone', 'trophy', 'Kiểm tra cuối chủ đề · Education', 'Đạt ≥ 80%', false, null, null],
+                        ['vp-9', 'locked', 'lock', 'Bài 1 · Đổi mới & tự động hóa', '6 từ · 4 phút', true, 'Technology', 'B2'],
+                        ['vp-10', 'locked', 'lock', 'Bài 2 · Dữ liệu & quyền riêng tư', '6 từ · 4 phút', false, null, null],
+                    ].map(([id, state, ic, t, m, isTopicStart, topic, cefr], i) => `
+                        ${isTopicStart
+                            ? `<div class="vfinish" aria-label="${topic} · ${cefr}">
+                                <span class="vfinish__tape" aria-hidden="true"></span>
+                                <a class="vfinish__tag" href="08c-vocabulary-topic-detail.html">
+                                    <span class="t-micro">${topic}</span>
+                                    <span class="vfinish__cefr">${cefr}</span>
+                                </a>
+                               </div>`
+                            : '<span class="path__seg"></span>'}
+                        <div class="path__row ${(i + 5) % 2 ? 'path__row--right' : ''}">
+                            <button class="path__node path__node--${state}" type="button" aria-label="${t} — ${m}">
+                                ${icon(ic, state === 'milestone' ? 34 : 28)}
+                            </button>
+                            <div class="path__label grow">
+                                <strong class="t-label">${t}</strong>
+                                <span class="t-micro muted">${m}</span>
+                            </div>
+                        </div>`).join('')}
+                </div>
+
+                <!-- Infinite-scroll load-more trigger (5 lessons per batch) -->
+                <div class="vload-more">
+                    <span class="t-micro muted">Đang hiển thị 5 / 28 bài · Kéo xuống để tải thêm</span>
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="vp-batch-2" data-announce="Đã tải thêm 5 bài học">
+                        Tải thêm 5 bài ${icon('arrowDown', 14)}
+                    </button>
+                </div>
+            </div>
         `,
     }),
     style: `
-.unit { border-color: var(--border-strong); }
 .vtrack-opt { width: 100%; border: 2px solid transparent; cursor: pointer; }
 .vtrack-opt--on { border-color: var(--teal); background: var(--teal-soft); }
 .vtrack-opt__bar { display: block; width: 132px; margin-top: 6px; }
 .vtrack-opt__bar .bar { height: 8px; }
 .path { display: flex; flex-direction: column; align-items: center; }
-.path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 460px; }
+.path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 480px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
 .path__label strong { display: block; }
 .path__node { flex: 0 0 auto; position: relative; }
 .path__node[aria-selected='true']:not(.path__node--current) { outline: 3px solid var(--teal); outline-offset: 4px; }
 .path__lexi { flex: 0 0 auto; }
-.vpop-wrap { width: 100%; max-width: 460px; margin-top: 14px; }
+.vpop-wrap { width: 100%; max-width: 480px; margin-top: 14px; }
 .vpop { padding: 16px 18px; border-color: var(--teal); }
+.vfinish {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 22px 0 16px;
+}
+.vfinish:first-child { margin-top: 4px; }
+.vfinish__tape {
+    flex: 1;
+    height: 2px;
+    border-radius: var(--r-chip);
+    background: var(--border-strong);
+}
+.vfinish__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--r-chip);
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.vfinish__cefr {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    opacity: .88;
+}
+.vbatch-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+.vbatch-more[hidden] { display: none; }
+.vload-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 14px;
+    width: 100%;
+    max-width: 480px;
+}
 @media (max-width: 479px) {
     .path__row { gap: 12px; }
     .path__node { width: 72px; height: 72px; }
@@ -636,7 +721,7 @@ export const screens = {
     title: 'Học từ vựng · Bài 3',
     subtitle: 'Micro-loop · Thẻ từ → Thực hành → Lặp từ sai',
     group: 'Học hằng ngày',
-    note: 'Layout Take không shell · gồm các bước micro-loop (Thẻ từ · Điền ngữ cảnh · Nghe & gõ · Ghép Collocation · Sắp xếp câu · Word Family) có nút tạm bỏ qua bài nghe',
+    note: 'Layout Take không shell · gồm các bước micro-loop (Thẻ từ · Điền ngữ cảnh · Nghe & gõ · Ghép Collocation · Sắp xếp câu · Word Family) · bấm "Hỏi AI giải thích sâu" mở popup tab trượt từ cạnh phải ngay trên màn học, không rời bài',
     body: `
 <div class="take">
     <header class="take__bar">
@@ -712,9 +797,9 @@ export const screens = {
 
                 <div class="between wrap g12" style="margin-top:18px;padding-top:14px;border-top:2px solid var(--border)">
                     <span class="t-micro muted">Học bài này miễn phí (0 credit)</span>
-                    <a class="btn btn--ghost btn--sm" href="07-vocabulary-check.html">
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="vl-ai-drawer" data-announce="Mở bảng AI giải thích sâu">
                         ${icon('sparkle', 15)} Hỏi AI giải thích sâu · −1 credit
-                    </a>
+                    </button>
                 </div>
             </div>
         </section>
@@ -844,6 +929,83 @@ export const screens = {
             </a>
         </div>
     </footer>
+
+    <!-- Right-side AI Deep Explain Popup Drawer (keeps learner inside lesson without navigating away) -->
+    <div class="vl-drawer-wrap" id="vl-ai-drawer">
+        <div class="vl-drawer-scrim" data-dismiss="vl-ai-drawer" data-announce="Đóng bảng AI giải thích sâu" aria-hidden="true"></div>
+        <aside class="vl-drawer" role="dialog" aria-modal="true" aria-labelledby="vl-ai-title">
+            <header class="vl-drawer__head">
+                <span data-lexi="explain" data-size="xs"></span>
+                <div class="grow" style="min-width:0">
+                    <div class="row g8 wrap">
+                        <strong class="t-h3" id="vl-ai-title" style="font-family:var(--font-display)">mitigate</strong>
+                        <span class="t-micro mono" style="color:var(--teal)">/ˈmɪtɪɡeɪt/</span>
+                    </div>
+                    <span class="t-micro muted">AI giải thích sâu · giữ nguyên bài đang học</span>
+                </div>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe phát âm">${icon('headphones', 16)}</button>
+                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-dismiss="vl-ai-drawer" data-announce="Đóng bảng AI" aria-label="Đóng">${icon('cross', 18)}</button>
+            </header>
+
+            <div class="vl-drawer__body">
+                <!-- Honest cost-before-click action bar -->
+                <div class="rowbox rowbox--between rowbox--wrap">
+                    <div class="grow">
+                        <strong class="t-micro" style="display:block">Chi phí giải thích AI</strong>
+                        <span class="t-micro muted">Bạn còn 240 credit</span>
+                    </div>
+                    <button class="btn btn--primary btn--sm" type="button">
+                        ${icon('sparkle', 15)} Giải thích · −1 credit
+                    </button>
+                </div>
+
+                <!-- Streaming / completed AI response inside drawer -->
+                <div class="between wrap g8" style="margin-top:16px">
+                    <span class="chip chip--teal">${icon('sparkle', 14)} Đang trả lời…</span>
+                    <button class="btn btn--ghost btn--sm" type="button">Dừng</button>
+                </div>
+
+                <div class="stack g12" style="margin-top:12px" aria-live="polite">
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Nghĩa trong ngữ cảnh bài học</span>
+                            <p class="t-body" style="margin-top:4px">
+                                <strong>Mitigate</strong> luôn đi với tác động xấu (<em>climate change, risks, damage</em>), mang sắc thái giảm nhẹ mức độ nghiêm trọng chứ không triệt tiêu hoàn toàn.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Dễ nhầm với</span>
+                            <ul class="stack g8" style="margin-top:6px">
+                                <li class="row g8"><span class="chip chip--wrong">khác</span><span class="t-micro"><strong>prevent</strong> — ngăn chặn hoàn toàn từ đầu</span></li>
+                                <li class="row g8"><span class="chip chip--teal">gần nghĩa</span><span class="t-micro"><strong>alleviate</strong> — làm dịu cơn đau / cảm giác khó chịu</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="rowbox">
+                        <div class="grow">
+                            <span class="t-micro muted">Mở rộng cho IELTS Writing</span>
+                            <p class="t-micro soft" style="margin-top:4px">
+                                Dùng cấu trúc <em>"measures to mitigate the impact of…"</em> để nâng điểm Lexical Resource lên Band 7.0+.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="sk" style="width:52%;height:12px"></div>
+                    <div class="sk" style="width:36%;height:12px"></div>
+                </div>
+            </div>
+
+            <footer class="vl-drawer__foot">
+                <button class="btn btn--ghost btn--block" type="button" data-dismiss="vl-ai-drawer" data-announce="Quay lại bài học">
+                    Quay lại bài học
+                </button>
+            </footer>
+        </aside>
+    </div>
 </div>`,
     style: `
 .cloze-blank { display: inline-block; min-width: 96px; padding: 0 8px; text-align: center; border-bottom: 3px solid var(--teal); color: var(--teal); font-family: var(--font-mono); }
@@ -853,6 +1015,40 @@ export const screens = {
 .match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .answer--matched { border-color: var(--correct); background: var(--correct-soft); color: var(--correct); }
 .order-tray { min-height: 60px; align-items: center; gap: 8px; }
+.vl-drawer-wrap { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; }
+.vl-drawer-wrap[hidden] { display: none; }
+.vl-drawer-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 26%, transparent); }
+.vl-drawer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(440px, 100vw);
+    height: 100dvh;
+    background: var(--surface);
+    border-left: 2px solid var(--border-strong);
+    box-shadow: -12px 0 32px -18px color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.vl-drawer__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--border);
+}
+.vl-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+.vl-drawer__foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 2px solid var(--border);
+    background: var(--surface);
+}
+@media (max-width: 639px) {
+    .vl-drawer { width: 100vw; border-left: 0; }
+}
 `,
 },
 

@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
     ArrowRight,
-    BookOpen,
     Check,
     ChevronDown,
     Lock,
@@ -11,7 +10,7 @@ import {
     Search,
     Trophy,
 } from 'lucide-react';
-import { Card, RowBox } from '../../components/ui/Card';
+import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, ProgressBar } from '../../components/ui/Primitives';
 import { PathNode } from '../../components/ui/PathNode';
@@ -23,26 +22,40 @@ import {
     toPathNodeState,
     useVocabPath,
     VOCAB_NODE_STATES,
+    VOCAB_PATH_BATCH_SIZE,
 } from '../../features/vocabulary/useVocabCurriculum';
 
 /**
  * Vocabulary Path tab inside `/path?tab=vocabulary` (mockup `06b-vocabulary-path.html`).
  *
- * Keeps the exact alternating 2-sided visual language of `06-path` with a compact collapsible
- * track picker, minimal copy, and an inline contextual action card that updates when any node
- * is tapped.
+ * Continuous alternating 2-sided lesson chain spanning ALL topics in the active Track:
+ *   - Loads 5 lessons per batch, auto-loading the next 5 on scroll (IntersectionObserver)
+ *     plus an explicit fallback button.
+ *   - Lessons inside a topic connect via a simple vertical bar; topic transitions are
+ *     marked by a clean 2px horizontal divider with the clickable topic tag beside it.
+ *   - Tapping any node opens the inline contextual action card directly beneath it.
  */
 export function VocabularyPathPanel({ switcher }) {
     const { t } = useTranslation();
-    const { path, loading, error, reload, activateTrack, activatingId } = useVocabPath();
+    const {
+        path,
+        lessons,
+        totalLessons,
+        hasMore,
+        loadingMore,
+        loadMore,
+        loading,
+        error,
+        reload,
+        activateTrack,
+        activatingId,
+    } = useVocabPath();
     const [pickerOpen, setPickerOpen] = useState(false);
     const [selectedLessonId, setSelectedLessonId] = useState(null);
+    const sentinelRef = useRef(null);
 
     const track = path?.track ?? null;
     const tracks = path?.tracks ?? [];
-    const activeTopic = path?.activeTopic ?? null;
-    const lessons = activeTopic?.lessons ?? [];
-    const nextTopic = path?.nextTopic ?? null;
 
     const currentLesson =
         lessons.find((lesson) => lesson.state === VOCAB_NODE_STATES.CURRENT) ?? lessons[0] ?? null;
@@ -57,9 +70,22 @@ export function VocabularyPathPanel({ switcher }) {
         : null;
     useSetPageHeaderSubtitle(headerSubtitle);
 
-    const activeIndex = lessons.findIndex((l) => l.id === (currentLesson?.id ?? ''));
-    const upperLessons = activeIndex >= 0 ? lessons.slice(0, activeIndex + 1) : lessons;
-    const lowerLessons = activeIndex >= 0 ? lessons.slice(activeIndex + 1) : [];
+    useEffect(() => {
+        const node = sentinelRef.current;
+        if (!node || !hasMore || loadingMore || typeof IntersectionObserver === 'undefined') {
+            return undefined;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    loadMore();
+                }
+            },
+            { rootMargin: '180px 0px' }
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [hasMore, loadingMore, loadMore]);
 
     async function handleSelectTrack(nextTrackId) {
         if (nextTrackId === track?.id) {
@@ -71,63 +97,105 @@ export function VocabularyPathPanel({ switcher }) {
         setPickerOpen(false);
     }
 
-    function renderNodeRow(lesson, index) {
-        const toRight = index % 2 === 1;
-        const isCurrent = lesson.state === VOCAB_NODE_STATES.CURRENT;
-        const isSelected = selectedLesson?.id === lesson.id;
-        const metaText =
-            lesson.state === VOCAB_NODE_STATES.DONE
-                ? t('vocabCurriculum.doneShort', { accuracy: lesson.bestAccuracy ?? 100 })
-                : lesson.lessonType === 'CHECKPOINT'
-                  ? t('vocabCurriculum.checkpointShort', { threshold: 80 })
-                  : lesson.state === VOCAB_NODE_STATES.LOCKED
-                    ? t('vocabCurriculum.lockedHint')
-                    : t('vocabCurriculum.lessonMetaShort', {
-                          words: lesson.wordCount,
-                          minutes: lesson.estimatedMinutes,
-                      });
+    function renderActionCard(lesson) {
+        const topicHref = lesson.topicSlug ? `/vocabulary/topics/${lesson.topicSlug}` : '/vocabulary/topics';
+        const topicPrefix = lesson.topicTitle ? `${lesson.topicTitle} · ` : '';
 
         return (
-            <li key={lesson.id} className="flex w-full flex-col items-center">
-                {index > 0 ? (
-                    <span
-                        aria-hidden="true"
-                        className="h-[34px] w-1.5 rounded-full bg-[var(--border)]"
-                    />
-                ) : null}
-
-                <div
-                    className={cn(
-                        'flex w-full max-w-[460px] items-center gap-4 max-[479px]:gap-3',
-                        toRight && 'flex-row-reverse text-right'
-                    )}
+            <div className="mt-3.5 w-full max-w-[480px]">
+                <Card
+                    level="raised"
+                    padding="md"
+                    className="border-[var(--teal)]"
+                    aria-live="polite"
                 >
-                    <div
-                        className={cn(
-                            'rounded-full',
-                            isSelected && !isCurrent && 'outline-3 outline-offset-4 outline-[var(--teal)]'
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <strong className="t-h3 block">{lesson.title}</strong>
+                            <span className="t-micro muted block">
+                                {lesson.state === VOCAB_NODE_STATES.LOCKED
+                                    ? lesson.lessonType === 'CHECKPOINT'
+                                        ? t('vocabCurriculum.checkpointRule', { threshold: 80 })
+                                        : `${topicPrefix}${t('vocabCurriculum.lockedHint')}`
+                                    : lesson.state === VOCAB_NODE_STATES.DONE
+                                      ? `${topicPrefix}${t('vocabCurriculum.doneShort', {
+                                            accuracy: lesson.bestAccuracy ?? 100,
+                                        })}`
+                                      : `${topicPrefix}${t('vocabCurriculum.lessonMetaXp', {
+                                            words: lesson.wordCount,
+                                            minutes: lesson.estimatedMinutes,
+                                            xp: lesson.xpReward,
+                                        })}`}
+                            </span>
+                        </div>
+                        {lesson.state === VOCAB_NODE_STATES.DONE ? (
+                            <Chip tone="correct" icon={Check}>
+                                {t('vocabCurriculum.doneChip')}
+                            </Chip>
+                        ) : lesson.state === VOCAB_NODE_STATES.LOCKED ? (
+                            lesson.lessonType === 'CHECKPOINT' ? (
+                                <Chip tone="amber" icon={Trophy}>
+                                    {t('vocabCurriculum.milestoneChip')}
+                                </Chip>
+                            ) : (
+                                <Chip tone="neutral" icon={Lock}>
+                                    {t('vocabCurriculum.lockedChip')}
+                                </Chip>
+                            )
+                        ) : (
+                            <Chip tone="teal">{t('vocabCurriculum.freeBadge')}</Chip>
                         )}
-                    >
-                        <PathNode
-                            state={toPathNodeState(lesson)}
-                            disabled={false}
-                            onClick={() => setSelectedLessonId(lesson.id)}
-                            label={`${lesson.title} — ${metaText}`}
-                        />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                        <strong className="t-label block">{lesson.title}</strong>
-                        <span className="t-micro muted block">{metaText}</span>
+                    <div className="mt-3">
+                        {lesson.state === VOCAB_NODE_STATES.CURRENT ? (
+                            <ButtonLink
+                                to={`/vocabulary/lessons/${lesson.id}`}
+                                variant="primary"
+                                size="lg"
+                                block
+                            >
+                                {t('vocabCurriculum.startLesson')}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </ButtonLink>
+                        ) : lesson.state === VOCAB_NODE_STATES.DONE ? (
+                            <ButtonLink
+                                to={`/vocabulary/lessons/${lesson.id}`}
+                                variant="ghost"
+                                block
+                            >
+                                <RotateCcw size={16} aria-hidden="true" />
+                                {t('vocabCurriculum.replayLesson')}
+                            </ButtonLink>
+                        ) : lesson.lessonType === 'CHECKPOINT' ? (
+                            <ButtonLink
+                                to={topicHref}
+                                variant="ghost"
+                                size="sm"
+                                block
+                            >
+                                {t('vocabCurriculum.previewTopicWords')}
+                            </ButtonLink>
+                        ) : (
+                            <div className="flex flex-wrap gap-2">
+                                {currentLesson && currentLesson.state === VOCAB_NODE_STATES.CURRENT ? (
+                                    <ButtonLink
+                                        to={`/vocabulary/lessons/${currentLesson.id}`}
+                                        variant="primary"
+                                        size="sm"
+                                        className="flex-1"
+                                    >
+                                        {t('vocabCurriculum.doCurrentLesson')}
+                                    </ButtonLink>
+                                ) : null}
+                                <ButtonLink to={topicHref} variant="ghost" size="sm">
+                                    {t('vocabCurriculum.viewWords')}
+                                </ButtonLink>
+                            </div>
+                        )}
                     </div>
-
-                    {isCurrent ? (
-                        <span className="shrink-0 max-[479px]:hidden">
-                            <Lexi mood="excited" size="sm" />
-                        </span>
-                    ) : null}
-                </div>
-            </li>
+                </Card>
+            </div>
         );
     }
 
@@ -136,12 +204,12 @@ export function VocabularyPathPanel({ switcher }) {
             loading={loading}
             error={error}
             onRetry={reload}
-            isEmpty={!loading && !error && (!track || !activeTopic)}
+            isEmpty={!loading && !error && (!track || lessons.length === 0)}
             emptyTitle={t('vocabCurriculum.emptyPathTitle')}
             emptyBody={t('vocabCurriculum.emptyPathBody')}
         >
-            {track && activeTopic ? (
-                <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
+            {track && lessons.length > 0 ? (
+                <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
                     {/* Compact top bar: Multi-Path pills + collapsible Track picker + Topics shortcut */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         {switcher}
@@ -222,194 +290,136 @@ export function VocabularyPathPanel({ switcher }) {
                         </Card>
                     ) : null}
 
-                    {/* Current Topic Unit card: clean 06-path system surface */}
-                    <Card level="edge" radius="hero" padding="xl">
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Chip tone="amber">
-                                        {t('vocabCurriculum.topicLabel', { index: activeTopic.orderIndex })}
-                                    </Chip>
-                                    <Chip tone="teal">{activeTopic.cefrLevel}</Chip>
-                                </div>
-                                <h2 className="t-display mt-2.5 text-[1.75rem]">{activeTopic.title}</h2>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-3">
-                                <div className="min-w-[140px]">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="t-micro muted">{t('vocabCurriculum.progressLabel')}</span>
-                                        <span className="t-micro font-mono tabular-nums">
-                                            {activeTopic.completedLessons}/{activeTopic.totalLessons}
-                                        </span>
-                                    </div>
-                                    <ProgressBar
-                                        value={
-                                            activeTopic.totalLessons > 0
-                                                ? Math.round(
-                                                      (activeTopic.completedLessons / activeTopic.totalLessons) * 100
-                                                  )
-                                                : 0
-                                        }
-                                        tone="amber"
-                                        className="mt-1.5"
-                                        label={`${activeTopic.completedLessons}/${activeTopic.totalLessons}`}
-                                    />
-                                </div>
-                                <ButtonLink
-                                    to={`/vocabulary/topics/${activeTopic.slug}`}
-                                    variant="ghost"
-                                    size="sm"
-                                >
-                                    <BookOpen size={16} aria-hidden="true" />
-                                    {t('vocabCurriculum.viewWords')}
-                                </ButtonLink>
-                            </div>
-                        </div>
-                    </Card>
+                    {/* Continuous alternating 2-sided node chain across all topics in the Track */}
+                    <ol className="mt-2 flex list-none flex-col items-center">
+                        {lessons.map((lesson, index) => {
+                            const prev = index > 0 ? lessons[index - 1] : null;
+                            const isTopicBoundary =
+                                index === 0 ||
+                                Boolean(lesson.firstInTopic) ||
+                                (prev && prev.topicId && lesson.topicId && prev.topicId !== lesson.topicId);
+                            const toRight = index % 2 === 1;
+                            const isCurrent = lesson.state === VOCAB_NODE_STATES.CURRENT;
+                            const isSelected = selectedLesson?.id === lesson.id;
+                            const metaText =
+                                lesson.state === VOCAB_NODE_STATES.DONE
+                                    ? t('vocabCurriculum.doneShort', { accuracy: lesson.bestAccuracy ?? 100 })
+                                    : lesson.lessonType === 'CHECKPOINT'
+                                      ? t('vocabCurriculum.checkpointShort', { threshold: 80 })
+                                      : lesson.state === VOCAB_NODE_STATES.LOCKED
+                                        ? t('vocabCurriculum.lockedHint')
+                                        : t('vocabCurriculum.lessonMetaShort', {
+                                              words: lesson.wordCount,
+                                              minutes: lesson.estimatedMinutes,
+                                          });
 
-                    {/* Alternating 2-sided node chain + inline contextual action card */}
-                    <ol className="flex list-none flex-col items-center">
-                        {upperLessons.map((lesson, idx) => renderNodeRow(lesson, idx))}
-
-                        {selectedLesson ? (
-                            <li className="mt-3.5 w-full max-w-[460px]">
-                                <Card
-                                    level="raised"
-                                    padding="md"
-                                    className="border-[var(--teal)]"
-                                    aria-live="polite"
-                                >
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <strong className="t-h3 block">{selectedLesson.title}</strong>
-                                            <span className="t-micro muted block">
-                                                {selectedLesson.state === VOCAB_NODE_STATES.LOCKED
-                                                    ? selectedLesson.lessonType === 'CHECKPOINT'
-                                                        ? t('vocabCurriculum.checkpointRule', { threshold: 80 })
-                                                        : t('vocabCurriculum.lockedHint')
-                                                    : selectedLesson.state === VOCAB_NODE_STATES.DONE
-                                                      ? `${t('vocabCurriculum.doneShort', {
-                                                            accuracy: selectedLesson.bestAccuracy ?? 100,
-                                                        })} · ${t('vocabCurriculum.lessonMetaShort', {
-                                                            words: selectedLesson.wordCount,
-                                                            minutes: selectedLesson.estimatedMinutes,
-                                                        })}`
-                                                      : t('vocabCurriculum.lessonMetaXp', {
-                                                            words: selectedLesson.wordCount,
-                                                            minutes: selectedLesson.estimatedMinutes,
-                                                            xp: selectedLesson.xpReward,
-                                                        })}
-                                            </span>
-                                        </div>
-                                        {selectedLesson.state === VOCAB_NODE_STATES.DONE ? (
-                                            <Chip tone="correct" icon={Check}>
-                                                {t('vocabCurriculum.doneChip')}
-                                            </Chip>
-                                        ) : selectedLesson.state === VOCAB_NODE_STATES.LOCKED ? (
-                                            selectedLesson.lessonType === 'CHECKPOINT' ? (
-                                                <Chip tone="amber" icon={Trophy}>
-                                                    {t('vocabCurriculum.milestoneChip')}
-                                                </Chip>
-                                            ) : (
-                                                <Chip tone="neutral" icon={Lock}>
-                                                    {t('vocabCurriculum.lockedChip')}
-                                                </Chip>
-                                            )
-                                        ) : (
-                                            <Chip tone="teal">{t('vocabCurriculum.freeBadge')}</Chip>
-                                        )}
-                                    </div>
-
-                                    <div className="mt-3">
-                                        {selectedLesson.state === VOCAB_NODE_STATES.CURRENT ? (
-                                            <ButtonLink
-                                                to={`/vocabulary/lessons/${selectedLesson.id}`}
-                                                variant="primary"
-                                                size="lg"
-                                                block
+                            return (
+                                <li key={lesson.id} className="flex w-full flex-col items-center">
+                                    {isTopicBoundary && lesson.topicTitle ? (
+                                        <div
+                                            className={cn(
+                                                'flex w-full max-w-[520px] items-center gap-3',
+                                                index === 0 ? 'mb-4 mt-1' : 'mb-4 mt-6'
+                                            )}
+                                            aria-label={t('vocabCurriculum.pathTopicDividerAria', {
+                                                title: lesson.topicTitle,
+                                                cefr: lesson.topicCefrLevel ?? '',
+                                            })}
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className="h-0.5 flex-1 rounded-[var(--r-chip)] bg-[var(--border-strong)]"
+                                            />
+                                            <Link
+                                                to={
+                                                    lesson.topicSlug
+                                                        ? `/vocabulary/topics/${lesson.topicSlug}`
+                                                        : '/vocabulary/topics'
+                                                }
+                                                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--r-chip)] bg-[var(--teal-soft)] px-3 py-1 text-[var(--teal)] no-underline hover:brightness-[0.97]"
                                             >
-                                                {t('vocabCurriculum.startLesson')}
-                                                <ArrowRight size={18} aria-hidden="true" />
-                                            </ButtonLink>
-                                        ) : selectedLesson.state === VOCAB_NODE_STATES.DONE ? (
-                                            <ButtonLink
-                                                to={`/vocabulary/lessons/${selectedLesson.id}`}
-                                                variant="ghost"
-                                                block
-                                            >
-                                                <RotateCcw size={16} aria-hidden="true" />
-                                                {t('vocabCurriculum.replayLesson')}
-                                            </ButtonLink>
-                                        ) : selectedLesson.lessonType === 'CHECKPOINT' ? (
-                                            <ButtonLink
-                                                to={`/vocabulary/topics/${activeTopic.slug}`}
-                                                variant="ghost"
-                                                size="sm"
-                                                block
-                                            >
-                                                {t('vocabCurriculum.previewTopicWords')}
-                                            </ButtonLink>
-                                        ) : (
-                                            <div className="flex flex-wrap gap-2">
-                                                {currentLesson ? (
-                                                    <ButtonLink
-                                                        to={`/vocabulary/lessons/${currentLesson.id}`}
-                                                        variant="primary"
-                                                        size="sm"
-                                                        className="flex-1"
-                                                    >
-                                                        {t('vocabCurriculum.doCurrentLesson')}
-                                                    </ButtonLink>
+                                                <span className="t-micro font-extrabold">{lesson.topicTitle}</span>
+                                                {lesson.topicCefrLevel ? (
+                                                    <span className="font-mono text-[0.72rem] font-bold opacity-85">
+                                                        {lesson.topicCefrLevel}
+                                                    </span>
                                                 ) : null}
-                                                <ButtonLink
-                                                    to={`/vocabulary/topics/${activeTopic.slug}`}
-                                                    variant="ghost"
-                                                    size="sm"
-                                                >
-                                                    {t('vocabCurriculum.viewWords')}
-                                                </ButtonLink>
-                                            </div>
-                                        )}
-                                    </div>
-                                </Card>
-                            </li>
-                        ) : null}
+                                            </Link>
+                                        </div>
+                                    ) : index > 0 ? (
+                                        <span
+                                            aria-hidden="true"
+                                            className="h-[34px] w-1.5 rounded-full bg-[var(--border)]"
+                                        />
+                                    ) : null}
 
-                        {lowerLessons.map((lesson, idx) => renderNodeRow(lesson, upperLessons.length + idx))}
+                                    <div
+                                        className={cn(
+                                            'flex w-full max-w-[480px] items-center gap-4 max-[479px]:gap-3',
+                                            toRight && 'flex-row-reverse text-right'
+                                        )}
+                                    >
+                                        <div
+                                            className={cn(
+                                                'rounded-full',
+                                                isSelected &&
+                                                    !isCurrent &&
+                                                    'outline-3 outline-offset-4 outline-[var(--teal)]'
+                                            )}
+                                        >
+                                            <PathNode
+                                                state={toPathNodeState(lesson)}
+                                                disabled={false}
+                                                onClick={() => setSelectedLessonId(lesson.id)}
+                                                label={`${lesson.title} — ${metaText}`}
+                                            />
+                                        </div>
+
+                                        <div className="min-w-0 flex-1">
+                                            <strong className="t-label block">{lesson.title}</strong>
+                                            <span className="t-micro muted block">{metaText}</span>
+                                        </div>
+
+                                        {isCurrent ? (
+                                            <span className="shrink-0 max-[479px]:hidden">
+                                                <Lexi mood="excited" size="sm" />
+                                            </span>
+                                        ) : null}
+                                    </div>
+
+                                    {isSelected ? renderActionCard(lesson) : null}
+                                </li>
+                            );
+                        })}
                     </ol>
 
-                    {/* Compact horizontal next-topic card matching 06-path */}
-                    {nextTopic ? (
-                        <Card level="edge" padding="md" className="flex flex-wrap items-center gap-3">
-                            <Lexi mood="idle" size="xs" />
-                            <div className="min-w-[180px] flex-1">
-                                <h3 className="t-label">
-                                    {t('vocabCurriculum.nextTopicTitle', {
-                                        index: nextTopic.orderIndex,
-                                        title: nextTopic.title,
-                                        cefr: nextTopic.cefrLevel,
-                                    })}
-                                </h3>
-                                <p className="t-micro muted mt-0.5">
-                                    {t('vocabCurriculum.nextTopicHint', {
-                                        words: nextTopic.totalWords,
-                                        index: activeTopic.orderIndex,
-                                    })}
-                                </p>
-                            </div>
-                            <ButtonLink to="/vocabulary/topics" variant="ghost" size="sm">
-                                {t('vocabCurriculum.browseOtherTopics')}
-                                <ArrowRight size={16} aria-hidden="true" />
-                            </ButtonLink>
-                        </Card>
-                    ) : (
-                        <RowBox center wrap className="justify-between">
-                            <span className="t-micro soft">{t('vocabCurriculum.topicsSubtitle')}</span>
-                            <Link to="/vocabulary/topics" className="t-micro font-bold text-[var(--teal)]">
-                                {t('vocabCurriculum.browseOtherTopics')} →
-                            </Link>
-                        </RowBox>
-                    )}
+                    {/* Incremental load-more trigger + IntersectionObserver sentinel */}
+                    {hasMore ? (
+                        <div
+                            ref={sentinelRef}
+                            className="mx-auto mt-3 flex w-full max-w-[480px] flex-col items-center gap-2.5 pt-3"
+                        >
+                            <span className="t-micro muted">
+                                {t('vocabCurriculum.pathShowingCount', {
+                                    loaded: lessons.length,
+                                    total: totalLessons,
+                                })}
+                            </span>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={loadingMore}
+                                onClick={loadMore}
+                            >
+                                {loadingMore
+                                    ? t('vocabCurriculum.loadingMoreLessons')
+                                    : t('vocabCurriculum.loadMoreLessons', {
+                                          count: Math.min(VOCAB_PATH_BATCH_SIZE, totalLessons - lessons.length),
+                                      })}
+                                <ChevronDown size={14} aria-hidden="true" />
+                            </Button>
+                        </div>
+                    ) : null}
                 </div>
             ) : null}
         </AsyncBoundary>

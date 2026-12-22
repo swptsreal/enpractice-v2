@@ -463,6 +463,15 @@ fieldset { border: 0; padding: 0; margin: 0; }
                 el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 announce(reveal.dataset.announce || '');
             }
+            return;
+        }
+        var dismiss = e.target.closest('[data-dismiss]');
+        if (dismiss) {
+            var target = document.getElementById(dismiss.dataset.dismiss);
+            if (target) {
+                target.hidden = true;
+                announce(dismiss.dataset.announce || '');
+            }
         }
     });
 })();

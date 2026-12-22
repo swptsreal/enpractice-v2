@@ -9,10 +9,10 @@ export const vocabCurriculumApi = {
         return axiosClient.put(`/vocab/tracks/${trackId}/activate`);
     },
 
-    getPath(trackId = null) {
+    getPath(trackId = null, params = {}) {
         return trackId
-            ? axiosClient.get(`/vocab/tracks/${trackId}/path`)
-            : axiosClient.get('/vocab/path');
+            ? axiosClient.get(`/vocab/tracks/${trackId}/path`, { params })
+            : axiosClient.get('/vocab/path', { params });
     },
 
     startLesson(lessonId) {
