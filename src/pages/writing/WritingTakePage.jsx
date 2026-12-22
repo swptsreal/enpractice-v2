@@ -6,6 +6,8 @@ import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useWritingTask, useSubmitEssay, countWords } from '../../features/writing/useWriting';
+import { useVocabUsageHints } from '../../features/vocabulary/useVocabCurriculum';
+import { VocabUsageHints } from '../../components/vocabulary/VocabUsageHints';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { CREDIT_ACTIONS } from '../../features/credits/creditConstants';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
@@ -37,6 +39,7 @@ export default function WritingTakePage() {
     const { taskId } = useParams();
 
     const { task, loading, error, reload } = useWritingTask(taskId);
+    const vocabHints = useVocabUsageHints(task?.title || '', 3);
     const { submit, submitting } = useSubmitEssay();
     const credit = useCredit();
 
@@ -259,6 +262,8 @@ export default function WritingTakePage() {
                                     ))}
                                 </ul>
                             </section>
+
+                            <VocabUsageHints hints={vocabHints} text={essay} variant="panel" />
 
                             <div className="mt-4 flex items-start gap-2.5 rounded-[var(--r-card)] bg-[var(--amber-soft)] p-3">
                                 <Lightbulb size={16} className="mt-0.5 shrink-0 text-[var(--amber)]" aria-hidden="true" />

@@ -193,7 +193,7 @@ data:
 - **Layout:** Take — full-bleed inside `ProviderLayout` (no sidebar, no tab bar, no floating Lexi FAB). Sticky top progress bar + sticky bottom action footer.
 - **Micro-loop structure (5–8 words split into groups of 3–4):**
   1. **Word Card Intro:** 1 word per screen with part of speech, CEFR chip, IPA, normal + slow (0.75x) audio, Vietnamese meaning, highlighted example sentence + translation, 2–3 collocations (`.rowbox`, zero nested cards), and an optional AI deep-explain link with cost stated upfront (`−1 credit`).
-  2. **Interactive Drills (1 question per screen):** MCQ (En↔Vi), Context Cloze, and Audio Recognition / Spelling. Every check renders the shared **Verdict bar** (colour + glyph + explanation + 32px Lexi) and stays until the learner advances.
+  2. **Interactive Drills (1 question per screen):** MCQ (En↔Vi), Context Cloze, Audio Recognition / Spelling, plus Phase B drills: **Ghép Collocation (`COLLOCATION_MATCH`)** (2-column pairing), **Sắp xếp câu (`SENTENCE_ORDER`)** (tappable word tray + bank), and **Word Family (`WORD_FAMILY`)** (choosing the right part-of-speech form in context). Every check renders the shared **Verdict bar** (colour + glyph + explanation + 32px Lexi) and stays until the learner advances.
   3. **Retry queue & audio fallback:** Missed items automatically re-enter at the end of the lesson so the learner finishes with recall verified. Audio drills include a first-class **"Tạm bỏ qua bài nghe"** action that swaps in an equivalent reading/cloze item without blocking progress.
 - **Zero credit for core learning:** Lessons, Checkpoints, and Quick Practice cost `0 credit`.
 
@@ -480,7 +480,7 @@ way back into the app. The fix is the split above.
 - **Layout:** Split — tương tự màn 18 (`ielts/take`).
   - **Desktop (≥1024px):** 2 pane song song độc lập (Prompt pane 380px bên trái và Editor pane bên phải), mỗi pane cuộn riêng biệt.
   - **Mobile (<1024px):** Chuyển đổi 2 tab ("Đề bài" và "Làm bài") giúp tập trung gõ bài và dễ dàng chuyển qua xem lại đề mà không bị cuộn chồng chéo làm vỡ giao diện. Tab "Làm bài" hiển thị kèm số từ đã viết.
-- **Anatomy:** Header với nút thoát và timer → (Mobile) 2 tab switch → Prompt pane (đề bài, type chip, tiêu chí chấm, mẹo Lexi) và Editor pane (textarea, đếm từ, cảnh báo min/max từ, nút nộp bài).
+- **Anatomy:** Header với nút thoát và timer → (Mobile) 2 tab switch → Prompt pane (đề bài, type chip, tiêu chí chấm, gợi ý **"Thử dùng từ vừa học"** tự động đánh dấu xanh khi từ xuất hiện trong bài viết, mẹo Lexi) và Editor pane (textarea, đếm từ, cảnh báo min/max từ, nút nộp bài).
 - **Word count is a live chip** against the target ("142 / 250 từ"), not a hard block: the user may submit under length, and the count is information, not a gate.
 - **The cost is on the submit button** ("Nộp bài · 1 credit") and repeated in the footer with the expected wait ("30–60 giây để chấm").
 
@@ -625,7 +625,7 @@ way back into the app. The fix is the split above.
 
 ### 25 · Speaking practice — `/speaking/practice/:id` `[code-verified]`
 - **Layout:** Take.
-- **Anatomy:** cue card with the four bullet prompts and the timing rule (1 minute to prepare, 2 to speak) → recording card → controls.
+- **Anatomy:** cue card with the four bullet prompts, the timing rule (1 minute to prepare, 2 to speak), and a compact **"Thử dùng từ vừa học"** `.rowbox` strip (chips that tick green when matched in the live transcript, hidden when the learner has no learned curriculum words yet) → recording card → controls.
 - **Recording state is unambiguous:** a red chip reading "Đang ghi âm", a `mono` clock at 40px, a 48-bar waveform, and a countdown line. A user must never be unsure whether they are being recorded.
 - **The waveform animates only under `prefers-reduced-motion: no-preference`**, and the bars are `aria-hidden` since they carry no information a screen reader needs — the clock does.
 - Controls are big and separated: pause, stop-and-grade, plus "Ghi lại từ đầu" and "Nghe lại".

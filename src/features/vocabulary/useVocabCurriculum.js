@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { vocabCurriculumApi } from '../../api';
 import { readPage, unwrapData } from '../../api/envelope';
 import { useAsyncData } from '../../hooks/useAsyncData';
@@ -139,6 +139,59 @@ export function useVocabTopicDetail(slug) {
         saveWord,
         savingWordId,
     };
+}
+
+/**
+ * Fetches 3-4 recently learned curriculum words to suggest during Writing/Speaking practice.
+ * Fails silently to [] so an optional hint strip can never block a timed practice screen.
+ */
+export function useVocabUsageHints(topicHint = '', limit = 3) {
+    const [hints, setHints] = useState([]);
+
+    useEffect(() => {
+        let cancelled = false;
+        let request;
+        try {
+            request = vocabCurriculumApi?.getWritingSpeakingHints?.({
+                topic: topicHint || undefined,
+                limit,
+            });
+        } catch {
+            return undefined;
+        }
+        if (!request || typeof request.then !== 'function') return undefined;
+        request
+            .then(unwrapData)
+            .then((res) => {
+                if (!cancelled && Array.isArray(res)) {
+                    setHints(res);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setHints([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [topicHint, limit]);
+
+    return hints;
+}
+
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Checks whether a target vocabulary word (or its regular inflection/plural) appears in the
+ * learner's written essay or live spoken transcript.
+ */
+export function isWordUsedInText(word, text) {
+    if (!word || !text) return false;
+    const clean = String(word).trim();
+    if (!clean) return false;
+    const pattern = new RegExp(`\\b${escapeRegex(clean)}(?:s|es|ed|d|ing)?\\b`, 'i');
+    return pattern.test(text);
 }
 
 /**

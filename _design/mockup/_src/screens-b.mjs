@@ -636,7 +636,7 @@ export const screens = {
     title: 'Học từ vựng · Bài 3',
     subtitle: 'Micro-loop · Thẻ từ → Thực hành → Lặp từ sai',
     group: 'Học hằng ngày',
-    note: 'Layout Take không shell · gồm 3 bước của micro-loop (Thẻ từ · Điền ngữ cảnh · Nghe & gõ) có nút tạm bỏ qua bài nghe',
+    note: 'Layout Take không shell · gồm các bước micro-loop (Thẻ từ · Điền ngữ cảnh · Nghe & gõ · Ghép Collocation · Sắp xếp câu · Word Family) có nút tạm bỏ qua bài nghe',
     body: `
 <div class="take">
     <header class="take__bar">
@@ -647,12 +647,15 @@ export const screens = {
     </header>
 
     <main class="take__main" id="main">
-        <!-- Interactive preview tabs for the 3 micro-loop step states -->
+        <!-- Interactive preview tabs for micro-loop + Phase B advanced drill states -->
         <div class="row g8 wrap" data-tabs="vl" style="margin-bottom:20px;justify-content:center">
-            <div class="segmented" role="tablist" aria-label="Các bước trong phiên học">
-                <button role="tab" id="vl-intro-tab" aria-controls="vl-intro" aria-selected="true" data-tab="vl-intro">1. Thẻ từ mới</button>
-                <button role="tab" id="vl-cloze-tab" aria-controls="vl-cloze" aria-selected="false" data-tab="vl-cloze">2. Điền ngữ cảnh</button>
+            <div class="segmented" role="tablist" aria-label="Các bước trong phiên học" style="flex-wrap:wrap">
+                <button role="tab" id="vl-intro-tab" aria-controls="vl-intro" aria-selected="true" data-tab="vl-intro">1. Thẻ từ</button>
+                <button role="tab" id="vl-cloze-tab" aria-controls="vl-cloze" aria-selected="false" data-tab="vl-cloze">2. Ngữ cảnh</button>
                 <button role="tab" id="vl-audio-tab" aria-controls="vl-audio" aria-selected="false" data-tab="vl-audio">3. Nghe &amp; gõ</button>
+                <button role="tab" id="vl-colloc-tab" aria-controls="vl-colloc" aria-selected="false" data-tab="vl-colloc">4. Collocation</button>
+                <button role="tab" id="vl-order-tab" aria-controls="vl-order" aria-selected="false" data-tab="vl-order">5. Xếp câu</button>
+                <button role="tab" id="vl-family-tab" aria-controls="vl-family" aria-selected="false" data-tab="vl-family">6. Word Family</button>
             </div>
         </div>
 
@@ -777,6 +780,59 @@ export const screens = {
                 </div>
             </div>
         </section>
+
+        <!-- Step 4 (Phase B): Collocation Matching Pairs -->
+        <section id="vl-colloc" data-panel="vl-colloc" hidden role="tabpanel" aria-labelledby="vl-colloc-tab">
+            <p class="t-micro muted">Ghép cặp Collocation tự nhiên · Chọn 1 vế trái rồi nối với vế phải</p>
+            <h2 class="t-h2" style="margin-top:8px">Ghép cụm từ hay đi kèm</h2>
+            <div class="match-grid" style="margin-top:16px">
+                <div class="stack g8" aria-label="Vế trái">
+                    <button class="answer answer--matched" type="button">${icon('check', 16)}<span>mitigate</span></button>
+                    <button class="answer" type="button" aria-pressed="true"><span class="answer__key">2</span><span>conserve</span></button>
+                    <button class="answer" type="button"><span class="answer__key">3</span><span>renewable</span></button>
+                </div>
+                <div class="stack g8" aria-label="Vế phải">
+                    <button class="answer" type="button"><span class="answer__key">A</span><span>energy sources</span></button>
+                    <button class="answer answer--matched" type="button">${icon('check', 16)}<span>the impact</span></button>
+                    <button class="answer" type="button"><span class="answer__key">C</span><span>natural resources</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 5 (Phase B): Sentence Builder / Word Order -->
+        <section id="vl-order" data-panel="vl-order" hidden role="tabpanel" aria-labelledby="vl-order-tab">
+            <p class="t-micro muted">Sắp xếp thành câu hoàn chỉnh</p>
+            <h2 class="t-h2" style="margin-top:8px">Chạm các từ theo đúng thứ tự</h2>
+            <p class="t-micro muted" style="margin-top:4px">Nghĩa: Chúng ta cần bảo tồn nguồn nước sạch.</p>
+
+            <div class="rowbox rowbox--wrap order-tray" style="margin-top:16px" aria-label="Câu bạn đang ghép">
+                <button class="btn btn--ghost btn--sm" type="button">We</button>
+                <button class="btn btn--ghost btn--sm" type="button">must</button>
+                <button class="btn btn--ghost btn--sm" type="button">conserve</button>
+            </div>
+
+            <div class="row g8 wrap" style="margin-top:14px" aria-label="Kho từ">
+                <button class="btn btn--secondary btn--sm" type="button">clean</button>
+                <button class="btn btn--secondary btn--sm" type="button">water.</button>
+                <button class="btn btn--ghost btn--sm" type="button">Xóa xếp lại</button>
+            </div>
+        </section>
+
+        <!-- Step 6 (Phase B): Word Family Drill -->
+        <section id="vl-family" data-panel="vl-family" hidden role="tabpanel" aria-labelledby="vl-family-tab">
+            <p class="t-micro muted">Chọn đúng dạng từ (Word Family) · Gốc: sustain</p>
+            <h2 class="t-h2" style="margin-top:8px">
+                Cities need <span class="cloze-blank">______</span> transport to cut carbon emissions.
+            </h2>
+            <p class="t-micro muted" style="margin-top:6px">Gợi ý: cần tính từ (adj) bổ nghĩa cho danh từ transport</p>
+
+            <div class="take__answers" data-group>
+                <button class="answer" type="button" data-select><span class="answer__key">A</span><span>sustain <span class="t-micro muted">(v)</span></span></button>
+                <button class="answer" type="button" data-select aria-pressed="true"><span class="answer__key">B</span><span>sustainable <span class="t-micro muted">(adj)</span></span></button>
+                <button class="answer" type="button" data-select><span class="answer__key">C</span><span>sustainability <span class="t-micro muted">(n)</span></span></button>
+                <button class="answer" type="button" data-select><span class="answer__key">D</span><span>sustainably <span class="t-micro muted">(adv)</span></span></button>
+            </div>
+        </section>
     </main>
 
     <footer class="take__foot">
@@ -794,6 +850,9 @@ export const screens = {
 .take__answers { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; text-align: left; }
 .take__answers .answer[aria-pressed='true'] { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 4px 0 0 var(--teal-strong); }
 .take__answers .answer[aria-pressed='true'] .answer__key { border-color: var(--teal); color: var(--teal); }
+.match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.answer--matched { border-color: var(--correct); background: var(--correct-soft); color: var(--correct); }
+.order-tray { min-height: 60px; align-items: center; gap: 8px; }
 `,
 },
 

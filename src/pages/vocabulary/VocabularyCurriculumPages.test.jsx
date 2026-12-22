@@ -14,6 +14,7 @@ const apiMocks = {
     getTopicDetail: vi.fn(),
     createQuickPractice: vi.fn(),
     saveTopicWord: vi.fn(),
+    getWritingSpeakingHints: vi.fn(),
 };
 
 vi.mock('../../api', async () => {
@@ -33,6 +34,8 @@ const { i18nReady } = await import('../../i18n');
 const { default: LearningPathPage } = await import('../learning/LearningPathPage');
 const { default: VocabularyTopicsPage } = await import('./VocabularyTopicsPage');
 const { default: VocabularyTopicDetailPage } = await import('./VocabularyTopicDetailPage');
+const { VocabUsageHints } = await import('../../components/vocabulary/VocabUsageHints');
+const { isWordUsedInText } = await import('../../features/vocabulary/useVocabCurriculum');
 const { default: VocabularyLessonPage } = await import('./VocabularyLessonPage');
 const { default: VocabularyLessonResultPage } = await import('./VocabularyLessonResultPage');
 
@@ -387,5 +390,152 @@ describe('VocabularyLessonPage micro-loop & VocabularyLessonResultPage', () => {
         // Lands on Result Page with synced SRS row
         expect(await screen.findByText('Hoàn thành bài học!')).toBeInTheDocument();
         expect(screen.getByText('Ôn sau 1 ngày · Mức 1/5')).toBeInTheDocument();
+    });
+
+    it('supports Phase B advanced drills: WORD_FAMILY, SENTENCE_ORDER, and COLLOCATION_MATCH', async () => {
+        apiMocks.startLesson.mockResolvedValueOnce(
+            envelope({
+                lessonId: 'l-phase-b',
+                slug: 'env-phase-b',
+                title: 'Bài nâng cao',
+                lessonType: 'CHECKPOINT',
+                topicId: 'tp-1',
+                topicSlug: 'environment',
+                topicTitle: 'Environment',
+                cefrLevel: 'B2',
+                estimatedMinutes: 5,
+                xpReward: 40,
+                passThresholdPercent: 80,
+                words: [],
+                questions: [
+                    {
+                        id: 'wf-1',
+                        wordId: 'w-2',
+                        type: 'WORD_FAMILY',
+                        groupIndex: 0,
+                        prompt: 'Cities need ______ transport.',
+                        hint: 'adj · bền vững',
+                        word: 'sustainable',
+                        rootWord: 'sustain',
+                        options: ['sustain', 'sustainable', 'sustainability'],
+                        correctAnswer: 'sustainable',
+                        explanationVi: 'Cần tính từ bổ nghĩa cho transport.',
+                    },
+                    {
+                        id: 'so-1',
+                        wordId: 'w-1',
+                        type: 'SENTENCE_ORDER',
+                        groupIndex: 0,
+                        prompt: 'Chúng ta cần bảo tồn nước.',
+                        word: 'conserve',
+                        tokens: ['water.', 'conserve', 'We', 'must'],
+                        correctAnswer: 'We must conserve water.',
+                        explanationVi: 'We must conserve water.',
+                    },
+                    {
+                        id: 'cm-1',
+                        wordId: 'w-1',
+                        type: 'COLLOCATION_MATCH',
+                        groupIndex: 0,
+                        prompt: 'mitigate risks · renewable energy',
+                        word: 'mitigate',
+                        pairs: [
+                            { id: 'p-1', left: 'mitigate', right: 'risks' },
+                            { id: 'p-2', left: 'renewable', right: 'energy' },
+                        ],
+                        correctAnswer: 'mitigate risks · renewable energy',
+                        explanationVi: 'mitigate risks · renewable energy',
+                    },
+                ],
+            })
+        );
+        apiMocks.completeLesson.mockResolvedValueOnce(
+            envelope({
+                lessonId: 'l-phase-b',
+                lessonType: 'CHECKPOINT',
+                passed: true,
+                accuracy: 100,
+                durationSeconds: 30,
+                xpEarned: 40,
+                unlockedNext: true,
+                syncedWords: [],
+            })
+        );
+
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter initialEntries={['/vocabulary/lessons/l-phase-b']}>
+                <PageHeaderProvider>
+                    <Routes>
+                        <Route path="/vocabulary/lessons/:lessonId" element={<VocabularyLessonPage />} />
+                        <Route
+                            path="/vocabulary/lessons/:lessonId/result"
+                            element={<VocabularyLessonResultPage />}
+                        />
+                    </Routes>
+                </PageHeaderProvider>
+            </MemoryRouter>
+        );
+
+        // 1. WORD_FAMILY
+        expect(await screen.findByText('Cities need ______ transport.')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /sustainable/ }));
+        await user.click(screen.getByRole('button', { name: /Kiểm tra/ }));
+        expect(await screen.findByText('Chính xác')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+
+        // 2. SENTENCE_ORDER
+        expect(await screen.findByText('Chạm các từ theo đúng thứ tự')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'We' }));
+        await user.click(screen.getByRole('button', { name: 'must' }));
+        await user.click(screen.getByRole('button', { name: 'conserve' }));
+        await user.click(screen.getByRole('button', { name: 'water.' }));
+        await user.click(screen.getByRole('button', { name: /Kiểm tra/ }));
+        expect(await screen.findByText('Chính xác')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+
+        // 3. COLLOCATION_MATCH
+        expect(await screen.findByText('Ghép cụm từ hay đi kèm')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /mitigate/ }));
+        await user.click(screen.getByRole('button', { name: /risks/ }));
+        await user.click(screen.getByRole('button', { name: /renewable/ }));
+        await user.click(screen.getByRole('button', { name: /energy/ }));
+        await user.click(screen.getByRole('button', { name: /Kiểm tra/ }));
+        expect(await screen.findByText('Chính xác')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Hoàn thành/ }));
+
+        await waitFor(() => {
+            expect(apiMocks.completeLesson).toHaveBeenCalledWith(
+                'l-phase-b',
+                expect.objectContaining({
+                    wordResults: [
+                        { wordId: 'w-2', wrongCount: 0, audioSkipped: false },
+                        { wordId: 'w-1', wrongCount: 0, audioSkipped: false },
+                    ],
+                })
+            );
+        });
+    });
+});
+
+describe('VocabUsageHints (Phase B Writing/Speaking)', () => {
+    it('tracks live usage count including regular inflections', () => {
+        expect(isWordUsedInText('mitigate', 'Clean energy mitigates climate risk.')).toBe(true);
+        expect(isWordUsedInText('sustainable', 'We need more roads.')).toBe(false);
+
+        render(
+            <VocabUsageHints
+                hints={[
+                    { wordId: '1', word: 'mitigate', meaningVi: 'giảm thiểu' },
+                    { wordId: '2', word: 'sustainable', meaningVi: 'bền vững' },
+                ]}
+                text="Investing in solar power mitigates emissions."
+                variant="panel"
+            />
+        );
+
+        expect(screen.getByText('Thử dùng từ vừa học')).toBeInTheDocument();
+        expect(screen.getByText('1/2')).toBeInTheDocument();
+        expect(screen.getByLabelText('mitigate — đã dùng trong bài')).toBeInTheDocument();
     });
 });

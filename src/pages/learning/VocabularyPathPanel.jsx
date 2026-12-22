@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -48,12 +48,6 @@ export function VocabularyPathPanel({ switcher }) {
         lessons.find((lesson) => lesson.state === VOCAB_NODE_STATES.CURRENT) ?? lessons[0] ?? null;
     const selectedLesson =
         lessons.find((lesson) => lesson.id === selectedLessonId) ?? currentLesson;
-
-    useEffect(() => {
-        if (!selectedLessonId && currentLesson?.id) {
-            setSelectedLessonId(currentLesson.id);
-        }
-    }, [currentLesson?.id, selectedLessonId]);
 
     const headerSubtitle = track
         ? `${track.title} · ${t('vocabCurriculum.trackProgressMeta', {

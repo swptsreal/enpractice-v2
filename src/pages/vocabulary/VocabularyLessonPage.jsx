@@ -63,18 +63,24 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
     const [retryQueue, setRetryQueue] = useState([]);
     const [selectedOption, setSelectedOption] = useState(null);
     const [typedAnswer, setTypedAnswer] = useState('');
+    const [orderedTokenIndices, setOrderedTokenIndices] = useState([]);
+    const [selectedLeftPairId, setSelectedLeftPairId] = useState(null);
+    const [matchedPairIds, setMatchedPairIds] = useState([]);
+    const [matchError, setMatchError] = useState(false);
+    const [hadMatchMistake, setHadMatchMistake] = useState(false);
     const [audioSwappedIds, setAudioSwappedIds] = useState({});
     const [verdict, setVerdict] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
     const [quickResult, setQuickResult] = useState(null);
+    const [sessionNonce, setSessionNonce] = useState(0);
 
     const wrongCountByWordRef = useRef({});
     const audioSkippedByWordRef = useRef({});
     const retryAttemptsByQuestionRef = useRef({});
     const startedAtRef = useRef(0);
 
-    const loadSession = useCallback(async () => {
+    const reloadSession = useCallback(() => {
         setLoading(true);
         setError(null);
         setSubmitError(null);
@@ -83,27 +89,59 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
         setRetryQueue([]);
         setSelectedOption(null);
         setTypedAnswer('');
+        setOrderedTokenIndices([]);
+        setSelectedLeftPairId(null);
+        setMatchedPairIds([]);
+        setMatchError(false);
+        setHadMatchMistake(false);
         setAudioSwappedIds({});
         setVerdict(null);
         wrongCountByWordRef.current = {};
         audioSkippedByWordRef.current = {};
         retryAttemptsByQuestionRef.current = {};
         startedAtRef.current = Date.now();
-        try {
-            const response = isQuickPractice
-                ? await vocabCurriculumApi.createQuickPractice(topicSlug, { filter: 'ALL', limit: 10 })
-                : await vocabCurriculumApi.startLesson(lessonId);
-            setPayload(unwrapData(response));
-        } catch (err) {
-            setError(err);
-        } finally {
-            setLoading(false);
-        }
-    }, [isQuickPractice, lessonId, topicSlug]);
+        setSessionNonce((n) => n + 1);
+    }, []);
 
     useEffect(() => {
-        loadSession();
-    }, [loadSession]);
+        let cancelled = false;
+        startedAtRef.current = Date.now();
+        const request = isQuickPractice
+            ? vocabCurriculumApi.createQuickPractice(topicSlug, { filter: 'ALL', limit: 10 })
+            : vocabCurriculumApi.startLesson(lessonId);
+        request
+            .then(unwrapData)
+            .then((data) => {
+                if (cancelled) return;
+                setPayload(data);
+                setError(null);
+                setSubmitError(null);
+                setQuickResult(null);
+                setStepIndex(0);
+                setRetryQueue([]);
+                setSelectedOption(null);
+                setTypedAnswer('');
+                setOrderedTokenIndices([]);
+                setSelectedLeftPairId(null);
+                setMatchedPairIds([]);
+                setMatchError(false);
+                setHadMatchMistake(false);
+                setAudioSwappedIds({});
+                setVerdict(null);
+                wrongCountByWordRef.current = {};
+                audioSkippedByWordRef.current = {};
+                retryAttemptsByQuestionRef.current = {};
+            })
+            .catch((err) => {
+                if (!cancelled) setError(err);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [isQuickPractice, lessonId, topicSlug, sessionNonce]);
 
     const baseSteps = useMemo(
         () => buildMicroLoopSteps(payload?.words ?? [], payload?.questions ?? []),
@@ -130,20 +168,64 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
 
     const isLastStep = stepIndex >= allSteps.length - 1;
 
+    const rightMatchPairs = useMemo(() => {
+        if (!activeQuestion || activeQuestion.type !== 'COLLOCATION_MATCH') return [];
+        const pairs = activeQuestion.pairs ?? [];
+        if (pairs.length <= 1) return pairs;
+        // Deterministic rotation so right side doesn't align 1:1 with left side
+        return [...pairs.slice(1), pairs[0]];
+    }, [activeQuestion]);
+
     function resetStepInputs() {
         setSelectedOption(null);
         setTypedAnswer('');
+        setOrderedTokenIndices([]);
+        setSelectedLeftPairId(null);
+        setMatchedPairIds([]);
+        setMatchError(false);
+        setHadMatchMistake(false);
         setVerdict(null);
+    }
+
+    function handlePickRightPair(rightPair) {
+        if (verdict || !selectedLeftPairId || matchedPairIds.includes(rightPair.id)) return;
+        if (rightPair.id === selectedLeftPairId) {
+            setMatchedPairIds((prev) => (prev.includes(rightPair.id) ? prev : [...prev, rightPair.id]));
+            setSelectedLeftPairId(null);
+            setMatchError(false);
+        } else {
+            setMatchError(true);
+            setHadMatchMistake(true);
+        }
     }
 
     function handleCheck() {
         if (!activeQuestion) return;
-        const userVal =
-            activeQuestion.type === 'AUDIO_SPELLING'
-                ? typedAnswer.trim().toLowerCase()
-                : String(selectedOption ?? '').trim().toLowerCase();
-        const expected = String(activeQuestion.correctAnswer ?? '').trim().toLowerCase();
-        const isCorrect = Boolean(userVal) && userVal === expected;
+        let isCorrect = false;
+        if (activeQuestion.type === 'COLLOCATION_MATCH') {
+            const totalPairs = (activeQuestion.pairs ?? []).length;
+            isCorrect = totalPairs > 0 && matchedPairIds.length === totalPairs && !hadMatchMistake;
+        } else if (activeQuestion.type === 'SENTENCE_ORDER') {
+            const tokens = activeQuestion.tokens ?? [];
+            const built = orderedTokenIndices
+                .map((idx) => tokens[idx])
+                .join(' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+            const expected = String(activeQuestion.correctAnswer ?? '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+            isCorrect = Boolean(built) && built === expected;
+        } else {
+            const userVal =
+                activeQuestion.type === 'AUDIO_SPELLING'
+                    ? typedAnswer.trim().toLowerCase()
+                    : String(selectedOption ?? '').trim().toLowerCase();
+            const expected = String(activeQuestion.correctAnswer ?? '').trim().toLowerCase();
+            isCorrect = Boolean(userVal) && userVal === expected;
+        }
 
         if (!isCorrect) {
             const wid = activeQuestion.wordId;
@@ -235,7 +317,13 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
         Boolean(verdict) ||
         (activeQuestion?.type === 'AUDIO_SPELLING'
             ? typedAnswer.trim().length > 0
-            : selectedOption !== null);
+            : activeQuestion?.type === 'SENTENCE_ORDER'
+              ? orderedTokenIndices.length > 0 &&
+                orderedTokenIndices.length === (activeQuestion.tokens ?? []).length
+              : activeQuestion?.type === 'COLLOCATION_MATCH'
+                ? (activeQuestion.pairs ?? []).length > 0 &&
+                  matchedPairIds.length === (activeQuestion.pairs ?? []).length
+                : selectedOption !== null);
 
     if (quickResult) {
         return (
@@ -251,7 +339,7 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
                         })}
                     </p>
                     <div className="flex w-full flex-wrap justify-center gap-2 pt-2">
-                        <Button variant="primary" onClick={loadSession}>
+                        <Button variant="primary" onClick={reloadSession}>
                             {t('vocabCurriculum.practiceAgain')}
                         </Button>
                         <ButtonLink to={backHref} variant="ghost">
@@ -292,7 +380,7 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
                 <AsyncBoundary
                     loading={loading}
                     error={error}
-                    onRetry={loadSession}
+                    onRetry={reloadSession}
                     isEmpty={!loading && !error && !currentStep}
                     emptyTitle={t('vocabCurriculum.emptyPathTitle')}
                     emptyBody={t('vocabCurriculum.emptyPathBody')}
@@ -487,16 +575,152 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
                                         </RowBox>
                                     ) : null}
                                 </Card>
+                            ) : activeQuestion.type === 'COLLOCATION_MATCH' ? (
+                                <div>
+                                    <p className="t-micro muted">{t('vocabCurriculum.collocationPrompt')}</p>
+                                    <h1 className="t-h2 mt-2">{t('vocabCurriculum.collocationTitle')}</h1>
+
+                                    <div className="mt-4 grid grid-cols-2 gap-3">
+                                        <div
+                                            className="flex flex-col gap-2"
+                                            aria-label={t('vocabCurriculum.collocationLeftLabel')}
+                                        >
+                                            {(activeQuestion.pairs ?? []).map((pair, idx) => {
+                                                const matched = matchedPairIds.includes(pair.id);
+                                                const selected = selectedLeftPairId === pair.id;
+                                                return (
+                                                    <AnswerTile
+                                                        key={pair.id}
+                                                        keyLabel={matched ? '✓' : String(idx + 1)}
+                                                        state={
+                                                            matched
+                                                                ? 'correct'
+                                                                : selected
+                                                                  ? 'selected'
+                                                                  : 'idle'
+                                                        }
+                                                        disabled={Boolean(verdict) || matched}
+                                                        onClick={() => {
+                                                            setSelectedLeftPairId(pair.id);
+                                                            setMatchError(false);
+                                                        }}
+                                                    >
+                                                        {pair.left}
+                                                    </AnswerTile>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div
+                                            className="flex flex-col gap-2"
+                                            aria-label={t('vocabCurriculum.collocationRightLabel')}
+                                        >
+                                            {rightMatchPairs.map((pair, idx) => {
+                                                const matched = matchedPairIds.includes(pair.id);
+                                                return (
+                                                    <AnswerTile
+                                                        key={pair.id}
+                                                        keyLabel={matched ? '✓' : OPTION_KEYS[idx] ?? String(idx + 1)}
+                                                        state={matched ? 'correct' : 'idle'}
+                                                        disabled={Boolean(verdict) || matched || !selectedLeftPairId}
+                                                        onClick={() => handlePickRightPair(pair)}
+                                                    >
+                                                        {pair.right}
+                                                    </AnswerTile>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    {matchError && !verdict ? (
+                                        <p role="status" className="t-micro mt-3 text-[var(--wrong)]">
+                                            {t('vocabCurriculum.collocationMismatch')}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            ) : activeQuestion.type === 'SENTENCE_ORDER' ? (
+                                <div>
+                                    <p className="t-micro muted">{t('vocabCurriculum.sentenceOrderPrompt')}</p>
+                                    <h1 className="t-h2 mt-2">{t('vocabCurriculum.sentenceOrderTitle')}</h1>
+                                    {activeQuestion.prompt ? (
+                                        <p className="t-micro muted mt-1.5">{activeQuestion.prompt}</p>
+                                    ) : null}
+
+                                    <RowBox
+                                        wrap
+                                        center
+                                        aria-label={t('vocabCurriculum.sentenceOrderTrayLabel')}
+                                        className="mt-4 min-h-[64px] gap-2"
+                                    >
+                                        {orderedTokenIndices.length === 0 ? (
+                                            <span className="t-micro muted">
+                                                {t('vocabCurriculum.sentenceOrderEmpty')}
+                                            </span>
+                                        ) : (
+                                            orderedTokenIndices.map((tokenIdx, pos) => (
+                                                <Button
+                                                    key={`${tokenIdx}-${pos}`}
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={Boolean(verdict)}
+                                                    onClick={() =>
+                                                        setOrderedTokenIndices((prev) =>
+                                                            prev.filter((_, i) => i !== pos)
+                                                        )
+                                                    }
+                                                >
+                                                    {(activeQuestion.tokens ?? [])[tokenIdx]}
+                                                </Button>
+                                            ))
+                                        )}
+                                    </RowBox>
+
+                                    <div
+                                        aria-label={t('vocabCurriculum.sentenceOrderBankLabel')}
+                                        className="mt-4 flex flex-wrap gap-2"
+                                    >
+                                        {(activeQuestion.tokens ?? []).map((tok, idx) => {
+                                            const picked = orderedTokenIndices.includes(idx);
+                                            return (
+                                                <Button
+                                                    key={`${tok}-${idx}`}
+                                                    variant="secondary"
+                                                    size="sm"
+                                                    disabled={Boolean(verdict) || picked}
+                                                    className={picked ? 'opacity-35' : ''}
+                                                    onClick={() =>
+                                                        setOrderedTokenIndices((prev) => [...prev, idx])
+                                                    }
+                                                >
+                                                    {tok}
+                                                </Button>
+                                            );
+                                        })}
+                                        {orderedTokenIndices.length > 0 && !verdict ? (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => setOrderedTokenIndices([])}
+                                            >
+                                                {t('vocabCurriculum.sentenceOrderClear')}
+                                            </Button>
+                                        ) : null}
+                                    </div>
+                                </div>
                             ) : (
                                 <div>
                                     <p className="t-micro muted">
-                                        {activeQuestion.type === 'CLOZE'
-                                            ? t('vocabCurriculum.clozePrompt')
-                                            : t('vocabCurriculum.mcqPrompt')}
+                                        {activeQuestion.type === 'WORD_FAMILY'
+                                            ? t('vocabCurriculum.wordFamilyPrompt', {
+                                                  root: activeQuestion.rootWord || activeQuestion.word,
+                                              })
+                                            : activeQuestion.type === 'CLOZE'
+                                              ? t('vocabCurriculum.clozePrompt')
+                                              : t('vocabCurriculum.mcqPrompt')}
                                     </p>
                                     <h1
                                         className={
-                                            activeQuestion.type === 'CLOZE'
+                                            activeQuestion.type === 'CLOZE' || activeQuestion.type === 'WORD_FAMILY'
                                                 ? 't-h2 mt-2'
                                                 : 't-display mt-2 font-[var(--font-display)]'
                                         }

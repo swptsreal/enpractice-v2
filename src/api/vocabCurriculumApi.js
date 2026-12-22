@@ -38,6 +38,10 @@ export const vocabCurriculumApi = {
     saveTopicWord(slug, wordId) {
         return axiosClient.post(`/vocab/topics/${encodeURIComponent(slug)}/save-word/${wordId}`);
     },
+
+    getWritingSpeakingHints(params = {}) {
+        return axiosClient.get('/vocab/writing-speaking-hints', { params });
+    },
 };
 
 export default vocabCurriculumApi;
