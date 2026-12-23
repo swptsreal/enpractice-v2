@@ -1,9 +1,103 @@
+import { memo, useCallback } from 'react';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/Button';
 import { Markdown } from '../../components/ui/Markdown';
 import { ChatBubble } from './ChatBubble';
-import { SpeakButton } from './ChatVoice';
+import { MessageActions } from './ChatVoice';
+
+function findNearestUserPrompt(messages, assistantIndex) {
+    for (let i = assistantIndex - 1; i >= 0; i -= 1) {
+        const candidate = messages[i];
+        if (candidate?.role === 'user' && String(candidate.content ?? '').trim()) {
+            return String(candidate.content).trim();
+        }
+    }
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+        const candidate = messages[i];
+        if (candidate?.role === 'user' && String(candidate.content ?? '').trim()) {
+            return String(candidate.content).trim();
+        }
+    }
+    return null;
+}
+
+function TypingDots({ label }) {
+    return (
+        <>
+            <span className="typing-dots" aria-hidden="true">
+                <span className="typing-dots__dot" />
+                <span className="typing-dots__dot" />
+                <span className="typing-dots__dot" />
+            </span>
+            <span className="sr-only">{label}</span>
+        </>
+    );
+}
+
+const ChatMessageRow = memo(function ChatMessageRow({
+    message,
+    nearestPrompt,
+    onRetryPrompt,
+    retryDisabled,
+    retryDisabledReason,
+}) {
+    const { t } = useTranslation();
+    const isUser = message.role === 'user';
+    const failed = message.status === 'failed' || message.status === 'error';
+
+    const handleRetryNearest = useCallback(() => {
+        if (nearestPrompt) onRetryPrompt?.(nearestPrompt);
+    }, [nearestPrompt, onRetryPrompt]);
+
+    const handleRetrySelf = useCallback(() => {
+        onRetryPrompt?.(message.content);
+    }, [message.content, onRetryPrompt]);
+
+    const waitingForFirstToken = !isUser && message.status === 'streaming' && !message.content;
+
+    return (
+        <ChatBubble
+            role={isUser ? 'user' : 'assistant'}
+            failed={failed}
+            streaming={message.status === 'streaming'}
+        >
+            {isUser ? (
+                <p className="whitespace-pre-line">{message.content}</p>
+            ) : waitingForFirstToken ? (
+                <TypingDots label={t('aiChat.thinking')} />
+            ) : (
+                <Markdown content={message.content} />
+            )}
+
+            {/* Compact icon action cluster under every finished Lexi answer (copy,
+                listen < 10,000 chars, retry nearest user prompt). */}
+            {!isUser && message.status !== 'streaming' ? (
+                <MessageActions
+                    text={message.content}
+                    onRetry={
+                        nearestPrompt && typeof onRetryPrompt === 'function'
+                            ? handleRetryNearest
+                            : undefined
+                    }
+                    retryDisabled={retryDisabled}
+                    retryDisabledReason={retryDisabledReason}
+                />
+            ) : null}
+
+            {failed ? (
+                <span className="t-micro mt-2 flex flex-wrap items-center gap-2 text-[var(--wrong)]">
+                    <AlertTriangle size={14} aria-hidden="true" />
+                    {t('aiChat.sendFailed')}
+                    <Button size="sm" variant="ghost" onClick={handleRetrySelf}>
+                        <RefreshCw size={14} aria-hidden="true" />
+                        {t('common.retry')}
+                    </Button>
+                </span>
+            ) : null}
+        </ChatBubble>
+    );
+});
 
 /**
  * The conversation log: Lexi's opening line, the messages, and the streaming placeholder.
@@ -15,8 +109,11 @@ import { SpeakButton } from './ChatVoice';
  *
  * `className` is the one thing the callers differ on, and it is sizing only (the panel is short).
  */
-export function ChatLog({ chat, opening, logRef, className }) {
+export const ChatLog = memo(function ChatLog({ chat, opening, logRef, className, affordable = true }) {
     const { t } = useTranslation();
+    const retryDisabled = Boolean(chat.sending || chat.streaming || !affordable);
+    const retryDisabledReason = !affordable ? t('aiChat.insufficient') : t('aiChat.thinking');
+    const openingText = opening?.key ? t(opening.key, opening.values) : '';
 
     return (
         <div
@@ -45,70 +142,35 @@ export function ChatLog({ chat, opening, logRef, className }) {
 
             {/* Lexi opens, demonstrating what she knows — or saying she does not know yet, which is
                 the honest version for a new account. */}
-            {opening?.key ? (
+            {openingText ? (
                 <ChatBubble role="assistant" lexiMood="explain">
-                    <p>{t(opening.key, opening.values)}</p>
-                    <SpeakButton text={t(opening.key, opening.values)} />
+                    <p>{openingText}</p>
+                    <MessageActions text={openingText} />
                 </ChatBubble>
             ) : null}
 
-            {chat.messages.map((message) => {
-                const isUser = message.role === 'user';
-                const failed = message.status === 'failed' || message.status === 'error';
-                return (
-                    <ChatBubble
-                        key={message.id}
-                        role={isUser ? 'user' : 'assistant'}
-                        failed={failed}
-                        streaming={message.status === 'streaming'}
-                    >
-                        {isUser ? (
-                            <p className="whitespace-pre-line">{message.content}</p>
-                        ) : (
-                            <Markdown content={message.content} />
-                        )}
+            {chat.messages.map((message, index) => (
+                <ChatMessageRow
+                    key={message.id}
+                    message={message}
+                    nearestPrompt={
+                        message.role !== 'user'
+                            ? findNearestUserPrompt(chat.messages, index)
+                            : null
+                    }
+                    onRetryPrompt={chat.retry}
+                    retryDisabled={retryDisabled}
+                    retryDisabledReason={retryDisabledReason}
+                />
+            ))}
 
-                        {/* Every answer can be HEARD, including a finished stream. Not while it is
-                            still streaming: a half-written answer read aloud is noise, and the
-                            text underneath is still changing. */}
-                        {!isUser && message.status !== 'streaming' ? (
-                            <SpeakButton text={message.content} />
-                        ) : null}
-
-                        {/* The streaming state is a skeleton INSIDE the bubble, so the answer grows
-                            where it will end up rather than in a spinner somewhere else. */}
-                        {message.status === 'streaming' && !message.content ? (
-                            <span aria-hidden="true" className="mt-2 flex flex-col gap-2">
-                                <span className="block h-3.5 w-full animate-pulse rounded bg-[var(--surface-alt)]" />
-                                <span className="block h-3.5 w-3/5 animate-pulse rounded bg-[var(--surface-alt)]" />
-                            </span>
-                        ) : null}
-
-                        {failed ? (
-                            <span className="t-micro mt-2 flex flex-wrap items-center gap-2 text-[var(--wrong)]">
-                                <AlertTriangle size={14} aria-hidden="true" />
-                                {t('aiChat.sendFailed')}
-                                <Button size="sm" variant="ghost" onClick={() => chat.retry(message.content)}>
-                                    <RefreshCw size={14} aria-hidden="true" />
-                                    {t('common.retry')}
-                                </Button>
-                            </span>
-                        ) : null}
-                    </ChatBubble>
-                );
-            })}
-
-            {chat.streaming && chat.messages.at(-1)?.role === 'user' ? (
+            {(chat.sending || chat.streaming) && chat.messages.at(-1)?.role === 'user' ? (
                 <ChatBubble role="assistant" streaming>
-                    <span aria-hidden="true" className="flex flex-col gap-2">
-                        <span className="block h-3.5 w-full animate-pulse rounded bg-[var(--surface-alt)]" />
-                        <span className="block h-3.5 w-2/5 animate-pulse rounded bg-[var(--surface-alt)]" />
-                    </span>
-                    <span className="sr-only">{t('aiChat.thinking')}</span>
+                    <TypingDots label={t('aiChat.thinking')} />
                 </ChatBubble>
             ) : null}
         </div>
     );
-}
+});
 
 export default ChatLog;

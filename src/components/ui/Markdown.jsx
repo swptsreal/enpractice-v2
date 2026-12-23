@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+const REMARK_PLUGINS = [remarkGfm];
 
 /**
  * Markdown renderer for AI output, styled with the v2 tokens.
@@ -99,16 +101,16 @@ const COMPONENTS = {
     hr: ({ node: _node, ...rest }) => <hr className="my-4 border-t-2 border-[var(--border)]" {...rest} />,
 };
 
-export function Markdown({ content = '', className, components }) {
-    const merged = useMemo(() => ({ ...COMPONENTS, ...components }), [components]);
+export const Markdown = memo(function Markdown({ content = '', className, components }) {
+    const merged = useMemo(() => (components ? { ...COMPONENTS, ...components } : COMPONENTS), [components]);
 
     return (
         <div className={className}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={merged}>
+            <ReactMarkdown remarkPlugins={REMARK_PLUGINS} components={merged}>
                 {content}
             </ReactMarkdown>
         </div>
     );
-}
+});
 
 export default Markdown;

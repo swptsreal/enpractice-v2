@@ -2465,7 +2465,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
  * it everywhere. `/ai-chat` (screen 36) remains the full-page version with history and context.
  */
 '36b-lexi-panel': { file: '36b-lexi-panel.html', title: 'Lexi — panel nổi', subtitle: 'Mở từ nút 56px · không rời màn đang xem', group: 'Tài khoản',
-  note: 'Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · cùng trạng thái "Đang nhận diện…" và lỗi quota như màn 36', body: wrap('account', `
+  note: 'Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · dưới mỗi câu Lexi là cụm icon gọn (Sao chép · Nghe khi < 10.000 ký tự · Thử lại) · cùng trạng thái "Đang nhận diện…" và lỗi quota như màn 36', body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Panel của Lexi</h1>
     <p class="t-micro muted">Hỏi ngay tại chỗ, không mất màn đang làm</p></div>
@@ -2495,7 +2495,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ==================================================================== 36 */
 '36-ai-chat': { file: '36-ai-chat.html', title: 'AI Coach', subtitle: 'Chat streaming · mic · nghe lại', group: 'Tài khoản',
-  note: 'Lexi đọc được từng câu trả lời; ô nhập có mic để hỏi bằng giọng nói. Sau khi dừng ghi âm, mic đổi thành chip "Đang nhận diện…" cho tới khi transcript vào ô nhập; lỗi quota hiện chip "Hết lượt giọng nói".', shell: true, body: `
+  note: 'Bỏ nút Nghe lớn; dưới mỗi câu trả lời hoàn chỉnh của Lexi là cụm nút icon gọn không viền: Sao chép (đổi dấu tick khi đã copy), Nghe (chỉ hiện khi nội dung thuần < 10.000 ký tự, bấm lại để dừng), và Thử lại (gửi lại câu gần nhất của user; ẩn trên lời chào mở đầu). Ô nhập có mic để hỏi bằng giọng nói.', shell: true, body: `
 <div class="chat">
     <header class="exam__bar only-lg">
         <a class="btn btn--ghost btn--icon btn--sm" href="04-home.html" aria-label="Quay lại">${icon('arrowLeft', 18)}</a>
@@ -2533,7 +2533,10 @@ fieldset { border: 0; padding: 0; margin: 0; }
             <div class="msg msg--ai">
                 <span data-lexi="idle" data-size="xs"></span>
                 <div class="bubble bubble--lexi bubble--left">Chào Minh! Tuần này bạn mạnh Listening, yếu Matching Headings. Bạn muốn luyện dạng đó hay hỏi gì khác?
-                    <div><button class="btn btn--ghost btn--sm" type="button" style="margin-top:10px">${icon('headphones', 15)} Nghe</button></div>
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe" data-toggle aria-pressed="false">${icon('headphones', 14)}</button>
+                    </div>
                 </div>
             </div>
             <div class="msg msg--me">
@@ -2549,22 +2552,28 @@ fieldset { border: 0; padding: 0; margin: 0; }
                         <li>So với tiêu đề: đúng khi <em>nghĩa</em> khớp, không phải khi <em>từ</em> trùng.</li>
                     </ol>
                     <span class="t-micro muted" style="display:block;margin-top:8px">Bạn hay chọn theo từ trùng — đó là lý do 3 câu sai lần trước.</span>
-                    <div><button class="btn btn--ghost btn--sm" type="button" style="margin-top:10px">${icon('headphones', 15)} Nghe</button></div>
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe" data-toggle aria-pressed="false">${icon('headphones', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Thử lại" title="Thử lại">${icon('refresh', 14)}</button>
+                    </div>
                 </div>
             </div>
             <div class="msg msg--ai">
-                <span data-lexi="explain" data-size="xs"></span>
+                <span data-lexi="thinking" data-size="xs"></span>
                 <div class="bubble bubble--lexi bubble--left">
-                    <span class="t-micro muted">Đang trả lời…</span>
-                    <span class="sk" style="display:block;width:120px;height:10px;margin-top:8px"></span>
+                    <span class="typing-dots" aria-hidden="true">
+                        <span class="typing-dots__dot"></span>
+                        <span class="typing-dots__dot"></span>
+                        <span class="typing-dots__dot"></span>
+                    </span>
+                    <span class="sr-only">Lexi đang trả lời</span>
                 </div>
             </div>
         </div>
 
         <div class="chat__suggest">
-            <div class="row g8 nowrap no-scrollbar" style="overflow-x:auto;flex-wrap:nowrap">
-                ${['Cho tôi 5 câu luyện tập', 'Xem điểm yếu của tôi', 'Lên kế hoạch tuần này'].map((s) => `<button class="chip chip--outline" style="flex-shrink:0;white-space:nowrap" type="button">${s}</button>`).join('')}
-            </div>
+            ${['Làm sao để cải thiện Matching Headings?', 'Cho tôi 5 câu luyện tập ngữ pháp', 'Xem điểm yếu tuần này của tôi', 'Lên kế hoạch ôn IELTS trong 7 ngày'].map((s) => `<button class="chip chip--outline" style="flex-shrink:0;white-space:nowrap" type="button">${s}</button>`).join('')}
         </div>
 
         <form class="chat__input" onsubmit="return false">
@@ -2576,9 +2585,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
     <div class="chat__bar only-mobile"></div>
 </div>`,
   style: `
-.chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); }
-.chat__body { flex: 1; width: 100%; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+.chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); overflow-x: hidden; }
+.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
 .chat__log { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.chat__suggest {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+    width: 100%; min-width: 0; max-width: 100%;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 2px 0;
+}
+.chat__suggest::-webkit-scrollbar { display: none; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
 .msg .bubble { max-width: min(78%, 540px); }

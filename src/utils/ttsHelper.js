@@ -25,6 +25,81 @@ let settleCurrentPlayback = null;
  * "Nghe" button, the next recording, or unmount.
  */
 let streamPlayback = null;
+let playbackToken = 0;
+
+/**
+ * Maximum characters sent in a single `/tts/stream` or `/tts/synthesize` request.
+ * Kept safely under backend validation caps (2000 chars for `/synthesize`, 10000 for `/stream`)
+ * so long AI coach answers never hit HTTP 400 and silently fall back to browser SpeechSynthesis.
+ */
+const MAX_TTS_SEGMENT_CHARS = 1500;
+/** Upper bound for showing the AI Chat "Nghe" button, synced with backend `/api/tts/stream` cap. */
+export const MAX_STREAM_TTS_CHARS = 10000;
+
+/**
+ * Split long prose into sentence-bounded segments <= `maxChars` without dropping words.
+ * @param {string} text
+ * @param {number} maxChars
+ * @returns {string[]}
+ */
+export function splitTextForTts(text, maxChars = MAX_TTS_SEGMENT_CHARS) {
+    const trimmed = String(text ?? '').trim();
+    if (!trimmed) return [];
+    const limit = Math.max(50, maxChars);
+    if (trimmed.length <= limit) return [trimmed];
+
+    const segments = [];
+    let current = '';
+    const pushCurrent = () => {
+        if (current) {
+            segments.push(current);
+            current = '';
+        }
+    };
+
+    const sentences = trimmed.split(/(?<=[.!?…])\s+|\n+/);
+    for (const rawSentence of sentences) {
+        const sentence = rawSentence.trim();
+        if (!sentence) continue;
+
+        if (sentence.length > limit) {
+            pushCurrent();
+            let piece = '';
+            for (const word of sentence.split(/\s+/)) {
+                if (word.length > limit) {
+                    if (piece) {
+                        segments.push(piece);
+                        piece = '';
+                    }
+                    for (let i = 0; i < word.length; i += limit) {
+                        segments.push(word.slice(i, i + limit));
+                    }
+                    continue;
+                }
+                const nextPiece = piece ? `${piece} ${word}` : word;
+                if (nextPiece.length > limit) {
+                    if (piece) segments.push(piece);
+                    piece = word;
+                } else {
+                    piece = nextPiece;
+                }
+            }
+            if (piece) segments.push(piece);
+            continue;
+        }
+
+        const candidate = current ? `${current} ${sentence}` : sentence;
+        if (candidate.length > limit) {
+            pushCurrent();
+            current = sentence;
+        } else {
+            current = candidate;
+        }
+    }
+
+    pushCurrent();
+    return segments;
+}
 
 function closeAudioContext(context) {
     try {
@@ -56,8 +131,8 @@ function stopStreamPlayback() {
     closeAudioContext(state.context);
 }
 
-/** Stop whatever is speaking: the server clip, and the browser's own utterance. */
-function cancelPlayback() {
+/** Stop active audio/stream without invalidating the caller's multi-segment token. */
+function stopActiveAudio() {
     stopStreamPlayback();
     window.speechSynthesis?.cancel();
     if (currentAudio) {
@@ -69,6 +144,12 @@ function cancelPlayback() {
         settleCurrentPlayback = null;
         settle();
     }
+}
+
+/** Stop whatever is speaking: the server clip, the browser's own utterance, and any queued segments. */
+function cancelPlayback() {
+    playbackToken += 1;
+    stopActiveAudio();
 }
 
 const speechCache = new Map();
@@ -152,33 +233,39 @@ export async function speakStreaming(text, options = {}) {
         if (done && pending === 0) state.settle();
     };
 
+    const segments = splitTextForTts(trimmed, MAX_TTS_SEGMENT_CHARS);
+    if (segments.length === 0) return;
+
     try {
-        for await (const event of speechApi.streamTts(trimmed, {
-            language,
-            voiceName,
-            signal: controller.signal,
-        })) {
-            if (event.type === 'error') {
-                throw new Error(event.message || event.code || 'TTS stream failed');
-            }
-            if (event.type !== 'chunk' || !event.audioBase64) continue;
-
-            const buffer = await context.decodeAudioData(base64ToArrayBuffer(event.audioBase64));
+        for (const segment of segments) {
             if (controller.signal.aborted) break;
+            for await (const event of speechApi.streamTts(segment, {
+                language,
+                voiceName,
+                signal: controller.signal,
+            })) {
+                if (event.type === 'error') {
+                    throw new Error(event.message || event.code || 'TTS stream failed');
+                }
+                if (event.type !== 'chunk' || !event.audioBase64) continue;
 
-            const source = context.createBufferSource();
-            source.buffer = buffer;
-            source.connect(context.destination);
-            const startAt = Math.max(context.currentTime + 0.02, nextStart);
-            source.start(startAt);
-            nextStart = startAt + buffer.duration;
-            pending += 1;
-            started = true;
-            sources.push(source);
-            source.onended = () => {
-                pending -= 1;
-                finishIfIdle();
-            };
+                const buffer = await context.decodeAudioData(base64ToArrayBuffer(event.audioBase64));
+                if (controller.signal.aborted) break;
+
+                const source = context.createBufferSource();
+                source.buffer = buffer;
+                source.connect(context.destination);
+                const startAt = Math.max(context.currentTime + 0.02, nextStart);
+                source.start(startAt);
+                nextStart = startAt + buffer.duration;
+                pending += 1;
+                started = true;
+                sources.push(source);
+                source.onended = () => {
+                    pending -= 1;
+                    finishIfIdle();
+                };
+            }
         }
 
         done = true;
@@ -203,32 +290,46 @@ export async function speakWithVoice(text, options = {}) {
     const { language = 'auto', voiceName } =
         typeof options === 'string' ? { voiceName: options } : options;
     const trimmed = text.trim();
-    const cacheKey = `${language}:${voiceName || ''}:${trimmed}`;
+    const segments = splitTextForTts(trimmed, MAX_TTS_SEGMENT_CHARS);
+    if (segments.length === 0) return;
 
     cancelPlayback();
+    const myToken = playbackToken;
+    let playedAny = false;
 
     try {
-        const cached = speechCache.get(cacheKey);
-        if (cached) {
-            await playBase64Audio(cached);
-            return;
-        }
+        for (const segment of segments) {
+            if (myToken !== playbackToken) return;
+            const cacheKey = `${language}:${voiceName || ''}:${segment}`;
+            let audioBase64 = speechCache.get(cacheKey);
 
-        const data = await axiosClient.post(
-            '/tts/synthesize',
-            { text: trimmed, language, voiceName },
-            { timeout: 30000 }
-        );
-
-        if (data?.audioBase64) {
-            if (speechCache.size >= MAX_CACHE_ENTRIES) {
-                speechCache.delete(speechCache.keys().next().value);
+            if (!audioBase64) {
+                const data = await axiosClient.post(
+                    '/tts/synthesize',
+                    { text: segment, language, voiceName },
+                    { timeout: 30000 }
+                );
+                if (myToken !== playbackToken) return;
+                audioBase64 = data?.audioBase64;
+                if (audioBase64) {
+                    if (speechCache.size >= MAX_CACHE_ENTRIES) {
+                        speechCache.delete(speechCache.keys().next().value);
+                    }
+                    speechCache.set(cacheKey, audioBase64);
+                }
             }
-            speechCache.set(cacheKey, data.audioBase64);
-            await playBase64Audio(data.audioBase64);
-            return;
+
+            if (!audioBase64) {
+                throw new Error('Empty audioBase64 from /tts/synthesize');
+            }
+
+            playedAny = true;
+            await playBase64Audio(audioBase64);
+            if (myToken !== playbackToken) return;
         }
+        return;
     } catch (err) {
+        if (myToken !== playbackToken) return;
         if (import.meta.env.DEV) {
             console.warn(
                 '[TTS] API failed, falling back to browser speech:',
@@ -236,6 +337,8 @@ export async function speakWithVoice(text, options = {}) {
             );
         }
     }
+
+    if (playedAny || myToken !== playbackToken) return;
 
     // Fallback to browser SpeechSynthesis, using the text language rather than
     // always English: a Vietnamese answer read by an English voice is unusable.
@@ -247,11 +350,13 @@ export async function speakWithVoice(text, options = {}) {
  * @param {string} base64 - Base64 audio string
  * @returns {Promise<void>}
  */
-function playBase64Audio(base64) {
+function playBase64Audio(base64, rate = 1.0) {
     return new Promise((resolve, reject) => {
-        cancelPlayback();
+        stopActiveAudio();
 
         const audio = new Audio(`data:audio/mp3;base64,${base64}`);
+        audio.defaultPlaybackRate = rate;
+        audio.playbackRate = rate;
         currentAudio = audio;
         settleCurrentPlayback = resolve;
 
@@ -316,15 +421,29 @@ export function stopSpeaking() {
 export async function speak(text, lang = 'en', rate = 1.0) {
     if (!text) return;
 
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const cacheKey = `vocab:${trimmed.toLowerCase()}`;
+
     cancelPlayback();
 
     try {
+        const cached = speechCache.get(cacheKey);
+        if (cached) {
+            await playBase64Audio(cached, rate);
+            return;
+        }
+
         const data = await axiosClient.post('/tts/synthesize-vocabulary', {
-            text: text.trim(),
+            text: trimmed,
         });
 
         if (data?.audioBase64) {
-            await playBase64Audio(data.audioBase64);
+            if (speechCache.size >= MAX_CACHE_ENTRIES) {
+                speechCache.delete(speechCache.keys().next().value);
+            }
+            speechCache.set(cacheKey, data.audioBase64);
+            await playBase64Audio(data.audioBase64, rate);
             return;
         }
     } catch (err) {
@@ -337,7 +456,7 @@ export async function speak(text, lang = 'en', rate = 1.0) {
     }
 
     // Fallback to browser SpeechSynthesis
-    speakWithBrowser(text, lang, rate);
+    speakWithBrowser(trimmed, lang, rate);
 }
 
 /**

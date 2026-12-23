@@ -84,8 +84,6 @@ export default function SpeakingListPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <p className="t-micro muted">{t("speaking.subtitle")}</p>
-
             <MicrophoneNotice status={micStatus} />
             {/* THE CREDIT RULE IS STATED ONLY WHEN THERE IS ONE. The backend's cost table can
                 answer `mode: DISABLED` for every action, and in that configuration nothing is

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, Headphones, Play, Plus, Sparkles, Target } from 'lucide-react';
@@ -9,6 +9,7 @@ import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { cn } from '../../lib/cn';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { useVocabTopicDetail } from '../../features/vocabulary/useVocabCurriculum';
+import { speak as speakVocabularyTts, stopSpeaking } from '../../utils/ttsHelper';
 
 const WORD_FILTERS = [
     { id: 'ALL', labelKey: 'vocabCurriculum.statusAll' },
@@ -18,20 +19,22 @@ const WORD_FILTERS = [
 ];
 
 function speakWord(word, audioUrl) {
+    if (!word && !audioUrl) return;
     if (audioUrl && typeof Audio !== 'undefined') {
         try {
+            stopSpeaking();
             const audio = new Audio(audioUrl);
-            audio.play().catch(() => {});
+            audio.play().catch(() => {
+                if (word) speakVocabularyTts(word, 'en', 1.0);
+            });
             return;
         } catch {
-            // Fall back to Web Speech
+            // Fall through to /api/tts/synthesize-vocabulary
         }
     }
-    if (typeof window === 'undefined' || !window.speechSynthesis || !word) return;
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = 'en-US';
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    if (word) {
+        speakVocabularyTts(word, 'en', 1.0);
+    }
 }
 
 /**
@@ -45,6 +48,8 @@ export default function VocabularyTopicDetailPage() {
     const { t } = useTranslation();
     const { topic, loading, error, reload, saveWord, savingWordId } = useVocabTopicDetail(topicSlug);
     const [wordFilter, setWordFilter] = useState('ALL');
+
+    useEffect(() => () => stopSpeaking(), []);
 
     const subtitle = topic
         ? `${topic.cefrLevel}${topic.trackTitle ? ` · ${topic.trackTitle}` : ''} · ${topic.totalWords} ${t('vocabCurriculum.wordListTitle').toLowerCase()}`

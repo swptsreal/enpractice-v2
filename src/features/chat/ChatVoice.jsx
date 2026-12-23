@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Headphones, Mic, Square } from 'lucide-react';
+import { Check, Copy, Headphones, Mic, RefreshCw, Square } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Primitives';
 import { cn } from '../../lib/cn';
 import { useServerSpeechRecording } from '../../hooks/useServerSpeechRecording';
-import { speakStreaming, stopSpeaking } from '../../utils/ttsHelper';
+import { MAX_STREAM_TTS_CHARS, speakStreaming, stopSpeaking } from '../../utils/ttsHelper';
 import { stripMarkdownForSpeech } from './chatSpeech';
 
 /**
@@ -33,45 +33,157 @@ function clockOf(seconds) {
     return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+async function copyTextToClipboard(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+    }
+    if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand?.('copy') ?? false;
+        document.body.removeChild(textarea);
+        return ok;
+    }
+    return false;
+}
+
+const ICON_ACT_CLASS =
+    'inline-grid h-7 w-7 place-items-center rounded-[var(--r-sm)] border-0 bg-transparent p-0 text-[var(--ink-muted)] transition-colors duration-[120ms] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer';
+
 /**
- * One listen control per Lexi answer.
- *
- * The state is per button, and `ttsHelper` settles the PREVIOUS clip's promise when a new one
- * starts — without that, the first button would stay on "Đang phát…" for good, because a clip
- * stopped by hand never fires `ended`.
+ * Compact icon-only action cluster under every finished Lexi answer (screen 36 & 36b):
+ *   1. Copy   — copies the answer text and flashes a green checkmark for ~2s.
+ *   2. Listen — shown only when plain text < 10,000 chars; tap again while playing to stop.
+ *   3. Retry  — re-sends the nearest preceding user prompt (omitted on opening greeting).
  */
-export function SpeakButton({ text, className }) {
+export const MessageActions = memo(function MessageActions({
+    text,
+    onRetry,
+    retryDisabled = false,
+    retryDisabledReason = null,
+    className,
+}) {
     const { t } = useTranslation();
     const [playing, setPlaying] = useState(false);
-    const plain = stripMarkdownForSpeech(text);
+    const [copied, setCopied] = useState(false);
+    const copyTimerRef = useRef(null);
 
-    useEffect(() => () => stopSpeaking(), []);
+    const rawText = String(text ?? '').trim();
+    const plain = useMemo(() => stripMarkdownForSpeech(rawText), [rawText]);
+    const canSpeak = Boolean(plain) && plain.length < MAX_STREAM_TTS_CHARS;
+    const canRetry = typeof onRetry === 'function';
 
-    if (!plain) return null;
+    useEffect(
+        () => () => {
+            stopSpeaking();
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        },
+        []
+    );
+
+    if (!rawText) return null;
+
+    async function handleCopy() {
+        try {
+            const ok = await copyTextToClipboard(rawText);
+            if (!ok) return;
+            setCopied(true);
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+            copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* Clipboard denial is non-fatal: the answer stays selectable on screen. */
+        }
+    }
+
+    async function handleListen() {
+        if (playing) {
+            stopSpeaking();
+            setPlaying(false);
+            return;
+        }
+        setPlaying(true);
+        try {
+            await speakStreaming(plain);
+        } catch {
+            /* A blocked autoplay or a failed synthesis is not a broken screen: the answer
+               is on screen in full, and the button is the way to hear it. */
+        } finally {
+            setPlaying(false);
+        }
+    }
+
+    const retryTitle =
+        retryDisabled && retryDisabledReason ? retryDisabledReason : t('aiChat.retryAnswer');
+    const retryAria =
+        retryDisabled && retryDisabledReason
+            ? `${t('aiChat.retryAnswer')} — ${retryDisabledReason}`
+            : t('aiChat.retryAnswer');
 
     return (
-        <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={playing}
-            className={cn('mt-2.5', className)}
-            onClick={async () => {
-                setPlaying(true);
-                try {
-                    await speakStreaming(plain);
-                } catch {
-                    /* A blocked autoplay or a failed synthesis is not a broken screen: the answer
-                       is on screen in full, and the button is the way to hear it. */
-                } finally {
-                    setPlaying(false);
-                }
-            }}
+        <div
+            role="group"
+            aria-label={t('aiChat.actionsLabel')}
+            className={cn('mt-1.5 -ml-1 inline-flex items-center gap-0.5', className)}
         >
-            <Headphones size={15} aria-hidden="true" />
-            {playing ? t('aiChat.listening') : t('aiChat.listen')}
-        </Button>
+            <button
+                type="button"
+                aria-label={copied ? t('aiChat.copied') : t('aiChat.copy')}
+                title={copied ? t('aiChat.copied') : t('aiChat.copy')}
+                onClick={handleCopy}
+                className={cn(ICON_ACT_CLASS, copied && 'text-[var(--correct)] hover:text-[var(--correct)]')}
+            >
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+            </button>
+
+            {canSpeak ? (
+                <button
+                    type="button"
+                    aria-label={playing ? t('aiChat.stopListening') : t('aiChat.listen')}
+                    title={playing ? t('aiChat.stopListening') : t('aiChat.listen')}
+                    aria-pressed={playing}
+                    onClick={handleListen}
+                    className={cn(
+                        ICON_ACT_CLASS,
+                        playing && 'bg-[var(--teal-soft)] text-[var(--teal)] hover:bg-[var(--teal-soft)] hover:text-[var(--teal)]'
+                    )}
+                >
+                    {playing ? (
+                        <Square size={13} aria-hidden="true" />
+                    ) : (
+                        <Headphones size={14} aria-hidden="true" />
+                    )}
+                </button>
+            ) : null}
+
+            {canRetry ? (
+                <button
+                    type="button"
+                    aria-label={retryAria}
+                    title={retryTitle}
+                    disabled={retryDisabled}
+                    onClick={onRetry}
+                    className={ICON_ACT_CLASS}
+                >
+                    <RefreshCw size={14} aria-hidden="true" />
+                </button>
+            ) : null}
+
+            <span className="sr-only" role="status" aria-live="polite">
+                {copied ? t('aiChat.copied') : ''}
+            </span>
+        </div>
     );
+});
+
+/** Backwards-compatible alias kept for any caller referencing SpeakButton directly. */
+export function SpeakButton({ text, className }) {
+    return <MessageActions text={text} className={className} />;
 }
 
 /**

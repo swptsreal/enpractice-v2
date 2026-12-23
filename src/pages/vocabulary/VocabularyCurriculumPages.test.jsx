@@ -38,6 +38,13 @@ vi.mock('../../contexts/CreditContextCore', () => ({
     useCredit: () => ({ availableBalance: 100, getCost: () => null }),
 }));
 
+const ttsMocks = {
+    speak: vi.fn(),
+    stopSpeaking: vi.fn(),
+};
+
+vi.mock('../../utils/ttsHelper', () => ttsMocks);
+
 vi.mock('../../contexts/VocabularyExplainContextCore', () => ({
     useVocabularyExplain: () => explainMocks,
 }));
@@ -163,6 +170,8 @@ beforeEach(() => {
     explainMocks.start.mockReset();
     explainMocks.cancel.mockReset();
     explainMocks.requestsById = {};
+    ttsMocks.speak.mockReset();
+    ttsMocks.stopSpeaking.mockReset();
 });
 
 describe('VocabularyPathPanel via /path?tab=vocabulary', () => {
@@ -440,8 +449,14 @@ describe('VocabularyLessonPage micro-loop & VocabularyLessonResultPage', () => {
             </MemoryRouter>
         );
 
-        // Step 1: Word Intro Card -> open right-side AI deep explain drawer without leaving lesson
+        // Step 1: Word Intro Card -> listen + listen slow invoke /api/tts/synthesize-vocabulary via ttsHelper
         expect(await screen.findByRole('heading', { name: 'mitigate' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Nghe' }));
+        expect(ttsMocks.speak).toHaveBeenCalledWith('mitigate', 'en', 1);
+        await user.click(screen.getByRole('button', { name: 'Chậm 0.75x' }));
+        expect(ttsMocks.speak).toHaveBeenCalledWith('mitigate', 'en', 0.75);
+
+        // Open right-side AI deep explain drawer without leaving lesson
         explainMocks.start.mockResolvedValueOnce('req-1');
         explainMocks.requestsById = {
             'req-1': {

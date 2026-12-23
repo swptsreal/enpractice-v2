@@ -54,6 +54,7 @@ const P = {
     pause:     '<rect x="7" y="5" width="3.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.5"/>',
     flag:      '<path d="M6 21V3.5"/><path d="M6 4h11l-2 3.5L17 11H6z"/>',
     info:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01"/>',
+    copy:      '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
     trash:     '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
 };
 
@@ -312,6 +313,10 @@ export function lexiPanel() {
             <p class="t-body">
                 Bạn đang ở Trang chủ. Hỏi mình về bài đang làm, hoặc nhờ mình chỉ ra chỗ hay sai nhé.
             </p>
+            <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                <button class="msg-act" type="button" aria-label="Nghe" title="Nghe">${icon('headphones', 14)}</button>
+            </div>
         </div>
         <div class="bubble bubble--me"><p class="t-body">Vì sao mình hay sai dạng Matching Headings?</p></div>
         <div class="bubble bubble--lexi">
@@ -319,10 +324,12 @@ export function lexiPanel() {
                 Vì bạn chọn theo từ khoá trùng lặp trong đoạn thay vì đọc câu chủ đề. Thử đọc câu đầu và
                 câu cuối của mỗi đoạn trước khi ghép tiêu đề.
             </p>
-            <span class="t-micro muted">Vừa xong</span>
-            <!-- The panel answers OUT LOUD too: same affordance as the full page, so the two cannot
-                 become two different conversations. -->
-            <div><button class="btn btn--ghost btn--sm" type="button" style="margin-top:8px">${icon('headphones', 15)} Nghe</button></div>
+            <!-- Same compact icon bar as screen 36: copy, listen (< 10.000 chars), retry latest user message. -->
+            <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                <button class="msg-act" type="button" aria-label="Nghe" title="Nghe">${icon('headphones', 14)}</button>
+                <button class="msg-act" type="button" aria-label="Thử lại" title="Thử lại">${icon('refresh', 14)}</button>
+            </div>
         </div>
     </div>
 
@@ -510,8 +517,43 @@ export const SHELL_CSS = `
 .lexi-panel__head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .lexi-panel__id { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lexi-panel__log { display: flex; flex-direction: column; gap: 10px; max-height: 42vh; overflow-y: auto; }
-.lexi-panel__chips { }
+.lexi-panel__chips {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+    min-width: 0; max-width: 100%; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+}
+.lexi-panel__chips::-webkit-scrollbar { display: none; }
 .lexi-panel__composer { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--border); padding-top: 12px; }
+
+/* Compact icon-only action cluster under Lexi answers (shared between screen 36 & 36b). */
+.msg-actions { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; margin-left: -4px; }
+.msg-act {
+    display: inline-grid; place-items: center;
+    width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: var(--r-sm);
+    background: transparent; color: var(--ink-muted);
+    cursor: pointer; transition: background-color 120ms ease, color 120ms ease;
+}
+.msg-act:hover { background: var(--surface-alt); color: var(--ink); }
+.msg-act[aria-pressed='true'] { background: var(--teal-soft); color: var(--teal); }
+.msg-act:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.msg-act[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* Bouncing typing indicator shown inside the waiting Lexi bubble before the first token arrives. */
+@keyframes typing-dot-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+    30% { transform: translateY(-5px); opacity: 1; }
+}
+.typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 2px; }
+.typing-dots__dot {
+    width: 7px; height: 7px; border-radius: 999px; background: var(--teal);
+    animation: typing-dot-bounce 1.2s ease-in-out infinite;
+}
+.typing-dots__dot:nth-child(2) { animation-delay: .16s; }
+.typing-dots__dot:nth-child(3) { animation-delay: .32s; }
+@media (prefers-reduced-motion: reduce) {
+    .typing-dots__dot { animation: none; opacity: .75; }
+}
 
 /* pill segmented control used by sub-module switching */
 .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }

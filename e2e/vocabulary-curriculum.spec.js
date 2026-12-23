@@ -299,6 +299,7 @@ async function stubVocabCurriculum(page) {
         lessonCompletePayloads: [],
         savedWords: [],
         dictionaryQueries: [],
+        ttsPayloads: [],
     };
 
     const handlePathRoute = (route) =>
@@ -328,6 +329,14 @@ async function stubVocabCurriculum(page) {
     await page.route('**/api/vocab/topics/environment', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: envelope(TOPIC_DETAIL) })
     );
+    await page.route('**/api/tts/synthesize-vocabulary', async (route) => {
+        calls.ttsPayloads.push(JSON.parse(route.request().postData() ?? '{}'));
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: envelope({ text: 'conserve', language: 'en', provider: 'google', audioBase64: '' }),
+        });
+    });
     await page.route('**/api/vocab/lessons/*/start', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: envelope(LESSON_START) })
     );
@@ -480,6 +489,13 @@ test.describe('vocabulary learning system', () => {
         await expectNoErrorOverlay(page);
         await expectNoRawKeyOrCrash(page);
         await captureScreen(page, `e2e/__screenshots__/${testInfo.project.name}/06c-vocabulary-lesson.png`);
+
+        /* Step 1: Word Card Intro -> listen invokes POST /api/tts/synthesize-vocabulary */
+        await page.getByRole('button', { name: /^Nghe$/ }).click();
+        await expect.poll(() => calls.ttsPayloads.length).toBeGreaterThan(0);
+        for (const body of calls.ttsPayloads) {
+            expect(body).toEqual({ text: 'conserve' });
+        }
 
         /* Step 1: Word Card Intro -> open & close right-side AI Deep Explain drawer without leaving lesson */
         await page.getByRole('button', { name: /Hỏi AI giải thích sâu/i }).click();
