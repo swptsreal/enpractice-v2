@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Clock, FileText, Loader2, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Clock, FileText, Loader2, TrendingUp, AlertTriangle, RotateCcw, ArrowRight } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
-import { Card } from '../../components/ui/Card';
+import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
 import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
@@ -43,6 +43,12 @@ const DIFFICULTY_LABEL_KEYS = {
     EASY: 'ielts.difficulty.easy',
     MEDIUM: 'ielts.difficulty.medium',
     HARD: 'ielts.difficulty.hard',
+};
+
+const DIFFICULTY_TONE = {
+    EASY: 'correct',
+    MEDIUM: 'amber',
+    HARD: 'wrong',
 };
 
 /** `WritingTaskType` is `TASK_1 | TASK_2`; the locale keys happen to match its case. */
@@ -112,10 +118,16 @@ export default function WritingListPage() {
 
                         return (
                             <li key={task.id}>
-                                <Card level="edge" padding="xl" className="flex h-full flex-col">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <Chip tone="neutral">{t(TASK_TYPE_LABEL_KEYS[task.taskType] ?? 'writing.type.TASK_1')}</Chip>
-                                        {difficultyKey ? <Chip tone="amber">{t(difficultyKey)}</Chip> : null}
+                                <Card level="edge" padding="lg" className="flex h-full flex-col gap-3">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <Chip tone={task.taskType === 'TASK_2' ? 'teal' : 'info'}>
+                                            {t(TASK_TYPE_LABEL_KEYS[task.taskType] ?? 'writing.type.TASK_1')}
+                                        </Chip>
+                                        {difficultyKey ? (
+                                            <Chip tone={DIFFICULTY_TONE[task.difficulty] ?? 'amber'}>
+                                                {t(difficultyKey)}
+                                            </Chip>
+                                        ) : null}
                                         {grading ? (
                                             <Chip tone="amber" icon={Loader2}>
                                                 {t('writing.statusGrading')}
@@ -124,47 +136,59 @@ export default function WritingListPage() {
                                             <Chip tone="wrong" icon={AlertTriangle}>
                                                 {t('writing.statusFailed')}
                                             </Chip>
-                                        ) : band != null ? (
-                                            <Chip tone="teal" icon={TrendingUp}>
-                                                {Number(band).toFixed(1)}
-                                            </Chip>
                                         ) : null}
                                     </div>
 
-                                    {/* The prompt is the card's content, so it is shown
-                                        in full up to a sensible length rather than
-                                        replaced by a title. */}
-                                    <h3 className="t-h3 mt-3 line-clamp-5">{task.title}</h3>
+                                    <h3
+                                        title={task.title}
+                                        className="t-h3 line-clamp-2 min-h-[2.75em] leading-snug"
+                                    >
+                                        {task.title}
+                                    </h3>
 
-                                    <p className="t-micro muted mt-2 flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-1">
-                                            <FileText size={13} aria-hidden="true" />
+                                    <RowBox center wrap className="gap-x-4 gap-y-2 px-3 py-2.5">
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-soft)] tabular-nums">
+                                            <FileText size={15} className="shrink-0 text-[var(--teal)]" aria-hidden="true" />
                                             {t('writing.wordRange', { min: task.minWords, max: task.maxWords })}
                                         </span>
                                         {task.timeLimitMinutes ? (
-                                            <span className="inline-flex items-center gap-1">
-                                                <Clock size={13} aria-hidden="true" />
+                                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-soft)] tabular-nums">
+                                                <Clock size={15} className="shrink-0 text-[var(--info)]" aria-hidden="true" />
                                                 {t('home.minutes', { count: task.timeLimitMinutes })}
                                             </span>
                                         ) : null}
-                                    </p>
+                                        {band != null ? (
+                                            <span className="ml-auto inline-flex h-[22px] shrink-0 items-center gap-1 rounded-[var(--r-chip)] bg-[var(--teal-soft)] px-2 font-mono text-xs font-bold tabular-nums text-[var(--teal)]">
+                                                <TrendingUp size={12} aria-hidden="true" />
+                                                {Number(band).toFixed(1)}
+                                            </span>
+                                        ) : null}
+                                    </RowBox>
 
                                     {/* The two actions share one size and one full width, so
                                         they line up; only the variant ranks them. */}
-                                    <div className="mt-auto flex flex-col gap-2 pt-4">
+                                    <div className="mt-auto flex gap-2 pt-1">
                                         <ButtonLink
                                             to={`/writing/task/${task.id}`}
                                             variant={grading || failed ? 'secondary' : 'primary'}
                                             size="sm"
                                             block
                                         >
-                                            {grading
-                                                ? t('writing.viewStatus')
-                                                : failed
-                                                  ? t('writing.tryAgain')
-                                                  : band != null
-                                                    ? t('writing.rewrite')
-                                                    : t('writing.start')}
+                                            {grading ? (
+                                                t('writing.viewStatus')
+                                            ) : failed ? (
+                                                t('writing.tryAgain')
+                                            ) : band != null ? (
+                                                <>
+                                                    <RotateCcw size={15} aria-hidden="true" />
+                                                    {t('writing.rewrite')}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    {t('writing.start')}
+                                                    <ArrowRight size={15} aria-hidden="true" />
+                                                </>
+                                            )}
                                         </ButtonLink>
                                         {band != null && score?.submissionId ? (
                                             <ButtonLink

@@ -86,9 +86,9 @@ export default function VocabularyTopicDetailPage() {
             emptyBody={t('vocabCurriculum.emptyTopicsBody')}
         >
             {topic ? (
-                <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
+                <div className="mx-auto flex w-full max-w-[880px] flex-col gap-4">
                     <div>
-                        <ButtonLink to="/vocabulary/topics" variant="ghost" size="sm">
+                        <ButtonLink to="/vocabulary?tab=topics" variant="ghost" size="sm">
                             <ArrowLeft size={16} aria-hidden="true" />
                             {t('vocabCurriculum.topicsTitle')}
                         </ButtonLink>
@@ -124,13 +124,6 @@ export default function VocabularyTopicDetailPage() {
                                     className="mt-1.5"
                                     label={`${learnedPct}%`}
                                 />
-                                <span className="t-micro muted mt-1 block">
-                                    {t('vocabCurriculum.detailMasteryBreakdown', {
-                                        mastered: topic.masteredCount,
-                                        learning: topic.learningCount,
-                                        fresh: topic.newCount,
-                                    })}
-                                </span>
                             </div>
                         </div>
 
@@ -155,7 +148,7 @@ export default function VocabularyTopicDetailPage() {
                                     {t('vocabCurriculum.flashcardTopicCta', { count: learnedCount })}
                                 </ButtonLink>
                                 <ButtonLink
-                                    to="/vocabulary"
+                                    to="/vocabulary?tab=test"
                                     variant="ghost"
                                     size="sm"
                                     className="flex-1"
@@ -165,8 +158,6 @@ export default function VocabularyTopicDetailPage() {
                                 </ButtonLink>
                             </div>
                         </div>
-
-                        <p className="t-micro muted mt-2.5">{t('vocabCurriculum.topicFreeRule')}</p>
                     </Card>
 
                     {/* Compact scannable word list */}
@@ -203,65 +194,83 @@ export default function VocabularyTopicDetailPage() {
                             </div>
                         </div>
 
-                        <ul className="flex list-none flex-col gap-2">
+                        <ul className="grid list-none grid-cols-1 gap-2.5 sm:grid-cols-2">
                             {visibleWords.map((w) => {
                                 const state = wordStateBadge(w.masteryStatus);
                                 return (
                                     <li key={w.id}>
-                                        <RowBox center wrap className="justify-between gap-2.5">
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <strong className="t-label">{w.word}</strong>
-                                                    {w.phonetic ? (
-                                                        <span className="t-micro muted font-mono">
-                                                            {w.phonetic}
-                                                        </span>
-                                                    ) : null}
+                                        <RowBox className="h-full flex-col justify-between gap-2.5">
+                                            <div className="flex w-full items-start justify-between gap-2">
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                                        <strong className="t-label">{w.word}</strong>
+                                                        {w.phonetic ? (
+                                                            <span className="t-micro muted font-mono">
+                                                                {w.phonetic}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
                                                 </div>
-                                                <span className="t-micro soft mt-0.5 block truncate">
+                                                <Chip tone={state.tone} className="shrink-0">
+                                                    {state.label}
+                                                </Chip>
+                                            </div>
+                                            <div className="flex w-full items-end justify-between gap-2">
+                                                <span
+                                                    title={w.meaningVi}
+                                                    className="t-micro soft line-clamp-2 min-w-0 flex-1"
+                                                >
                                                     {w.meaningVi}
                                                 </span>
-                                            </div>
-                                            <div className="flex shrink-0 items-center gap-2">
-                                                <Chip tone={state.tone}>{state.label}</Chip>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    iconOnly
-                                                    aria-label={t('vocabCurriculum.listenWord', {
-                                                        word: w.word,
-                                                    })}
-                                                    onClick={() => speakWord(w.word, w.audioUrl)}
-                                                >
-                                                    <Headphones size={16} aria-hidden="true" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    iconOnly
-                                                    disabled={w.savedInDictionary || savingWordId === w.id}
-                                                    aria-pressed={w.savedInDictionary}
-                                                    aria-label={
-                                                        w.savedInDictionary
-                                                            ? t('vocabCurriculum.savedInNotebook', {
-                                                                  word: w.word,
-                                                              })
-                                                            : t('vocabCurriculum.saveToNotebook', {
-                                                                  word: w.word,
-                                                              })
-                                                    }
-                                                    className={cn(
-                                                        w.savedInDictionary &&
-                                                            '!border-[var(--teal)] !bg-[var(--teal-soft)] !text-[var(--teal)]'
-                                                    )}
-                                                    onClick={() => saveWord(w.id)}
-                                                >
-                                                    {w.savedInDictionary ? (
-                                                        <Check size={16} aria-hidden="true" />
-                                                    ) : (
-                                                        <Plus size={16} aria-hidden="true" />
-                                                    )}
-                                                </Button>
+                                                <div className="flex shrink-0 items-center gap-1.5">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        iconOnly
+                                                        aria-label={t('vocabCurriculum.listenWord', {
+                                                            word: w.word,
+                                                        })}
+                                                        onClick={() => speakWord(w.word, w.audioUrl)}
+                                                    >
+                                                        <Headphones size={16} aria-hidden="true" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        iconOnly
+                                                        disabled={
+                                                            w.savedInDictionary ||
+                                                            savingWordId === w.id
+                                                        }
+                                                        aria-pressed={w.savedInDictionary}
+                                                        aria-label={
+                                                            w.savedInDictionary
+                                                                ? t(
+                                                                      'vocabCurriculum.savedInNotebook',
+                                                                      {
+                                                                          word: w.word,
+                                                                      }
+                                                                  )
+                                                                : t(
+                                                                      'vocabCurriculum.saveToNotebook',
+                                                                      {
+                                                                          word: w.word,
+                                                                      }
+                                                                  )
+                                                        }
+                                                        className={cn(
+                                                            w.savedInDictionary &&
+                                                                '!border-[var(--teal)] !bg-[var(--teal-soft)] !text-[var(--teal)]'
+                                                        )}
+                                                        onClick={() => saveWord(w.id)}
+                                                    >
+                                                        {w.savedInDictionary ? (
+                                                            <Check size={16} aria-hidden="true" />
+                                                        ) : (
+                                                            <Plus size={16} aria-hidden="true" />
+                                                        )}
+                                                    </Button>
+                                                </div>
                                             </div>
                                         </RowBox>
                                     </li>

@@ -23,6 +23,21 @@ vi.mock('../../api', async () => {
         ...actual,
         vocabCurriculumApi: apiMocks,
         learningPathApi: { getPath: vi.fn() },
+        recordsApi: {
+            ...actual.recordsApi,
+            getReviewCounts: vi.fn().mockResolvedValue({
+                data: { success: true, data: { unreviewed: 5, wrong: 2, all: 10 } },
+            }),
+        },
+        vocabularyTestApi: {
+            ...actual.vocabularyTestApi,
+            getTests: vi.fn().mockResolvedValue({
+                data: {
+                    success: true,
+                    data: { page: 0, size: 12, totalElements: 0, totalPages: 0, items: [] },
+                },
+            }),
+        },
     };
 });
 
@@ -53,6 +68,7 @@ const { i18nReady } = await import('../../i18n');
 const { default: LearningPathPage } = await import('../learning/LearningPathPage');
 const { default: VocabularyTopicsPage } = await import('./VocabularyTopicsPage');
 const { default: VocabularyTopicDetailPage } = await import('./VocabularyTopicDetailPage');
+const { default: VocabularyHubPage } = await import('./VocabularyHubPage');
 const { VocabUsageHints } = await import('../../components/vocabulary/VocabUsageHints');
 const { isWordUsedInText } = await import('../../features/vocabulary/useVocabCurriculum');
 const { default: VocabularyLessonPage } = await import('./VocabularyLessonPage');
@@ -304,6 +320,20 @@ describe('VocabularyTopicsPage & VocabularyTopicDetailPage', () => {
         );
 
         expect(await screen.findByText('Environment')).toBeInTheDocument();
+        expect(screen.getByText('6/12 từ')).toBeInTheDocument();
+        expect(screen.getByText('2 bài')).toBeInTheDocument();
+        expect(screen.getByText('50%')).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+        const trackSelect = screen.getByRole('combobox', { name: 'Tất cả Track' });
+        expect(trackSelect).toHaveValue('');
+        await user.selectOptions(trackSelect, 'ielts-academic-70');
+        await waitFor(() => {
+            expect(apiMocks.listTopics).toHaveBeenCalledWith(
+                expect.objectContaining({ trackSlug: 'ielts-academic-70' })
+            );
+        });
+
         await user.click(screen.getByRole('button', { name: 'B2' }));
         await waitFor(() => {
             expect(apiMocks.listTopics).toHaveBeenCalledWith(
@@ -627,6 +657,66 @@ describe('VocabularyLessonPage micro-loop & VocabularyLessonResultPage', () => {
                 })
             );
         });
+    });
+});
+
+describe('VocabularyHubPage (/vocabulary)', () => {
+    it('renders 3 tabs (Theo chủ đề, Ôn tập, Kiểm tra) and switches between them', async () => {
+        apiMocks.getTracks.mockResolvedValue(envelope(PATH_PAYLOAD.tracks));
+        apiMocks.listTopics.mockResolvedValue(
+            envelope({
+                page: 0,
+                size: 24,
+                totalElements: 1,
+                totalPages: 1,
+                items: [
+                    {
+                        id: 'tp-env',
+                        slug: 'environment',
+                        title: 'Environment',
+                        subtitle: 'Biến đổi khí hậu',
+                        cefrLevel: 'B2',
+                        trackSlug: 'ielts-core-55-65',
+                        trackTitle: 'IELTS 5.5–6.5',
+                        totalWords: 12,
+                        learnedWords: 6,
+                        masteredWords: 2,
+                        lessonCount: 2,
+                        status: 'IN_PROGRESS',
+                    },
+                ],
+            })
+        );
+
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter initialEntries={['/vocabulary']}>
+                <PageHeaderProvider>
+                    <VocabularyHubPage />
+                </PageHeaderProvider>
+            </MemoryRouter>
+        );
+
+        expect(screen.getByRole('link', { name: 'Theo chủ đề' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Ôn tập' })).toHaveAttribute('href', '/vocabulary?tab=review');
+        expect(screen.getByRole('link', { name: 'Kiểm tra' })).toHaveAttribute('href', '/vocabulary?tab=test');
+        expect(screen.getByRole('link', { name: 'Lộ trình Từ vựng' })).toHaveAttribute(
+            'href',
+            '/path?tab=vocabulary'
+        );
+        expect(await screen.findByText('Environment')).toBeInTheDocument();
+        expect(screen.getByText('6/12 từ')).toBeInTheDocument();
+        expect(screen.getByText('2 bài')).toBeInTheDocument();
+        expect(screen.getByText('50%')).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('link', { name: 'Ôn tập' }));
+        expect(await screen.findByRole('heading', { name: 'Khoảng thời gian' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ôn tập' })).toHaveAttribute('aria-current', 'page');
+
+        await user.click(screen.getByRole('link', { name: 'Kiểm tra' }));
+        expect(await screen.findByText(/Tạo bài test mới/i)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Kiểm tra' })).toHaveAttribute('aria-current', 'page');
     });
 });
 

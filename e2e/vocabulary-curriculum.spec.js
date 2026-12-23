@@ -447,7 +447,11 @@ test.describe('vocabulary learning system', () => {
         const calls = await stubVocabCurriculum(page);
 
         await gotoWithRetry(page, '/vocabulary/topics');
-        await waitForVisible(page.getByRole('heading', { name: 'Chủ đề từ vựng' }));
+        await waitForVisible(page.getByRole('heading', { level: 1, name: 'Từ vựng' }));
+        await expect(page.getByRole('link', { name: 'Theo chủ đề', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
         await expectNoErrorOverlay(page);
         await expectNoRawKeyOrCrash(page);
         await expectShellScrollport(page);

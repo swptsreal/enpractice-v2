@@ -123,9 +123,8 @@ test.describe('the review flow', () => {
         await expect(page.getByRole('button', { name: 'Quay lại' })).toHaveCount(0);
         await expect(page.getByText('Bước 1 / 3')).toHaveCount(0);
 
-        /* The mockup's header is TWO lines — the shared `<h1>` plus a `t-micro` context line — and
-           both review screens carry the same heading, so this line is what tells them apart. */
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ôn tập từ vựng');
+        /* `/review` redirects into the Vocabulary hub (`Ôn tập` tab), keeping the same subtitle. */
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Từ vựng');
         /* `exact` because `getByText` matches substrings: `readyBody` on the same screen also contains
            the words "chọn khoảng thời gian, nhóm từ và số từ". */
         await expect(page.getByText('Chọn khoảng thời gian, nhóm từ và số từ', { exact: true })).toBeVisible();

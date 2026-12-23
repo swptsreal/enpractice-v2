@@ -219,7 +219,7 @@ export default function SpeakingListPage() {
                                         {topic.question}
                                     </h3>
 
-                                    <div className="mt-auto flex flex-col gap-2 pt-4">
+                                    <div className="mt-auto flex gap-2 pt-4">
                                         <ButtonLink
                                             to={`/speaking/practice/${topic.id}`}
                                             variant={

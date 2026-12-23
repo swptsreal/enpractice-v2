@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -102,13 +102,39 @@ describe('VocabularyListPage — generation status', () => {
         expect(action).toHaveTextContent(/chờ chút/i);
     });
 
-    it('shows a ready card with its own labelled start action', async () => {
+    it('shows a ready card without "Sẵn sàng" tag, with visual metrics and start action', async () => {
         getTests.mockResolvedValue(pageOf([READY_TEST]));
         renderList();
 
-        expect(await screen.findByText('Sẵn sàng')).toBeInTheDocument();
-        const action = screen.getByRole('button', { name: /^Bắt đầu: Education vocabulary$/ });
+        const title = await screen.findByText('Education vocabulary');
+        const card = within(title.closest('li'));
+        expect(card.queryByText('Sẵn sàng')).not.toBeInTheDocument();
+        expect(card.getByText('10 câu')).toBeInTheDocument();
+        expect(card.getByText('8 phút')).toBeInTheDocument();
+        expect(card.getByText('Chưa làm')).toBeInTheDocument();
+        const action = card.getByRole('button', { name: /^Bắt đầu: Education vocabulary$/ });
         expect(action).toBeEnabled();
+    });
+
+    it('shows attempt count, score tag in metrics strip and retake action for a completed card', async () => {
+        getTests.mockResolvedValue(
+            pageOf([
+                {
+                    ...READY_TEST,
+                    attemptCount: 2,
+                    latestAccuracyPercent: 85,
+                    latestAttemptStatus: 'COMPLETED',
+                },
+            ])
+        );
+        renderList();
+
+        expect(await screen.findByText('Education vocabulary')).toBeInTheDocument();
+        expect(screen.queryByText('Sẵn sàng')).not.toBeInTheDocument();
+        expect(screen.getByText('85%')).toBeInTheDocument();
+        expect(screen.getByText('Đã làm 2 lần')).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^Làm lại: Education vocabulary$/ })).toBeEnabled();
     });
 
     it('shows a failed card distinctly from a ready one', async () => {
@@ -177,7 +203,7 @@ describe('VocabularyListPage — empty and error', () => {
         const user = userEvent.setup();
         renderList();
 
-        expect(await screen.findByText('Sẵn sàng')).toBeInTheDocument();
+        expect(await screen.findByText('Education vocabulary')).toBeInTheDocument();
 
         const btn5 = screen.getByRole('button', { name: /5 câu/i });
         await user.click(btn5);

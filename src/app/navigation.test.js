@@ -24,30 +24,50 @@ import vi from '../i18n/locales/vi';
  * test list (`/vocabulary`, the landing) and the review (`/review`).
  */
 describe('navigation', () => {
-    it('places AI Coach in primary navigation and moves Từ vựng to secondary navigation', () => {
+    it('places IELTS and Từ vựng in primary navigation and trims redundant sidebar items', () => {
+        expect(PRIMARY_NAV.map((item) => item.id)).toEqual([
+            'home',
+            'aiChat',
+            'practice',
+            'vocabulary',
+            'progress',
+            'account',
+        ]);
+
         const aiChat = PRIMARY_NAV.find((item) => item.id === 'aiChat');
         expect(aiChat.to).toBe('/ai-chat');
         expect(aiChat.labelKey).toBe('nav.aiChat');
 
-        const vocab = SECONDARY_NAV.find((item) => item.to === '/vocabulary');
-        expect(vocab).toBeDefined();
+        const ielts = PRIMARY_NAV.find((item) => item.id === 'practice');
+        expect(ielts.to).toBe('/ielts');
+        expect(ielts.labelKey).toBe('nav.practice');
+
+        const vocab = PRIMARY_NAV.find((item) => item.id === 'vocabulary');
+        expect(vocab.to).toBe('/vocabulary');
         expect(vocab.labelKey).toBe('nav.learn');
 
-        expect(PRIMARY_NAV.some((item) => item.to === '/vocabulary')).toBe(false);
-        expect(SECONDARY_NAV.some((item) => item.to === '/ai-chat')).toBe(false);
+        const removedFromSidebar = [
+            '/ai-chat',
+            '/vocabulary',
+            '/vocabulary/topics',
+            '/review',
+            '/writing',
+            '/speaking',
+            '/notifications',
+            '/settings',
+        ];
+        for (const removedPath of removedFromSidebar) {
+            expect(SECONDARY_NAV.some((item) => item.to === removedPath)).toBe(false);
+        }
     });
 
     it('names the tabs after their sections and gives each destination resolved labels', () => {
         expect(vi.nav.aiChat).toBe('AI Coach');
         expect(en.nav.aiChat).toBe('AI Coach');
+        expect(vi.nav.practice).toBe('IELTS');
+        expect(en.nav.practice).toBe('IELTS');
         expect(vi.nav.learn).toBe('Từ vựng');
         expect(en.nav.learn).toBe('Vocabulary');
-
-        const review = SECONDARY_NAV.find((item) => item.to === '/review');
-        expect(review, '/review is not on the rail').toBeDefined();
-        expect(review.labelKey).toBe('nav.review');
-        expect(vi.nav.review).toBe('Ôn tập từ vựng');
-        expect(en.nav.review).toBe('Vocabulary review');
 
         /* Every rail label must resolve, or the rail renders a raw key. */
         for (const key of [...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => item.labelKey)) {
@@ -57,24 +77,26 @@ describe('navigation', () => {
         }
     });
 
-    it('assigns activePrimaryId correctly for primary routes and returns null for secondary', () => {
+    it('assigns activePrimaryId correctly for primary and hub routes', () => {
         expect(activePrimaryId('/ai-chat')).toBe('aiChat');
         expect(activePrimaryId('/ai-chat/history')).toBe('aiChat');
         expect(activePrimaryId('/ielts')).toBe('practice');
         expect(activePrimaryId('/writing')).toBe('practice');
         expect(activePrimaryId('/speaking')).toBe('practice');
         expect(activePrimaryId('/custom-speaking')).toBe('practice');
+        expect(activePrimaryId('/vocabulary')).toBe('vocabulary');
+        expect(activePrimaryId('/vocabulary/topics/environment')).toBe('vocabulary');
+        expect(activePrimaryId('/dictionary')).toBe('vocabulary');
+        expect(activePrimaryId('/review')).toBe('vocabulary');
+        expect(activePrimaryId('/evaluation')).toBe('vocabulary');
         expect(activePrimaryId('/weekly-report')).toBe('progress');
         expect(activePrimaryId('/leaderboard')).toBe('progress');
         expect(activePrimaryId('/profile')).toBe('account');
         expect(activePrimaryId('/settings')).toBe('account');
+        expect(activePrimaryId('/notifications')).toBe('account');
         expect(activePrimaryId('/home')).toBe('home');
         expect(activePrimaryId('/')).toBe('home');
-
-        // Secondary routes have no primary tab active
-        expect(activePrimaryId('/vocabulary')).toBeNull();
-        expect(activePrimaryId('/dictionary')).toBeNull();
-        expect(activePrimaryId('/review')).toBeNull();
+        expect(activePrimaryId('/path')).toBeNull();
     });
 
     it('never points the rail at a screen that has no route', () => {
@@ -96,18 +118,19 @@ describe('navigation', () => {
         expect(new Set(destinations).size).toBe(destinations.length);
     });
 
-    it('provides mobile navigation with "Thêm" replacing "Cá nhân" and housing remaining sidebar items', () => {
+    it('provides mobile navigation with IELTS, Từ vựng and "Thêm" housing remaining sidebar items', () => {
         expect(MOBILE_PRIMARY_NAV.map((i) => i.id)).toEqual([
             'home',
             'aiChat',
             'practice',
-            'progress',
+            'vocabulary',
             'more',
         ]);
         expect(vi.nav.more).toBe('Thêm');
         expect(en.nav.more).toBe('More');
 
         expect(MORE_NAV.some((item) => item.to === '/profile')).toBe(true);
+        expect(MORE_NAV.some((item) => item.to === '/weekly-report')).toBe(true);
         for (const item of SECONDARY_NAV) {
             expect(MORE_NAV.some((m) => m.to === item.to)).toBe(true);
         }

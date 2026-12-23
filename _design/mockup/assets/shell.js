@@ -83,40 +83,30 @@ export function icon(name, size = 20, cls = '') {
  * read as if the whole product were "học".
  */
 const PRIMARY = [
-    { id: 'home',    label: 'Trang chủ',  icon: 'home',    href: '04-home.html' },
-    { id: 'ai-chat', label: 'AI Coach',   icon: 'sparkle', href: '36-ai-chat.html' },
-    { id: 'practice',label: 'Luyện tập',   icon: 'target',  href: '16-ielts-list.html' },
-    { id: 'progress',label: 'Tiến độ',     icon: 'chart',   href: '29-weekly-report.html' },
-    { id: 'profile', label: 'Cá nhân',     icon: 'user',    href: '33-profile.html' },
+    { id: 'home',       label: 'Trang chủ', icon: 'home',    href: '04-home.html' },
+    { id: 'ai-chat',    label: 'AI Coach',  icon: 'sparkle', href: '36-ai-chat.html' },
+    { id: 'practice',   label: 'IELTS',     icon: 'target',  href: '16-ielts-list.html' },
+    { id: 'vocabulary', label: 'Từ vựng',   icon: 'book',    href: '08b-vocabulary-topics.html' },
+    { id: 'progress',   label: 'Tiến độ',   icon: 'chart',   href: '29-weekly-report.html' },
+    { id: 'profile',    label: 'Cá nhân',   icon: 'user',    href: '33-profile.html' },
 ];
 
 const MOBILE_TABS = [
-    { id: 'home',    label: 'Trang chủ',  icon: 'home',    href: '04-home.html' },
-    { id: 'ai-chat', label: 'AI Coach',   icon: 'sparkle', href: '36-ai-chat.html' },
-    { id: 'practice',label: 'Luyện tập',   icon: 'target',  href: '16-ielts-list.html' },
-    { id: 'progress',label: 'Tiến độ',     icon: 'chart',   href: '29-weekly-report.html' },
-    { id: 'more',    label: 'Thêm',       icon: 'menu',    href: '33b-account-menu.html' },
+    { id: 'home',       label: 'Trang chủ', icon: 'home',    href: '04-home.html' },
+    { id: 'ai-chat',    label: 'AI Coach',  icon: 'sparkle', href: '36-ai-chat.html' },
+    { id: 'practice',   label: 'IELTS',     icon: 'target',  href: '16-ielts-list.html' },
+    { id: 'vocabulary', label: 'Từ vựng',   icon: 'book',    href: '08b-vocabulary-topics.html' },
+    { id: 'more',       label: 'Thêm',      icon: 'menu',    href: '33b-account-menu.html' },
 ];
 
 const SECONDARY = [
     { label: 'Lộ trình học',      icon: 'target', href: '06-path.html' },
-    { label: 'Chủ đề từ vựng',    icon: 'book',   href: '08b-vocabulary-topics.html' },
     { label: 'Sổ tay từ vựng',    icon: 'book',   href: '12-dictionary.html' },
-    /* The two vocabulary destinations that belong to the SAME section as the tab above: the lookup
-       (07) and the review (15). Both are listed here so the section is reachable as a set — the tab
-       can only open one of them, and leaving the review off the rail left a designed screen with no
-       way in. Frame 07's own rail already carried both inside its "Từ vựng" group. */
     { label: 'Tra từ & hỏi AI',   icon: 'search', href: '07-vocabulary-check.html' },
-    { label: 'Ôn tập từ vựng',    icon: 'clock',  href: '15-review.html' },
-    { label: 'Luyện Writing',     icon: 'pen',    href: '21-writing-list.html' },
-    { label: 'Luyện Speaking',    icon: 'mic',    href: '24-speaking-list.html' },
     { label: 'Hội thoại tự chọn', icon: 'chat',   href: '27-custom-speaking.html' },
-    { label: 'Từ vựng',           icon: 'book',   href: '08-vocabulary-list.html' },
     { label: 'Bảng xếp hạng',     icon: 'trophy', href: '28-leaderboard.html' },
     { label: 'Phần thưởng',       icon: 'gift',   href: '31-rewards.html' },
     { label: 'Ví credit',         icon: 'coin',   href: '32-credits.html' },
-    { label: 'Thông báo',         icon: 'bell',   href: '34-notifications.html' },
-    { label: 'Cài đặt',           icon: 'settings', href: '35-settings.html' },
 ];
 
 /* ------------------------------------------------------- account (top right) */

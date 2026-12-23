@@ -95,7 +95,7 @@ test.describe('the rail’s "Từ vựng" section tab', () => {
      * covered by `src/app/navigation.test.js`; what needs a browser is that the LINK a learner
      * actually presses goes there, on both the rail and the tab bar.
      */
-    test('lands on the vocabulary practice screen, not on the lookup screen', async ({ page }) => {
+    test('lands on the vocabulary hub with 3 tabs, not on the lookup screen', async ({ page }) => {
         await gotoWithRetry(page, '/home');
         await page.locator('#main').waitFor({ state: 'attached' });
 
@@ -104,12 +104,16 @@ test.describe('the rail’s "Từ vựng" section tab', () => {
         const learn = page.getByRole('link', { name: 'Từ vựng', exact: true }).first();
         await learn.click();
 
-        await expect(page).toHaveURL(/\/vocabulary$/);
-        /* The practice screen's own header, from `pageTitles`: /vocabulary is "Test từ vựng". */
-        await expect(page.getByRole('heading', { level: 1 })).toContainText('Test từ vựng');
+        await expect(page).toHaveURL(/\/vocabulary(\?tab=topics)?$/);
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Từ vựng');
+        await expect(page.getByRole('link', { name: 'Theo chủ đề', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
+        await expect(page.getByRole('link', { name: 'Ôn tập', exact: true })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Kiểm tra', exact: true })).toBeVisible();
 
-        /* The section tab stays CURRENT for the whole module — the landing changed, the section did
-           not — and the lookup screen is a separate rail item, so it is not what we landed on. */
+        /* The section tab stays CURRENT for the whole module, and lookup is separate. */
         await expect(page.getByRole('link', { name: 'Từ vựng', exact: true }).first()).toHaveAttribute(
             'aria-current',
             'page'
@@ -117,39 +121,17 @@ test.describe('the rail’s "Từ vựng" section tab', () => {
         await expect(page).not.toHaveURL(/vocabulary\/check/);
     });
 
-    test('gives the section its second destination, and that destination opens', async ({ page }) => {
-        /* The tab can only open one screen, so the review needs its own rail entry — and it needs to
-           still work from there, including the shell header, which had no title for `/review` and
-           showed the product name instead. */
-        await gotoWithRetry(page, '/home');
+    test('switches to the review tab inside the vocabulary hub and redirects /review', async ({ page }) => {
+        await gotoWithRetry(page, '/review');
         await page.locator('#main').waitFor({ state: 'attached' });
 
-        /* The entry lives in the RAIL, which is >=1024px only. The phone tab bar carries the five
-           primary sections and nothing else, so on a phone there is no rail route into `/review` —
-           asserted rather than skipped, because that absence is a real product decision a designer
-           should see, not a hole in the test. */
-        const railWidth = page.viewportSize()?.width ?? 1280;
-        const reviewEntry = page.getByRole('link', { name: 'Ôn tập từ vựng', exact: true });
-
-        if (railWidth < 1024) {
-            await expect(reviewEntry).toHaveCount(0);
-
-            await gotoWithRetry(page, '/review');
-            await page.locator('#main').waitFor({ state: 'attached' });
-        } else {
-            await reviewEntry.first().click();
-            await expect(page).toHaveURL(/\/review$/);
-        }
-
-        /* `pageTitles['/review']` → `nav.review`, the same string as the rail entry. */
-        await expect(page.getByRole('heading', { level: 1 })).toContainText('Ôn tập từ vựng');
-        /* Step 1 of the 3-step review flow the section owns. The marker is the window card's heading
-           rather than a "Bước 1 / 3" strip: the stepper was removed from step 1 on purpose (this screen
-           is an entry point, reached from this very rail), so the step is identified by its first
-           decision instead. */
+        await expect(page).toHaveURL(/\/vocabulary\?tab=review$/);
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Từ vựng');
+        await expect(page.getByRole('link', { name: 'Ôn tập', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
         await expect(page.getByRole('heading', { name: 'Khoảng thời gian' })).toBeVisible();
-        /* And the section tab is still the current one — including its `aria-current`, which the
-           section-based active state has to set itself (see `primaryItemState` in Shell.jsx). */
         await expect(page.getByRole('link', { name: 'Từ vựng', exact: true }).first()).toHaveAttribute(
             'aria-current',
             'page'

@@ -91,9 +91,9 @@
   },
   {
     "f": "08b-vocabulary-topics",
-    "t": "Chủ đề từ vựng",
+    "t": "Từ vựng · Theo chủ đề",
     "g": "Từ vựng",
-    "n": "Mở tự do mọi chủ đề · lọc theo Track, CEFR và trạng thái · tách biệt với luật không nhảy cóc của Lộ trình"
+    "n": "Hub Từ vựng (/vocabulary) với 3 tab: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test) · /vocabulary/topics và /review redirect về đúng tab"
   },
   {
     "f": "08c-vocabulary-topic-detail",
@@ -157,9 +157,9 @@
   },
   {
     "f": "16-ielts-list",
-    "t": "Kho đề IELTS",
+    "t": "IELTS",
     "g": "IELTS",
-    "n": "Lọc theo kỹ năng · 1 bố cục duy nhất cho mọi màn danh sách"
+    "n": "Đổi tên mục Luyện tập -> IELTS · bỏ tab Tất cả · chia 4 kho đề theo ?skill=LISTENING (mặc định), READING, WRITING, SPEAKING · /writing và /speaking redirect về đúng tab"
   },
   {
     "f": "17-ielts-detail",

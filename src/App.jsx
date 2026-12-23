@@ -44,11 +44,10 @@ const LoginPage = lazy(() => import('./pages/login/LoginPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/login/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/login/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('./pages/login/VerifyEmailPage'));
-const VocabularyListPage = lazy(() => import('./pages/vocabulary/VocabularyListPage'));
+const VocabularyHubPage = lazy(() => import('./pages/vocabulary/VocabularyHubPage'));
 const VocabularyTakePage = lazy(() => import('./pages/vocabulary/VocabularyTakePage'));
 const VocabularyResultPage = lazy(() => import('./pages/vocabulary/VocabularyResultPage'));
 const VocabularyHistoryPage = lazy(() => import('./pages/vocabulary/VocabularyHistoryPage'));
-const VocabularyTopicsPage = lazy(() => import('./pages/vocabulary/VocabularyTopicsPage'));
 const VocabularyTopicDetailPage = lazy(() => import('./pages/vocabulary/VocabularyTopicDetailPage'));
 const VocabularyLessonPage = lazy(() => import('./pages/vocabulary/VocabularyLessonPage'));
 const VocabularyLessonResultPage = lazy(() => import('./pages/vocabulary/VocabularyLessonResultPage'));
@@ -57,11 +56,9 @@ const DictionaryReviewPage = lazy(() => import('./pages/vocabulary/DictionaryRev
 const VocabularyCheckPage = lazy(() => import('./pages/vocabulary/VocabularyCheckPage'));
 const CreditsPage = lazy(() => import('./pages/credits/CreditsPage'));
 const WeeklyReportPage = lazy(() => import('./pages/progress/WeeklyReportPage'));
-const WritingListPage = lazy(() => import('./pages/writing/WritingListPage'));
 const WritingTakePage = lazy(() => import('./pages/writing/WritingTakePage'));
 const WritingResultPage = lazy(() => import('./pages/writing/WritingResultPage'));
 const WritingHistoryPage = lazy(() => import('./pages/writing/WritingHistoryPage'));
-const SpeakingListPage = lazy(() => import('./pages/speaking/SpeakingListPage'));
 const SpeakingPracticePage = lazy(() => import('./pages/speaking/SpeakingPracticePage'));
 const SpeakingResultPage = lazy(() => import('./pages/speaking/SpeakingResultPage'));
 const SpeakingHistoryPage = lazy(() => import('./pages/speaking/SpeakingHistoryPage'));
@@ -79,7 +76,6 @@ const LeaderboardPage = lazy(() => import('./pages/gamification/LeaderboardPage'
 const RewardsPage = lazy(() => import('./pages/gamification/RewardsPage'));
 const ChallengesPage = lazy(() => import('./pages/gamification/ChallengesPage'));
 const EvaluationPage = lazy(() => import('./pages/evaluation/EvaluationPage'));
-const ReviewConfigPage = lazy(() => import('./pages/evaluation/ReviewConfigPage'));
 const ReviewSessionPage = lazy(() => import('./pages/evaluation/ReviewSessionPage'));
 const ReviewResultPage = lazy(() => import('./pages/evaluation/ReviewResultPage'));
 const OnboardingPage = lazy(() => import('./pages/onboarding/OnboardingPage'));
@@ -141,11 +137,11 @@ export default function App() {
                             </RequireAuth>
                         }
                     />
-<Route
+                    <Route
                         path="/vocabulary"
                         element={
                             <RequireAuth>
-                                <VocabularyListPage />
+                                <VocabularyHubPage />
                             </RequireAuth>
                         }
                     />
@@ -167,11 +163,7 @@ export default function App() {
                     />
                     <Route
                         path="/vocabulary/topics"
-                        element={
-                            <RequireAuth>
-                                <VocabularyTopicsPage />
-                            </RequireAuth>
-                        }
+                        element={<Navigate to="/vocabulary?tab=topics" replace />}
                     />
                     <Route
                         path="/vocabulary/topics/:topicSlug"
@@ -221,11 +213,7 @@ export default function App() {
 
                     <Route
                         path="/writing"
-                        element={
-                            <RequireAuth>
-                                <WritingListPage />
-                            </RequireAuth>
-                        }
+                        element={<Navigate to="/ielts?skill=WRITING" replace />}
                     />
                     <Route
                         path="/writing/submissions"
@@ -246,11 +234,7 @@ export default function App() {
 
                     <Route
                         path="/speaking"
-                        element={
-                            <RequireAuth>
-                                <SpeakingListPage />
-                            </RequireAuth>
-                        }
+                        element={<Navigate to="/ielts?skill=SPEAKING" replace />}
                     />
                     <Route
                         path="/speaking/attempts"
@@ -400,11 +384,7 @@ export default function App() {
                     />
                     <Route
                         path="/review"
-                        element={
-                            <RequireAuth>
-                                <ReviewConfigPage />
-                            </RequireAuth>
-                        }
+                        element={<Navigate to="/vocabulary?tab=review" replace />}
                     />
                     <Route
                         path="/review/result"

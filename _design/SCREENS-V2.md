@@ -241,21 +241,23 @@ signed-in learner saw the visitor's bar — including a "Đăng nhập" button �
 way back into the app. The fix is the split above.
 
 
-### 08 · Vocabulary test list — `/vocabulary` `[code-verified]`
-- **Layout:** List. Tabs (all / not done / done) + filter + a responsive card grid.
+### 08 · Vocabulary hub — `/vocabulary?tab=topics|review|test` `[code-verified]`
+- **Layout:** Shell hub with 3 top pill tabs on the left (**Theo chủ đề** `?tab=topics` default — embeds `08b`, **Ôn tập** `?tab=review` — embeds `15` review setup, and **Kiểm tra** `?tab=test` — embeds vocabulary test list) and the **Lộ trình Từ vựng** (`/path?tab=vocabulary`) quick-jump button on the right of the tab bar. Legacy routes `/vocabulary/topics` and `/review` redirect to `/vocabulary?tab=topics` and `/vocabulary?tab=review`.
+- **Sidebar:** Promoted to primary navigation as **Từ vựng** (`/vocabulary`); individual secondary entries (`Chủ đề từ vựng`, `Ôn tập từ vựng`, `Luyện Writing`, `Luyện Speaking`, `Thông báo`, `Cài đặt`) are removed from the rail.
+- **Kiểm tra tab (Test list):** Tabs (all / not done / done) + filter + a responsive card grid.
 - **Three states all designed:** populated grid, a real empty state with Lexi (`explain` mood) and a create action, and a loading state of skeleton cards — not a spinner.
-- **Each card carries its provenance** (AI-generated vs user's own) as a chip, and the previous score as a band badge when it exists; the primary action changes from "Bắt đầu" to "Làm lại" accordingly.
+- **Each card omits the redundant "Sẵn sàng" tag** and surfaces only non-ready status chips (`Đang tạo` / `Tạo lỗi`) or optional `New` chip when applicable. The test title always reserves 2 lines (`line-clamp-2`, `min-h-[2.75em]`) so card rows align evenly while truncating long titles. Below the title sits a scannable `.rowbox` metric strip with distinct icons for **question count** (`ListChecks`), **duration** (`Clock`), **attempt count** (`RotateCcw` — `Đã làm N lần` or `Chưa làm`), and a compact `%` score tag inside the same strip when attempted (no progress bar); the primary action changes from "Bắt đầu" to ghost "Làm lại" accordingly.
 - **Thao tác tạo nhanh (+5, +10, +20 câu):** Không điều hướng sang màn làm bài, giữ người dùng ở lại trang danh sách; hệ thống tự động poll danh sách và cập nhật thẻ bài mới khi hoàn tất.
 - **Tag New:** Hiển thị chip `New` (`chip--amber`) cho các bài test có `createdAt` dưới 1 ngày và chưa hoàn thành.
 
 ### 08b · Vocabulary topics — `/vocabulary/topics` `[new]`
 - **Layout:** List, inside the app shell. The open-access counterpart to the strict sequential path (`06b`).
-- **Anatomy:** Track filter pills (`Tất cả Track` / `Nền tảng A2–B1` / `IELTS 5.5–6.5` / `IELTS 7.0+`) → search input + CEFR segmented filter (`A2`/`B1`/`B2`/`C1`) + status filter → responsive 3-column grid of Topic cards.
-- **Every card shows real data:** CEFR chip, status chip, Track label, word/lesson count, true mastery progress bar (`learned/total`), and CTA into `08c`. Every topic is inspectable and reviewable regardless of current path position.
+- **Anatomy:** Search input + Track dropdown (`<select>`: `Tất cả Track` / `Nền tảng A2–B1` / `IELTS 5.5–6.5` / `IELTS 7.0+`) right beside the search input + CEFR segmented filter (`A2`/`B1`/`B2`/`C1`) + status filter → responsive 3-column grid of Topic cards.
+- **Unified card anatomy (shared with Vocabulary Test & IELTS):** CEFR chip + active status chip (`Đang học` / `Đã xong`, omitting redundant `Chưa học`) and Track label on top → 1-line title + 2-line fixed-height subtitle (`line-clamp-2`, `min-h-[2.7em]`) → inset `.rowbox` metric strip with icons for learned/total words (`BookOpen`), lesson count (`Layers`), and compact `%` mastery tag on the right when started (no progress bar) → full-width primary CTA into `08c`. Every topic is inspectable and reviewable regardless of current path position.
 
 ### 08c · Vocabulary topic detail — `/vocabulary/topics/:topicSlug` `[new]`
 - **Layout:** Focus, inside the app shell, back link to `08b`. Uses the same compact header rhythm as `06b`.
-- **Anatomy:** Compact Topic hero card (`pad-l`, CEFR + Track chips, title, inline `18/32 từ` progress bar with 1-line mastery breakdown `6 thuộc · 12 đang nhớ · 14 mới`) → **3 concise actions** (`Ôn nhanh · 10 câu`, `Flashcard SRS (12)`, `Tạo bài Test`) + 1 calm micro line stating free `0 credit` review and that it does not bypass sequential path locks → compact word list (`pad`, `.rowbox` rows showing word, IPA, 1-line meaning, mastery chip, audio button, and compact save toggle icon button; no horizontal-scroll table).
+- **Anatomy:** Compact Topic hero card (`pad-l`, CEFR + Track chips, title, inline `18/32 từ` progress bar with 1-line mastery breakdown `6 thuộc · 12 đang nhớ · 14 mới`) → **3 concise actions** (`Ôn nhanh · 10 câu`, `Flashcard SRS (12)`, `Tạo bài Test`) + 1 calm micro line stating free `0 credit` review and that it does not bypass sequential path locks → compact **2-column word grid** (`grid-cols-1 sm:grid-cols-2`, `.rowbox` cells with word + IPA + mastery chip on the top row and 2-line meaning + audio & save icon buttons on the bottom row; no nested cards, no horizontal-scroll table).
 
 ### 09 · Vocabulary test taking — `/vocabulary/take/:attemptId` `[code-verified]`
 - **Layout:** Take. **One question per screen**, which is the change from v1's batched form.
@@ -277,7 +279,7 @@ way back into the app. The fix is the split above.
 
 ### 12 · Vocabulary notebook — `/dictionary` `[code-verified]`
 - **Layout:** List + detail aside at ≥1024px; the aside becomes a separate full screen below.
-- **Anatomy:** 4 stat tiles → search + memory filter + **source filter (`Mọi nguồn` · `Từ lộ trình` · `Tự tra cứu`)** + topic/CEFR filter → word list (each card shows topic, CEFR level and source chip) → detail panel.
+- **Anatomy:** 4 stat tiles → debounced search (matches English word, Vietnamese meaning, and note) + memory filter paired with **source dropdown (`<select>`: `Mọi nguồn` · `Từ lộ trình` · `Tự tra cứu`)** on the right → **2-column word grid** (`grid-cols-1 sm:grid-cols-2`, `.rowbox` cells with mastery ring, word, IPA, meaning, compact CEFR/source tags, and compact icon-only favorite & delete buttons) → sticky detail panel with a **speaker pronunciation button** next to the word.
 - **Zero duplication on curriculum sync:** Words learned from `06c` upsert into `/dictionary` by `(user_id, normalized_word)` — keeping any existing higher `proficiencyLevel` and personal notes intact.
 - **The mastery ring** is an SVG `stroke-dasharray` arc with the percentage in `mono` at the centre, tinted by memory tier (`--wrong` under 50, `--amber` 50–75, `--teal` above). A ring is used instead of a bar because the value is a per-item state, not progress through a sequence.
 - **Memory is the organising idea, not alphabetisation:** the "Hay quên" filter and the tier colour are the primary sort affordances.
@@ -350,10 +352,10 @@ way back into the app. The fix is the split above.
 
 ## IELTS
 
-### 16 · Test library — `/ielts` `[code-verified]`
-- **Layout:** List. Skill pills across the top (Tất cả / Listening / Reading / Writing / Speaking) route to the right module rather than filtering in place, because the four modules have genuinely different entry screens.
-- Each card shows type (Full / Section), the skills it covers and total time. **A second, all-or-nothing state appears once the test has been sat:** the band badge at the right of the chip row, an accuracy bar, the caption under it, and a GHOST "Làm lại" — while an untouched card keeps the PRIMARY "Bắt đầu". One response field produces all four, because a card showing a band while saying "Bắt đầu" would describe two different learners.
-- **The caption reads "Cao nhất N%", not "Lần trước N%".** `POST /ielts/tests/highest-scores` returns the **best** attempt per test, not the latest — `IeltsTestServiceImpl` groups by test and keeps the higher band, a tie going to the more recent attempt. The badge, the bar and the caption all come from that one attempt, so they describe the same sitting; "lần trước" over a highest-of-all-time figure is a claim the API cannot support. The i18n key is `ielts.bestAccuracy` for the same reason, and `ielts.lastScore` was renamed rather than reworded.
+### 16 · IELTS — `/ielts?skill=LISTENING|READING|WRITING|SPEAKING` `[code-verified]`
+- **Layout:** List/hub inside the app shell. Primary rail label is **IELTS** (renamed from "Luyện tập"). Four skill pills across the top — **Listening** (`?skill=LISTENING`, default), **Reading** (`?skill=READING`), **Writing** (`?skill=WRITING`), **Speaking** (`?skill=SPEAKING`) — with the old "Tất cả" tab removed. Listening and Reading render the IELTS test library filtered by skill; Writing and Speaking render the Writing task list (`21`) and Speaking topic list (`24`) directly inside the IELTS hub. Legacy routes `/writing` and `/speaking` redirect to `/ielts?skill=WRITING` and `/ielts?skill=SPEAKING`.
+- **Unified card anatomy (shared with Vocabulary Test & Writing):** Skill + difficulty chips on top (with `Band` badge on the right when attempted), a 2-line fixed-height title (`line-clamp-2`, `min-h-[2.75em]`), an inset `.rowbox` metric strip with icons for question count (`ListChecks`), duration (`Clock`), and a compact `%` best-accuracy tag on the right inside the same strip when measured (no progress bar), and bottom actions pinned to the card foot: untouched cards render full-width primary "Bắt đầu" (with `ArrowRight`), while attempted cards render primary "Làm lại" (with `RotateCcw`) on the left paired with ghost "Xem kết quả" (`/ielts/result?attemptId=...`) on the right when an `attemptId` exists.
+- **The accuracy tag reflects the BEST attempt ("Cao nhất N%"), not the latest.** `POST /ielts/tests/highest-scores` returns the **best** attempt per test — `IeltsTestServiceImpl` groups by test and keeps the higher band, a tie going to the more recent attempt. Both the band badge and the compact `%` tag come from that one attempt (`aria-label`/`title` uses `ielts.bestAccuracy`).
 - **"Bắt đầu" opens the DETAIL screen, not the exam.** Every card links to `17`, where the attempt mode (full test vs one section), the scope, the credit cost and the exam condition are decided. Starting a timed paper from a browse surface would skip that decision and spend a credit before the learner has seen what they are buying.
 - **One ceiling, deliberate:** the endpoint counts `COMPLETED` + `ATTEMPT_MODE.FULL` attempts only, so a learner who practised a single reading passage still sees an untouched card. A band derived from one passage would be meaningless, so this is correct — but it is a limit of the card, not of the word "attempted".
 - The library sends **two** requests, and they live in ONE resource so the cards are never painted in a state that has to be corrected: as two resources the list would render while the scores were in flight, and a returning learner would watch "Bắt đầu" turn into "Làm lại" under the thumb about to press it. A failed scores request is swallowed — the library is already loaded and must not disappear because a badge failed — at the cost of every card falling back to "Bắt đầu"; both buttons lead to the same detail screen, which states the true state.
@@ -474,9 +476,9 @@ way back into the app. The fix is the split above.
 >   icon inside each row's meta, and each row's `skill · correct/total` fragments (frame's row meta
 >   is `date · +XP`).
 
-### 21 · Writing list — `/writing` `[code-verified]`
-- **Layout:** List with a Task 1 / Task 2 segmented filter.
-- Each card shows the full prompt (truncated at a sensible length), word target, recommended time, and a state chip. **The "Đang chấm" state is a designed state**, because v1's AI grading is asynchronous: the card shows an amber clock chip and its action becomes "Xem trạng thái" rather than pretending the result is ready.
+### 21 · Writing list — `/ielts?skill=WRITING` (`/writing` redirects here) `[code-verified]`
+- **Layout:** List with a Task 1 / Task 2 segmented filter, sharing the unified card anatomy with IELTS Listening/Reading and Vocabulary Test.
+- Each card shows Task type + difficulty + async grading status chips (`Đang chấm` / `Chấm lỗi`), a 2-line fixed-height title (`line-clamp-2`, `min-h-[2.75em]`), an inset `.rowbox` metric strip with icons for word target (`FileText`), time limit (`Clock`), and compact highest-band tag on the right when graded, plus uniform full-width actions (`Viết bài` / `Viết lại` / `Xem trạng thái` + optional ghost `Xem kết quả`). **The "Đang chấm" state is a designed state**, because v1's AI grading is asynchronous: the card shows an amber chip and its action becomes "Xem trạng thái" rather than pretending a result is ready.
 
 ### 22 · Writing task — `/writing/task/:taskId/take` `[code-verified]`
 - **Layout:** Split — tương tự màn 18 (`ielts/take`).

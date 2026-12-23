@@ -22,9 +22,12 @@ function renderWithProviders(ui, { route = '/', authValue = null } = {}) {
 }
 
 describe('Mobile navigation and MoreSheet', () => {
-    it('renders 5 items in mobile TabBar with "Thêm" as the 5th item button', () => {
+    it('renders 5 items in mobile TabBar including IELTS, Từ vựng and "Thêm"', () => {
         const onToggleMore = vi.fn();
         renderWithProviders(<TabBar onToggleMore={onToggleMore} moreOpen={false} />);
+
+        expect(screen.getByRole('link', { name: /^IELTS$/i })).toHaveAttribute('href', '/ielts');
+        expect(screen.getByRole('link', { name: /^Từ vựng$/i })).toHaveAttribute('href', '/vocabulary');
 
         const moreBtn = screen.getByRole('button', { name: /Thêm/i });
         expect(moreBtn).toBeInTheDocument();
@@ -35,7 +38,7 @@ describe('Mobile navigation and MoreSheet', () => {
         expect(onToggleMore).toHaveBeenCalledTimes(1);
     });
 
-    it('renders MoreSheet dialog when open with user info and sidebar destinations', () => {
+    it('renders MoreSheet dialog with kept sidebar links and omits removed items', () => {
         const onClose = vi.fn();
         renderWithProviders(<MoreSheet open={true} onClose={onClose} />);
 
@@ -49,19 +52,22 @@ describe('Mobile navigation and MoreSheet', () => {
 
         // Remaining sidebar links exist
         expect(screen.getByRole('link', { name: /Cá nhân|Hồ sơ/i })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /^Tiến độ$/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Lộ trình học/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Sổ tay từ vựng/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Tra từ & hỏi AI/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Ôn tập từ vựng/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Luyện Writing/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Luyện Speaking/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /^Hội thoại tự chọn$/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /^Từ vựng$/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /^Bảng xếp hạng$/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Phần thưởng/i })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Ví credit/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Thông báo/i })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Cài đặt/i })).toBeInTheDocument();
+
+        // Removed sidebar links are absent
+        expect(screen.queryByRole('link', { name: /Luyện Writing/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Luyện Speaking/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Ôn tập từ vựng/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Chủ đề từ vựng/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Thông báo/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Cài đặt/i })).not.toBeInTheDocument();
     });
 
     it('closes on Escape key press or close button click', () => {
