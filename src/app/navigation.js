@@ -7,16 +7,11 @@ import {
     Trophy,
     Gift,
     Coins,
-    Bell,
-    Settings,
     Sparkles,
-    Mic,
-    PenLine,
     MessagesSquare,
     Search,
     BookMarked,
     Route,
-    Clock,
     Menu,
 } from 'lucide-react';
 
@@ -60,6 +55,7 @@ export const PRIMARY_NAV = [
     { id: 'home', to: '/home', labelKey: 'nav.home', icon: Home },
     { id: 'aiChat', to: '/ai-chat', labelKey: 'nav.aiChat', icon: Sparkles },
     { id: 'practice', to: '/ielts', labelKey: 'nav.practice', icon: Target },
+    { id: 'vocabulary', to: '/vocabulary', labelKey: 'nav.learn', icon: BookOpen },
     { id: 'progress', to: '/weekly-report', labelKey: 'nav.progress', icon: ChartLine },
     { id: 'account', to: '/profile', labelKey: 'nav.account', icon: UserRound },
 ];
@@ -68,29 +64,23 @@ export const MOBILE_PRIMARY_NAV = [
     { id: 'home', to: '/home', labelKey: 'nav.home', icon: Home },
     { id: 'aiChat', to: '/ai-chat', labelKey: 'nav.aiChat', icon: Sparkles },
     { id: 'practice', to: '/ielts', labelKey: 'nav.practice', icon: Target },
-    { id: 'progress', to: '/weekly-report', labelKey: 'nav.progress', icon: ChartLine },
+    { id: 'vocabulary', to: '/vocabulary', labelKey: 'nav.learn', icon: BookOpen },
     { id: 'more', labelKey: 'nav.more', icon: Menu },
 ];
 
 export const SECONDARY_NAV = [
     { to: '/path', labelKey: 'nav.path', icon: Route },
-    { to: '/vocabulary/topics', labelKey: 'nav.vocabTopics', icon: BookOpen },
     { to: '/dictionary', labelKey: 'nav.dictionary', icon: BookMarked },
     { to: '/vocabulary/check', labelKey: 'nav.vocabCheck', icon: Search },
-    { to: '/review', labelKey: 'nav.review', icon: Clock },
-    { to: '/writing', labelKey: 'nav.writing', icon: PenLine },
-    { to: '/speaking', labelKey: 'nav.speaking', icon: Mic },
     { to: '/custom-speaking', labelKey: 'nav.customSpeaking', icon: MessagesSquare },
-    { to: '/vocabulary', labelKey: 'nav.learn', icon: BookOpen },
     { to: '/leaderboard', labelKey: 'nav.leaderboard', icon: Trophy },
     { to: '/rewards', labelKey: 'nav.rewards', icon: Gift },
     { to: '/credits', labelKey: 'nav.credits', icon: Coins },
-    { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
-    { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ];
 
 export const MORE_NAV = [
     { to: '/profile', labelKey: 'nav.account', icon: UserRound },
+    { to: '/weekly-report', labelKey: 'nav.progress', icon: ChartLine },
     ...SECONDARY_NAV,
 ];
 
@@ -104,6 +94,9 @@ export function activePrimaryId(pathname) {
     }
     if (pathname.startsWith('/ielts') || pathname.startsWith('/writing') || pathname.startsWith('/speaking') || pathname.startsWith('/custom-speaking')) {
         return 'practice';
+    }
+    if (pathname.startsWith('/vocabulary') || pathname.startsWith('/dictionary') || pathname.startsWith('/review') || pathname.startsWith('/evaluation')) {
+        return 'vocabulary';
     }
     if (pathname.startsWith('/leaderboard') || pathname.startsWith('/rewards') || pathname.startsWith('/credits') || pathname.startsWith('/weekly-report') || pathname.startsWith('/challenges') || pathname.startsWith('/xp')) {
         return 'progress';

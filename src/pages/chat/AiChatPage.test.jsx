@@ -61,6 +61,7 @@ vi.mock('../../contexts/AuthContext', () => ({
 const speakStreaming = vi.fn().mockResolvedValue(undefined);
 const stopSpeaking = vi.fn();
 vi.mock('../../utils/ttsHelper', () => ({
+    MAX_STREAM_TTS_CHARS: 10000,
     speakStreaming: (...a) => speakStreaming(...a),
     stopSpeaking: (...a) => stopSpeaking(...a),
     speak: vi.fn(),
@@ -223,12 +224,14 @@ describe('AiChatPage — sending', () => {
     it('shows the user bubble optimistically', async () => {
         getProfile.mockResolvedValue(profileWith(['Fluency']));
         const user = userEvent.setup();
-        renderPage();
+        const { container } = renderPage();
 
         await user.type(await screen.findByPlaceholderText(/Hỏi Lexi/), 'Hello there');
         await user.click(screen.getByRole('button', { name: /Gửi/ }));
 
         expect(await screen.findByText('Hello there')).toBeInTheDocument();
+        /* Waiting bubble immediately shows the 3 bouncing typing dots while awaiting Lexi's reply. */
+        expect(container.querySelectorAll('.typing-dots__dot')).toHaveLength(3);
     });
 
     it('caps the draft at 1000 characters, so the server backstop is never hit', async () => {
@@ -321,6 +324,84 @@ describe('AiChatPage — the voice pair (listen + speak)', () => {
         expect(listenButtons).toHaveLength(2);
     });
 
+    it('hides the listen control for Lexi answers at or above 10,000 plain-text characters', async () => {
+        getProfile.mockResolvedValue(profileWith(['Fluency']));
+        getMessages.mockResolvedValueOnce(
+            envelope({
+                messages: [
+                    {
+                        id: 'm-ok',
+                        sequence: 1,
+                        role: 'ASSISTANT',
+                        status: 'COMPLETE',
+                        content: 'a'.repeat(9999),
+                    },
+                    {
+                        id: 'm-too-long',
+                        sequence: 2,
+                        role: 'ASSISTANT',
+                        status: 'COMPLETE',
+                        content: 'b'.repeat(10000),
+                    },
+                ],
+                nextBeforeSequence: null,
+                hasMore: false,
+            })
+        );
+        renderPage();
+
+        /* Opening bubble + m-ok (9999 chars) = 2 listen buttons; m-too-long (10000 chars) has none. */
+        const listenButtons = await screen.findAllByRole('button', { name: /^Nghe$/ });
+        expect(listenButtons).toHaveLength(2);
+    });
+
+    it('renders compact icon actions (copy, listen, retry) and resends nearest user prompt on retry', async () => {
+        getProfile.mockResolvedValue(profileWith(['Fluency']));
+        publish.mockClear();
+        getMessages.mockResolvedValueOnce(
+            envelope({
+                messages: [
+                    {
+                        id: 'u-1',
+                        sequence: 1,
+                        role: 'USER',
+                        status: 'COMPLETE',
+                        content: 'Giải thích Matching Headings giúp mình',
+                    },
+                    {
+                        id: 'a-1',
+                        sequence: 2,
+                        role: 'ASSISTANT',
+                        status: 'COMPLETE',
+                        content: 'Bạn hãy đọc câu chủ đề của từng đoạn trước.',
+                    },
+                ],
+                nextBeforeSequence: null,
+                hasMore: false,
+            })
+        );
+
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+        renderPage();
+
+        /* Opening bubble has Copy + Listen, NO Retry; reply bubble has Copy + Listen + Retry. */
+        const copyButtons = await screen.findAllByRole('button', { name: 'Sao chép' });
+        expect(copyButtons).toHaveLength(2);
+        const retryButtons = screen.getAllByRole('button', { name: 'Thử lại' });
+        expect(retryButtons).toHaveLength(1);
+
+        await user.click(copyButtons[1]);
+        await waitFor(() =>
+            expect(writeText).toHaveBeenCalledWith('Bạn hãy đọc câu chủ đề của từng đoạn trước.')
+        );
+
+        await user.click(retryButtons[0]);
+        await waitFor(() => expect(publish).toHaveBeenCalled());
+        const [, payload] = publish.mock.calls[0];
+        expect(payload.content).toBe('Giải thích Matching Headings giúp mình');
+    });
+
     it('puts the MIC TRANSCRIPT INTO THE INPUT instead of sending it', async () => {
         getProfile.mockResolvedValue(profileWith(['Fluency']));
         const user = userEvent.setup();
@@ -403,5 +484,41 @@ describe('AiChatPage — history from API', () => {
 
         expect(await screen.findByText('Xin chào Lexi')).toBeInTheDocument();
         expect(await screen.findByText(/Chào bạn! Mình có thể giúp gì/)).toBeInTheDocument();
+    });
+
+    it('isolates draft typing from ChatLog so rapid keystrokes do not re-process existing messages', async () => {
+        const chatSpeech = await import('../../features/chat/chatSpeech');
+        const stripSpy = vi.spyOn(chatSpeech, 'stripMarkdownForSpeech');
+        getProfile.mockResolvedValue(profileWith(['Fluency']));
+        getMessages.mockResolvedValueOnce(
+            envelope({
+                messages: [
+                    { id: 'u1', sequence: 1, role: 'USER', status: 'COMPLETE', content: 'Hi Lexi' },
+                    {
+                        id: 'a1',
+                        sequence: 2,
+                        role: 'ASSISTANT',
+                        status: 'COMPLETE',
+                        content: '## Heading\n\n**Detailed** explanation with list:\n1. One\n2. Two',
+                    },
+                ],
+                nextBeforeSequence: null,
+                hasMore: false,
+            })
+        );
+
+        const user = userEvent.setup();
+        renderPage();
+
+        const input = await screen.findByPlaceholderText(/Hỏi Lexi/);
+        await screen.findByText('Detailed');
+
+        const callsBeforeTyping = stripSpy.mock.calls.length;
+        await user.type(input, 'Fast typing test message!');
+
+        expect(input).toHaveValue('Fast typing test message!');
+        /* Only the isolated composer re-renders on keystrokes; ChatLog & existing messages stay untouched. */
+        expect(stripSpy.mock.calls.length).toBe(callsBeforeTyping);
+        stripSpy.mockRestore();
     });
 });

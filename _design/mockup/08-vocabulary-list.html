@@ -70,6 +70,23 @@
 </header>
 
         <main class="shell__content shell__content--wide" id="main">
+            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+            <div class="between wrap g12" style="margin-bottom:16px">
+                <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
+                    <a class="pill" href="08b-vocabulary-topics.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg> Theo chủ đề</a>
+                    <a class="pill" href="15-review.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Ôn tập</a>
+                    <a class="pill" href="08-vocabulary-list.html" aria-current="page"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> Kiểm tra</a>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="06b-vocabulary-path.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> Lộ trình Từ vựng</a>
+            </div>
             <!-- Tabs + filter toolbar (v1 has no mobile equivalent of this) -->
             <div class="row g12 wrap" data-tabs="vb" style="margin-bottom:16px">
                 <div class="segmented" role="tablist" aria-label="Trạng thái">
@@ -90,119 +107,176 @@
                 <h2 class="t-h2" style="margin-bottom:12px">Bài test có sẵn</h2>
                 <div class="grid g-auto">
                     
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip chip--teal">AI tạo</span>
-                                    <span class="chip chip--amber">New</span>
-                                </div>
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <div class="row g8">
+                                <span class="chip chip--amber">New</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Education · IELTS Core</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 20 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 10 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Chưa làm
+                                </span>
                                 
                             </div>
-                            <h3 class="t-h3" style="margin-top:12px">Education</h3>
-                            <p class="t-micro muted">20 từ · 10 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--primary btn--sm grow" href="09-vocabulary-take.html">
-                                    Bắt đầu
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="09-vocabulary-take.html">
+                                Bắt đầu <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                            </div>
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                            </a>
                         </article>
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip chip--teal">AI tạo</span>
-                                    
-                                </div>
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Environment & Climate</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 25 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 12 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Chưa làm
+                                </span>
                                 
                             </div>
-                            <h3 class="t-h3" style="margin-top:12px">Environment</h3>
-                            <p class="t-micro muted">25 từ · 12 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--primary btn--sm grow" href="09-vocabulary-take.html">
-                                    Bắt đầu
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="09-vocabulary-take.html">
+                                Bắt đầu <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                            </div>
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                            </a>
                         </article>
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip ">Của tôi</span>
-                                    
-                                </div>
-                                <span class="band">72%</span>
-                            </div>
-                            <h3 class="t-h3" style="margin-top:12px">Technology</h3>
-                            <p class="t-micro muted">20 từ · 10 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--ghost btn--sm grow" href="09-vocabulary-take.html">
-                                    Làm lại
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Technology & AI</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                            </div>
-                        </article>
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip ">Của tôi</span>
-                                    
-                                </div>
-                                <span class="band">85%</span>
-                            </div>
-                            <h3 class="t-h3" style="margin-top:12px">Health</h3>
-                            <p class="t-micro muted">18 từ · 9 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--ghost btn--sm grow" href="09-vocabulary-take.html">
-                                    Làm lại
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 20 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 10 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Đã làm 2 lần
+                                </span>
+                                <span class="chip chip--amber mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">72%</span>
                             </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--ghost btn--sm btn--block" href="09-vocabulary-take.html">
+                                <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg> Làm lại
+                            </a>
                         </article>
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip chip--teal">AI tạo</span>
-                                    
-                                </div>
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Public Health</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 18 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 9 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Đã làm 3 lần
+                                </span>
+                                <span class="chip chip--teal mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">85%</span>
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--ghost btn--sm btn--block" href="09-vocabulary-take.html">
+                                <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg> Làm lại
+                            </a>
+                        </article>
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Urbanisation</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 22 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 11 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Chưa làm
+                                </span>
                                 
                             </div>
-                            <h3 class="t-h3" style="margin-top:12px">Urbanisation</h3>
-                            <p class="t-micro muted">22 từ · 11 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--primary btn--sm grow" href="09-vocabulary-take.html">
-                                    Bắt đầu
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="09-vocabulary-take.html">
+                                Bắt đầu <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                            </div>
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                            </a>
                         </article>
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip ">Của tôi</span>
-                                    
-                                </div>
-                                <span class="band">60%</span>
-                            </div>
-                            <h3 class="t-h3" style="margin-top:12px">Culture</h3>
-                            <p class="t-micro muted">20 từ · 10 phút</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--ghost btn--sm grow" href="09-vocabulary-take.html">
-                                    Làm lại
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        <article class="card card--edge pad-l stack g12">
+                            
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Culture & Society</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span> 20 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> 10 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg></span> Đã làm 1 lần
+                                </span>
+                                <span class="chip chip--amber mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">60%</span>
                             </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--ghost btn--sm btn--block" href="09-vocabulary-take.html">
+                                <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5"/><path d="M12 1.5 8.5 5 12 8.5"/></svg> Làm lại
+                            </a>
                         </article>
                 </div>
             </div>

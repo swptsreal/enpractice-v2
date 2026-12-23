@@ -281,22 +281,39 @@ export function useAiChat({ historyLimit = 50 } = {}) {
         [send]
     );
 
-    return {
-        messages,
-        historyLoading,
-        historyError,
-        hasMoreHistory,
-        loadingOlder,
-        loadOlder,
-        sending,
-        sendError,
-        streaming,
-        isConnected,
-        maxCharacters: MAX_CHARACTERS,
-        send,
-        retry,
-        reload: loadInitialHistory,
-    };
+    return useMemo(
+        () => ({
+            messages,
+            historyLoading,
+            historyError,
+            hasMoreHistory,
+            loadingOlder,
+            loadOlder,
+            sending,
+            sendError,
+            streaming,
+            isConnected,
+            maxCharacters: MAX_CHARACTERS,
+            send,
+            retry,
+            reload: loadInitialHistory,
+        }),
+        [
+            messages,
+            historyLoading,
+            historyError,
+            hasMoreHistory,
+            loadingOlder,
+            loadOlder,
+            sending,
+            sendError,
+            streaming,
+            isConnected,
+            send,
+            retry,
+            loadInitialHistory,
+        ]
+    );
 }
 
 export default useAiChat;

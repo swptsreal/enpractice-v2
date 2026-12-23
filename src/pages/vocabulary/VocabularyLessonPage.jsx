@@ -21,25 +21,29 @@ import { VocabDeepExplainDrawer } from '../../components/vocabulary/VocabDeepExp
 import { vocabCurriculumApi } from '../../api';
 import { unwrapData } from '../../api/envelope';
 import { buildMicroLoopSteps } from '../../features/vocabulary/useVocabCurriculum';
+import { speak as speakVocabularyTts, stopSpeaking } from '../../utils/ttsHelper';
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D'];
 
 function speakText(text, { audioUrl = null, rate = 1 } = {}) {
-    if (audioUrl && rate === 1 && typeof Audio !== 'undefined') {
+    if (!text && !audioUrl) return;
+    if (audioUrl && typeof Audio !== 'undefined') {
         try {
+            stopSpeaking();
             const audio = new Audio(audioUrl);
-            audio.play().catch(() => {});
+            audio.defaultPlaybackRate = rate;
+            audio.playbackRate = rate;
+            audio.play().catch(() => {
+                if (text) speakVocabularyTts(text, 'en', rate);
+            });
             return;
         } catch {
-            // Fall back to Web Speech API
+            // Fall through to /api/tts/synthesize-vocabulary
         }
     }
-    if (typeof window === 'undefined' || !window.speechSynthesis || !text) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = rate;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    if (text) {
+        speakVocabularyTts(text, 'en', rate);
+    }
 }
 
 /**
@@ -81,6 +85,8 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
     const audioSkippedByWordRef = useRef({});
     const retryAttemptsByQuestionRef = useRef({});
     const startedAtRef = useRef(0);
+
+    useEffect(() => () => stopSpeaking(), []);
 
     const reloadSession = useCallback(() => {
         setLoading(true);

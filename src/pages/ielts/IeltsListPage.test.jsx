@@ -18,6 +18,14 @@ vi.mock('../../api', () => ({
     },
 }));
 
+vi.mock('../writing/WritingListPage', () => ({
+    default: () => <div data-testid="writing-tab-panel">Writing tasks stub</div>,
+}));
+
+vi.mock('../speaking/SpeakingListPage', () => ({
+    default: () => <div data-testid="speaking-tab-panel">Speaking topics stub</div>,
+}));
+
 const { i18nReady } = await import('../../i18n');
 const { default: IeltsListPage } = await import('./IeltsListPage');
 
@@ -104,7 +112,8 @@ describe('IeltsListPage', () => {
         renderList();
 
         expect(await screen.findByText('Reading')).toBeInTheDocument();
-        expect(screen.getByText('40 câu · 60 phút')).toBeInTheDocument();
+        expect(screen.getByText('40 câu')).toBeInTheDocument();
+        expect(screen.getByText('60 phút')).toBeInTheDocument();
         expect(screen.getByText('Khó')).toBeInTheDocument();
     });
 
@@ -118,13 +127,14 @@ describe('IeltsListPage', () => {
         expect(screen.queryByText(/ielts\.skill/)).not.toBeInTheDocument();
     });
 
-    it('shows a real empty state, not an error, when the library is empty', async () => {
+    it('shows a real empty state, not an error, when the active skill has no tests', async () => {
         getTests.mockResolvedValue(page([]));
 
         renderList();
 
-        expect(await screen.findByText('Chưa có đề nào')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /test từ vựng/i })).toBeInTheDocument();
+        expect(await screen.findByText('Không có đề nào khớp bộ lọc')).toBeInTheDocument();
+        expect(screen.getByText('Chưa tìm thấy đề phù hợp. Hãy thử đổi bộ lọc nhé.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /test từ vựng/i })).toHaveAttribute('href', '/vocabulary?tab=test');
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
@@ -163,7 +173,21 @@ describe('IeltsListPage', () => {
  *   ?skill=listening -> 400 "No enum constant ...Skill.listening"
  *   ?skill=SPEAKING  -> 400, no such enum member
  */
-describe('IeltsListPage — the skill filter', () => {
+describe('IeltsListPage — the 4-skill IELTS hub', () => {
+    it('defaults to LISTENING with no "Tất cả" pill', async () => {
+        getTests.mockResolvedValue(page([{ id: 'l', title: 'Listening Test', skill: 'LISTENING' }]));
+
+        renderList('/ielts');
+        await screen.findByText('Listening Test');
+
+        expect(getTests).toHaveBeenCalledWith({ page: 0, size: 24, skill: 'LISTENING' });
+        expect(screen.queryByRole('link', { name: 'Tất cả' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Listening' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Reading' })).toHaveAttribute('href', '/ielts?skill=READING');
+        expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('href', '/ielts?skill=WRITING');
+        expect(screen.getByRole('link', { name: 'Speaking' })).toHaveAttribute('href', '/ielts?skill=SPEAKING');
+    });
+
     it('sends the skill the backend enum accepts, not the lowercase route key', async () => {
         getTests.mockResolvedValue(page([{ id: 'r', title: 'Reading Test', skill: 'READING' }]));
 
@@ -171,6 +195,8 @@ describe('IeltsListPage — the skill filter', () => {
         await screen.findByText('Reading Test');
 
         expect(getTests).toHaveBeenCalledWith({ page: 0, size: 24, skill: 'READING' });
+        expect(screen.getByRole('link', { name: 'Reading' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Listening' })).not.toHaveAttribute('aria-current');
     });
 
     it('normalises a hand-edited URL instead of turning the list into a 400', async () => {
@@ -182,38 +208,32 @@ describe('IeltsListPage — the skill filter', () => {
         expect(getTests).toHaveBeenCalledWith({ page: 0, size: 24, skill: 'LISTENING' });
     });
 
-    it('sends NO skill at all for a value the enum cannot parse', async () => {
-        getTests.mockResolvedValue(page([{ id: 'r', title: 'Reading Test', skill: 'READING' }]));
-
-        renderList('/ielts?skill=SPEAKING');
-        await screen.findByText('Reading Test');
-
-        expect(getTests).toHaveBeenCalledWith({ page: 0, size: 24 });
-    });
-
-    it('marks the pressed filter as current — and no other pill', async () => {
+    it('falls back to LISTENING for an unknown skill value', async () => {
         getTests.mockResolvedValue(page([{ id: 'l', title: 'Listening Test', skill: 'LISTENING' }]));
 
-        renderList('/ielts?skill=LISTENING');
+        renderList('/ielts?skill=GRAMMAR');
         await screen.findByText('Listening Test');
 
+        expect(getTests).toHaveBeenCalledWith({ page: 0, size: 24, skill: 'LISTENING' });
         expect(screen.getByRole('link', { name: 'Listening' })).toHaveAttribute('aria-current', 'page');
-        expect(screen.getByRole('link', { name: 'Reading' })).not.toHaveAttribute('aria-current');
-        expect(screen.getByRole('link', { name: 'Tất cả' })).not.toHaveAttribute('aria-current');
-        /* Writing and Speaking route to their own modules; they are not a value of
-           this list's filter and must never read as the pressed one. */
-        expect(screen.getByRole('link', { name: 'Writing' })).not.toHaveAttribute('aria-current');
-        expect(screen.getByRole('link', { name: 'Speaking' })).not.toHaveAttribute('aria-current');
     });
 
-    it('says the FILTER found nothing, instead of claiming the library is empty', async () => {
-        getTests.mockResolvedValue(page([]));
+    it('renders the Writing library inline on ?skill=WRITING without calling ieltsApi.getTests', async () => {
+        renderList('/ielts?skill=WRITING');
 
-        renderList('/ielts?skill=LISTENING');
+        expect(await screen.findByTestId('writing-tab-panel')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Listening' })).not.toHaveAttribute('aria-current');
+        expect(getTests).not.toHaveBeenCalled();
+    });
 
-        expect(await screen.findByText('Chưa tìm thấy đề phù hợp. Hãy thử đổi bộ lọc nhé.')).toBeInTheDocument();
-        // "go practise vocabulary" is the right advice for an empty library, not for an empty filter
-        expect(screen.queryByRole('link', { name: /test từ vựng/i })).not.toBeInTheDocument();
+    it('renders the Speaking library inline on ?skill=SPEAKING without calling ieltsApi.getTests', async () => {
+        renderList('/ielts?skill=SPEAKING');
+
+        expect(await screen.findByTestId('speaking-tab-panel')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Speaking' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Listening' })).not.toHaveAttribute('aria-current');
+        expect(getTests).not.toHaveBeenCalled();
     });
 });
 
@@ -264,7 +284,7 @@ describe('IeltsListPage — the card', () => {
         expect(new Set([readingTag.className, listeningTag.className, easyTag.className, hardTag.className]).size).toBe(4);
     });
 
-    it('separates the title, the meta line and the action instead of stacking them flush', async () => {
+    it('reserves 2 lines for the title and places metrics in the inset strip above the action', async () => {
         getTests.mockResolvedValue(
             page([
                 {
@@ -279,15 +299,15 @@ describe('IeltsListPage — the card', () => {
         );
 
         renderList();
-        await screen.findByText('Reading Test');
+        const heading = await screen.findByRole('heading', { level: 3, name: 'Reading Test' });
 
-        // breathing room under the title
-        expect(screen.getByText('40 câu · 60 phút').className).toContain('mt-2');
+        expect(heading.className).toContain('line-clamp-2');
+        expect(heading.className).toContain('min-h-[2.75em]');
+        expect(screen.getByText('40 câu')).toBeInTheDocument();
+        expect(screen.getByText('60 phút')).toBeInTheDocument();
 
-        // the action sits at the card's bottom AND keeps a gap under the meta text
         const action = screen.getByRole('link', { name: /^Bắt đầu: Reading Test$/ });
         expect(action.parentElement.className).toContain('mt-auto');
-        expect(action.parentElement.className).toContain('pt-5');
     });
 });
 
@@ -324,9 +344,9 @@ describe('IeltsListPage — a test that has already been sat', () => {
         expect(getHighestScores).not.toHaveBeenCalled();
     });
 
-    it('shows the band, the bar and "Cao nhất", and offers a retake instead of a start', async () => {
+    it('shows the band, compact best-accuracy tag inside metrics strip, and offers a retake instead of a start', async () => {
         getTests.mockResolvedValue(page([SAT]));
-        /* 35 of 40 is 87.5%, which rounds to the 88% the design frames draw. */
+        /* 35 of 40 is 87.5%, which rounds to 88%. */
         getHighestScores.mockResolvedValue(
             scores([
                 { testId: 'sat', attempted: true, attemptId: 'a1', highestBandScore: 6.5, correctCount: 35, totalQuestions: 40 },
@@ -338,20 +358,18 @@ describe('IeltsListPage — a test that has already been sat', () => {
 
         expect(getHighestScores).toHaveBeenCalledWith(['sat']);
         expect(screen.getByText('6.5')).toBeInTheDocument();
-        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '88');
-
-        /* "Cao nhất", NOT "Lần trước": the endpoint returns the BEST attempt per test, so the
-           band badge, the bar and this caption all describe the same sitting. */
-        expect(screen.getByText('Cao nhất 88%')).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).toBeNull();
+        expect(screen.getByLabelText('Cao nhất 88%')).toHaveTextContent('88%');
         expect(screen.queryByText(/Lần trước/)).toBeNull();
 
         const action = screen.getByRole('link', { name: /^Làm lại: Cambridge 19 — Test 2$/ });
         expect(action).toHaveAttribute('href', '/ielts/test/sat');
-        /* QUIET, not filled. `ghost` is `bg-transparent` with no edge shadow, while `primary` casts
-           one — the design reserves the filled button for a test not yet sat, so a grid of retakes
-           does not read as a wall of 3D slabs. */
-        expect(action.className).toContain('bg-transparent');
-        expect(action.className).not.toContain('var(--edge)');
+        expect(action.className).not.toContain('bg-transparent');
+        expect(action.className).toContain('var(--edge)');
+
+        const viewResult = screen.getByRole('link', { name: /^Xem kết quả: Cambridge 19 — Test 2$/ });
+        expect(viewResult).toHaveAttribute('href', '/ielts/result?attemptId=a1');
+        expect(viewResult.className).toContain('bg-transparent');
     });
 
     it('leaves an untouched card alone: no band, no bar, a primary "Bắt đầu"', async () => {
@@ -370,8 +388,8 @@ describe('IeltsListPage — a test that has already been sat', () => {
         expect(action.className).toContain('var(--edge)');
     });
 
-    it('renders no bar for a band with no denominator instead of a false 0%', async () => {
-        /* `0%` and "we cannot measure this" are different statements, and a bar is a claim. */
+    it('renders no accuracy tag for a band with no denominator instead of a false 0%', async () => {
+        /* `0%` and "we cannot measure this" are different statements. */
         getTests.mockResolvedValue(page([SAT]));
         getHighestScores.mockResolvedValue(
             scores([{ testId: 'sat', attempted: true, highestBandScore: 6.5, correctCount: null, totalQuestions: 0 }])
@@ -381,7 +399,7 @@ describe('IeltsListPage — a test that has already been sat', () => {
         await screen.findByText('Cambridge 19 — Test 2');
 
         expect(screen.getByText('6.5')).toBeInTheDocument();
-        expect(screen.queryByRole('progressbar')).toBeNull();
+        expect(screen.queryByLabelText(/Cao nhất/)).toBeNull();
         expect(screen.getByRole('link', { name: /^Làm lại: Cambridge 19 — Test 2$/ })).toBeInTheDocument();
     });
 

@@ -8,6 +8,14 @@ const searchWords = vi.fn();
 const getDueReviews = vi.fn();
 const reviewWord = vi.fn();
 
+const speakMock = vi.fn();
+const stopSpeakingMock = vi.fn();
+
+vi.mock('../../utils/ttsHelper', () => ({
+    speak: (...a) => speakMock(...a),
+    stopSpeaking: (...a) => stopSpeakingMock(...a),
+}));
+
 vi.mock('../../api', () => ({
     dictionaryApi: {
         getStats: (...a) => getStats(...a),
@@ -223,6 +231,51 @@ describe('DictionaryPage — the notebook', () => {
 
         await user.click(screen.getByRole('button', { name: /yêu thích/i }));
         expect(dictionaryApi.toggleFavorite).toHaveBeenCalledWith('w1');
+    });
+
+    it('debounces rapid search typing into one request and supports Vietnamese keywords', async () => {
+        searchWords.mockClear();
+        getStats.mockResolvedValue(statsBody());
+        searchWords.mockResolvedValue(springPage([word()]));
+        const user = userEvent.setup();
+        renderPage();
+        await screen.findAllByText('mitigate');
+
+        const callsBefore = searchWords.mock.calls.length;
+        const input = screen.getByPlaceholderText(/tìm theo từ hoặc nghĩa/i);
+        await user.type(input, 'giảm bớt');
+
+        await waitFor(
+            () => {
+                expect(searchWords).toHaveBeenLastCalledWith(
+                    expect.objectContaining({ keyword: 'giảm bớt' })
+                );
+            },
+            { timeout: 1500 }
+        );
+        /* Rapid typing must not fire one request per character. */
+        expect(searchWords.mock.calls.length - callsBefore).toBe(1);
+    });
+
+    it('filters by source using the select control and speaks the selected word in detail panel', async () => {
+        speakMock.mockClear();
+        getStats.mockResolvedValue(statsBody());
+        searchWords.mockResolvedValue(springPage([word()]));
+        const user = userEvent.setup();
+        renderPage();
+        await screen.findAllByText('mitigate');
+
+        const sourceSelect = screen.getByRole('combobox', { name: /lọc theo nguồn/i });
+        expect(sourceSelect).toHaveValue('');
+        await user.selectOptions(sourceSelect, 'CURRICULUM');
+        await waitFor(() => {
+            expect(searchWords).toHaveBeenLastCalledWith(
+                expect.objectContaining({ sourceType: 'CURRICULUM' })
+            );
+        });
+
+        await user.click(screen.getByRole('button', { name: /nghe mitigate/i }));
+        expect(speakMock).toHaveBeenCalledWith('mitigate', 'en', 1);
     });
 });
 

@@ -104,7 +104,10 @@ beforeAll(async () => {
         import('./pages/ielts/IeltsTakePage'),
         import('./pages/ielts/IeltsResultPage'),
         import('./pages/login/LoginPage'),
+        import('./pages/vocabulary/VocabularyHubPage'),
+        import('./pages/vocabulary/VocabularyTopicsPage'),
         import('./pages/vocabulary/VocabularyListPage'),
+        import('./pages/evaluation/ReviewConfigPage'),
         import('./pages/vocabulary/DictionaryPage'),
         import('./pages/vocabulary/VocabularyCheckPage'),
         import('./pages/writing/WritingListPage'),
@@ -167,13 +170,17 @@ beforeEach(() => {
 describe('signed-in routing', () => {
     const ROUTES = [
         { path: '/home', label: 'home', heading: /Trang chủ/i },
-        { path: '/ielts', label: 'ielts list', heading: /Kho đề IELTS/i },
+        { path: '/ielts', label: 'ielts list', heading: /^IELTS$/i },
         { path: '/ielts/take', label: 'ielts take', text: /The Return of the Urban Bee/i },
-        { path: '/vocabulary', label: 'vocabulary list', text: /Tạo bài test mới/i },
+        { path: '/vocabulary', label: 'vocabulary hub', heading: /^Từ vựng$/i },
+        { path: '/vocabulary?tab=test', label: 'vocabulary test tab', text: /Tạo bài test mới/i },
+        { path: '/vocabulary?tab=review', label: 'vocabulary review tab', text: /Khoảng thời gian/i },
         { path: '/dictionary', label: 'dictionary', text: /Sổ tay từ vựng/i },
         { path: '/vocabulary/check', label: 'vocabulary check', text: /Từ cần tra/i },
-        { path: '/writing', label: 'writing list', text: /Luyện Writing/i },
-        { path: '/speaking', label: 'speaking list', text: /Luyện Speaking/i },
+        { path: '/writing', label: 'writing redirect to ielts hub', heading: /^IELTS$/i },
+        { path: '/speaking', label: 'speaking redirect to ielts hub', heading: /^IELTS$/i },
+        { path: '/vocabulary/topics', label: 'vocabulary topics redirect', heading: /^Từ vựng$/i },
+        { path: '/review', label: 'review redirect to vocabulary hub', text: /Khoảng thời gian/i },
     ];
 
     for (const { path, label, heading, text } of ROUTES) {

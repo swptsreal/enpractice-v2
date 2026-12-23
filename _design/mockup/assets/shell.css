@@ -128,8 +128,43 @@
 .lexi-panel__head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .lexi-panel__id { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lexi-panel__log { display: flex; flex-direction: column; gap: 10px; max-height: 42vh; overflow-y: auto; }
-.lexi-panel__chips { }
+.lexi-panel__chips {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+    min-width: 0; max-width: 100%; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+}
+.lexi-panel__chips::-webkit-scrollbar { display: none; }
 .lexi-panel__composer { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--border); padding-top: 12px; }
+
+/* Compact icon-only action cluster under Lexi answers (shared between screen 36 & 36b). */
+.msg-actions { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; margin-left: -4px; }
+.msg-act {
+    display: inline-grid; place-items: center;
+    width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: var(--r-sm);
+    background: transparent; color: var(--ink-muted);
+    cursor: pointer; transition: background-color 120ms ease, color 120ms ease;
+}
+.msg-act:hover { background: var(--surface-alt); color: var(--ink); }
+.msg-act[aria-pressed='true'] { background: var(--teal-soft); color: var(--teal); }
+.msg-act:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.msg-act[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* Bouncing typing indicator shown inside the waiting Lexi bubble before the first token arrives. */
+@keyframes typing-dot-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+    30% { transform: translateY(-5px); opacity: 1; }
+}
+.typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 2px; }
+.typing-dots__dot {
+    width: 7px; height: 7px; border-radius: 999px; background: var(--teal);
+    animation: typing-dot-bounce 1.2s ease-in-out infinite;
+}
+.typing-dots__dot:nth-child(2) { animation-delay: .16s; }
+.typing-dots__dot:nth-child(3) { animation-delay: .32s; }
+@media (prefers-reduced-motion: reduce) {
+    .typing-dots__dot { animation: none; opacity: .75; }
+}
 
 /* pill segmented control used by sub-module switching */
 .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }

@@ -63,6 +63,7 @@ export const skillConfig = {
  *    separate modules reached from their own routes.
  */
 export const IELTS_SKILL_FILTERS = ['LISTENING', 'READING'];
+export const IELTS_HUB_SKILLS = ['LISTENING', 'READING', 'WRITING', 'SPEAKING'];
 
 /** `?skill=reading` -> `READING`; unknown or absent -> null ("no filter"). */
 export function normalizeSkillFilter(value) {
@@ -70,6 +71,14 @@ export function normalizeSkillFilter(value) {
         .trim()
         .toUpperCase();
     return IELTS_SKILL_FILTERS.includes(skill) ? skill : null;
+}
+
+/** Normalizes `/ielts?skill=...` into one of the 4 IELTS hub tabs (defaults to LISTENING). */
+export function normalizeIeltsHubSkill(value) {
+    const skill = String(value ?? '')
+        .trim()
+        .toUpperCase();
+    return IELTS_HUB_SKILLS.includes(skill) ? skill : 'LISTENING';
 }
 
 export const IELTS_ATTEMPT_MODES = {

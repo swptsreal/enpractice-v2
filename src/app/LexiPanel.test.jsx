@@ -25,15 +25,20 @@ vi.mock('../contexts/CreditContextCore', () => ({
 
 /* The log is the shared component, so it is stubbed here: its own behaviour is covered by
    AiChatPage.test.jsx, and this file is about the panel's chrome and its composer. */
+const chatLogRenderSpy = vi.fn();
+
 vi.mock('../features/chat/ChatLog', () => ({
-    ChatLog: ({ chat, opening }) => (
-        <div data-testid="log">
-            <span>{opening?.key}</span>
-            {(chat.messages ?? []).map((message) => (
-                <span key={message.id}>{message.content}</span>
-            ))}
-        </div>
-    ),
+    ChatLog: ({ chat, opening }) => {
+        chatLogRenderSpy();
+        return (
+            <div data-testid="log">
+                <span>{opening?.key}</span>
+                {(chat.messages ?? []).map((message) => (
+                    <span key={message.id}>{message.content}</span>
+                ))}
+            </div>
+        );
+    },
 }));
 
 const { i18nReady } = await import('../i18n');
@@ -46,6 +51,7 @@ beforeAll(async () => {
 beforeEach(() => {
     send.mockReset();
     onClose.mockReset();
+    chatLogRenderSpy.mockReset();
     send.mockResolvedValue(true);
     creditState = { availableBalance: 12, getCost: () => ({ cost: 1, mode: 'CHARGE' }) };
     chatState = {
@@ -177,5 +183,17 @@ describe('LexiPanel', () => {
 
         await user.click(submit);
         expect(send).not.toHaveBeenCalled();
+    });
+
+    it('does not re-render ChatLog while the learner types rapidly in the composer', async () => {
+        const user = userEvent.setup();
+        renderPanel();
+        const rendersBeforeTyping = chatLogRenderSpy.mock.calls.length;
+
+        const input = screen.getByLabelText('Câu hỏi của bạn');
+        await user.type(input, 'Typing rapidly inside panel');
+
+        expect(input).toHaveValue('Typing rapidly inside panel');
+        expect(chatLogRenderSpy.mock.calls.length).toBe(rendersBeforeTyping);
     });
 });

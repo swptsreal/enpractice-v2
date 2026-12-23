@@ -1,6 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Star, Trash2, Plus, X, Volume2, Layers, RefreshCw, AlertTriangle } from 'lucide-react';
+import {
+    Search,
+    Star,
+    Trash2,
+    Plus,
+    X,
+    Volume2,
+    Layers,
+    RefreshCw,
+    AlertTriangle,
+    ChevronDown,
+} from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
@@ -8,12 +19,38 @@ import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { MasteryRing } from '../../components/vocabulary/MasteryRing';
 import { cn } from '../../lib/cn';
 import { formatDate, isDue } from '../../lib/datetime';
+import { speak as speakVocabularyTts, stopSpeaking } from '../../utils/ttsHelper';
 import {
     useDictionaryStats,
     useDictionaryWords,
     useWordMutations,
     MEMORY_FILTERS,
 } from '../../features/vocabulary/useDictionary';
+
+const SOURCE_OPTIONS = [
+    { id: '', labelKey: 'vocabCurriculum.sourceAll' },
+    { id: 'CURRICULUM', labelKey: 'vocabCurriculum.sourceCurriculum' },
+    { id: 'MANUAL', labelKey: 'vocabCurriculum.sourceManual' },
+];
+
+function speakWord(word, audioUrl) {
+    if (!word && !audioUrl) return;
+    if (audioUrl && typeof Audio !== 'undefined') {
+        try {
+            stopSpeaking();
+            const audio = new Audio(audioUrl);
+            audio.play().catch(() => {
+                if (word) speakVocabularyTts(word, 'en', 1.0);
+            });
+            return;
+        } catch {
+            // Fall through to /api/tts/synthesize-vocabulary
+        }
+    }
+    if (word) {
+        speakVocabularyTts(word, 'en', 1.0);
+    }
+}
 
 /**
  * Vocabulary notebook — `/dictionary`.
@@ -70,11 +107,22 @@ export default function DictionaryPage() {
     const words = useDictionaryWords(query);
     const { toggleFavorite, remove, addWord, busyId, error: mutationError } = useWordMutations();
 
-    /* Debounce the text input only. Filter clicks are discrete and should be instant. */
+    const debounceRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            window.clearTimeout(debounceRef.current);
+            stopSpeaking();
+        };
+    }, []);
+
+    /* Real debounce via ref so rapid typing issues one search request after 300ms. */
     function onKeywordChange(value) {
         setKeywordInput(value);
-        window.clearTimeout(onKeywordChange.timer);
-        onKeywordChange.timer = window.setTimeout(() => setKeyword(value), 300);
+        window.clearTimeout(debounceRef.current);
+        debounceRef.current = window.setTimeout(() => {
+            setKeyword(value.trim());
+        }, 300);
     }
 
     const allTags = useMemo(
@@ -228,56 +276,60 @@ export default function DictionaryPage() {
                     />
                 </label>
 
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('dictionary.memoryFilterLabel')}>
-                    {MEMORY_FILTERS.map((f) => (
-                        <button
-                            key={f.id}
-                            type="button"
-                            aria-pressed={memory === f.id}
-                            onClick={() => setMemory(f.id)}
-                            className={cn(
-                                'min-h-11 rounded-[var(--r-control)] px-3.5 text-sm font-bold',
-                                memory === f.id
-                                    ? 'bg-[var(--teal)] text-[var(--on-teal)]'
-                                    : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
-                            )}
-                        >
-                            {t(f.labelKey)}
-                        </button>
-                    ))}
-                    {tag ? (
-                        <button
-                            type="button"
-                            onClick={() => setTag(null)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--r-control)] bg-[var(--amber-soft)] px-3.5 text-sm font-bold text-[var(--ink)]"
-                        >
-                            #{tag}
-                            <X size={14} aria-hidden="true" />
-                        </button>
-                    ) : null}
-                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                        className="flex flex-wrap items-center gap-1.5"
+                        role="group"
+                        aria-label={t('dictionary.memoryFilterLabel')}
+                    >
+                        {MEMORY_FILTERS.map((f) => (
+                            <button
+                                key={f.id}
+                                type="button"
+                                aria-pressed={memory === f.id}
+                                onClick={() => setMemory(f.id)}
+                                className={cn(
+                                    'min-h-11 rounded-[var(--r-control)] px-3.5 text-sm font-bold',
+                                    memory === f.id
+                                        ? 'bg-[var(--teal)] text-[var(--on-teal)]'
+                                        : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+                                )}
+                            >
+                                {t(f.labelKey)}
+                            </button>
+                        ))}
+                        {tag ? (
+                            <button
+                                type="button"
+                                onClick={() => setTag(null)}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--r-control)] bg-[var(--amber-soft)] px-3.5 text-sm font-bold text-[var(--ink)]"
+                            >
+                                #{tag}
+                                <X size={14} aria-hidden="true" />
+                            </button>
+                        ) : null}
+                    </div>
 
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('vocabCurriculum.sourceFilterLabel')}>
-                    {[
-                        { id: '', labelKey: 'vocabCurriculum.sourceAll' },
-                        { id: 'CURRICULUM', labelKey: 'vocabCurriculum.sourceCurriculum' },
-                        { id: 'MANUAL', labelKey: 'vocabCurriculum.sourceManual' },
-                    ].map((src) => (
-                        <button
-                            key={src.id || 'all'}
-                            type="button"
-                            aria-pressed={sourceType === src.id}
-                            onClick={() => setSourceType(src.id)}
-                            className={cn(
-                                'min-h-11 rounded-[var(--r-control)] px-3.5 text-sm font-bold',
-                                sourceType === src.id
-                                    ? 'bg-[var(--teal)] text-[var(--on-teal)]'
-                                    : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
-                            )}
+                    <label className="relative min-w-[168px] shrink-0">
+                        <span className="sr-only">{t('vocabCurriculum.sourceFilterLabel')}</span>
+                        <select
+                            aria-label={t('vocabCurriculum.sourceFilterLabel')}
+                            value={sourceType}
+                            onChange={(e) => setSourceType(e.target.value)}
+                            className="min-h-11 w-full cursor-pointer appearance-none rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] py-2 pl-3.5 pr-9 text-sm font-bold text-[var(--ink)] focus:border-[var(--teal)] focus:outline-3 focus:outline-offset-2 focus:outline-[var(--teal)]"
                         >
-                            {t(src.labelKey)}
-                        </button>
-                    ))}
+                            {SOURCE_OPTIONS.map((src) => (
+                                <option key={src.id || 'all'} value={src.id}>
+                                    {t(src.labelKey)}
+                                </option>
+                            ))}
+                        </select>
+                        <ChevronDown
+                            size={16}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--ink-muted)]"
+                        />
+                    </label>
                 </div>
 
                 {allTags.length > 0 ? (
@@ -308,8 +360,8 @@ export default function DictionaryPage() {
                 isEmpty={!words.loading && !words.error && words.items.length === 0}
                 onRetry={words.reload}
                 skeleton={
-                    <div className="flex flex-col gap-2">
-                        {Array.from({ length: 5 }, (_, i) => (
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        {Array.from({ length: 6 }, (_, i) => (
                             <SkeletonCard key={i} lines={2} />
                         ))}
                     </div>
@@ -322,6 +374,7 @@ export default function DictionaryPage() {
                             size="sm"
                             variant="secondary"
                             onClick={() => {
+                                window.clearTimeout(debounceRef.current);
                                 setKeywordInput('');
                                 setKeyword('');
                                 setTag(null);
@@ -339,67 +392,90 @@ export default function DictionaryPage() {
                 }
             >
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-                    <ul className="flex flex-col gap-2">
+                    <ul className="grid list-none grid-cols-1 gap-2.5 self-start sm:grid-cols-2">
                         {words.items.map((w) => {
                             const isSelected = selected?.id === w.id;
                             return (
                                 <li key={w.id}>
                                     <RowBox
-                                        center
                                         className={cn(
-                                            'cursor-pointer transition-colors',
-                                            isSelected && 'border-2 border-[var(--teal)]'
+                                            'h-full cursor-pointer flex-col justify-between gap-2 transition-colors',
+                                            isSelected && 'ring-2 ring-inset ring-[var(--teal)]'
                                         )}
                                         onClick={() => setSelectedId(w.id)}
                                     >
-                                        <MasteryRing level={w.proficiencyLevel} size="sm" showLabel={false} />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="flex flex-wrap items-center gap-1.5">
-                                                <strong className="t-label text-[var(--ink)]">{w.word}</strong>
-                                                {w.cefrLevel ? <Chip tone="teal">{w.cefrLevel}</Chip> : null}
-                                                {w.sourceType === 'CURRICULUM' ? (
-                                                    <Chip tone="neutral">{t('vocabCurriculum.sourceCurriculum')}</Chip>
-                                                ) : null}
+                                        <div className="flex w-full items-start justify-between gap-2">
+                                            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                                                <MasteryRing level={w.proficiencyLevel} size="sm" showLabel={false} />
+                                                <span className="min-w-0 flex-1">
+                                                    <strong className="t-label block truncate text-[var(--ink)]">
+                                                        {w.word}
+                                                    </strong>
+                                                    {w.ipa ? (
+                                                        <span className="t-micro muted block truncate font-mono">
+                                                            {w.ipa}
+                                                        </span>
+                                                    ) : null}
+                                                </span>
                                             </span>
-                                            <span className="t-micro muted block truncate">
-                                                {w.ipa ? `${w.ipa} · ` : ''}
+                                            <span className="flex shrink-0 items-center gap-0.5">
+                                                <button
+                                                    type="button"
+                                                    aria-label={
+                                                        w.isFavorite ? t('dictionary.unfavorite') : t('dictionary.favorite')
+                                                    }
+                                                    aria-pressed={Boolean(w.isFavorite)}
+                                                    disabled={busyId === w.id}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        onToggleFavorite(w);
+                                                    }}
+                                                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)] disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    <Star
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                        fill={w.isFavorite ? 'var(--amber)' : 'none'}
+                                                        color={w.isFavorite ? 'var(--amber)' : 'currentColor'}
+                                                    />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`${t('common.delete')}: ${w.word}`}
+                                                    disabled={busyId === w.id}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        onDelete(w.id);
+                                                    }}
+                                                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--wrong-soft)] hover:text-[var(--wrong)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)] disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    <Trash2 size={14} aria-hidden="true" />
+                                                </button>
+                                            </span>
+                                        </div>
+
+                                        <div className="flex w-full items-end justify-between gap-2">
+                                            <span
+                                                title={w.meaning}
+                                                className="t-micro soft line-clamp-2 min-w-0 flex-1"
+                                            >
                                                 {w.meaning}
                                             </span>
-                                        </span>
-                                        <span className="flex shrink-0 items-center gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                iconOnly
-                                                aria-label={w.isFavorite ? t('dictionary.unfavorite') : t('dictionary.favorite')}
-                                                aria-pressed={Boolean(w.isFavorite)}
-                                                disabled={busyId === w.id}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onToggleFavorite(w);
-                                                }}
-                                            >
-                                                <Star
-                                                    size={16}
-                                                    aria-hidden="true"
-                                                    fill={w.isFavorite ? 'var(--amber)' : 'none'}
-                                                    color={w.isFavorite ? 'var(--amber)' : 'currentColor'}
-                                                />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                iconOnly
-                                                aria-label={`${t('common.delete')}: ${w.word}`}
-                                                disabled={busyId === w.id}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onDelete(w.id);
-                                                }}
-                                            >
-                                                <Trash2 size={16} aria-hidden="true" />
-                                            </Button>
-                                        </span>
+                                            {w.cefrLevel || w.sourceType === 'CURRICULUM' ? (
+                                                <span className="flex shrink-0 items-center gap-1">
+                                                    {w.cefrLevel ? (
+                                                        <span className="inline-flex h-[20px] items-center rounded-[var(--r-chip)] bg-[var(--teal-soft)] px-2 text-[0.6875rem] font-bold text-[var(--teal)]">
+                                                            {w.cefrLevel}
+                                                        </span>
+                                                    ) : null}
+                                                    {w.sourceType === 'CURRICULUM' ? (
+                                                        <span className="inline-flex h-[20px] items-center rounded-[var(--r-chip)] bg-[var(--surface)] px-2 text-[0.6875rem] font-bold text-[var(--ink-soft)]">
+                                                            {t('vocabCurriculum.sourceCurriculum')}
+                                                        </span>
+                                                    ) : null}
+                                                </span>
+                                            ) : null}
+                                        </div>
                                     </RowBox>
                                 </li>
                             );
@@ -412,8 +488,18 @@ export default function DictionaryPage() {
                         <aside className="lg:sticky lg:top-4 lg:self-start">
                             <Card level="edge" padding="xl" className="flex flex-col gap-3">
                                 <div className="flex items-start justify-between gap-3">
-                                    <div className="min-w-0">
-                                        <h2 className="t-h2 break-words">{selected.word}</h2>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2">
+                                            <h2 className="t-h2 break-words">{selected.word}</h2>
+                                            <button
+                                                type="button"
+                                                aria-label={t('vocabCurriculum.listenWord', { word: selected.word })}
+                                                onClick={() => speakWord(selected.word, selected.audioUrl)}
+                                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--r-sm)] border-2 border-[var(--border-strong)] bg-transparent text-[var(--teal)] transition-colors hover:bg-[var(--teal-soft)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)]"
+                                            >
+                                                <Volume2 size={16} aria-hidden="true" />
+                                            </button>
+                                        </div>
                                         <p className="t-micro muted">
                                             {[selected.ipa, selected.wordType].filter(Boolean).join(' · ') || '—'}
                                         </p>
@@ -471,11 +557,6 @@ export default function DictionaryPage() {
                                         </dd>
                                     </div>
                                 </dl>
-
-                                <p className="t-micro muted flex items-center gap-1.5">
-                                    <Volume2 size={14} aria-hidden="true" />
-                                    {t('dictionary.ttsNote')}
-                                </p>
                             </Card>
                         </aside>
                     ) : null}

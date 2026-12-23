@@ -46,13 +46,115 @@ const SUGGESTIONS = [
     "aiChat.suggestion4",
 ];
 
+/**
+ * Isolated composer + suggestion strip so rapid keystrokes only re-render this small subtree
+ * instead of re-parsing every Markdown bubble in `ChatLog`.
+ */
+function AiChatComposer({
+    maxCharacters,
+    sending,
+    affordable,
+    cost,
+    isConnected,
+    sendError,
+    onSend,
+}) {
+    const { t } = useTranslation();
+    const [draft, setDraft] = useState("");
+
+    async function onSubmit(e) {
+        e.preventDefault();
+        const content = draft.trim();
+        if (!content || sending || !affordable) return;
+        setDraft("");
+        const ok = await onSend(content);
+        /* A failed send keeps the text so it is not lost. The optimistic bubble already
+           shows it as failed, so restoring the composer would duplicate it — instead the
+           bubble itself offers a retry. */
+        if (!ok) setDraft(content);
+    }
+
+    return (
+        <>
+            {/* --- suggestions: single row with horizontal scroll --- */}
+            <div className="flex w-full min-w-0 max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                {SUGGESTIONS.map((key) => (
+                    <button
+                        key={key}
+                        type="button"
+                        onClick={() => setDraft(t(key))}
+                        disabled={sending}
+                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer disabled:opacity-50"
+                    >
+                        {t(key)}
+                    </button>
+                ))}
+            </div>
+
+            {/* --- 1-line composer (.chat__input): mic, input, send ------------------- */}
+            <form onSubmit={onSubmit} className="chat__input shrink-0">
+                <ChatComposerField
+                    value={draft}
+                    onChange={setDraft}
+                    maxLength={maxCharacters}
+                    placeholder={t("aiChat.composerPlaceholder")}
+                    label={t("aiChat.composerLabel")}
+                    inputClassName="chat__input-field"
+                />
+
+                <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    disabled={!draft.trim() || sending || !affordable}
+                >
+                    {sending ? (
+                        <Loader2
+                            size={18}
+                            className="animate-spin"
+                            aria-hidden="true"
+                        />
+                    ) : (
+                        <ArrowRight size={18} aria-hidden="true" />
+                    )}
+                    <span>
+                        {cost
+                            ? t("aiChat.sendWithCost", {
+                                  amount: cost.amountLabel,
+                              })
+                            : t("aiChat.send")}
+                    </span>
+                </Button>
+            </form>
+            {!isConnected ? (
+                <div className="flex shrink-0 items-center justify-between px-1">
+                    <span className="t-micro muted inline-flex items-center gap-1.5">
+                        <Sparkles size={13} aria-hidden="true" />
+                        {t("aiChat.connecting")}
+                    </span>
+                </div>
+            ) : null}
+
+            {sendError ? (
+                <p
+                    role="alert"
+                    className="t-micro shrink-0 text-center text-[var(--wrong)]"
+                >
+                    {sendError.message === "INVALID_REQUEST"
+                        ? t("aiChat.messageRequired")
+                        : t("common.error.generic")}
+                </p>
+            ) : null}
+        </>
+    );
+}
+
 export default function AiChatPage() {
     const { t } = useTranslation();
     const chat = useAiChat();
     const { profile } = useProfile();
     const credit = useCredit();
 
-    const [draft, setDraft] = useState("");
     const logRef = useRef(null);
 
     const costEntry = credit.getCost(CREDIT_ACTIONS.AI_CHAT);
@@ -93,20 +195,8 @@ export default function AiChatPage() {
         if (node) node.scrollTop = node.scrollHeight;
     }, [chat.messages]);
 
-    async function onSubmit(e) {
-        e.preventDefault();
-        const content = draft.trim();
-        if (!content || chat.sending || !affordable) return;
-        setDraft("");
-        const ok = await chat.send(content);
-        /* A failed send keeps the text so it is not lost. The optimistic bubble already
-           shows it as failed, so restoring the composer would duplicate it — instead the
-           bubble itself offers a retry. */
-        if (!ok) setDraft(content);
-    }
-
     return (
-        <div className="mx-auto flex h-[calc(100dvh-var(--shell-header)-var(--shell-tabbar)-24px)] lg:h-[calc(100dvh-var(--shell-header)-60px)] w-full max-w-[780px] flex-col gap-3">
+        <div className="mx-auto flex h-[calc(100dvh-var(--shell-header)-var(--shell-tabbar)-24px)] lg:h-[calc(100dvh-var(--shell-header)-60px)] w-full min-w-0 max-w-[780px] flex-col gap-3">
             {/* --- header: back, Lexi xs, title/subtitle (hidden on mobile) --- */}
             <div className="hidden lg:flex shrink-0 items-center gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_var(--edge)_0_0_var(--border)]">
                 <Lexi mood="idle" size="xs" />
@@ -140,80 +230,21 @@ export default function AiChatPage() {
                         chat={chat}
                         opening={opening}
                         logRef={logRef}
+                        affordable={affordable}
                         className="flex flex-1 min-h-0 flex-col gap-3.5 overflow-y-auto p-1"
                     />
                 </AsyncBoundary>
             </div>
 
-            {/* --- suggestions: single row --- */}
-            <div className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                {SUGGESTIONS.map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        onClick={() => setDraft(t(key))}
-                        disabled={chat.sending}
-                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer disabled:opacity-50"
-                    >
-                        {t(key)}
-                    </button>
-                ))}
-            </div>
-
-            {/* --- 1-line composer (.chat__input): mic, input, send ------------------- */}
-            <form onSubmit={onSubmit} className="chat__input shrink-0">
-                <ChatComposerField
-                    value={draft}
-                    onChange={setDraft}
-                    maxLength={chat.maxCharacters}
-                    placeholder={t("aiChat.composerPlaceholder")}
-                    label={t("aiChat.composerLabel")}
-                    inputClassName="chat__input-field"
-                />
-
-                <Button
-                    type="submit"
-                    variant="primary"
-                    size="md"
-                    disabled={!draft.trim() || chat.sending || !affordable}
-                >
-                    {chat.sending ? (
-                        <Loader2
-                            size={18}
-                            className="animate-spin"
-                            aria-hidden="true"
-                        />
-                    ) : (
-                        <ArrowRight size={18} aria-hidden="true" />
-                    )}
-                    <span>
-                        {cost
-                            ? t("aiChat.sendWithCost", {
-                                  amount: cost.amountLabel,
-                              })
-                            : t("aiChat.send")}
-                    </span>
-                </Button>
-            </form>
-            {!chat.isConnected ? (
-                <div className="flex shrink-0 items-center justify-between px-1">
-                    <span className="t-micro muted inline-flex items-center gap-1.5">
-                        <Sparkles size={13} aria-hidden="true" />
-                        {t("aiChat.connecting")}
-                    </span>
-                </div>
-            ) : null}
-
-            {chat.sendError ? (
-                <p
-                    role="alert"
-                    className="t-micro shrink-0 text-center text-[var(--wrong)]"
-                >
-                    {chat.sendError.message === "INVALID_REQUEST"
-                        ? t("aiChat.messageRequired")
-                        : t("common.error.generic")}
-                </p>
-            ) : null}
+            <AiChatComposer
+                maxCharacters={chat.maxCharacters}
+                sending={chat.sending}
+                affordable={affordable}
+                cost={cost}
+                isConnected={chat.isConnected}
+                sendError={chat.sendError}
+                onSend={chat.send}
+            />
         </div>
     );
 }

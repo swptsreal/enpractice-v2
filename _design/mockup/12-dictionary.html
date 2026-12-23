@@ -10,6 +10,9 @@
 <style>
 .dict-cols { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; align-items: start; }
 @media (max-width: 1023px) { .dict-cols { grid-template-columns: 1fr; } }
+.dict-row { flex-direction: column; justify-content: space-between; gap: 8px; }
+.dict-icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
+.dict-icon-btn:hover { background: var(--surface); color: var(--ink); }
 .ring { position: relative; display: grid; place-items: center; flex: 0 0 auto; }
 .ring > span { position: absolute; }
 .ring svg { display: block; }
@@ -106,116 +109,149 @@
             <div class="row g12 wrap" style="margin-bottom:16px">
                 <label class="field grow" style="max-width:420px">
                     <span class="sr-only">Tìm trong sổ tay</span>
-                    <input class="input" placeholder="Tìm từ, nghĩa hoặc ghi chú…" />
+                    <input class="input" placeholder="Tìm từ, nghĩa tiếng Việt hoặc ghi chú…" />
                 </label>
                 <div class="segmented" role="group" aria-label="Lọc mức độ nhớ">
                     <button aria-pressed="true">Tất cả</button>
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
-                <div class="segmented" role="group" aria-label="Lọc theo nguồn từ">
-                    <button aria-pressed="true">Mọi nguồn</button>
-                    <button aria-pressed="false">Từ lộ trình</button>
-                    <button aria-pressed="false">Tự tra cứu</button>
-                </div>
-                <div class="grow"></div>
-                <button class="btn btn--ghost btn--sm" type="button"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg> Chủ đề &amp; CEFR</button>
+                <label class="field" style="min-width:170px">
+                    <span class="sr-only">Lọc theo nguồn từ</span>
+                    <select class="select" aria-label="Lọc theo nguồn từ">
+                        <option value="" selected>Mọi nguồn</option>
+                        <option value="CURRICULUM">Từ lộ trình</option>
+                        <option value="MANUAL">Tự tra cứu</option>
+                    </select>
+                </label>
             </div>
 
             <div class="dict-cols">
-                <!-- List -->
+                <!-- 2-column word grid -->
                 <section class="stack g12" aria-label="Danh sách từ">
+                    <ul class="grid g-2" style="gap:10px">
                     
-                        <article class="card card--edge pad row g16 dict-row" style="border-color:var(--teal)">
-                            <span class="ring" data-lvl="42" role="img" aria-label="Mức độ nhớ 42%">
-                                <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-alt)" stroke-width="4"/>
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--wrong)"
-                                        stroke-width="4" stroke-linecap="round" stroke-dasharray="40.908 100" transform="rotate(-90 18 18)"/>
-                                </svg>
-                                <span class="mono" style="font-size:.6875rem">42</span>
-                            </span>
-                            <span class="grow">
-                                <span class="row g8 wrap"><strong class="t-h3">mitigate</strong><span class="mono muted">/ˈmɪtɪɡeɪt/</span></span>
-                                <span class="t-body soft" style="display:block">làm giảm bớt</span>
-                                <span class="row g8 wrap" style="margin-top:6px">
-                                    <span class="chip chip--outline">Environment</span>
-                                    <span class="chip chip--teal">B2</span>
-                                    <span class="chip">Từ lộ trình</span>
-                                </span>
-                            </span>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        <li class="rowbox dict-row" style="box-shadow:inset 0 0 0 2px var(--teal)">
+                            <div class="between g8" style="width:100%;align-items:flex-start">
+                                <div class="row g10 grow" style="min-width:0">
+                                    <span class="ring" data-lvl="42" role="img" aria-label="Mức độ nhớ 42%">
+                                        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface)" stroke-width="4"/>
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--wrong)"
+                                                stroke-width="4" stroke-linecap="round" stroke-dasharray="40.908 100" transform="rotate(-90 18 18)"/>
+                                        </svg>
+                                        <span class="mono" style="font-size:.625rem">42</span>
+                                    </span>
+                                    <span class="grow" style="min-width:0">
+                                        <strong class="t-label truncate" style="display:block">mitigate</strong>
+                                        <span class="t-micro mono muted truncate" style="display:block">/ˈmɪtɪɡeɪt/</span>
+                                    </span>
+                                </div>
+                                <div class="row g4" style="flex:0 0 auto">
+                                    <button class="dict-icon-btn" type="button" aria-label="Yêu thích" aria-pressed="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></button>
-                        </article>
-                        <article class="card  pad row g16 dict-row" style="">
-                            <span class="ring" data-lvl="58" role="img" aria-label="Mức độ nhớ 58%">
-                                <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-alt)" stroke-width="4"/>
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--amber)"
-                                        stroke-width="4" stroke-linecap="round" stroke-dasharray="56.492 100" transform="rotate(-90 18 18)"/>
-                                </svg>
-                                <span class="mono" style="font-size:.6875rem">58</span>
-                            </span>
-                            <span class="grow">
-                                <span class="row g8 wrap"><strong class="t-h3">prevalent</strong><span class="mono muted">/ˈprevələnt/</span></span>
-                                <span class="t-body soft" style="display:block">phổ biến, thịnh hành</span>
-                                <span class="row g8 wrap" style="margin-top:6px">
-                                    <span class="chip chip--outline">Health</span>
-                                    <span class="chip chip--teal">B2</span>
-                                    <span class="chip">Tự tra cứu</span>
-                                </span>
-                            </span>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></button>
+                                    <button class="dict-icon-btn" type="button" aria-label="Xoá mitigate"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></button>
-                        </article>
-                        <article class="card  pad row g16 dict-row" style="">
-                            <span class="ring" data-lvl="88" role="img" aria-label="Mức độ nhớ 88%">
-                                <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-alt)" stroke-width="4"/>
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--teal)"
-                                        stroke-width="4" stroke-linecap="round" stroke-dasharray="85.712 100" transform="rotate(-90 18 18)"/>
-                                </svg>
-                                <span class="mono" style="font-size:.6875rem">88</span>
-                            </span>
-                            <span class="grow">
-                                <span class="row g8 wrap"><strong class="t-h3">sustainable</strong><span class="mono muted">/səˈsteɪnəbl/</span></span>
-                                <span class="t-body soft" style="display:block">bền vững</span>
-                                <span class="row g8 wrap" style="margin-top:6px">
-                                    <span class="chip chip--outline">Environment</span>
-                                    <span class="chip chip--teal">B2</span>
-                                    <span class="chip">Từ lộ trình</span>
-                                </span>
-                            </span>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow truncate" style="min-width:0">làm giảm bớt</span>
+                                <span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.7rem">B2</span>
+                            </div>
+                        </li>
+                        <li class="rowbox dict-row" style="">
+                            <div class="between g8" style="width:100%;align-items:flex-start">
+                                <div class="row g10 grow" style="min-width:0">
+                                    <span class="ring" data-lvl="58" role="img" aria-label="Mức độ nhớ 58%">
+                                        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface)" stroke-width="4"/>
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--amber)"
+                                                stroke-width="4" stroke-linecap="round" stroke-dasharray="56.492 100" transform="rotate(-90 18 18)"/>
+                                        </svg>
+                                        <span class="mono" style="font-size:.625rem">58</span>
+                                    </span>
+                                    <span class="grow" style="min-width:0">
+                                        <strong class="t-label truncate" style="display:block">prevalent</strong>
+                                        <span class="t-micro mono muted truncate" style="display:block">/ˈprevələnt/</span>
+                                    </span>
+                                </div>
+                                <div class="row g4" style="flex:0 0 auto">
+                                    <button class="dict-icon-btn" type="button" aria-label="Yêu thích" aria-pressed="false"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></button>
-                        </article>
-                        <article class="card  pad row g16 dict-row" style="">
-                            <span class="ring" data-lvl="34" role="img" aria-label="Mức độ nhớ 34%">
-                                <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-alt)" stroke-width="4"/>
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--wrong)"
-                                        stroke-width="4" stroke-linecap="round" stroke-dasharray="33.116 100" transform="rotate(-90 18 18)"/>
-                                </svg>
-                                <span class="mono" style="font-size:.6875rem">34</span>
-                            </span>
-                            <span class="grow">
-                                <span class="row g8 wrap"><strong class="t-h3">allocate</strong><span class="mono muted">/ˈæləkeɪt/</span></span>
-                                <span class="t-body soft" style="display:block">phân bổ</span>
-                                <span class="row g8 wrap" style="margin-top:6px">
-                                    <span class="chip chip--outline">Education</span>
-                                    <span class="chip chip--teal">C1</span>
-                                    <span class="chip">Tự tra cứu</span>
-                                </span>
-                            </span>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></button>
+                                    <button class="dict-icon-btn" type="button" aria-label="Xoá prevalent"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></button>
-                        </article>
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow truncate" style="min-width:0">phổ biến, thịnh hành</span>
+                                <span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.7rem">B2</span>
+                            </div>
+                        </li>
+                        <li class="rowbox dict-row" style="">
+                            <div class="between g8" style="width:100%;align-items:flex-start">
+                                <div class="row g10 grow" style="min-width:0">
+                                    <span class="ring" data-lvl="88" role="img" aria-label="Mức độ nhớ 88%">
+                                        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface)" stroke-width="4"/>
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--teal)"
+                                                stroke-width="4" stroke-linecap="round" stroke-dasharray="85.712 100" transform="rotate(-90 18 18)"/>
+                                        </svg>
+                                        <span class="mono" style="font-size:.625rem">88</span>
+                                    </span>
+                                    <span class="grow" style="min-width:0">
+                                        <strong class="t-label truncate" style="display:block">sustainable</strong>
+                                        <span class="t-micro mono muted truncate" style="display:block">/səˈsteɪnəbl/</span>
+                                    </span>
+                                </div>
+                                <div class="row g4" style="flex:0 0 auto">
+                                    <button class="dict-icon-btn" type="button" aria-label="Yêu thích" aria-pressed="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></button>
+                                    <button class="dict-icon-btn" type="button" aria-label="Xoá sustainable"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow truncate" style="min-width:0">bền vững</span>
+                                <span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.7rem">B2</span>
+                            </div>
+                        </li>
+                        <li class="rowbox dict-row" style="">
+                            <div class="between g8" style="width:100%;align-items:flex-start">
+                                <div class="row g10 grow" style="min-width:0">
+                                    <span class="ring" data-lvl="34" role="img" aria-label="Mức độ nhớ 34%">
+                                        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface)" stroke-width="4"/>
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--wrong)"
+                                                stroke-width="4" stroke-linecap="round" stroke-dasharray="33.116 100" transform="rotate(-90 18 18)"/>
+                                        </svg>
+                                        <span class="mono" style="font-size:.625rem">34</span>
+                                    </span>
+                                    <span class="grow" style="min-width:0">
+                                        <strong class="t-label truncate" style="display:block">allocate</strong>
+                                        <span class="t-micro mono muted truncate" style="display:block">/ˈæləkeɪt/</span>
+                                    </span>
+                                </div>
+                                <div class="row g4" style="flex:0 0 auto">
+                                    <button class="dict-icon-btn" type="button" aria-label="Yêu thích" aria-pressed="false"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></button>
+                                    <button class="dict-icon-btn" type="button" aria-label="Xoá allocate"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow truncate" style="min-width:0">phân bổ</span>
+                                <span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.7rem">C1</span>
+                            </div>
+                        </li>
+                    </ul>
                     <button class="btn btn--ghost btn--block" type="button">Tải thêm 20 từ</button>
                 </section>
 
@@ -223,7 +259,12 @@
                 <aside class="card card--edge pad-x hide-lg" aria-label="Chi tiết từ">
                     <div class="between">
                         <div>
-                            <h2 class="t-h2" style="font-family:var(--font-display)">mitigate</h2>
+                            <div class="row g8">
+                                <h2 class="t-h2" style="font-family:var(--font-display)">mitigate</h2>
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe phát âm mitigate"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></button>
+                            </div>
                             <span class="mono" style="color:var(--teal)">/ˈmɪtɪɡeɪt/</span>
                         </div>
                         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Đóng"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"

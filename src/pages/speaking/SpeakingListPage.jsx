@@ -84,8 +84,6 @@ export default function SpeakingListPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <p className="t-micro muted">{t("speaking.subtitle")}</p>
-
             <MicrophoneNotice status={micStatus} />
             {/* THE CREDIT RULE IS STATED ONLY WHEN THERE IS ONE. The backend's cost table can
                 answer `mode: DISABLED` for every action, and in that configuration nothing is
@@ -221,7 +219,7 @@ export default function SpeakingListPage() {
                                         {topic.question}
                                     </h3>
 
-                                    <div className="mt-auto flex flex-col gap-2 pt-4">
+                                    <div className="mt-auto flex gap-2 pt-4">
                                         <ButtonLink
                                             to={`/speaking/practice/${topic.id}`}
                                             variant={

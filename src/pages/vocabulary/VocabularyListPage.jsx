@@ -1,9 +1,18 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
-import { Plus, RefreshCw, Clock, BookMarked, Loader2, AlertTriangle } from "lucide-react";
+import {
+    Plus,
+    RefreshCw,
+    Clock,
+    Loader2,
+    AlertTriangle,
+    ListChecks,
+    RotateCcw,
+    ArrowRight,
+} from "lucide-react";
 import { Lexi } from "../../components/mascot/Lexi";
-import { Card } from "../../components/ui/Card";
+import { Card, RowBox } from "../../components/ui/Card";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { Chip, SkeletonCard } from "../../components/ui/Primitives";
 import { AsyncBoundary } from "../../components/ui/AsyncBoundary";
@@ -64,20 +73,6 @@ export default function VocabularyListPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="t-micro muted">{t("vocabTest.subtitle")}</p>
-                <div className="flex gap-2">
-                    <ButtonLink to="/dictionary" size="sm" variant="ghost">
-                        <BookMarked size={16} aria-hidden="true" />
-                        {t("vocabTest.openDictionary")}
-                    </ButtonLink>
-                    <Button size="sm" variant="ghost" onClick={list.reload}>
-                        <RefreshCw size={15} aria-hidden="true" />
-                        {t("common.retry")}
-                    </Button>
-                </div>
-            </div>
-
             {/* --- generate ------------------------------------------------- */}
             <Card level="edge" padding="xl">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
@@ -193,22 +188,32 @@ export default function VocabularyListPage() {
                     {list.items.map((test) => {
                         const generatingThis = isGenerating(test.status);
                         const failedThis = isFailed(test.status);
+                        const accuracy =
+                            test.latestAccuracyPercent != null
+                                ? Math.round(test.latestAccuracyPercent)
+                                : null;
                         const isCompleted =
                             test.latestAttemptStatus === "COMPLETED" ||
-                            (test.attemptCount > 0 &&
-                                test.latestAccuracyPercent != null);
+                            (test.attemptCount > 0 && accuracy != null);
                         const isNew =
                             !isCompleted &&
                             isCreatedWithinLastDay(test.createdAt);
+                        const title = test.title ?? t("vocabTest.untitled");
+                        const hasHeaderRow =
+                            generatingThis || failedThis || isNew;
+                        const actionVerb = isCompleted
+                            ? t("vocabTest.retake")
+                            : t("vocabTest.start");
+
                         return (
                             <li key={test.testId}>
                                 <Card
                                     level="edge"
-                                    padding="xl"
-                                    className="flex h-full flex-col"
+                                    padding="lg"
+                                    className="flex h-full flex-col gap-3"
                                 >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                    {hasHeaderRow ? (
+                                        <div className="flex flex-wrap items-center gap-1.5">
                                             {generatingThis ? (
                                                 <Chip
                                                     tone="amber"
@@ -227,71 +232,119 @@ export default function VocabularyListPage() {
                                                         "vocabTest.statusFailed",
                                                     )}
                                                 </Chip>
-                                            ) : (
-                                                <Chip tone="teal">
-                                                    {t("vocabTest.statusReady")}
-                                                </Chip>
-                                            )}
+                                            ) : null}
                                             {isNew ? (
                                                 <Chip tone="amber">
                                                     {t("vocabTest.tagNew")}
                                                 </Chip>
                                             ) : null}
                                         </div>
-                                        {test.latestAccuracyPercent != null ? (
-                                            <span className="t-mono text-[var(--teal)]">
-                                                {Math.round(
-                                                    test.latestAccuracyPercent,
-                                                )}
-                                                %
-                                            </span>
-                                        ) : null}
-                                    </div>
-
-                                    <h3 className="t-h3 mt-3">
-                                        {test.title ?? t("vocabTest.untitled")}
-                                    </h3>
-                                    <p className="t-micro muted">
-                                        {test.questionCount
-                                            ? t("vocabTest.questionCount", {
-                                                  count: test.questionCount,
-                                              })
-                                            : ""}
-                                        {test.estimatedMinutes
-                                            ? ` · ${t("home.minutes", { count: test.estimatedMinutes })}`
-                                            : ""}
-                                    </p>
-                                    {test.attemptCount > 0 ? (
-                                        <p className="t-micro muted mt-1">
-                                            {t("vocabTest.attemptCount", {
-                                                count: test.attemptCount,
-                                            })}
-                                        </p>
                                     ) : null}
 
-                                    <Button
-                                        variant={
-                                            generatingThis || failedThis
-                                                ? "ghost"
-                                                : "primary"
-                                        }
-                                        size="sm"
-                                        block
-                                        className="mt-auto"
-                                        disabled={generatingThis}
-                                        aria-label={`${t("vocabTest.start")}: ${test.title ?? t("vocabTest.untitled")}`}
-                                        onClick={() =>
-                                            navigate(
-                                                `/vocabulary/test?testId=${encodeURIComponent(test.testId)}`,
-                                            )
-                                        }
+                                    <h3
+                                        title={title}
+                                        className="t-h3 line-clamp-2 min-h-[2.75em] leading-snug"
                                     >
-                                        {generatingThis
-                                            ? t("vocabTest.waitForReady")
-                                            : failedThis
-                                              ? t("vocabTest.viewFailed")
-                                              : t("vocabTest.start")}
-                                    </Button>
+                                        {title}
+                                    </h3>
+
+                                    <RowBox
+                                        center
+                                        wrap
+                                        className="gap-x-4 gap-y-2 px-3 py-2.5"
+                                    >
+                                        {test.questionCount ? (
+                                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-soft)] tabular-nums">
+                                                <ListChecks
+                                                    size={15}
+                                                    className="shrink-0 text-[var(--teal)]"
+                                                    aria-hidden="true"
+                                                />
+                                                {t("vocabTest.questionCount", {
+                                                    count: test.questionCount,
+                                                })}
+                                            </span>
+                                        ) : null}
+                                        {test.estimatedMinutes ? (
+                                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-soft)] tabular-nums">
+                                                <Clock
+                                                    size={15}
+                                                    className="shrink-0 text-[var(--info)]"
+                                                    aria-hidden="true"
+                                                />
+                                                {t("home.minutes", {
+                                                    count: test.estimatedMinutes,
+                                                })}
+                                            </span>
+                                        ) : null}
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-soft)] tabular-nums">
+                                            <RotateCcw
+                                                size={15}
+                                                className="shrink-0 text-[var(--attention)]"
+                                                aria-hidden="true"
+                                            />
+                                            {test.attemptCount > 0
+                                                ? t("vocabTest.attemptCount", {
+                                                      count: test.attemptCount,
+                                                  })
+                                                : t("vocabTest.notAttempted")}
+                                        </span>
+                                        {accuracy != null ? (
+                                            <span
+                                                className={
+                                                    "ml-auto inline-flex h-[22px] shrink-0 items-center rounded-[var(--r-chip)] px-2 font-mono text-xs font-bold tabular-nums " +
+                                                    (accuracy >= 80
+                                                        ? "bg-[var(--teal-soft)] text-[var(--teal)]"
+                                                        : "bg-[var(--amber-soft)] text-[var(--attention)]")
+                                                }
+                                            >
+                                                {accuracy}%
+                                            </span>
+                                        ) : null}
+                                    </RowBox>
+
+                                    <div className="mt-auto pt-1">
+                                        <Button
+                                            variant={
+                                                generatingThis ||
+                                                failedThis ||
+                                                isCompleted
+                                                    ? "ghost"
+                                                    : "primary"
+                                            }
+                                            size="sm"
+                                            block
+                                            disabled={generatingThis}
+                                            aria-label={`${actionVerb}: ${title}`}
+                                            onClick={() =>
+                                                navigate(
+                                                    `/vocabulary/test?testId=${encodeURIComponent(test.testId)}`,
+                                                )
+                                            }
+                                        >
+                                            {generatingThis ? (
+                                                t("vocabTest.waitForReady")
+                                            ) : failedThis ? (
+                                                t("vocabTest.viewFailed")
+                                            ) : isCompleted ? (
+                                                <>
+                                                    <RotateCcw
+                                                        size={15}
+                                                        aria-hidden="true"
+                                                    />
+                                                    {t("vocabTest.retake")}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    {t("vocabTest.start")}
+                                                    <ArrowRight
+                                                        size={15}
+                                                        aria-hidden="true"
+                                                    />
+                                                </>
+                                            )}
+                                        </Button>
+                                    </div>
                                 </Card>
                             </li>
                         );
@@ -299,7 +352,7 @@ export default function VocabularyListPage() {
                 </ul>
             </AsyncBoundary>
 
-            <div className="flex justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-4">
                 <Link
                     to="/vocabulary/history"
                     className="t-label text-[var(--teal)]"
@@ -309,6 +362,12 @@ export default function VocabularyListPage() {
                         {t("vocabTest.historyLink")}
                     </span>
                 </Link>
+                {list.items.some((item) => isGenerating(item.status)) ? (
+                    <Button size="sm" variant="ghost" onClick={list.reload}>
+                        <RefreshCw size={15} aria-hidden="true" />
+                        {t("common.retry")}
+                    </Button>
+                ) : null}
             </div>
         </div>
     );

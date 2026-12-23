@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Send, X } from "lucide-react";
 import { Button } from "../components/ui/Button";
@@ -34,14 +34,131 @@ import { useCredit } from "../contexts/CreditContextCore";
  * never open. The panel greets with the CONTEXT it already has — which screen you are on — and
  * `/ai-chat` remains the surface that knows your weak skills.
  */
+const PANEL_SUGGESTIONS = [
+    "aiChat.suggestion1",
+    "aiChat.suggestion2",
+    "aiChat.suggestion3",
+];
+
+/**
+ * Isolated panel composer so rapid typing never re-renders the entire `ChatLog` Markdown list.
+ */
+function LexiPanelComposer({
+    maxCharacters,
+    sending,
+    affordable,
+    cost,
+    balanceKnown,
+    balance,
+    isConnected,
+    sendError,
+    inputRef,
+    onSend,
+}) {
+    const { t } = useTranslation();
+    const [draft, setDraft] = useState("");
+
+    async function onSubmit(event) {
+        event.preventDefault();
+        const content = draft.trim();
+        if (!content || sending || !affordable) return;
+        setDraft("");
+        const ok = await onSend(content);
+        /* A failed send keeps the text: it is the learner's own sentence. The optimistic bubble
+           already shows the failure with a retry, so the composer is restored rather than the text
+           being lost. */
+        if (!ok) setDraft(content);
+    }
+
+    return (
+        <>
+            {/* Three suggestions, not ten: single row with horizontal scroll. */}
+            <div className="flex w-full min-w-0 max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                {PANEL_SUGGESTIONS.map((key) => (
+                    <button
+                        key={key}
+                        type="button"
+                        onClick={() => setDraft(t(key))}
+                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer"
+                    >
+                        {t(key)}
+                    </button>
+                ))}
+            </div>
+
+            <form
+                onSubmit={onSubmit}
+                className="flex flex-col gap-1.5 border-t-2 border-[var(--border)] pt-3"
+            >
+                <div className="flex items-center gap-2">
+                    <ChatComposerField
+                        value={draft}
+                        onChange={setDraft}
+                        maxLength={maxCharacters}
+                        placeholder={t("aiChat.composerPlaceholder")}
+                        label={t("aiChat.composerLabel")}
+                        inputClassName="min-h-11 w-full rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3.5"
+                        inputRef={inputRef}
+                    />
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        iconOnly
+                        aria-label={
+                            cost
+                                ? t("aiChat.sendWithCost", {
+                                      amount: cost.amountLabel,
+                                  })
+                                : t("aiChat.send")
+                        }
+                        disabled={!draft.trim() || sending || !affordable}
+                    >
+                        {sending ? (
+                            <Loader2
+                                size={18}
+                                className="animate-spin"
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <Send size={18} aria-hidden="true" />
+                        )}
+                    </Button>
+                </div>
+                {/* Cost before the press, and the connection state, because a panel that silently
+                    receives nothing is the hardest failure to notice. */}
+                <span className="t-micro muted flex flex-wrap items-center gap-x-2">
+                    <span>{affordable ? t('aiChat.costNote') : t('aiChat.insufficient')}</span>
+                    <span>·</span>
+                    <span>{balanceKnown ? t('aiChat.balance', { count: balance }) : '—'}</span>
+                    {!isConnected ? <span>· {t('aiChat.connecting')}</span> : null}
+                </span>
+                {sendError ? (
+                    <p role="alert" className="t-micro text-[var(--wrong)]">
+                        {sendError.message === "INVALID_REQUEST"
+                            ? t("aiChat.messageRequired")
+                            : t("common.error.generic")}
+                    </p>
+                ) : null}
+            </form>
+        </>
+    );
+}
+
 export default function LexiPanel({ contextLabel, onClose }) {
     const { t } = useTranslation();
     const chat = useAiChat();
     const credit = useCredit();
 
-    const [draft, setDraft] = useState("");
     const logRef = useRef(null);
     const inputRef = useRef(null);
+
+    const opening = useMemo(
+        () => ({
+            key: "aiChat.panelOpening",
+            values: { page: contextLabel },
+        }),
+        [contextLabel]
+    );
 
     const costEntry = credit.getCost(CREDIT_ACTIONS.AI_CHAT);
     const cost = getCreditCostDisplay(costEntry);
@@ -72,18 +189,6 @@ export default function LexiPanel({ contextLabel, onClose }) {
         if (node) node.scrollTop = node.scrollHeight;
     }, [chat.messages]);
 
-    async function onSubmit(event) {
-        event.preventDefault();
-        const content = draft.trim();
-        if (!content || chat.sending || !affordable) return;
-        setDraft("");
-        const ok = await chat.send(content);
-        /* A failed send keeps the text: it is the learner's own sentence. The optimistic bubble
-           already shows the failure with a retry, so the composer is restored rather than the text
-           being lost. */
-        if (!ok) setDraft(content);
-    }
-
     return (
         <section
             id="lexi-panel"
@@ -92,7 +197,7 @@ export default function LexiPanel({ contextLabel, onClose }) {
             aria-label={t("a11y.askLexi")}
             /* Bottom sheet above the tab bar on phones, 380px popover bottom-right at >=1024px. A
                380px panel next to a 56px button does not fit a 390px screen. */
-            className="fixed inset-x-3 bottom-[calc(var(--shell-tabbar)+64px)] z-40 flex flex-col gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-[0_16px_36px_-14px_rgb(20_35_43/0.4)] lg:inset-x-auto lg:right-4 lg:bottom-[72px] lg:w-[380px]"
+            className="fixed inset-x-3 bottom-[calc(var(--shell-tabbar)+64px)] z-40 flex min-w-0 flex-col gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-[0_16px_36px_-14px_rgb(20_35_43/0.4)] lg:inset-x-auto lg:right-4 lg:bottom-[72px] lg:w-[380px]"
         >
             <header className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5">
@@ -120,86 +225,24 @@ export default function LexiPanel({ contextLabel, onClose }) {
 
             <ChatLog
                 chat={chat}
-                opening={{
-                    key: "aiChat.panelOpening",
-                    values: { page: contextLabel },
-                }}
+                opening={opening}
                 logRef={logRef}
+                affordable={affordable}
                 className="flex max-h-[42vh] min-h-[160px] flex-col gap-3 overflow-y-auto p-0.5"
             />
 
-            {/* Three suggestions, not ten: single row with horizontal scroll. */}
-            <div className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                {[
-                    "aiChat.suggestion1",
-                    "aiChat.suggestion2",
-                    "aiChat.suggestion3",
-                ].map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        onClick={() => setDraft(t(key))}
-                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer"
-                    >
-                        {t(key)}
-                    </button>
-                ))}
-            </div>
-
-            <form
-                onSubmit={onSubmit}
-                className="flex flex-col gap-1.5 border-t-2 border-[var(--border)] pt-3"
-            >
-                <div className="flex items-center gap-2">
-                    <ChatComposerField
-                        value={draft}
-                        onChange={setDraft}
-                        maxLength={chat.maxCharacters}
-                        placeholder={t("aiChat.composerPlaceholder")}
-                        label={t("aiChat.composerLabel")}
-                        inputClassName="min-h-11 w-full rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3.5"
-                        inputRef={inputRef}
-                    />
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        iconOnly
-                        aria-label={
-                            cost
-                                ? t("aiChat.sendWithCost", {
-                                      amount: cost.amountLabel,
-                                  })
-                                : t("aiChat.send")
-                        }
-                        disabled={!draft.trim() || chat.sending || !affordable}
-                    >
-                        {chat.sending ? (
-                            <Loader2
-                                size={18}
-                                className="animate-spin"
-                                aria-hidden="true"
-                            />
-                        ) : (
-                            <Send size={18} aria-hidden="true" />
-                        )}
-                    </Button>
-                </div>
-                {/* Cost before the press, and the connection state, because a panel that silently
-                    receives nothing is the hardest failure to notice. */}
-                <span className="t-micro muted flex flex-wrap items-center gap-x-2">
-                    <span>{affordable ? t('aiChat.costNote') : t('aiChat.insufficient')}</span>
-                    <span>·</span>
-                    <span>{balanceKnown ? t('aiChat.balance', { count: balance }) : '—'}</span>
-                    {!chat.isConnected ? <span>· {t('aiChat.connecting')}</span> : null}
-                </span>
-                {chat.sendError ? (
-                    <p role="alert" className="t-micro text-[var(--wrong)]">
-                        {chat.sendError.message === "INVALID_REQUEST"
-                            ? t("aiChat.messageRequired")
-                            : t("common.error.generic")}
-                    </p>
-                ) : null}
-            </form>
+            <LexiPanelComposer
+                maxCharacters={chat.maxCharacters}
+                sending={chat.sending}
+                affordable={affordable}
+                cost={cost}
+                balanceKnown={balanceKnown}
+                balance={balance}
+                isConnected={chat.isConnected}
+                sendError={chat.sendError}
+                inputRef={inputRef}
+                onSend={chat.send}
+            />
         </section>
     );
 }

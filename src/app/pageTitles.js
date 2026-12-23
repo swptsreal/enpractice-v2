@@ -2,10 +2,10 @@
 export const PAGE_TITLES = {
     '/home': 'home.title',
     '/path': 'nav.path',
-    '/vocabulary/topics': 'nav.vocabTopics',
+    '/vocabulary/topics': 'nav.learn',
     '/dictionary': 'nav.dictionary',
     '/vocabulary/check': 'nav.vocabCheck',
-    '/vocabulary': 'nav.vocabTest',
+    '/vocabulary': 'nav.learn',
     /* `/review` had no entry, so the shell header fell back to `common.appName` and showed the
        product name as if it were the screen's title. Same key as its rail entry. */
     '/review': 'nav.review',
@@ -14,7 +14,7 @@ export const PAGE_TITLES = {
        gian, nhóm từ và số từ" vs "Kết quả phiên ôn". It used to carry its own title ("Kết quả"); that
        made the header jump on a transition inside one flow, and the second line says it better. */
     '/review/result': 'nav.review',
-    '/ielts': 'ielts.title',
+    '/ielts': 'nav.practice',
     '/ielts/history': 'ielts.history',
     '/writing': 'nav.writing',
     '/speaking': 'nav.speaking',

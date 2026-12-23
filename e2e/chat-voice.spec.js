@@ -94,6 +94,7 @@ test.describe('the AI coach takes voice and gives voice', () => {
 
         const listen = page.getByRole('button', { name: 'Nghe' }).first();
         await expect(listen).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByRole('button', { name: 'Sao chép' }).first()).toBeVisible();
         await listen.click();
 
         await expect.poll(() => spoken.length, { timeout: 20_000 }).toBeGreaterThan(0);

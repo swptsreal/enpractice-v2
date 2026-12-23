@@ -11,30 +11,20 @@ const rail = (active) => `
         <div class="nav">
             <a class="nav__item" href="04-home.html" ${active === 'home' ? 'aria-current="page"' : ''}>${icon('home', 20)}<span>Trang chủ</span></a>
             <a class="nav__item" href="36-ai-chat.html" ${active === 'ai-chat' ? 'aria-current="page"' : ''}>${icon('sparkle', 20)}<span>AI Coach</span></a>
-            <a class="nav__item" href="16-ielts-list.html" ${active === 'practice' ? 'aria-current="page"' : ''}>${icon('target', 20)}<span>Luyện tập</span></a>
+            <a class="nav__item" href="16-ielts-list.html" ${active === 'practice' ? 'aria-current="page"' : ''}>${icon('target', 20)}<span>IELTS</span></a>
+            <a class="nav__item" href="08b-vocabulary-topics.html" ${active === 'vocabulary' ? 'aria-current="page"' : ''}>${icon('book', 20)}<span>Từ vựng</span></a>
             <a class="nav__item" href="29-weekly-report.html" ${active === 'progress' ? 'aria-current="page"' : ''}>${icon('chart', 20)}<span>Tiến độ</span></a>
             <a class="nav__item" href="33-profile.html" ${active === 'account' ? 'aria-current="page"' : ''}>${icon('user', 20)}<span>Cá nhân</span></a>
         </div>
-        <div class="nav__group">IELTS</div>
-        <div class="nav">
-            <a class="nav__item" href="16-ielts-list.html">${icon('headphones', 18)}<span>Kho đề</span></a>
-            <a class="nav__item" href="21-writing-list.html">${icon('pen', 18)}<span>Writing</span></a>
-            <a class="nav__item" href="24-speaking-list.html">${icon('mic', 18)}<span>Speaking</span></a>
-            <a class="nav__item" href="27-custom-speaking.html">${icon('chat', 18)}<span>Hội thoại tự chọn</span></a>
-        </div>
         <div class="nav__group">Khác</div>
         <div class="nav">
-            <a class="nav__item" href="06-path.html">${icon('target', 18)}<span>Lộ trình</span></a>
-            <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
-            <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay</span></a>
-                <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
-                <a class="nav__item" href="15-review.html">${icon('clock', 18)}<span>Ôn tập từ vựng</span></a>
-            <a class="nav__item" href="08-vocabulary-list.html">${icon('book', 18)}<span>Từ vựng</span></a>
-            <a class="nav__item" href="28-leaderboard.html">${icon('trophy', 18)}<span>Xếp hạng</span></a>
+            <a class="nav__item" href="06-path.html">${icon('target', 18)}<span>Lộ trình học</span></a>
+            <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay từ vựng</span></a>
+            <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
+            <a class="nav__item" href="27-custom-speaking.html">${icon('chat', 18)}<span>Hội thoại tự chọn</span></a>
+            <a class="nav__item" href="28-leaderboard.html">${icon('trophy', 18)}<span>Bảng xếp hạng</span></a>
             <a class="nav__item" href="31-rewards.html">${icon('gift', 18)}<span>Phần thưởng</span></a>
             <a class="nav__item" href="32-credits.html">${icon('coin', 18)}<span>Ví credit</span></a>
-            <a class="nav__item" href="34-notifications.html">${icon('bell', 18)}<span>Thông báo</span></a>
-            <a class="nav__item" href="35-settings.html">${icon('settings', 18)}<span>Cài đặt</span></a>
         </div>
     </nav>
     <div class="shell__foot"><div class="row g8" style="padding:0 4px">
@@ -47,9 +37,9 @@ const tabbar = (active) => `
 <nav class="tabbar only-mobile" aria-label="Điều hướng chính">
     <a class="tabbar__item" href="04-home.html" ${active === 'home' ? 'aria-current="page"' : ''}>${icon('home', 22)}<span>Trang chủ</span></a>
     <a class="tabbar__item" href="36-ai-chat.html" ${active === 'ai-chat' ? 'aria-current="page"' : ''}>${icon('sparkle', 22)}<span>AI Coach</span></a>
-    <a class="tabbar__item" href="16-ielts-list.html" ${active === 'practice' ? 'aria-current="page"' : ''}>${icon('target', 22)}<span>Luyện tập</span></a>
-    <a class="tabbar__item" href="29-weekly-report.html" ${active === 'progress' ? 'aria-current="page"' : ''}>${icon('chart', 22)}<span>Tiến độ</span></a>
-    <a class="tabbar__item" href="33b-account-menu.html" ${active === 'more' || active === 'account' ? 'aria-current="page"' : ''}>${icon('menu', 22)}<span>Thêm</span></a>
+    <a class="tabbar__item" href="16-ielts-list.html" ${active === 'practice' ? 'aria-current="page"' : ''}>${icon('target', 22)}<span>IELTS</span></a>
+    <a class="tabbar__item" href="08b-vocabulary-topics.html" ${active === 'vocabulary' ? 'aria-current="page"' : ''}>${icon('book', 22)}<span>Từ vựng</span></a>
+    <a class="tabbar__item" href="33b-account-menu.html" ${active === 'more' || active === 'account' || active === 'progress' ? 'aria-current="page"' : ''}>${icon('menu', 22)}<span>Thêm</span></a>
 </nav>`;
 
 /* The rail is identical on every app screen, so it lives here once. `lexiOpen` exists for the one
@@ -59,18 +49,17 @@ const wrap = (active, body, { lexiOpen = false } = {}) => `<div class="shell">${
 export const screens = {
 
 /* ==================================================================== 16 */
-'16-ielts-list': { file: '16-ielts-list.html', title: 'Kho đề IELTS', subtitle: 'Filter + lưới đề', group: 'IELTS',
-  note: 'Lọc theo kỹ năng · 1 bố cục duy nhất cho mọi màn danh sách', body: wrap('practice', `
+'16-ielts-list': { file: '16-ielts-list.html', title: 'IELTS', subtitle: '4 kỹ năng ?skill=LISTENING|READING|WRITING|SPEAKING', group: 'IELTS',
+  note: 'Đổi tên mục Luyện tập -> IELTS · bỏ tab Tất cả · chia 4 kho đề theo ?skill=LISTENING (mặc định), READING, WRITING, SPEAKING · /writing và /speaking redirect về đúng tab', body: wrap('practice', `
 <header class="shell__header">
-    <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Kho đề IELTS</h1>
-    <p class="t-micro muted">Listening &amp; Reading · cập nhật hằng tuần</p></div>
+    <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">IELTS</h1>
+    <p class="t-micro muted">Listening · Reading · Writing · Speaking</p></div>
     <a class="btn btn--ghost btn--sm" href="20-ielts-history.html">${icon('clock', 16)} Lịch sử</a>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
     <div class="pills" style="margin-bottom:16px" role="tablist" aria-label="Kỹ năng">
-        <a class="pill" href="16-ielts-list.html" aria-current="page">${icon('target', 16)} Tất cả</a>
-        <a class="pill" href="16-ielts-list.html">${icon('headphones', 16)} Listening</a>
+        <a class="pill" href="16-ielts-list.html" aria-current="page">${icon('headphones', 16)} Listening</a>
         <a class="pill" href="16-ielts-list.html">${icon('book', 16)} Reading</a>
         <a class="pill" href="21-writing-list.html">${icon('pen', 16)} Writing</a>
         <a class="pill" href="24-speaking-list.html">${icon('mic', 16)} Speaking</a>
@@ -99,22 +88,38 @@ export const screens = {
          meaningless — but it is a limit of the card, not what the word "attempted" means. -->
     <div class="grid g-3">
         ${[
-            ['Cambridge 19 — Test 1', 'Listening + Reading', 'Full', 0, 0, '80 phút'],            ['Cambridge 19 — Test 2', 'Listening + Reading', 'Full', 6.5, 88, '80 phút'],
-            ['Reading Practice — Education', 'Reading', 'Section', 7.0, 92, '20 phút'],
-            ['Listening Practice — Travel', 'Listening', 'Section', 0, 0, '15 phút'],
-            ['Cambridge 18 — Test 4', 'Listening + Reading', 'Full', 6.0, 74, '80 phút'],
-            ['Reading Practice — Environment', 'Reading', 'Section', 0, 0, '20 phút'],
-        ].map(([t, skills, type, band, score, time]) => `
-            <article class="card card--edge pad-x">
-                <div class="between">
-                    <span class="chip ${type === 'Full' ? 'chip--teal' : ''}">${type}</span>
-                    ${band ? `<span class="band">${band}</span>` : ''}
+            ['Cambridge 19 — Test 1', 'Listening', 'Trung bình', 40, 30, 0, 0],
+            ['Cambridge 19 — Test 2', 'Listening', 'Trung bình', 40, 30, 6.5, 88],
+            ['Reading Practice — Education', 'Reading', 'Dễ', 40, 60, 7.0, 92],
+            ['Listening Practice — Travel', 'Listening', 'Dễ', 20, 15, 0, 0],
+            ['Cambridge 18 — Test 4', 'Reading', 'Khó', 40, 60, 6.0, 74],
+            ['Reading Practice — Environment', 'Reading', 'Trung bình', 40, 60, 0, 0],
+        ].map(([t, skill, diff, qs, mins, band, score]) => `
+            <article class="card card--edge pad-l stack g12">
+                <div class="between g8">
+                    <div class="row g8">
+                        <span class="chip ${skill === 'Reading' ? 'chip--teal' : 'chip--info'}">${skill}</span>
+                        <span class="chip ${diff === 'Dễ' ? 'chip--correct' : diff === 'Khó' ? 'chip--wrong' : 'chip--amber'}">${diff}</span>
+                    </div>
+                    ${band ? `<span class="band">${band.toFixed(1)}</span>` : ''}
                 </div>
-                <h3 class="t-h3" style="margin-top:12px">${t}</h3>
-                <p class="t-micro muted">${skills} · ${time}</p>
-                ${score ? `<div style="margin-top:10px">${bar(score)}</div><span class="t-micro muted">Cao nhất ${score}%</span>` : ''}
-                <a class="btn btn--${band ? 'ghost' : 'primary'} btn--sm btn--block" style="margin-top:14px"
-                   href="17-ielts-detail.html">${band ? 'Làm lại' : 'Bắt đầu'}</a>
+                <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">${t}</h3>
+                <div class="rowbox row wrap g12" style="padding:10px 12px">
+                    <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                        <span style="color:var(--teal)">${icon('check', 15)}</span> ${qs} câu
+                    </span>
+                    <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                        <span style="color:var(--info)">${icon('clock', 15)}</span> ${mins} phút
+                    </span>
+                    ${score ? `<span class="chip ${score >= 80 ? 'chip--teal' : 'chip--amber'} mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">${score}%</span>` : ''}
+                </div>
+                <div class="grow"></div>
+                ${band ? `
+                <div class="row g8">
+                    <a class="btn btn--primary btn--sm grow" href="17-ielts-detail.html">${icon('rotate', 15)} Làm lại</a>
+                    <a class="btn btn--ghost btn--sm grow" href="19-ielts-result.html">Xem kết quả</a>
+                </div>` : `
+                <a class="btn btn--primary btn--sm btn--block" href="17-ielts-detail.html">Bắt đầu ${icon('arrowRight', 15)}</a>`}
             </article>`).join('')}
     </div>
 </main>`) },
@@ -457,25 +462,37 @@ export const screens = {
 
     <div class="grid g-3">
         ${[
-            ['Task 2', 'Some people think governments should spend money on public transport rather than roads. Discuss.', 'Essay · 250 từ', '40 phút', 'done'],
-            ['Task 1', 'The bar chart shows the percentage of households with internet access in five countries.', 'Report · 150 từ', '20 phút', 'grading'],
-            ['Task 2', 'Many people believe that university education should be free. To what extent do you agree?', 'Essay · 250 từ', '40 phút', ''],
-            ['Task 1', 'The diagram illustrates the process of recycling aluminium cans.', 'Report · 150 từ', '20 phút', ''],
-            ['Task 2', 'International tourism has grown rapidly. Is this a positive or negative development?', 'Essay · 250 từ', '40 phút', ''],
-            ['Task 2', 'Some argue that children should start school at a very early age. Discuss both views.', 'Essay · 250 từ', '40 phút', ''],
-        ].map(([type, prompt, meta, time, state]) => `
-            <article class="card card--edge pad-x">
-                <div class="between">
-                    <span class="chip ${type === 'Task 2' ? 'chip--teal' : 'chip--amber'}">${type}</span>
-                    ${state === 'done' ? '<span class="band">6.5</span>' : ''}
+            ['Task 2', 'Trung bình', 'Some people think governments should spend money on public transport rather than roads. Discuss.', '250–300 từ', '40 phút', 'done'],
+            ['Task 1', 'Dễ', 'The bar chart shows the percentage of households with internet access in five countries.', '150–200 từ', '20 phút', 'grading'],
+            ['Task 2', 'Khó', 'Many people believe that university education should be free. To what extent do you agree?', '250–300 từ', '40 phút', ''],
+            ['Task 1', 'Trung bình', 'The diagram illustrates the process of recycling aluminium cans.', '150–200 từ', '20 phút', ''],
+            ['Task 2', 'Trung bình', 'International tourism has grown rapidly. Is this a positive or negative development?', '250–300 từ', '40 phút', ''],
+            ['Task 2', 'Dễ', 'Some argue that children should start school at a very early age. Discuss both views.', '250–300 từ', '40 phút', ''],
+        ].map(([type, diff, prompt, words, time, state]) => `
+            <article class="card card--edge pad-l stack g12">
+                <div class="row wrap g8">
+                    <span class="chip ${type === 'Task 2' ? 'chip--teal' : 'chip--info'}">${type}</span>
+                    <span class="chip ${diff === 'Dễ' ? 'chip--correct' : diff === 'Khó' ? 'chip--wrong' : 'chip--amber'}">${diff}</span>
                     ${state === 'grading' ? `<span class="chip chip--amber">${icon('clock', 14)} Đang chấm</span>` : ''}
                 </div>
-                <p class="t-body" style="margin-top:12px">${prompt}</p>
-                <p class="t-micro muted" style="margin-top:8px">${meta} · ${time}</p>
-                <a class="btn btn--${state ? 'ghost' : 'primary'} btn--sm btn--block" style="margin-top:14px"
-                   href="${state === 'done' ? '23-writing-result.html' : '22-writing-take.html'}">
-                    ${state === 'done' ? 'Xem bài đã chấm' : state === 'grading' ? 'Xem trạng thái' : 'Viết bài'}
-                </a>
+                <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">${prompt}</h3>
+                <div class="rowbox row wrap g12" style="padding:10px 12px">
+                    <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                        <span style="color:var(--teal)">${icon('book', 15)}</span> ${words}
+                    </span>
+                    <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                        <span style="color:var(--info)">${icon('clock', 15)}</span> ${time}
+                    </span>
+                    ${state === 'done' ? '<span class="chip chip--teal mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">6.5</span>' : ''}
+                </div>
+                <div class="grow"></div>
+                <div class="stack g8">
+                    <a class="btn btn--${state === 'grading' ? 'secondary' : 'primary'} btn--sm btn--block"
+                       href="${state === 'done' ? '22-writing-take.html' : '22-writing-take.html'}">
+                        ${state === 'done' ? `${icon('rotate', 15)} Viết lại` : state === 'grading' ? 'Xem trạng thái' : `Viết bài ${icon('arrowRight', 15)}`}
+                    </a>
+                    ${state === 'done' ? '<a class="btn btn--ghost btn--sm btn--block" href="23-writing-result.html">Xem kết quả</a>' : ''}
+                </div>
             </article>`).join('')}
     </div>
 </main>`) },
@@ -2465,7 +2482,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
  * it everywhere. `/ai-chat` (screen 36) remains the full-page version with history and context.
  */
 '36b-lexi-panel': { file: '36b-lexi-panel.html', title: 'Lexi — panel nổi', subtitle: 'Mở từ nút 56px · không rời màn đang xem', group: 'Tài khoản',
-  note: 'Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · cùng trạng thái "Đang nhận diện…" và lỗi quota như màn 36', body: wrap('account', `
+  note: 'Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · dưới mỗi câu Lexi là cụm icon gọn (Sao chép · Nghe khi < 10.000 ký tự · Thử lại) · cùng trạng thái "Đang nhận diện…" và lỗi quota như màn 36', body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Panel của Lexi</h1>
     <p class="t-micro muted">Hỏi ngay tại chỗ, không mất màn đang làm</p></div>
@@ -2495,7 +2512,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ==================================================================== 36 */
 '36-ai-chat': { file: '36-ai-chat.html', title: 'AI Coach', subtitle: 'Chat streaming · mic · nghe lại', group: 'Tài khoản',
-  note: 'Lexi đọc được từng câu trả lời; ô nhập có mic để hỏi bằng giọng nói. Sau khi dừng ghi âm, mic đổi thành chip "Đang nhận diện…" cho tới khi transcript vào ô nhập; lỗi quota hiện chip "Hết lượt giọng nói".', shell: true, body: `
+  note: 'Bỏ nút Nghe lớn; dưới mỗi câu trả lời hoàn chỉnh của Lexi là cụm nút icon gọn không viền: Sao chép (đổi dấu tick khi đã copy), Nghe (chỉ hiện khi nội dung thuần < 10.000 ký tự, bấm lại để dừng), và Thử lại (gửi lại câu gần nhất của user; ẩn trên lời chào mở đầu). Ô nhập có mic để hỏi bằng giọng nói.', shell: true, body: `
 <div class="chat">
     <header class="exam__bar only-lg">
         <a class="btn btn--ghost btn--icon btn--sm" href="04-home.html" aria-label="Quay lại">${icon('arrowLeft', 18)}</a>
@@ -2533,7 +2550,10 @@ fieldset { border: 0; padding: 0; margin: 0; }
             <div class="msg msg--ai">
                 <span data-lexi="idle" data-size="xs"></span>
                 <div class="bubble bubble--lexi bubble--left">Chào Minh! Tuần này bạn mạnh Listening, yếu Matching Headings. Bạn muốn luyện dạng đó hay hỏi gì khác?
-                    <div><button class="btn btn--ghost btn--sm" type="button" style="margin-top:10px">${icon('headphones', 15)} Nghe</button></div>
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe" data-toggle aria-pressed="false">${icon('headphones', 14)}</button>
+                    </div>
                 </div>
             </div>
             <div class="msg msg--me">
@@ -2549,22 +2569,28 @@ fieldset { border: 0; padding: 0; margin: 0; }
                         <li>So với tiêu đề: đúng khi <em>nghĩa</em> khớp, không phải khi <em>từ</em> trùng.</li>
                     </ol>
                     <span class="t-micro muted" style="display:block;margin-top:8px">Bạn hay chọn theo từ trùng — đó là lý do 3 câu sai lần trước.</span>
-                    <div><button class="btn btn--ghost btn--sm" type="button" style="margin-top:10px">${icon('headphones', 15)} Nghe</button></div>
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe" data-toggle aria-pressed="false">${icon('headphones', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Thử lại" title="Thử lại">${icon('refresh', 14)}</button>
+                    </div>
                 </div>
             </div>
             <div class="msg msg--ai">
-                <span data-lexi="explain" data-size="xs"></span>
+                <span data-lexi="thinking" data-size="xs"></span>
                 <div class="bubble bubble--lexi bubble--left">
-                    <span class="t-micro muted">Đang trả lời…</span>
-                    <span class="sk" style="display:block;width:120px;height:10px;margin-top:8px"></span>
+                    <span class="typing-dots" aria-hidden="true">
+                        <span class="typing-dots__dot"></span>
+                        <span class="typing-dots__dot"></span>
+                        <span class="typing-dots__dot"></span>
+                    </span>
+                    <span class="sr-only">Lexi đang trả lời</span>
                 </div>
             </div>
         </div>
 
         <div class="chat__suggest">
-            <div class="row g8 nowrap no-scrollbar" style="overflow-x:auto;flex-wrap:nowrap">
-                ${['Cho tôi 5 câu luyện tập', 'Xem điểm yếu của tôi', 'Lên kế hoạch tuần này'].map((s) => `<button class="chip chip--outline" style="flex-shrink:0;white-space:nowrap" type="button">${s}</button>`).join('')}
-            </div>
+            ${['Làm sao để cải thiện Matching Headings?', 'Cho tôi 5 câu luyện tập ngữ pháp', 'Xem điểm yếu tuần này của tôi', 'Lên kế hoạch ôn IELTS trong 7 ngày'].map((s) => `<button class="chip chip--outline" style="flex-shrink:0;white-space:nowrap" type="button">${s}</button>`).join('')}
         </div>
 
         <form class="chat__input" onsubmit="return false">
@@ -2576,9 +2602,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
     <div class="chat__bar only-mobile"></div>
 </div>`,
   style: `
-.chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); }
-.chat__body { flex: 1; width: 100%; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+.chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); overflow-x: hidden; }
+.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
 .chat__log { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.chat__suggest {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+    width: 100%; min-width: 0; max-width: 100%;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 2px 0;
+}
+.chat__suggest::-webkit-scrollbar { display: none; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
 .msg .bubble { max-width: min(78%, 540px); }

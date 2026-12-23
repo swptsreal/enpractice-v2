@@ -36,13 +36,13 @@ export function MoreSheet({ open, onClose }) {
     const tier = user?.membershipTier || 'Free';
 
     const accountItems = MORE_NAV.filter((item) =>
-        ['/profile', '/settings', '/notifications'].includes(item.to)
+        ['/profile'].includes(item.to)
     );
     const studyItems = MORE_NAV.filter((item) =>
-        ['/vocabulary', '/path', '/dictionary', '/vocabulary/check', '/review', '/writing', '/speaking', '/custom-speaking'].includes(item.to)
+        ['/path', '/dictionary', '/vocabulary/check', '/custom-speaking'].includes(item.to)
     );
     const progressItems = MORE_NAV.filter((item) =>
-        ['/leaderboard', '/rewards', '/credits'].includes(item.to)
+        ['/weekly-report', '/leaderboard', '/rewards', '/credits'].includes(item.to)
     );
 
     const renderNavList = (items) => (

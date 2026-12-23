@@ -210,9 +210,9 @@ const SCREENS = [
     },
     {
         "f": "08b-vocabulary-topics",
-        "t": "Chủ đề từ vựng",
+        "t": "Từ vựng · Theo chủ đề",
         "g": "Từ vựng",
-        "n": "Mở tự do mọi chủ đề · lọc theo Track, CEFR và trạng thái · tách biệt với luật không nhảy cóc của Lộ trình"
+        "n": "Hub Từ vựng (/vocabulary) với 3 tab: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test) · /vocabulary/topics và /review redirect về đúng tab"
     },
     {
         "f": "08c-vocabulary-topic-detail",
@@ -276,9 +276,9 @@ const SCREENS = [
     },
     {
         "f": "16-ielts-list",
-        "t": "Kho đề IELTS",
+        "t": "IELTS",
         "g": "IELTS",
-        "n": "Lọc theo kỹ năng · 1 bố cục duy nhất cho mọi màn danh sách"
+        "n": "Đổi tên mục Luyện tập -> IELTS · bỏ tab Tất cả · chia 4 kho đề theo ?skill=LISTENING (mặc định), READING, WRITING, SPEAKING · /writing và /speaking redirect về đúng tab"
     },
     {
         "f": "17-ielts-detail",
@@ -440,13 +440,13 @@ const SCREENS = [
         "f": "36b-lexi-panel",
         "t": "Lexi — panel nổi",
         "g": "Tài khoản",
-        "n": "Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · cùng trạng thái \"Đang nhận diện…\" và lỗi quota như màn 36"
+        "n": "Dialog KHÔNG modal: trang phía sau vẫn đọc được · cùng nội dung với AI Coach · dưới mỗi câu Lexi là cụm icon gọn (Sao chép · Nghe khi < 10.000 ký tự · Thử lại) · cùng trạng thái \"Đang nhận diện…\" và lỗi quota như màn 36"
     },
     {
         "f": "36-ai-chat",
         "t": "AI Coach",
         "g": "Tài khoản",
-        "n": "Lexi đọc được từng câu trả lời; ô nhập có mic để hỏi bằng giọng nói. Sau khi dừng ghi âm, mic đổi thành chip \"Đang nhận diện…\" cho tới khi transcript vào ô nhập; lỗi quota hiện chip \"Hết lượt giọng nói\"."
+        "n": "Bỏ nút Nghe lớn; dưới mỗi câu trả lời hoàn chỉnh của Lexi là cụm nút icon gọn không viền: Sao chép (đổi dấu tick khi đã copy), Nghe (chỉ hiện khi nội dung thuần < 10.000 ký tự, bấm lại để dừng), và Thử lại (gửi lại câu gần nhất của user; ẩn trên lời chào mở đầu). Ô nhập có mic để hỏi bằng giọng nói."
     }
 ];
 /* REGISTRY-END */

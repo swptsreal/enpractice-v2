@@ -192,6 +192,7 @@ describe('VocabularyListPage — the poll does not multiply', () => {
         await elapse(30000);
 
         expect(getTests.mock.calls.length).toBe(afterMount);
-        expect(screen.getByText('Sẵn sàng')).toBeInTheDocument();
+        expect(screen.queryByText('Đang tạo')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^Bắt đầu: / })).toBeEnabled();
     });
 });

@@ -275,6 +275,15 @@ export const screens = {
 </header>
 
         <main class="shell__content shell__content--wide" id="main">
+            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+            <div class="between wrap g12" style="margin-bottom:16px">
+                <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
+                    <a class="pill" href="08b-vocabulary-topics.html">${icon('book', 16)} Theo chủ đề</a>
+                    <a class="pill" href="15-review.html">${icon('clock', 16)} Ôn tập</a>
+                    <a class="pill" href="08-vocabulary-list.html" aria-current="page">${icon('target', 16)} Kiểm tra</a>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="06b-vocabulary-path.html">${icon('target', 16)} Lộ trình Từ vựng</a>
+            </div>
             <!-- Tabs + filter toolbar (v1 has no mobile equivalent of this) -->
             <div class="row g12 wrap" data-tabs="vb" style="margin-bottom:16px">
                 <div class="segmented" role="tablist" aria-label="Trạng thái">
@@ -291,29 +300,35 @@ export const screens = {
                 <h2 class="t-h2" style="margin-bottom:12px">Bài test có sẵn</h2>
                 <div class="grid g-auto">
                     ${[
-                        ['Education', '20 từ · 10 phút', 'AI tạo', 0, true],
-                        ['Environment', '25 từ · 12 phút', 'AI tạo', 0, false],
-                        ['Technology', '20 từ · 10 phút', 'Của tôi', 72, false],
-                        ['Health', '18 từ · 9 phút', 'Của tôi', 85, false],
-                        ['Urbanisation', '22 từ · 11 phút', 'AI tạo', 0, false],
-                        ['Culture', '20 từ · 10 phút', 'Của tôi', 60, false],
-                    ].map(([topic, meta, src, score, isNew]) => `
-                        <article class="card card--edge pad-x">
-                            <div class="between">
-                                <div class="row g8">
-                                    <span class="chip ${src === 'AI tạo' ? 'chip--teal' : ''}">${src}</span>
-                                    ${isNew ? '<span class="chip chip--amber">New</span>' : ''}
-                                </div>
-                                ${score ? `<span class="band">${score}%</span>` : ''}
+                        ['Education · IELTS Core', 20, 10, 0, 0, true],
+                        ['Environment & Climate', 25, 12, 0, 0, false],
+                        ['Technology & AI', 20, 10, 2, 72, false],
+                        ['Public Health', 18, 9, 3, 85, false],
+                        ['Urbanisation', 22, 11, 0, 0, false],
+                        ['Culture & Society', 20, 10, 1, 60, false],
+                    ].map(([topic, questions, mins, attempts, score, isNew]) => `
+                        <article class="card card--edge pad-l stack g12">
+                            ${isNew ? `
+                            <div class="row g8">
+                                <span class="chip chip--amber">New</span>
+                            </div>` : ''}
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">${topic}</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('check', 15)}</span> ${questions} câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('clock', 15)}</span> ${mins} phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> ${attempts > 0 ? `Đã làm ${attempts} lần` : 'Chưa làm'}
+                                </span>
+                                ${score ? `<span class="chip ${score >= 80 ? 'chip--teal' : 'chip--amber'} mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">${score}%</span>` : ''}
                             </div>
-                            <h3 class="t-h3" style="margin-top:12px">${topic}</h3>
-                            <p class="t-micro muted">${meta}</p>
-                            <div class="row g8" style="margin-top:14px">
-                                <a class="btn btn--${score ? 'ghost' : 'primary'} btn--sm grow" href="09-vocabulary-take.html">
-                                    ${score ? 'Làm lại' : 'Bắt đầu'}
-                                </a>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Thêm">${icon('plus', 16)}</button>
-                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--${score ? 'ghost' : 'primary'} btn--sm btn--block" href="09-vocabulary-take.html">
+                                ${score ? `${icon('rotate', 15)} Làm lại` : `Bắt đầu ${icon('arrowRight', 15)}`}
+                            </a>
                         </article>`).join('')}
                 </div>
             </div>
@@ -343,30 +358,41 @@ export const screens = {
 /* =================================================================== 08b */
 '08b-vocabulary-topics': {
     file: '08b-vocabulary-topics.html',
-    title: 'Chủ đề từ vựng',
-    subtitle: 'Duyệt & ôn tập tự do theo chủ đề, độ khó CEFR',
+    title: 'Từ vựng · Theo chủ đề',
+    subtitle: '3 tab: Theo chủ đề · Ôn tập · Kiểm tra',
     group: 'Từ vựng',
-    note: 'Mở tự do mọi chủ đề · lọc theo Track, CEFR và trạng thái · tách biệt với luật không nhảy cóc của Lộ trình',
+    note: 'Hub Từ vựng (/vocabulary) với 3 tab: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test) · /vocabulary/topics và /review redirect về đúng tab',
     body: shell({
-        active: 'home',
-        title: 'Chủ đề từ vựng',
+        active: 'vocabulary',
+        title: 'Từ vựng',
         subtitle: 'Ôn tập tự do theo chủ đề & độ khó CEFR · miễn phí 0 credit',
         container: 'wide',
-        headerRight: `<a class="btn btn--ghost btn--sm only-lg" href="06b-vocabulary-path.html">${icon('target', 16)} Lộ trình Từ vựng</a>${accountHeader()}`,
+        headerRight: `${accountHeader()}`,
         body: `
-            <!-- Track filter pills -->
-            <div class="pills" style="margin-bottom:14px" role="group" aria-label="Lọc theo Track">
-                <button class="pill" type="button" aria-pressed="true">Tất cả Track</button>
-                <button class="pill" type="button" aria-pressed="false">Nền tảng A2–B1</button>
-                <button class="pill" type="button" aria-pressed="false">IELTS 5.5–6.5</button>
-                <button class="pill" type="button" aria-pressed="false">IELTS 7.0+</button>
+            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+            <div class="between wrap g12" style="margin-bottom:16px">
+                <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
+                    <a class="pill" href="08b-vocabulary-topics.html" aria-current="page">${icon('book', 16)} Theo chủ đề</a>
+                    <a class="pill" href="15-review.html">${icon('clock', 16)} Ôn tập</a>
+                    <a class="pill" href="08-vocabulary-list.html">${icon('target', 16)} Kiểm tra</a>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="06b-vocabulary-path.html">${icon('target', 16)} Lộ trình Từ vựng</a>
             </div>
 
-            <!-- Search + CEFR + status toolbar -->
+            <!-- Search + Track select + CEFR + status toolbar -->
             <div class="row g12 wrap" style="margin-bottom:18px">
                 <label class="field grow" style="max-width:340px">
                     <span class="sr-only">Tìm chủ đề từ vựng</span>
                     <input class="input" placeholder="Tìm chủ đề hoặc từ khóa…" />
+                </label>
+                <label class="field" style="min-width:190px">
+                    <span class="sr-only">Tất cả Track</span>
+                    <select class="select" aria-label="Tất cả Track">
+                        <option value="" selected>Tất cả Track</option>
+                        <option value="foundation">Nền tảng A2–B1</option>
+                        <option value="ielts-core">IELTS 5.5–6.5</option>
+                        <option value="ielts-70">IELTS 7.0+</option>
+                    </select>
                 </label>
                 <div class="segmented" role="group" aria-label="Độ khó CEFR">
                     <button type="button" aria-pressed="true">Mọi mức</button>
@@ -395,28 +421,32 @@ export const screens = {
                     ['Global Economy', 'Chính sách tài khóa, lạm phát và thương mại', 'C1', 'IELTS 7.0+', 6, 36, 'Đang học', 'chip--amber'],
                 ].map(([name, desc, cefr, track, learned, total, status, statusTone]) => {
                     const pct = Math.round((learned / total) * 100);
+                    const lessons = Math.ceil(total / 8);
                     return `
-                        <article class="card card--edge pad-x stack g12">
+                        <article class="card card--edge pad-l stack g12">
                             <div class="between wrap g8">
                                 <div class="row g8">
                                     <span class="chip chip--teal">${cefr}</span>
-                                    <span class="chip ${statusTone}">${status}</span>
+                                    ${statusTone ? `<span class="chip ${statusTone}">${status}</span>` : ''}
                                 </div>
                                 <span class="t-micro muted">${track}</span>
                             </div>
-                            <div class="grow">
-                                <h3 class="t-h3">${name}</h3>
-                                <p class="t-micro muted" style="margin-top:4px">${desc}</p>
-                            </div>
                             <div>
-                                <div class="between">
-                                    <span class="t-micro muted">${total} từ · ${Math.ceil(total / 8)} bài</span>
-                                    <span class="t-micro mono">${learned}/${total} từ</span>
-                                </div>
-                                <div style="margin-top:6px">${bar(pct, pct === 100 ? '' : 'amber')}</div>
+                                <h3 class="t-h3 truncate">${name}</h3>
+                                <p class="t-micro muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;min-height:2.7em">${desc}</p>
                             </div>
-                            <a class="btn btn--${learned > 0 ? 'primary' : 'ghost'} btn--sm btn--block" href="08c-vocabulary-topic-detail.html">
-                                Xem &amp; ôn tập ${icon('arrowRight', 16)}
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('book', 15)}</span> ${learned}/${total} từ
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('target', 15)}</span> ${lessons} bài
+                                </span>
+                                ${learned > 0 ? `<span class="chip ${pct >= 80 ? 'chip--teal' : 'chip--amber'} mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">${pct}%</span>` : ''}
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="08c-vocabulary-topic-detail.html">
+                                Xem &amp; ôn tập ${icon('arrowRight', 15)}
                             </a>
                         </article>`;
                 }).join('')}
@@ -491,7 +521,7 @@ export const screens = {
                     </div>
                 </div>
 
-                <ul class="stack g8">
+                <ul class="grid g-2 td-grid">
                     ${[
                         ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt mức độ nghiêm trọng', 'Đang nhớ', 'chip--amber', true],
                         ['sustainable', '/səˈsteɪnəbl/', 'bền vững, duy trì lâu dài', 'Thuộc', 'chip--correct', true],
@@ -499,22 +529,24 @@ export const screens = {
                         ['biodiversity', '/ˌbaɪəʊdaɪˈvɜːsəti/', 'đa dạng sinh học', 'Mới', '', false],
                         ['conservation', '/ˌkɒnsəˈveɪʃn/', 'sự bảo tồn tài nguyên, thiên nhiên', 'Mới', '', false],
                     ].map(([w, ipa, mean, state, tone, saved]) => `
-                        <li class="rowbox rowbox--center rowbox--between td-row">
-                            <div class="grow" style="min-width:0">
-                                <div class="row g8 wrap">
+                        <li class="rowbox td-row">
+                            <div class="between g8" style="width:100%">
+                                <div class="row g8 wrap grow" style="min-width:0">
                                     <strong class="t-label">${w}</strong>
                                     <span class="t-micro mono muted">${ipa}</span>
                                 </div>
-                                <span class="t-micro soft truncate" style="display:block;margin-top:2px">${mean}</span>
-                            </div>
-                            <div class="row g8" style="flex:0 0 auto">
                                 <span class="chip ${tone}">${state}</span>
-                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe ${w}">${icon('headphones', 16)}</button>
-                                <button class="btn btn--ghost btn--icon btn--sm ${saved ? 'td-saved' : ''}" type="button"
-                                    aria-pressed="${saved ? 'true' : 'false'}"
-                                    aria-label="${saved ? `Đã lưu ${w} vào sổ tay` : `Lưu ${w} vào sổ tay`}">
-                                    ${icon(saved ? 'check' : 'plus', 16)}
-                                </button>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow" style="min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${mean}</span>
+                                <div class="row g6" style="flex:0 0 auto">
+                                    <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe ${w}">${icon('headphones', 16)}</button>
+                                    <button class="btn btn--ghost btn--icon btn--sm ${saved ? 'td-saved' : ''}" type="button"
+                                        aria-pressed="${saved ? 'true' : 'false'}"
+                                        aria-label="${saved ? `Đã lưu ${w} vào sổ tay` : `Lưu ${w} vào sổ tay`}">
+                                        ${icon(saved ? 'check' : 'plus', 16)}
+                                    </button>
+                                </div>
                             </div>
                         </li>`).join('')}
                 </ul>
@@ -523,11 +555,9 @@ export const screens = {
     }),
     style: `
 .td-hero { border-color: var(--border-strong); }
-.td-row { gap: 10px; }
+.td-grid { gap: 10px; }
+.td-row { flex-direction: column; justify-content: space-between; gap: 10px; }
 .td-saved { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
-@media (max-width: 479px) {
-    .td-row { flex-wrap: wrap; }
-}
 `,
 },
 
@@ -854,51 +884,60 @@ export const screens = {
             <div class="row g12 wrap" style="margin-bottom:16px">
                 <label class="field grow" style="max-width:420px">
                     <span class="sr-only">Tìm trong sổ tay</span>
-                    <input class="input" placeholder="Tìm từ, nghĩa hoặc ghi chú…" />
+                    <input class="input" placeholder="Tìm từ, nghĩa tiếng Việt hoặc ghi chú…" />
                 </label>
                 <div class="segmented" role="group" aria-label="Lọc mức độ nhớ">
                     <button aria-pressed="true">Tất cả</button>
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
-                <div class="segmented" role="group" aria-label="Lọc theo nguồn từ">
-                    <button aria-pressed="true">Mọi nguồn</button>
-                    <button aria-pressed="false">Từ lộ trình</button>
-                    <button aria-pressed="false">Tự tra cứu</button>
-                </div>
-                <div class="grow"></div>
-                <button class="btn btn--ghost btn--sm" type="button">${icon('filter', 16)} Chủ đề &amp; CEFR</button>
+                <label class="field" style="min-width:170px">
+                    <span class="sr-only">Lọc theo nguồn từ</span>
+                    <select class="select" aria-label="Lọc theo nguồn từ">
+                        <option value="" selected>Mọi nguồn</option>
+                        <option value="CURRICULUM">Từ lộ trình</option>
+                        <option value="MANUAL">Tự tra cứu</option>
+                    </select>
+                </label>
             </div>
 
             <div class="dict-cols">
-                <!-- List -->
+                <!-- 2-column word grid -->
                 <section class="stack g12" aria-label="Danh sách từ">
+                    <ul class="grid g-2" style="gap:10px">
                     ${[
-                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt', 'Environment', 'B2', 'Từ lộ trình', 42, 'wrong'],
-                        ['prevalent', '/ˈprevələnt/', 'phổ biến, thịnh hành', 'Health', 'B2', 'Tự tra cứu', 58, 'attention'],
-                        ['sustainable', '/səˈsteɪnəbl/', 'bền vững', 'Environment', 'B2', 'Từ lộ trình', 88, ''],
-                        ['allocate', '/ˈæləkeɪt/', 'phân bổ', 'Education', 'C1', 'Tự tra cứu', 34, 'wrong'],
-                    ].map(([w, ipa, mean, tag, cefr, src, lvl, tone], i) => `
-                        <article class="card ${i === 0 ? 'card--edge' : ''} pad row g16 dict-row" style="${i === 0 ? 'border-color:var(--teal)' : ''}">
-                            <span class="ring" data-lvl="${lvl}" role="img" aria-label="Mức độ nhớ ${lvl}%">
-                                <svg viewBox="0 0 36 36" width="46" height="46" aria-hidden="true">
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface-alt)" stroke-width="4"/>
-                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="${tone === 'wrong' ? 'var(--wrong)' : tone === 'attention' ? 'var(--amber)' : 'var(--teal)'}"
-                                        stroke-width="4" stroke-linecap="round" stroke-dasharray="${lvl * 0.974} 100" transform="rotate(-90 18 18)"/>
-                                </svg>
-                                <span class="mono" style="font-size:.6875rem">${lvl}</span>
-                            </span>
-                            <span class="grow">
-                                <span class="row g8 wrap"><strong class="t-h3">${w}</strong><span class="mono muted">${ipa}</span></span>
-                                <span class="t-body soft" style="display:block">${mean}</span>
-                                <span class="row g8 wrap" style="margin-top:6px">
-                                    <span class="chip chip--outline">${tag}</span>
-                                    <span class="chip chip--teal">${cefr}</span>
-                                    <span class="chip">${src}</span>
-                                </span>
-                            </span>
-                            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe">${icon('headphones', 16)}</button>
-                        </article>`).join('')}
+                        ['mitigate', '/ˈmɪtɪɡeɪt/', 'làm giảm bớt', 'B2', 'Từ lộ trình', 42, 'wrong', true],
+                        ['prevalent', '/ˈprevələnt/', 'phổ biến, thịnh hành', 'B2', 'Tự tra cứu', 58, 'attention', false],
+                        ['sustainable', '/səˈsteɪnəbl/', 'bền vững', 'B2', 'Từ lộ trình', 88, '', true],
+                        ['allocate', '/ˈæləkeɪt/', 'phân bổ', 'C1', 'Tự tra cứu', 34, 'wrong', false],
+                    ].map(([w, ipa, mean, cefr, src, lvl, tone, fav], i) => `
+                        <li class="rowbox dict-row" style="${i === 0 ? 'box-shadow:inset 0 0 0 2px var(--teal)' : ''}">
+                            <div class="between g8" style="width:100%;align-items:flex-start">
+                                <div class="row g10 grow" style="min-width:0">
+                                    <span class="ring" data-lvl="${lvl}" role="img" aria-label="Mức độ nhớ ${lvl}%">
+                                        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--surface)" stroke-width="4"/>
+                                            <circle cx="18" cy="18" r="15.5" fill="none" stroke="${tone === 'wrong' ? 'var(--wrong)' : tone === 'attention' ? 'var(--amber)' : 'var(--teal)'}"
+                                                stroke-width="4" stroke-linecap="round" stroke-dasharray="${lvl * 0.974} 100" transform="rotate(-90 18 18)"/>
+                                        </svg>
+                                        <span class="mono" style="font-size:.625rem">${lvl}</span>
+                                    </span>
+                                    <span class="grow" style="min-width:0">
+                                        <strong class="t-label truncate" style="display:block">${w}</strong>
+                                        <span class="t-micro mono muted truncate" style="display:block">${ipa}</span>
+                                    </span>
+                                </div>
+                                <div class="row g4" style="flex:0 0 auto">
+                                    <button class="dict-icon-btn" type="button" aria-label="Yêu thích" aria-pressed="${fav ? 'true' : 'false'}">${icon('star', 14)}</button>
+                                    <button class="dict-icon-btn" type="button" aria-label="Xoá ${w}">${icon('cross', 14)}</button>
+                                </div>
+                            </div>
+                            <div class="between g8" style="width:100%;align-items:flex-end">
+                                <span class="t-micro soft grow truncate" style="min-width:0">${mean}</span>
+                                <span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.7rem">${cefr}</span>
+                            </div>
+                        </li>`).join('')}
+                    </ul>
                     <button class="btn btn--ghost btn--block" type="button">Tải thêm 20 từ</button>
                 </section>
 
@@ -906,7 +945,10 @@ export const screens = {
                 <aside class="card card--edge pad-x hide-lg" aria-label="Chi tiết từ">
                     <div class="between">
                         <div>
-                            <h2 class="t-h2" style="font-family:var(--font-display)">mitigate</h2>
+                            <div class="row g8">
+                                <h2 class="t-h2" style="font-family:var(--font-display)">mitigate</h2>
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Nghe phát âm mitigate">${icon('headphones', 16)}</button>
+                            </div>
                             <span class="mono" style="color:var(--teal)">/ˈmɪtɪɡeɪt/</span>
                         </div>
                         <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Đóng">${icon('cross', 16)}</button>
@@ -945,6 +987,9 @@ export const screens = {
     style: `
 .dict-cols { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; align-items: start; }
 @media (max-width: 1023px) { .dict-cols { grid-template-columns: 1fr; } }
+.dict-row { flex-direction: column; justify-content: space-between; gap: 8px; }
+.dict-icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
+.dict-icon-btn:hover { background: var(--surface); color: var(--ink); }
 .ring { position: relative; display: grid; place-items: center; flex: 0 0 auto; }
 .ring > span { position: absolute; }
 .ring svg { display: block; }
