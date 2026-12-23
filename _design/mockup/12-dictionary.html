@@ -116,14 +116,21 @@
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
-                <label class="field" style="min-width:170px">
-                    <span class="sr-only">Lọc theo nguồn từ</span>
-                    <select class="select" aria-label="Lọc theo nguồn từ">
-                        <option value="" selected>Mọi nguồn</option>
-                        <option value="CURRICULUM">Từ lộ trình</option>
-                        <option value="MANUAL">Tự tra cứu</option>
-                    </select>
-                </label>
+                <div class="select-ui" data-dropdown style="min-width:170px">
+                    <button class="select-ui__trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Lọc theo nguồn từ" data-dropdown-trigger>
+                        <span class="truncate" data-dropdown-value>Mọi nguồn</span>
+                        <span class="select-ui__caret"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 4.5v15"/><path d="M6 13.5l6 6 6-6"/></svg></span>
+                    </button>
+                    <div class="select-ui__menu select-ui__menu--right" role="listbox" aria-label="Lọc theo nguồn từ" data-dropdown-menu hidden>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="true" data-dropdown-option="Mọi nguồn"><span>Mọi nguồn</span><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Từ lộ trình"><span>Từ lộ trình</span></button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Tự tra cứu"><span>Tự tra cứu</span></button>
+                    </div>
+                </div>
             </div>
 
             <div class="dict-cols">
@@ -368,6 +375,48 @@
             }
             return;
         }
+        var ddTrig = e.target.closest('[data-dropdown-trigger]');
+        if (ddTrig) {
+            var wrap = ddTrig.closest('[data-dropdown]');
+            var menu = wrap && wrap.querySelector('[data-dropdown-menu]');
+            var open = ddTrig.getAttribute('aria-expanded') === 'true';
+            document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            });
+            if (!open && menu) {
+                ddTrig.setAttribute('aria-expanded', 'true');
+                menu.hidden = false;
+            }
+            return;
+        }
+        var ddOpt = e.target.closest('[data-dropdown-option]');
+        if (ddOpt) {
+            var ddWrap = ddOpt.closest('[data-dropdown]');
+            var trig = ddWrap && ddWrap.querySelector('[data-dropdown-trigger]');
+            var ddMenu = ddWrap && ddWrap.querySelector('[data-dropdown-menu]');
+            var valEl = trig && trig.querySelector('[data-dropdown-value]');
+            if (ddMenu) {
+                ddMenu.querySelectorAll('[data-dropdown-option]').forEach(function (o) {
+                    o.setAttribute('aria-selected', String(o === ddOpt));
+                });
+                ddMenu.hidden = true;
+            }
+            if (valEl) valEl.textContent = ddOpt.dataset.dropdownOption;
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+            announce(ddOpt.dataset.dropdownOption || 'Đã chọn');
+            return;
+        }
+        document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+            if (!d.contains(e.target)) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            }
+        });
         var dismiss = e.target.closest('[data-dismiss]');
         if (dismiss) {
             var target = document.getElementById(dismiss.dataset.dismiss);

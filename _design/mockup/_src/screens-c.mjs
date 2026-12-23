@@ -385,15 +385,18 @@ export const screens = {
                     <span class="sr-only">Tìm chủ đề từ vựng</span>
                     <input class="input" placeholder="Tìm chủ đề hoặc từ khóa…" />
                 </label>
-                <label class="field" style="min-width:190px">
-                    <span class="sr-only">Tất cả Track</span>
-                    <select class="select" aria-label="Tất cả Track">
-                        <option value="" selected>Tất cả Track</option>
-                        <option value="foundation">Nền tảng A2–B1</option>
-                        <option value="ielts-core">IELTS 5.5–6.5</option>
-                        <option value="ielts-70">IELTS 7.0+</option>
-                    </select>
-                </label>
+                <div class="select-ui" data-dropdown style="min-width:190px">
+                    <button class="select-ui__trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Tất cả Track" data-dropdown-trigger>
+                        <span class="truncate" data-dropdown-value>Tất cả Track</span>
+                        <span class="select-ui__caret">${icon('arrowDown', 15)}</span>
+                    </button>
+                    <div class="select-ui__menu" role="listbox" aria-label="Tất cả Track" data-dropdown-menu hidden>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="true" data-dropdown-option="Tất cả Track"><span>Tất cả Track</span>${icon('check', 15)}</button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Nền tảng A2–B1"><span>Nền tảng A2–B1</span></button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="IELTS 5.5–6.5"><span>IELTS 5.5–6.5</span></button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="IELTS 7.0+"><span>IELTS 7.0+</span></button>
+                    </div>
+                </div>
                 <div class="segmented" role="group" aria-label="Độ khó CEFR">
                     <button type="button" aria-pressed="true">Mọi mức</button>
                     <button type="button" aria-pressed="false">A2</button>
@@ -891,14 +894,17 @@ export const screens = {
                     <button aria-pressed="false">Hay quên</button>
                     <button aria-pressed="false">Đã nhớ</button>
                 </div>
-                <label class="field" style="min-width:170px">
-                    <span class="sr-only">Lọc theo nguồn từ</span>
-                    <select class="select" aria-label="Lọc theo nguồn từ">
-                        <option value="" selected>Mọi nguồn</option>
-                        <option value="CURRICULUM">Từ lộ trình</option>
-                        <option value="MANUAL">Tự tra cứu</option>
-                    </select>
-                </label>
+                <div class="select-ui" data-dropdown style="min-width:170px">
+                    <button class="select-ui__trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Lọc theo nguồn từ" data-dropdown-trigger>
+                        <span class="truncate" data-dropdown-value>Mọi nguồn</span>
+                        <span class="select-ui__caret">${icon('arrowDown', 15)}</span>
+                    </button>
+                    <div class="select-ui__menu select-ui__menu--right" role="listbox" aria-label="Lọc theo nguồn từ" data-dropdown-menu hidden>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="true" data-dropdown-option="Mọi nguồn"><span>Mọi nguồn</span>${icon('check', 15)}</button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Từ lộ trình"><span>Từ lộ trình</span></button>
+                        <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Tự tra cứu"><span>Tự tra cứu</span></button>
+                    </div>
+                </div>
             </div>
 
             <div class="dict-cols">

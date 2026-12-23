@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Search, Volume2, Sparkles, Loader2, X, Coins, BookPlus, AlertTriangle, Clock, Check } from 'lucide-react';
@@ -54,6 +54,68 @@ import { useWordMutations } from '../../features/vocabulary/useDictionary';
  * access issue and refunds nothing — but a user should not have to learn the price
  * by being refused.
  */
+const RECENT_STORAGE_KEY = 'enpractice:vocab-check:recent';
+const MAX_RECENT_LOOKUPS = 20;
+const MAX_CACHED_MARKDOWN_LEN = 6000;
+
+function readRecentLookups() {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    try {
+        const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+            .filter((item) => item && typeof item.word === 'string' && item.word.trim())
+            .slice(0, MAX_RECENT_LOOKUPS)
+            .map((item) => ({
+                word: item.word.trim(),
+                markdown: typeof item.markdown === 'string' ? item.markdown.slice(0, MAX_CACHED_MARKDOWN_LEN) : '',
+            }));
+    } catch {
+        return [];
+    }
+}
+
+function writeRecentLookups(items) {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+        const payload = items.slice(0, MAX_RECENT_LOOKUPS).map((item) => ({
+            word: item.word,
+            markdown: typeof item.markdown === 'string' ? item.markdown.slice(0, MAX_CACHED_MARKDOWN_LEN) : '',
+        }));
+        window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+        /* Ignore storage quota or private-mode failures. */
+    }
+}
+
+function mergeRecentLookups(incoming, existing) {
+    const merged = [];
+    const seen = new Set();
+    for (const item of [...incoming, ...existing]) {
+        const trimmed = typeof item?.word === 'string' ? item.word.trim() : '';
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        if (seen.has(key)) {
+            /* Backfill cached markdown if a newer entry has none yet. */
+            const prev = merged.find((entry) => entry.word.toLowerCase() === key);
+            if (prev && !prev.markdown && typeof item.markdown === 'string' && item.markdown) {
+                prev.markdown = item.markdown.slice(0, MAX_CACHED_MARKDOWN_LEN);
+            }
+            continue;
+        }
+        seen.add(key);
+        merged.push({
+            word: trimmed,
+            requestId: item.requestId ?? null,
+            markdown: typeof item.markdown === 'string' ? item.markdown.slice(0, MAX_CACHED_MARKDOWN_LEN) : '',
+        });
+        if (merged.length >= MAX_RECENT_LOOKUPS) break;
+    }
+    return merged;
+}
+
 export default function VocabularyCheckPage() {
     const { t } = useTranslation();
     const { isAuthenticated } = useAuth();
@@ -65,7 +127,11 @@ export default function VocabularyCheckPage() {
     const [word, setWord] = useState('');
     const [context, setContext] = useState('');
     const [activeId, setActiveId] = useState(null);
-    const [saved, setSaved] = useState(false);
+    const [selectedCached, setSelectedCached] = useState(null);
+    const [storedRecent, setStoredRecent] = useState(readRecentLookups);
+    const [savedById, setSavedById] = useState({});
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState(null);
     const [inputError, setInputError] = useState(null);
 
     const cost = getCreditCostDisplay(costEntry);
@@ -84,16 +150,35 @@ export default function VocabularyCheckPage() {
      * nothing, which is the worst outcome this screen can produce.
      */
     const ordered = useMemo(() => Object.values(requestsById), [requestsById]);
-    const active = activeId ? requestsById[activeId] : (ordered[ordered.length - 1] ?? null);
+    const active = activeId ? requestsById[activeId] : (selectedCached ?? ordered[ordered.length - 1] ?? null);
+    const activeKey = active ? (active.requestId ?? active.word) : null;
+    const isSaved = Boolean(activeKey && savedById[activeKey]);
     const streaming = active?.status === 'pending' || active?.status === 'streaming';
 
-    /** Recent lookups, newest first, for the re-run row. */
-    const recent = useMemo(() => ordered.filter((r) => r.word).slice(-6).reverse(), [ordered]);
+    /** Recent lookups, newest first, deduplicated and capped at 20 (persisted in localStorage). */
+    const recent = useMemo(() => {
+        const liveNewestFirst = ordered
+            .filter((r) => r.word)
+            .slice()
+            .reverse()
+            .map((r) => ({
+                word: r.word,
+                requestId: r.requestId,
+                markdown: r.status === 'complete' ? (r.markdown ?? '') : '',
+            }));
+        return mergeRecentLookups(liveNewestFirst, storedRecent);
+    }, [ordered, storedRecent]);
+
+    useEffect(() => {
+        if (recent.length > 0) {
+            writeRecentLookups(recent);
+        }
+    }, [recent]);
 
     async function onExplain(e) {
         e?.preventDefault?.();
         setInputError(null);
-        setSaved(false);
+        setSaveError(null);
 
         const trimmed = word.trim();
         if (!trimmed) {
@@ -102,6 +187,8 @@ export default function VocabularyCheckPage() {
         }
         try {
             const id = await start(trimmed);
+            setSelectedCached(null);
+            setStoredRecent((prev) => mergeRecentLookups([{ word: trimmed }], prev));
             if (id) setActiveId(id);
         } catch (error) {
             /* `normalizeVocabularyExplainWord` throws INVALID_REQUEST for a word
@@ -126,17 +213,29 @@ export default function VocabularyCheckPage() {
     }
 
     async function onSave() {
-        if (!active?.word) return;
+        if (!active?.word || saving || isSaved) return;
+        setSaveError(null);
+        setSaving(true);
         try {
             await addWord({
                 word: active.word,
                 meaning: t('vocabCheck.savedFromExplain'),
                 explanation: active.markdown?.slice(0, 2000),
-                sourceType: 'AI_LOOKUP',
+                sourceType: 'WORD_EXPLORER',
             });
-            setSaved(true);
-        } catch {
-            setInputError(t('common.error.generic'));
+            if (activeKey) {
+                setSavedById((prev) => ({ ...prev, [activeKey]: true }));
+            }
+        } catch (err) {
+            const serverMessage =
+                err?.response?.data?.message ||
+                err?.data?.message ||
+                (err?.message && !/^Request failed with status code/i.test(err.message)
+                    ? err.message
+                    : null);
+            setSaveError(serverMessage || t('common.error.generic'));
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -340,14 +439,42 @@ export default function VocabularyCheckPage() {
                         )}
 
                         {active.status === 'complete' ? (
-                            <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-[var(--border)] pt-3.5">
-                                <Button size="sm" variant="secondary" onClick={onSave} disabled={saved}>
-                                    {saved ? <Check /> : <BookPlus size={15} aria-hidden="true" />}
-                                    {saved ? t('vocabCheck.saved') : t('vocabCheck.saveToNotebook')}
-                                </Button>
-                                <ButtonLink size="sm" variant="ghost" to="/dictionary">
-                                    {t('vocabTest.openDictionary')}
-                                </ButtonLink>
+                            <div className="mt-4 flex flex-col gap-2 border-t-2 border-[var(--border)] pt-3.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={onSave}
+                                        disabled={saving || isSaved}
+                                        aria-busy={saving || undefined}
+                                        className={
+                                            isSaved
+                                                ? '!border-[var(--correct)] !bg-[var(--correct-soft)] !text-[var(--correct)] !shadow-none'
+                                                : undefined
+                                        }
+                                    >
+                                        {saving ? (
+                                            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                                        ) : isSaved ? (
+                                            <Check size={15} aria-hidden="true" />
+                                        ) : (
+                                            <BookPlus size={15} aria-hidden="true" />
+                                        )}
+                                        {isSaved ? t('vocabCheck.saved') : t('vocabCheck.saveToNotebook')}
+                                    </Button>
+                                    <ButtonLink size="sm" variant="ghost" to="/dictionary">
+                                        {t('vocabTest.openDictionary')}
+                                    </ButtonLink>
+                                </div>
+                                {saveError ? (
+                                    <p
+                                        role="alert"
+                                        className="t-micro flex items-center gap-1.5 font-semibold text-[var(--wrong)]"
+                                    >
+                                        <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
+                                        {saveError}
+                                    </p>
+                                ) : null}
                             </div>
                         ) : null}
                     </Card>
@@ -363,19 +490,38 @@ export default function VocabularyCheckPage() {
                     <div className="flex flex-col gap-2">
                         <span className="t-micro muted">{t('vocabCheck.recent')}</span>
                         <div className="flex flex-wrap gap-1.5">
-                            {recent.map((r) => (
-                                <button
-                                    key={r.requestId}
-                                    type="button"
-                                    onClick={() => {
-                                        setWord(r.word);
-                                        setActiveId(r.requestId);
-                                    }}
-                                    aria-label={`${t('vocabCheck.reopen')}: ${r.word}`}
-                                >
-                                    <Chip tone={r.requestId === activeId ? 'teal' : 'neutral'}>{r.word}</Chip>
-                                </button>
-                            ))}
+                            {recent.map((r) => {
+                                const isCurrent =
+                                    active?.word && active.word.toLowerCase() === r.word.toLowerCase();
+                                return (
+                                    <button
+                                        key={r.word.toLowerCase()}
+                                        type="button"
+                                        onClick={() => {
+                                            setWord(r.word);
+                                            setSaveError(null);
+                                            if (r.requestId && requestsById[r.requestId]) {
+                                                setSelectedCached(null);
+                                                setActiveId(r.requestId);
+                                            } else if (r.markdown) {
+                                                setActiveId(null);
+                                                setSelectedCached({
+                                                    requestId: `cached:${r.word.toLowerCase()}`,
+                                                    word: r.word,
+                                                    status: 'complete',
+                                                    markdown: r.markdown,
+                                                });
+                                            } else {
+                                                setActiveId(null);
+                                                setSelectedCached(null);
+                                            }
+                                        }}
+                                        aria-label={`${t('vocabCheck.reopen')}: ${r.word}`}
+                                    >
+                                        <Chip tone={isCurrent ? 'teal' : 'neutral'}>{r.word}</Chip>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 ) : null}

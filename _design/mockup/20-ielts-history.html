@@ -286,6 +286,48 @@
             }
             return;
         }
+        var ddTrig = e.target.closest('[data-dropdown-trigger]');
+        if (ddTrig) {
+            var wrap = ddTrig.closest('[data-dropdown]');
+            var menu = wrap && wrap.querySelector('[data-dropdown-menu]');
+            var open = ddTrig.getAttribute('aria-expanded') === 'true';
+            document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            });
+            if (!open && menu) {
+                ddTrig.setAttribute('aria-expanded', 'true');
+                menu.hidden = false;
+            }
+            return;
+        }
+        var ddOpt = e.target.closest('[data-dropdown-option]');
+        if (ddOpt) {
+            var ddWrap = ddOpt.closest('[data-dropdown]');
+            var trig = ddWrap && ddWrap.querySelector('[data-dropdown-trigger]');
+            var ddMenu = ddWrap && ddWrap.querySelector('[data-dropdown-menu]');
+            var valEl = trig && trig.querySelector('[data-dropdown-value]');
+            if (ddMenu) {
+                ddMenu.querySelectorAll('[data-dropdown-option]').forEach(function (o) {
+                    o.setAttribute('aria-selected', String(o === ddOpt));
+                });
+                ddMenu.hidden = true;
+            }
+            if (valEl) valEl.textContent = ddOpt.dataset.dropdownOption;
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+            announce(ddOpt.dataset.dropdownOption || 'Đã chọn');
+            return;
+        }
+        document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+            if (!d.contains(e.target)) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            }
+        });
         var dismiss = e.target.closest('[data-dismiss]');
         if (dismiss) {
             var target = document.getElementById(dismiss.dataset.dismiss);

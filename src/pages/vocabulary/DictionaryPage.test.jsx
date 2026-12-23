@@ -266,8 +266,9 @@ describe('DictionaryPage — the notebook', () => {
         await screen.findAllByText('mitigate');
 
         const sourceSelect = screen.getByRole('combobox', { name: /lọc theo nguồn/i });
-        expect(sourceSelect).toHaveValue('');
-        await user.selectOptions(sourceSelect, 'CURRICULUM');
+        expect(sourceSelect).toHaveTextContent('Mọi nguồn');
+        await user.click(sourceSelect);
+        await user.click(screen.getByRole('option', { name: 'Từ lộ trình' }));
         await waitFor(() => {
             expect(searchWords).toHaveBeenLastCalledWith(
                 expect.objectContaining({ sourceType: 'CURRICULUM' })
