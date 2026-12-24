@@ -255,12 +255,9 @@ describe('ReviewConfigPage — the window, the group, the count', () => {
         renderWith(<ReviewConfigPage />);
 
         await screen.findByText(/Bạn có 26 từ/);
-        expect(screen.getByRole('button', { name: /Từ chưa ôn/ })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Từ hay sai/ })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Toàn bộ từ/ })).toBeInTheDocument();
-        expect(screen.getByText('26')).toBeInTheDocument();
-        expect(screen.getByText('8')).toBeInTheDocument();
-        expect(screen.getByText('41')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Từ chưa ôn/ })).toHaveTextContent('26 từ');
+        expect(screen.getByRole('button', { name: /Từ hay sai/ })).toHaveTextContent('8 từ');
+        expect(screen.getByRole('button', { name: /Toàn bộ từ/ })).toHaveTextContent('41 từ');
     });
 
     it('offers exactly two directions and no invented "Mixed"', async () => {

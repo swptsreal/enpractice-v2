@@ -173,7 +173,7 @@ describe('signed-in routing', () => {
         { path: '/ielts', label: 'ielts list', heading: /^IELTS$/i },
         { path: '/ielts/take', label: 'ielts take', text: /The Return of the Urban Bee/i },
         { path: '/vocabulary', label: 'vocabulary hub', heading: /^Từ vựng$/i },
-        { path: '/vocabulary?tab=test', label: 'vocabulary test tab', text: /Tạo bài test mới/i },
+        { path: '/vocabulary?tab=test', label: 'vocabulary test tab', text: /Tạo bài kiểm tra mới/i },
         { path: '/vocabulary?tab=review', label: 'vocabulary review tab', text: /Khoảng thời gian/i },
         { path: '/dictionary', label: 'dictionary', text: /Sổ tay từ vựng/i },
         { path: '/vocabulary/check', label: 'vocabulary check', text: /Từ cần tra/i },

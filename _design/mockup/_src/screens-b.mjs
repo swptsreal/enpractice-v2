@@ -468,6 +468,25 @@ export const screens = {
                             ${active ? `<span style="color:var(--teal)">${icon('check', 18)}</span>` : ''}
                         </button>`).join('')}
                 </div>
+                <div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border)">
+                    <a class="btn btn--ghost btn--sm btn--block" href="06e-vocabulary-placement.html">
+                        ${icon('sparkle', 15)} Kiểm tra lại trình độ từ vựng
+                    </a>
+                </div>
+            </section>
+
+            <!-- Compact Placement Test banner (shown only when learner has NOT taken placement yet) -->
+            <section class="card card--flat pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
+                <div class="row g12 wrap">
+                    <span data-lexi="explain" data-size="xs"></span>
+                    <div class="grow" style="min-width:180px">
+                        <strong class="t-label" style="display:block">Chưa rõ bắt đầu từ lộ trình nào?</strong>
+                        <span class="t-micro muted">Đo nhanh trình độ từ vựng A2–C1 · 16 câu</span>
+                    </div>
+                    <a class="btn btn--primary btn--sm" href="06e-vocabulary-placement.html">
+                        Kiểm tra ngay ${icon('arrowRight', 15)}
+                    </a>
+                </div>
             </section>
 
             <!-- Continuous lesson chain across ALL topics in the track (5 lessons per batch, scroll to load more) -->
@@ -1124,6 +1143,132 @@ export const screens = {
                 </a>
                 <a class="btn btn--ghost btn--lg" href="06b-vocabulary-path.html">Về lộ trình từ vựng</a>
             </div>
+        `,
+    }),
+    style: `
+.result-head { display: flex; gap: 20px; align-items: center; }
+@media (max-width: 639px) { .result-head { flex-direction: column; text-align: center; } }
+`,
+},
+
+/* =================================================================== 06e */
+'06e-vocabulary-placement': {
+    file: '06e-vocabulary-placement.html',
+    title: 'Kiểm tra trình độ từ vựng',
+    subtitle: '16 câu A2→C1 · 0 credit · 1 câu/màn',
+    group: 'Học hằng ngày',
+    note: 'Layout Take không có shell · 4 bậc CEFR (A2/B1/B2/C1) × 4 câu · không hiện đáp án giữa chừng để giữ khách quan',
+    shell: true,
+    body: `
+<div class="take">
+    <header class="take__bar">
+        <div class="take__bar-inner">
+            <a class="btn btn--ghost btn--icon btn--sm" href="06b-vocabulary-path.html" aria-label="Thoát kiểm tra trình độ">${icon('cross', 18)}</a>
+            <div class="grow">${bar(31)}</div>
+            <span class="t-label mono">5 / 16</span>
+        </div>
+    </header>
+
+    <main class="take__body" id="main">
+        <div class="row g8 wrap" style="margin-bottom:12px">
+            <span class="chip chip--teal">Bậc B1</span>
+            <span class="chip">Điền từ vào ngữ cảnh</span>
+            <span class="t-micro muted" style="margin-left:auto">0 credit</span>
+        </div>
+
+        <h1 class="t-h2">
+            Public campaigns help raise <span class="cloze-blank">______</span> about water conservation.
+        </h1>
+        <p class="t-micro muted" style="margin-top:6px">Chọn 1 đáp án phù hợp nhất (phím tắt 1–4).</p>
+
+        <div class="take__answers" data-group>
+            <button class="answer" type="button" data-select aria-pressed="true"><span class="answer__key">1</span><span>awareness</span></button>
+            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">2</span><span>furniture</span></button>
+            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">3</span><span>departure</span></button>
+            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">4</span><span>ingredient</span></button>
+        </div>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner">
+            <button class="btn btn--ghost" type="button">${icon('arrowLeft', 18)} Câu trước</button>
+            <div class="grow"></div>
+            <a class="btn btn--primary btn--lg" href="06f-vocabulary-placement-result.html">
+                Câu tiếp theo ${icon('arrowRight', 18)}
+            </a>
+        </div>
+    </footer>
+</div>`,
+    style: `
+.cloze-blank { display: inline-block; padding: 0 10px; border-bottom: 3px solid var(--teal); color: var(--teal); font-family: var(--font-mono); }
+`,
+},
+
+/* =================================================================== 06f */
+'06f-vocabulary-placement-result': {
+    file: '06f-vocabulary-placement-result.html',
+    title: 'Kết quả kiểm tra trình độ',
+    subtitle: 'Ước lượng CEFR · Gợi ý lộ trình từ đầu',
+    group: 'Học hằng ngày',
+    note: 'Hiển thị tỷ lệ đúng theo 4 bậc A2/B1/B2/C1 · bấm Bắt đầu lộ trình gợi ý sẽ kích hoạt Track từ bài đầu tiên (không skip bài giữa chừng)',
+    body: shell({
+        active: 'home',
+        title: 'Kết quả trình độ từ vựng',
+        subtitle: 'Đo từ 16 câu · A2 đến C1',
+        back: '06b-vocabulary-path.html',
+        container: 'focus',
+        body: `
+            <section class="card card--hero pad-x result-head">
+                <div data-lexi="celebrate" data-size="lg" data-label="Lexi chúc mừng"></div>
+                <div class="grow">
+                    <span class="chip chip--teal">Trình độ ước lượng</span>
+                    <h2 class="t-display" style="font-size:2rem;margin-top:8px">CEFR B2</h2>
+                    <p class="t-body soft" style="margin-top:4px">
+                        Bạn nắm chắc nền tảng A2–B1 và làm tốt phần lớn từ vựng học thuật bậc B2.
+                    </p>
+                    <div class="row g8 wrap" style="margin-top:12px">
+                        <span class="chip chip--correct">${icon('check', 14)} 12/16 câu đúng (75%)</span>
+                        <span class="chip">${icon('clock', 14)} 2 phút 45 giây</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <h3 class="t-h3">Chi tiết theo từng bậc CEFR</h3>
+                <ul class="stack g8" style="margin-top:12px">
+                    ${[
+                        ['A2', '4/4 câu', 100, 'Đạt', 'chip--correct', ''],
+                        ['B1', '4/4 câu', 100, 'Đạt', 'chip--correct', ''],
+                        ['B2', '3/4 câu', 75, 'Đạt', 'chip--teal', ''],
+                        ['C1', '1/4 câu', 25, 'Cần luyện thêm', 'chip--amber', 'amber'],
+                    ].map(([lvl, ratio, pct, state, tone, barTone]) => `
+                        <li class="rowbox rowbox--center rowbox--wrap g12">
+                            <span class="chip chip--teal" style="min-width:44px;justify-content:center">${lvl}</span>
+                            <div class="grow" style="min-width:140px">${bar(pct, barTone)}</div>
+                            <span class="t-micro mono" style="min-width:64px;text-align:right">${ratio}</span>
+                            <span class="chip ${tone}">${state}</span>
+                        </li>`).join('')}
+                </ul>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px;border-color:var(--teal)">
+                <div class="between wrap g12">
+                    <div>
+                        <span class="chip chip--amber">${icon('sparkle', 14)} Lộ trình gợi ý cho bạn</span>
+                        <h3 class="t-h2" style="margin-top:8px">IELTS 5.5–6.5</h3>
+                        <p class="t-micro muted" style="margin-top:4px">B1–B2 · Mở sẵn từ bài đầu tiên để xây nền chắc, không bỏ qua bài giữa chừng.</p>
+                    </div>
+                    <span class="chip chip--teal">B1–B2</span>
+                </div>
+                <div class="row g12 wrap" style="margin-top:16px">
+                    <a class="btn btn--primary btn--lg grow" href="06b-vocabulary-path.html">
+                        Bắt đầu lộ trình gợi ý ${icon('arrowRight', 18)}
+                    </a>
+                    <a class="btn btn--ghost btn--lg" href="06e-vocabulary-placement.html">
+                        ${icon('rotate', 16)} Làm lại
+                    </a>
+                </div>
+            </section>
         `,
     }),
     style: `

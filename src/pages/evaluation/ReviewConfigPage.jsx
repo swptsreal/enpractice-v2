@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarDays, Layers, Target } from "lucide-react";
-import { Card } from "../../components/ui/Card";
-import { Button } from "../../components/ui/Button";
-import { SkeletonCard } from "../../components/ui/Primitives";
-import { AsyncBoundary } from "../../components/ui/AsyncBoundary";
-import { cn } from "../../lib/cn";
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
+import { Lexi } from '../../components/mascot/Lexi';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { SkeletonCard, inputClass } from '../../components/ui/Primitives';
+import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
+import { cn } from '../../lib/cn';
 import {
     estimateMinutes,
     readReviewPrefs,
     writeReviewPrefs,
-} from "../../features/evaluation/useEvaluation";
-import { useReviewCounts } from "../../features/evaluation/useReviewSession";
-import { useSetPageHeaderSubtitle } from "../../app/PageHeaderContextCore";
+} from '../../features/evaluation/useEvaluation';
+import { useReviewCounts } from '../../features/evaluation/useReviewSession';
+import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import {
     REVIEW_DIRECTIONS,
     REVIEW_GROUP_KEYS,
@@ -24,51 +25,37 @@ import {
     presetFor,
     sessionSearch,
     windowRangeLabel,
-} from "../../features/evaluation/reviewSession";
+} from '../../features/evaluation/reviewSession';
 
 /**
- * Review setup — `/review` (screen 15), step 1 of the three-step review flow.
+ * Review setup — `/vocabulary?tab=review` (legacy `/review`, screen 15), step 1 of the three-step review flow.
  *
- * THIS SCREEN WAS REBUILT AROUND THE ENDPOINTS THAT EXIST, and that is the whole change. It used to
- * read `dictionaryStats` off the profile and offer four hand-picked content modes; only one of those
- * four had a server meaning, "Mixed" direction could not be stored in the server's single
- * `direction` string, and the start button handed off to `/dictionary/review` — the flashcard mode,
- * which grades by self-rating and is a different feature. Now it composes exactly the parameters
- * `GET /records/review-words` accepts: a time window, a word group, a direction and a count.
- *
- * THREE THINGS ARE DELIBERATE:
- *
- *  1. **The count is capped by the group's own count.** Asking for 50 words when 8 are due is a
- *     promise the screen cannot keep, so the slider's maximum IS "how many have I got".
- *  2. **The button only appears when the window is complete.** A custom range with a `from` and no
- *     `to` reaches the server as "the last 7 days", which is not the window on screen.
- *  3. **No date arithmetic lives here.** `reviewSession.js` owns the presets, the ISO weeks and the
- *     clamps, and its tests pin the boundaries — including the week-numbering case that only
- *     misfires near New Year and would silently review a different week.
+ * Mirrors `_design/mockup/15-review.html` and `_design/SCREENS-V2.md` §15:
+ *  1. Summary card with Lexi + real due count and estimated duration (or empty state when 0).
+ *  2. Time window card with 6 preset pills, conditional date/week/month inputs, and resolved date line.
+ *  3. Word group card with the 3 API-backed `.answer` options carrying circular radio checks and counts.
+ *  4. Combined 2-column card for Direction (2-option segmented control) and Session Count (1 slider + marks).
+ *  5. Primary CTA ("Bắt đầu ôn (N từ · M phút)") paired with secondary exit ("Để sau").
  */
 export default function ReviewConfigPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    /* The mockup's header is two lines: the shared `<h1>` plus this context line. Both review screens
-       carry the SAME heading and are told apart here. */
-    useSetPageHeaderSubtitle(t("review.configSubtitle"));
+    /* The mockup's header is two lines: the shared `<h1>` plus this context line. */
+    useSetPageHeaderSubtitle(t('review.configSubtitle'));
 
     const prefs = useMemo(() => readReviewPrefs(), []);
     const [direction, setDirection] = useState(() =>
-        REVIEW_DIRECTIONS.includes(prefs.direction)
-            ? prefs.direction
-            : "EN_TO_VI",
+        REVIEW_DIRECTIONS.includes(prefs.direction) ? prefs.direction : 'EN_TO_VI',
     );
-    const [preset, setPreset] = useState("last7");
+    const [preset, setPreset] = useState('last7');
     const [params, setParams] = useState(() => ({
-        ...applyPreset("last7"),
-        group: "unreviewed",
+        ...applyPreset('last7'),
+        group: 'unreviewed',
         limit: 20,
     }));
 
-    /* The direction is a device preference, and it stays one: no endpoint stores it, so claiming
-       otherwise would be a setting the learner loses on their next device. */
+    /* The direction is a device preference, and it stays one: no endpoint stores it. */
     useEffect(() => {
         writeReviewPrefs({ direction });
     }, [direction]);
@@ -79,6 +66,7 @@ export default function ReviewConfigPage() {
     const available = counts[params.group] ?? 0;
     const limit = clampLimit(params.limit, available);
     const minutes = estimateMinutes(limit);
+    const sliderMax = Math.max(1, Math.min(available, 300));
 
     function choosePreset(next) {
         setPreset(next);
@@ -86,22 +74,25 @@ export default function ReviewConfigPage() {
     }
 
     function patch(next) {
+        /* Merged outside the updater so StrictMode double-invocations stay pure. */
         const merged = { ...params, ...next };
         setParams(merged);
         setPreset(presetFor(merged));
     }
 
-    const GROUP_META = {
-        unreviewed: { icon: Layers, hint: t("review.group.unreviewedHint") },
-        wrong: { icon: Target, hint: t("review.group.wrongHint") },
-        all: { icon: CalendarDays, hint: t("review.group.allHint") },
+    const GROUP_HINTS = {
+        unreviewed: t('review.group.unreviewedHint'),
+        wrong: t('review.group.wrongHint'),
+        all: t('review.group.allHint'),
     };
 
     const canStart = window.complete && available > 0;
 
     return (
-        <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4">
+        <div className="mx-auto flex w-full max-w-[var(--container-focus)] flex-col gap-4">
             <AsyncBoundary
+                /* The skeleton is for the FIRST answer only. On a refetch the previous numbers stay
+                   mounted so the scroll position never jumps when a preset is tapped. */
                 loading={loading && !loaded}
                 error={error}
                 isEmpty={false}
@@ -111,43 +102,72 @@ export default function ReviewConfigPage() {
                 <div
                     aria-busy={loading || undefined}
                     className={cn(
-                        "flex flex-col gap-4 transition-opacity",
-                        loading && "opacity-60",
+                        'flex flex-col gap-4 transition-opacity',
+                        loading && 'opacity-60',
                     )}
                 >
-                    {/* --- the time window ------------------------------------- */}
-                    <Card padding="lg">
-                        <h2 className="t-h3">{t("review.windowTitle")}</h2>
-                        <p className="t-body soft mt-1">
-                            {t("review.windowBody")}
+                    {/* --- summary card (Lexi + due count + duration) ---------- */}
+                    <Card as="section" padding="lg">
+                        <div className="flex items-center gap-3">
+                            <Lexi mood="explain" size="sm" />
+                            <div className="min-w-0 flex-1">
+                                <h2 className="t-body-lg font-bold text-[var(--ink)]">
+                                    {available > 0
+                                        ? t('review.readyHeadline', {
+                                              count: available,
+                                              minutes,
+                                          })
+                                        : t('review.emptyTitle')}
+                                </h2>
+                                {available > 0 ? null : (
+                                    <p className="t-micro muted mt-1">
+                                        {t('review.emptyBody')}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </Card>
+
+                    {/* --- 1 · the time window --------------------------------- */}
+                    <Card as="section" padding="lg">
+                        <h2 className="t-label block">{t('review.windowTitle')}</h2>
+                        <p className="t-micro muted mt-0.5">
+                            {t('review.windowBody')}
                         </p>
 
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {REVIEW_PRESETS.map((key) => (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    aria-pressed={preset === key}
-                                    onClick={() => choosePreset(key)}
-                                    className={cn(
-                                        "h-9 rounded-[var(--r-control)] px-3 text-[0.8125rem] font-bold",
-                                        preset === key
-                                            ? "bg-[var(--teal)] text-white"
-                                            : "bg-[var(--surface-alt)] text-[var(--ink-soft)] hover:brightness-[0.97]",
-                                    )}
-                                >
-                                    {t(`review.preset.${key}`)}
-                                </button>
-                            ))}
+                        <div
+                            role="group"
+                            aria-label={t('review.windowTitle')}
+                            className="mt-3 flex flex-wrap gap-2"
+                        >
+                            {REVIEW_PRESETS.map((key) => {
+                                const on = preset === key;
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        aria-pressed={on}
+                                        onClick={() => choosePreset(key)}
+                                        className={cn(
+                                            'inline-flex min-h-[38px] cursor-pointer items-center rounded-[var(--r-chip)] border-2 px-3.5 text-[0.8125rem] font-bold transition-colors',
+                                            on
+                                                ? 'border-[var(--teal)] bg-[var(--teal)] text-[var(--on-teal)]'
+                                                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]',
+                                        )}
+                                    >
+                                        {t(`review.preset.${key}`)}
+                                    </button>
+                                );
+                            })}
                         </div>
 
                         {/* The week and month inputs keep their name for screen readers ONLY: the frame
-                        draws neither control, so a visible label here would be text the design never
-                        wrote — but an unnamed input is not an option either. */}
-                        {window.kind === "week" ? (
+                            draws neither control, so a visible label here would be text the design never
+                            wrote — but an unnamed input is not an option either. */}
+                        {window.kind === 'week' ? (
                             <label className="mt-3 block">
                                 <span className="sr-only">
-                                    {t("review.weekLabel")}
+                                    {t('review.weekLabel')}
                                 </span>
                                 <input
                                     type="week"
@@ -155,15 +175,15 @@ export default function ReviewConfigPage() {
                                     onChange={(event) =>
                                         patch({ week: event.target.value })
                                     }
-                                    className="mt-1 h-11 w-full rounded-[var(--r-control)] border border-[var(--border)] bg-[var(--surface)] px-3"
+                                    className={inputClass}
                                 />
                             </label>
                         ) : null}
 
-                        {window.kind === "month" ? (
+                        {window.kind === 'month' ? (
                             <label className="mt-3 block">
                                 <span className="sr-only">
-                                    {t("review.monthLabel")}
+                                    {t('review.monthLabel')}
                                 </span>
                                 <input
                                     type="month"
@@ -171,16 +191,16 @@ export default function ReviewConfigPage() {
                                     onChange={(event) =>
                                         patch({ month: event.target.value })
                                     }
-                                    className="mt-1 h-11 w-full rounded-[var(--r-control)] border border-[var(--border)] bg-[var(--surface)] px-3"
+                                    className={inputClass}
                                 />
                             </label>
                         ) : null}
 
-                        {window.kind === "range" ? (
+                        {window.kind === 'range' ? (
                             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                <label className="block">
+                                <label className="flex flex-col gap-1.5">
                                     <span className="t-label">
-                                        {t("review.fromDate")}
+                                        {t('review.fromDate')}
                                     </span>
                                     <input
                                         type="date"
@@ -189,12 +209,12 @@ export default function ReviewConfigPage() {
                                         onChange={(event) =>
                                             patch({ from: event.target.value })
                                         }
-                                        className="mt-1 h-11 w-full rounded-[var(--r-control)] border border-[var(--border)] bg-[var(--surface)] px-3"
+                                        className={inputClass}
                                     />
                                 </label>
-                                <label className="block">
+                                <label className="flex flex-col gap-1.5">
                                     <span className="t-label">
-                                        {t("review.toDate")}
+                                        {t('review.toDate')}
                                     </span>
                                     <input
                                         type="date"
@@ -203,48 +223,42 @@ export default function ReviewConfigPage() {
                                         onChange={(event) =>
                                             patch({ to: event.target.value })
                                         }
-                                        className="mt-1 h-11 w-full rounded-[var(--r-control)] border border-[var(--border)] bg-[var(--surface)] px-3"
+                                        className={inputClass}
                                     />
                                 </label>
                             </div>
                         ) : null}
 
-                        {/* THE RESOLVED DATES, not the name of the chip that was pressed. The mockup
-                        prints "Đang chọn: 2026-10-01 → 2026-10-13", because the pressed chip already
-                        shows its own state and the only question it cannot answer is "which days,
-                        exactly" — "Tuần này" becomes a week the learner can check.
-
-                        ONE line with two tones: muted while the window is whole, attention-coloured
-                        when it is not, where it doubles as the reason the start button is off. No
-                        second message is invented for that state. */}
                         {rangeLabel ? (
                             <p
-                                role={window.complete ? undefined : "status"}
+                                role={window.complete ? undefined : 'status'}
                                 className={cn(
-                                    "t-micro mt-3",
+                                    't-micro mt-2.5',
                                     window.complete
-                                        ? "muted"
-                                        : "text-[var(--attention)]",
+                                        ? 'muted'
+                                        : 'text-[var(--attention)]',
                                 )}
                             >
-                                {t("review.selectedWindow", {
+                                {t('review.selectedWindow', {
                                     label: rangeLabel,
                                 })}
                             </p>
                         ) : null}
                     </Card>
 
-                    {/* --- the word group --------------------------------------- */}
-                    <fieldset>
-                        <legend className="t-h3">
-                            {t("review.groupTitle")}
-                        </legend>
-                        <p className="t-body soft mt-1">
-                            {t("review.groupBody")}
+                    {/* --- 2 · the word group ---------------------------------- */}
+                    <Card as="section" padding="lg">
+                        <h2 className="t-label block">{t('review.groupTitle')}</h2>
+                        <p className="t-micro muted mt-0.5">
+                            {t('review.groupBody')}
                         </p>
-                        <div className="mt-3 flex flex-col gap-2">
+
+                        <div
+                            role="group"
+                            aria-label={t('review.groupTitle')}
+                            className="mt-3 flex flex-col gap-2"
+                        >
                             {REVIEW_GROUP_KEYS.map((key) => {
-                                const Meta = GROUP_META[key];
                                 const on = params.group === key;
                                 return (
                                     <button
@@ -253,105 +267,136 @@ export default function ReviewConfigPage() {
                                         aria-pressed={on}
                                         onClick={() => patch({ group: key })}
                                         className={cn(
-                                            "flex items-start gap-3 rounded-[var(--r-card)] border-2 p-3 text-left",
+                                            'flex min-h-[58px] w-full cursor-pointer items-center gap-3.5 rounded-[var(--r-control)] border-2 px-4 py-3 text-left transition-[transform,box-shadow,background-color,border-color] duration-[90ms] ease-[var(--ease-out)] active:translate-y-[var(--edge)] active:shadow-none',
                                             on
-                                                ? "border-[var(--teal)] bg-[var(--teal-soft)]"
-                                                : "border-[var(--border)] bg-[var(--surface)]",
+                                                ? 'border-[var(--teal)] bg-[var(--teal-soft)] shadow-[0_var(--edge)_0_0_var(--teal-strong)]'
+                                                : 'border-[var(--border-strong)] bg-[var(--surface)] shadow-[0_var(--edge)_0_0_var(--border-strong)] hover:bg-[var(--surface-alt)]',
                                         )}
                                     >
-                                        <Meta.icon
-                                            size={18}
+                                        <span
                                             aria-hidden="true"
-                                            className="mt-0.5 shrink-0"
-                                        />
+                                            className={cn(
+                                                'grid size-8 shrink-0 place-items-center rounded-full border-2',
+                                                on
+                                                    ? 'border-[var(--teal)] text-[var(--teal)]'
+                                                    : 'border-[var(--border-strong)]',
+                                            )}
+                                        >
+                                            {on ? (
+                                                <Check size={14} strokeWidth={3} />
+                                            ) : null}
+                                        </span>
                                         <span className="min-w-0 flex-1">
-                                            <span className="block font-bold">
+                                            <strong className="t-label block">
                                                 {t(`review.group.${key}`)}
-                                            </span>
-                                            <span className="t-micro soft block">
-                                                {Meta.hint}
+                                            </strong>
+                                            <span className="t-micro muted block">
+                                                {GROUP_HINTS[key]}
                                             </span>
                                         </span>
-                                        <span className="t-h3 mono shrink-0">
-                                            {counts[key] ?? 0}
+                                        <span className="t-mono shrink-0 text-[var(--ink)]">
+                                            {t('review.wordCount', {
+                                                count: counts[key] ?? 0,
+                                            })}
                                         </span>
                                     </button>
                                 );
                             })}
                         </div>
-                    </fieldset>
-
-                    {/* --- the direction --------------------------------------- */}
-                    <fieldset>
-                        <legend className="t-h3">
-                            {t("review.directionTitle")}
-                        </legend>
-                        <div className="mt-2 grid grid-cols-2 gap-2">
-                            {REVIEW_DIRECTIONS.map((key) => (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    aria-pressed={direction === key}
-                                    onClick={() => setDirection(key)}
-                                    className={cn(
-                                        "h-11 rounded-[var(--r-control)] border-2 font-bold",
-                                        direction === key
-                                            ? "border-[var(--teal)] bg-[var(--teal-soft)] text-[var(--teal)]"
-                                            : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]",
-                                    )}
-                                >
-                                    {t(`review.direction.${key}`)}
-                                </button>
-                            ))}
-                        </div>
-                        <p className="t-micro muted mt-2">
-                            {t("review.directionNote")}
-                        </p>
-                    </fieldset>
-
-                    {/* --- the count ------------------------------------------- */}
-                    <Card padding="lg">
-                        <h2 className="t-h3">{t("review.countTitle")}</h2>
-                        <p className="t-body soft mt-1">
-                            {t("review.countBody")}
-                        </p>
-
-                        {/* ONE control for one number. A slider and quick-pick chips would be two
-                        controls claiming the same value, and both could look selected. */}
-                        <div className="mt-3 flex items-center gap-3">
-                            <input
-                                type="range"
-                                className="grow"
-                                min={1}
-                                max={Math.max(1, Math.min(available, 300))}
-                                value={limit}
-                                disabled={available === 0}
-                                aria-label={t("review.countTitle")}
-                                aria-valuetext={t("review.wordCount", {
-                                    count: limit,
-                                })}
-                                onChange={(event) =>
-                                    patch({ limit: Number(event.target.value) })
-                                }
-                            />
-                            <span className="t-h3 mono shrink-0 tabular-nums">
-                                {limit}
-                            </span>
-                        </div>
-                        <p className="t-micro muted mt-1">
-                            {t("review.countMax", { count: available })}
-                        </p>
                     </Card>
 
-                    {/* The mockup's two-button row: start, or leave. "Để sau" is not a second way to
-                    start — it is the exit for someone who opened the screen to see how much is
-                    waiting and has decided this is not the moment. Without it the only way out is
-                    the rail, which on a phone means the tab bar under a thumb that is already here. */}
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    {/* --- 3 · direction and count, side by side --------------- */}
+                    <Card as="section" padding="lg">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <h2 className="t-label block">
+                                    {t('review.directionTitle')}
+                                </h2>
+                                <p className="t-micro muted mt-0.5">
+                                    {t('review.directionNote')}
+                                </p>
+                                <div
+                                    role="group"
+                                    aria-label={t('review.directionTitle')}
+                                    className="mt-2.5 inline-flex gap-1 rounded-[var(--r-chip)] bg-[var(--surface-alt)] p-1"
+                                >
+                                    {REVIEW_DIRECTIONS.map((key) => {
+                                        const on = direction === key;
+                                        return (
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                aria-pressed={on}
+                                                onClick={() => setDirection(key)}
+                                                className={cn(
+                                                    'min-h-[34px] cursor-pointer rounded-[var(--r-chip)] px-3.5 text-[0.8125rem] font-bold transition-colors',
+                                                    on
+                                                        ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[0_2px_0_0_var(--border)]'
+                                                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
+                                                )}
+                                            >
+                                                {t(`review.direction.${key}`)}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div>
+                                <h2 className="t-label block">
+                                    {t('review.countTitle')}
+                                </h2>
+                                <p className="t-micro muted mt-0.5">
+                                    {t('review.countBody')}
+                                </p>
+
+                                {/* ONE control for one number. Marks below answer what the maximum is. */}
+                                <div className="mt-3.5 flex items-center gap-3">
+                                    <input
+                                        type="range"
+                                        className="range grow"
+                                        min={1}
+                                        max={sliderMax}
+                                        value={limit}
+                                        disabled={available === 0}
+                                        aria-label={t('review.countTitle')}
+                                        aria-describedby="count-range"
+                                        aria-valuetext={t('review.wordCount', {
+                                            count: limit,
+                                        })}
+                                        onChange={(event) =>
+                                            patch({
+                                                limit: Number(event.target.value),
+                                            })
+                                        }
+                                    />
+                                    <span className="t-h3 t-mono shrink-0 tabular-nums">
+                                        {limit}
+                                    </span>
+                                </div>
+                                <div
+                                    id="count-range"
+                                    className="t-mono t-micro muted mt-1 flex items-center justify-between"
+                                >
+                                    <span>1</span>
+                                    {sliderMax > 2 ? (
+                                        <span>{Math.floor((1 + sliderMax) / 2)}</span>
+                                    ) : null}
+                                    {sliderMax > 1 ? <span>{sliderMax}</span> : null}
+                                </div>
+                                <p className="t-micro muted mt-1.5">
+                                    {t('review.countMax', { count: available })}
+                                </p>
+                            </div>
+                        </div>
+                    </Card>
+
+                    {/* --- primary CTA + leave --------------------------------- */}
+                    <div className="flex flex-wrap gap-3">
                         <Button
                             variant="primary"
                             size="lg"
-                            className="sm:flex-1"
+                            className="flex-1"
                             disabled={!canStart}
                             onClick={() =>
                                 navigate(
@@ -359,7 +404,7 @@ export default function ReviewConfigPage() {
                                 )
                             }
                         >
-                            {t("review.startWithDuration", {
+                            {t('review.startWithDuration', {
                                 count: limit,
                                 minutes,
                             })}
@@ -368,9 +413,9 @@ export default function ReviewConfigPage() {
                         <Button
                             variant="ghost"
                             size="lg"
-                            onClick={() => navigate("/home")}
+                            onClick={() => navigate('/home')}
                         >
-                            {t("review.later")}
+                            {t('review.later')}
                         </Button>
                     </div>
                 </div>

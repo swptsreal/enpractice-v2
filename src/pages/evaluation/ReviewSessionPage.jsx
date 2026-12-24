@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Volume2, X, ArrowRight } from 'lucide-react';
+import { Check, Sparkles, Volume2, X, ArrowRight } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Markdown } from '../../components/ui/Markdown';
-import { Chip, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { cn } from '../../lib/cn';
 import { useReviewWords } from '../../features/evaluation/useReviewSession';
@@ -111,6 +111,8 @@ export default function ReviewSessionPage() {
         if (event.key === 'Escape') navigate('/review');
     }
 
+    const progressPct = words.length ? ((index + (verdict ? 1 : 0)) / words.length) * 100 : 0;
+
     return (
         <div className="flex min-h-dvh flex-col bg-[var(--canvas)]">
             <header className="sticky top-0 z-30 flex items-center gap-3 border-b-2 border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
@@ -123,26 +125,17 @@ export default function ReviewSessionPage() {
                 >
                     <X size={18} aria-hidden="true" />
                 </Button>
-                <div className="min-w-0 flex-1">
-                    <span className="t-micro muted mono">
-                        {words.length ? `${index + 1} / ${words.length}` : '—'}
-                    </span>
+                <div className="min-w-0 max-w-[520px] flex-1">
+                    <ProgressBar
+                        value={progressPct}
+                        tone="amber"
+                        label={t('review.practice.progress')}
+                    />
                 </div>
+                <span className="t-micro muted t-mono shrink-0">
+                    {words.length ? `${index + 1} / ${words.length}` : '—'}
+                </span>
             </header>
-
-            <div
-                className="h-1.5 w-full bg-[var(--surface-alt)]"
-                role="progressbar"
-                aria-label={t('review.practice.progress')}
-                aria-valuemin={0}
-                aria-valuemax={words.length || 1}
-                aria-valuenow={index + (verdict ? 1 : 0)}
-            >
-                <div
-                    className="h-full bg-[var(--teal)] transition-[width]"
-                    style={{ width: `${words.length ? ((index + (verdict ? 1 : 0)) / words.length) * 100 : 0}%` }}
-                />
-            </div>
 
             {/* `<main>` WITHOUT `id="main"`: that id is the SHELL's marker, and the smoke and flow
                 suites use its presence to tell the two chromes apart. The mockup's take shell carries
@@ -169,7 +162,7 @@ export default function ReviewSessionPage() {
                                 than a second half of the same card. The split is the design's: the
                                 prompt is the thing being looked at, the field is the thing being
                                 typed into, and they are read in that order. */}
-                            <Card level="hero" padding="xl" className="text-center">
+                            <Card radius="hero" padding="xl" className="text-center">
                                 <div className="flex justify-end">
                                     {direction === 'EN_TO_VI' ? (
                                         <Button
@@ -188,7 +181,7 @@ export default function ReviewSessionPage() {
                                         ? t('review.practice.promptViEn')
                                         : t('review.practice.promptEnVi')}
                                 </span>
-                                <h1 className="t-display mt-1 break-words">{prompt}</h1>
+                                <h1 className="t-display mt-1 break-words [font-family:var(--font-display)]">{prompt}</h1>
                             </Card>
 
                             <div>
@@ -212,7 +205,7 @@ export default function ReviewSessionPage() {
                                     }
                                     onChange={(event) => setTyped(event.target.value)}
                                     onKeyDown={onKeyDown}
-                                    className="mt-1 h-12 w-full rounded-[var(--r-control)] border-2 border-[var(--border)] bg-[var(--surface)] px-3 text-[1.0625rem] focus-visible:border-[var(--teal)] focus-visible:outline-none"
+                                    className="mt-1.5 h-12 w-full rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-[1.0625rem] focus-visible:border-[var(--teal)] focus-visible:outline-none"
                                 />
                                 <p className="t-micro muted mt-2">{t('review.practice.keyboardHint')}</p>
                             </div>
@@ -232,7 +225,7 @@ export default function ReviewSessionPage() {
                                         than as a heading with a paragraph attached. */}
                                     <RowBox center>
                                         <span
-                                            className="grid size-9 shrink-0 place-items-center rounded-full border-2"
+                                            className="grid size-8 shrink-0 place-items-center rounded-[var(--r-sm)] border-2"
                                             style={{
                                                 borderColor: verdict.isCorrect
                                                     ? 'var(--correct)'
@@ -244,7 +237,7 @@ export default function ReviewSessionPage() {
                                             }}
                                             aria-hidden="true"
                                         >
-                                            {verdict.isCorrect ? <Check size={18} /> : <X size={18} />}
+                                            {verdict.isCorrect ? <Check size={16} /> : <X size={16} />}
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <strong className="t-label block">
@@ -310,44 +303,48 @@ export default function ReviewSessionPage() {
                                         </div>
                                     ) : null}
 
+                                    {word.meaningExplanation || word.exampleSentences?.length ? (
+                                        <hr className="my-4 h-0.5 border-0 bg-[var(--border)]" />
+                                    ) : null}
+
                                     {word.meaningExplanation ? (
-                                        <RowBox className="mt-3">
+                                        <RowBox>
+                                            <Sparkles
+                                                size={14}
+                                                aria-hidden="true"
+                                                className="mt-0.5 shrink-0 text-[var(--ink-muted)]"
+                                            />
                                             <span className="min-w-0 flex-1">
-                                                <span className="t-micro muted block">
+                                                <strong className="t-micro block">
                                                     {t('review.practice.explanation')}
-                                                </span>
-                                                {/* MARKDOWN, not a string. This field is written by the
-                                                    model and uses bold, italic and lists to separate
-                                                    the rule from the collocations; as plain text the
-                                                    asterisks showed up on screen. Same renderer as the
-                                                    explain screen: markdown only, no raw HTML, because
-                                                    the source is untrusted model output. */}
-                                                {/* No first/last-child resets needed here: the shared
-                                                    renderer already carries `first:mt-0` on the
-                                                    headings and `last:mb-0` on the paragraphs. */}
+                                                </strong>
+                                                {/* MARKDOWN, not a string. Same renderer as the
+                                                    explain screen: markdown only, no raw HTML. */}
                                                 <Markdown content={word.meaningExplanation} className="mt-0.5" />
                                             </span>
                                         </RowBox>
                                     ) : null}
 
                                     {word.exampleSentences?.length ? (
-                                        <RowBox className="mt-3">
-                                            <span className="min-w-0 flex-1">
-                                                <span className="t-micro muted block">
-                                                    {t('review.practice.examples')}
-                                                </span>
+                                        <div className="mt-3.5">
+                                            <strong className="t-micro block">
+                                                {t('review.practice.examples')}
+                                            </strong>
+                                            <div className="mt-2 flex flex-col gap-2">
                                                 {word.exampleSentences.map((example) => (
-                                                    <span key={example.sentence} className="mt-1 block">
-                                                        <span className="t-body block">{example.sentence}</span>
-                                                        {example.translation ? (
-                                                            <span className="t-micro soft block">
-                                                                {example.translation}
-                                                            </span>
-                                                        ) : null}
-                                                    </span>
+                                                    <RowBox key={example.sentence}>
+                                                        <span className="min-w-0 flex-1">
+                                                            <span className="t-body block">{example.sentence}</span>
+                                                            {example.translation ? (
+                                                                <span className="t-micro muted mt-1 block">
+                                                                    {example.translation}
+                                                                </span>
+                                                            ) : null}
+                                                        </span>
+                                                    </RowBox>
                                                 ))}
-                                            </span>
-                                        </RowBox>
+                                            </div>
+                                        </div>
                                     ) : null}
                                 </Card>
                             ) : null}

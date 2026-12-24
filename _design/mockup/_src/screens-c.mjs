@@ -242,40 +242,18 @@ export const screens = {
 /* ==================================================================== 08 */
 '08-vocabulary-list': {
     file: '08-vocabulary-list.html',
-    title: 'Test từ vựng',
-    subtitle: 'Toolbar + lưới thẻ đề',
+    title: 'Từ vựng · Kiểm tra',
+    subtitle: 'Gộp Trắc nghiệm & Đọc hiểu vào 1 màn duy nhất (đồng bộ 2 chiều)',
     group: 'Từ vựng',
-    note: 'Empty/loading/error đều được thiết kế',
-    body: `
-<div class="shell">
-    <aside class="shell__rail">
-        <a class="shell__brand" href="04-home.html"><span data-lexi="idle" data-size="xs"></span>
-            <span class="grow"><span class="t-h3" style="display:block">EN Practice</span><span class="t-micro muted">Mỗi ngày một bước</span></span></a>
-        <nav class="shell__nav" aria-label="Điều hướng chính">
-            <div class="nav">
-                <a class="nav__item" href="04-home.html">${icon('home', 20)}<span>Trang chủ</span></a>
-                <a class="nav__item" href="36-ai-chat.html">${icon('sparkle', 20)}<span>AI Coach</span></a>
-                <a class="nav__item" href="16-ielts-list.html">${icon('target', 20)}<span>Luyện tập</span></a>
-                <a class="nav__item" href="29-weekly-report.html">${icon('chart', 20)}<span>Tiến độ</span></a>
-                <a class="nav__item" href="33-profile.html">${icon('user', 20)}<span>Cá nhân</span></a>
-            </div>
-        </nav>
-        <div class="shell__foot"><div class="row g8" style="padding:0 4px">
-            <span class="chip chip--amber">${icon('flame', 14)} 12 ngày</span>
-            <span class="chip chip--teal">${icon('coin', 14)} 240</span>
-        </div></div>
-    </aside>
-
-    <div class="shell__main">
-        <header class="shell__header">
-            <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Test từ vựng</h1>
-            <p class="t-micro muted">Bài test do AI tạo từ chủ đề bạn chọn</p></div>
-            <a class="btn btn--primary btn--sm" href="09-vocabulary-take.html">${icon('plus', 16)} Tạo bài mới</a>
-            ${accountHeader()}
-</header>
-
-        <main class="shell__content shell__content--wide" id="main">
-            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+    note: 'Hub 3 tab (Theo chủ đề · Ôn tập · Kiểm tra) · 1 khối tạo chuyển dạng (Trắc nghiệm / Đọc hiểu, mặc định Trắc nghiệm) đồng bộ trực tiếp với bộ lọc danh sách bên dưới (bỏ Tất cả, bỏ chữ AI) · nút tạo đặt bên phải thanh filter (chỉ hiện icon coin khi tốn phí, bỏ dòng Bạn còn X credit) · ẩn bài tạo lỗi',
+    body: shell({
+        active: 'vocabulary',
+        title: 'Từ vựng',
+        subtitle: 'Kiểm tra vốn từ qua bài trắc nghiệm và bài đọc hiểu',
+        container: 'wide',
+        headerRight: `${accountHeader()}`,
+        body: `
+            <!-- Hub tabs: 3 clean tabs (Theo chủ đề · Ôn tập · Kiểm tra) + Lộ trình Từ vựng -->
             <div class="between wrap g12" style="margin-bottom:16px">
                 <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
                     <a class="pill" href="08b-vocabulary-topics.html">${icon('book', 16)} Theo chủ đề</a>
@@ -284,75 +262,215 @@ export const screens = {
                 </div>
                 <a class="btn btn--ghost btn--sm" href="06b-vocabulary-path.html">${icon('target', 16)} Lộ trình Từ vựng</a>
             </div>
-            <!-- Tabs + filter toolbar (v1 has no mobile equivalent of this) -->
-            <div class="row g12 wrap" data-tabs="vb" style="margin-bottom:16px">
-                <div class="segmented" role="tablist" aria-label="Trạng thái">
-                    <button role="tab" id="vb-all-tab" aria-controls="vb-all" aria-selected="true" data-tab="vb-all">Tất cả</button>
-                    <button role="tab" id="vb-new-tab" aria-controls="vb-new" aria-selected="false" data-tab="vb-new">Chưa làm</button>
-                    <button role="tab" id="vb-done-tab" aria-controls="vb-done" aria-selected="false" data-tab="vb-done">Đã làm</button>
-                </div>
-                <div class="grow"></div>
-                <button class="btn btn--ghost btn--sm" type="button">${icon('filter', 16)} Chủ đề</button>
-                <button class="btn btn--ghost btn--sm" type="button">${icon('chart', 16)} Lịch sử</button>
-            </div>
 
-            <div data-panel="vb-all" role="tabpanel" aria-labelledby="vb-all-tab">
-                <h2 class="t-h2" style="margin-bottom:12px">Bài test có sẵn</h2>
-                <div class="grid g-auto">
-                    ${[
-                        ['Education · IELTS Core', 20, 10, 0, 0, true],
-                        ['Environment & Climate', 25, 12, 0, 0, false],
-                        ['Technology & AI', 20, 10, 2, 72, false],
-                        ['Public Health', 18, 9, 3, 85, false],
-                        ['Urbanisation', 22, 11, 0, 0, false],
-                        ['Culture & Society', 20, 10, 1, 60, false],
-                    ].map(([topic, questions, mins, attempts, score, isNew]) => `
+            <!-- Single synced mode wrapper: switching Trắc nghiệm / Đọc hiểu in either bar switches both generator and list -->
+            <div data-tabs="vb">
+                <!-- Unified Generator Card -->
+                <section class="card card--edge pad-l stack g16" style="margin-bottom:20px">
+                    <div class="between wrap g12">
+                        <div class="row g12">
+                            <span data-lexi="explain" data-size="sm"></span>
+                            <div class="grow" style="min-width:180px">
+                                <h2 class="t-h3">Tạo bài kiểm tra mới</h2>
+                                <p class="t-micro muted" style="margin-top:2px">Chọn bài trắc nghiệm từ vựng hoặc bài đọc hiểu từ vốn từ bạn đang học.</p>
+                            </div>
+                        </div>
+                        <div class="segmented" role="tablist" aria-label="Dạng bài kiểm tra">
+                            <button role="tab" id="gm-quiz-tab" aria-controls="vb-quiz-list" aria-selected="true" data-tab="vb-quiz">Trắc nghiệm</button>
+                            <button role="tab" id="gm-read-tab" aria-controls="vb-read-list" aria-selected="false" data-tab="vb-read">Đọc hiểu</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode 1 (default): Trắc nghiệm -->
+                    <div data-panel="vb-quiz" class="row g12 wrap" style="align-items:center">
+                        <div class="segmented" role="group" aria-label="Số câu hỏi">
+                            <button type="button" aria-pressed="false">5 câu</button>
+                            <button type="button" aria-pressed="true">10 câu</button>
+                            <button type="button" aria-pressed="false">20 câu</button>
+                        </div>
+                        <button class="btn btn--primary btn--sm" type="button" style="margin-left:auto">
+                            ${icon('sparkle', 15)} Tạo bài test
+                            <span class="row g4 mono" style="margin-left:4px;opacity:.92">${icon('coin', 14)} 1</span>
+                        </button>
+                    </div>
+
+                    <!-- Mode 2: Đọc hiểu -->
+                    <div data-panel="vb-read" hidden class="row g12 wrap" style="align-items:center">
+                        <div class="segmented" role="group" aria-label="Nguồn từ vựng">
+                            <button type="button" aria-pressed="true">Từ vừa học gần đây</button>
+                            <button type="button" aria-pressed="false">Theo chủ đề</button>
+                            <button type="button" aria-pressed="false">Từ hay quên</button>
+                        </div>
+                        <div class="select-ui" data-dropdown style="min-width:190px">
+                            <button class="select-ui__trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn chủ đề" data-dropdown-trigger>
+                                <span class="truncate" data-dropdown-value>Environment (B2)</span>
+                                <span class="select-ui__caret">${icon('arrowDown', 15)}</span>
+                            </button>
+                            <div class="select-ui__menu" role="listbox" aria-label="Chọn chủ đề" data-dropdown-menu hidden>
+                                <button class="select-ui__option" type="button" role="option" aria-selected="true" data-dropdown-option="Environment (B2)"><span>Environment (B2)</span>${icon('check', 15)}</button>
+                                <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Education (B2)"><span>Education (B2)</span></button>
+                                <button class="select-ui__option" type="button" role="option" aria-selected="false" data-dropdown-option="Technology (B2)"><span>Technology (B2)</span></button>
+                            </div>
+                        </div>
+                        <div class="segmented" role="group" aria-label="Độ dài bài đọc">
+                            <button type="button" aria-pressed="true">Ngắn · ~150 từ</button>
+                            <button type="button" aria-pressed="false">Vừa · ~250 từ</button>
+                        </div>
+                        <button class="btn btn--primary btn--sm" type="button" style="margin-left:auto">
+                            ${icon('sparkle', 15)} Tạo bài đọc
+                            <span class="row g4 mono" style="margin-left:4px;opacity:.92">${icon('coin', 14)} 1</span>
+                        </button>
+                    </div>
+
+                    <p class="t-micro muted">Đã tiếp nhận yêu cầu — hệ thống đang tạo bài và sẽ thông báo ngay khi xong.</p>
+                </section>
+
+                <!-- Saved Assessments Header + Synced 2-Option Filter (Trắc nghiệm | Đọc hiểu) -->
+                <div class="between wrap g12" style="margin-bottom:12px">
+                    <h2 class="t-h2">Bài kiểm tra của bạn</h2>
+                    <div class="segmented" role="tablist" aria-label="Lọc theo dạng bài">
+                        <button role="tab" id="vb-quiz-tab" aria-controls="vb-quiz-list" aria-selected="true" data-tab="vb-quiz">Trắc nghiệm</button>
+                        <button role="tab" id="vb-read-tab" aria-controls="vb-read-list" aria-selected="false" data-tab="vb-read">Đọc hiểu</button>
+                    </div>
+                </div>
+
+                <!-- Panel 1 (default): Trắc nghiệm -->
+                <div id="vb-quiz-list" data-panel="vb-quiz" role="tabpanel" aria-labelledby="vb-quiz-tab">
+                    <div class="grid g-3">
                         <article class="card card--edge pad-l stack g12">
-                            ${isNew ? `
-                            <div class="row g8">
-                                <span class="chip chip--amber">New</span>
-                            </div>` : ''}
-                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">${topic}</h3>
+                            <div class="row wrap g8">
+                                <span class="chip chip--amber">${icon('clock', 14)} Đang tạo</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Đang tạo bài trắc nghiệm…</h3>
                             <div class="rowbox row wrap g12" style="padding:10px 12px">
                                 <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
-                                    <span style="color:var(--teal)">${icon('check', 15)}</span> ${questions} câu
+                                    <span style="color:var(--teal)">${icon('check', 15)}</span> 10 câu
                                 </span>
-                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
-                                    <span style="color:var(--info)">${icon('clock', 15)}</span> ${mins} phút
-                                </span>
-                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
-                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> ${attempts > 0 ? `Đã làm ${attempts} lần` : 'Chưa làm'}
-                                </span>
-                                ${score ? `<span class="chip ${score >= 80 ? 'chip--teal' : 'chip--amber'} mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">${score}%</span>` : ''}
+                                <span class="t-micro muted">Sẽ thông báo ngay khi xong</span>
                             </div>
                             <div class="grow"></div>
-                            <a class="btn btn--${score ? 'ghost' : 'primary'} btn--sm btn--block" href="09-vocabulary-take.html">
-                                ${score ? `${icon('rotate', 15)} Làm lại` : `Bắt đầu ${icon('arrowRight', 15)}`}
+                            <button class="btn btn--ghost btn--sm btn--block" type="button">
+                                ${icon('rotate', 15)} Làm mới
+                            </button>
+                        </article>
+
+                        <article class="card card--edge pad-l stack g12">
+                            <div class="row wrap g8">
+                                <span class="chip chip--amber">New</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Education · IELTS Core</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('check', 15)}</span> 10 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('clock', 15)}</span> 5 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> Chưa làm
+                                </span>
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="09-vocabulary-take.html">
+                                Bắt đầu ${icon('arrowRight', 15)}
                             </a>
-                        </article>`).join('')}
+                        </article>
+
+                        <article class="card card--edge pad-l stack g12">
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Technology &amp; AI</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('check', 15)}</span> 20 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('clock', 15)}</span> 10 phút
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> Đã làm 2 lần
+                                </span>
+                                <span class="chip chip--teal mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">85%</span>
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="09-vocabulary-take.html">
+                                ${icon('rotate', 15)} Làm lại
+                            </a>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Đọc hiểu -->
+                <div id="vb-read-list" data-panel="vb-read" hidden role="tabpanel" aria-labelledby="vb-read-tab">
+                    <div class="grid g-3">
+                        <article class="card card--edge pad-l stack g12">
+                            <div class="row wrap g8">
+                                <span class="chip chip--amber">${icon('clock', 14)} Đang tạo</span>
+                                <span class="chip chip--teal">B2</span>
+                                <span class="chip">Chủ đề Environment</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Đang tạo bài đọc hiểu…</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('book', 15)}</span> 8 từ mục tiêu
+                                </span>
+                                <span class="t-micro muted">Sẽ thông báo ngay khi xong</span>
+                            </div>
+                            <div class="grow"></div>
+                            <button class="btn btn--ghost btn--sm btn--block" type="button">
+                                ${icon('rotate', 15)} Làm mới
+                            </button>
+                        </article>
+
+                        <article class="card card--edge pad-l stack g12">
+                            <div class="row wrap g8">
+                                <span class="chip chip--teal">B2</span>
+                                <span class="chip">Chủ đề Environment</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Cleaner Cities Through Smarter Public Transit</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('book', 15)}</span> 8 từ
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('check', 15)}</span> 4 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> Đã làm 1 lần
+                                </span>
+                                <span class="chip chip--amber mono" style="margin-left:auto;height:22px;padding:0 8px;font-size:.75rem">75%</span>
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="08e-vocabulary-reading-detail.html">
+                                ${icon('rotate', 15)} Đọc lại
+                            </a>
+                        </article>
+
+                        <article class="card card--edge pad-l stack g12">
+                            <div class="row wrap g8">
+                                <span class="chip chip--teal">B1</span>
+                                <span class="chip">Từ vừa học</span>
+                            </div>
+                            <h3 class="t-h3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.375;min-height:2.75em">Why Micro-Habits Outlast Big Resolutions</h3>
+                            <div class="rowbox row wrap g12" style="padding:10px 12px">
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--teal)">${icon('book', 15)}</span> 7 từ
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--info)">${icon('check', 15)}</span> 4 câu
+                                </span>
+                                <span class="row g6 t-micro" style="font-weight:700;color:var(--ink-soft)">
+                                    <span style="color:var(--attention)">${icon('rotate', 15)}</span> Chưa làm
+                                </span>
+                            </div>
+                            <div class="grow"></div>
+                            <a class="btn btn--primary btn--sm btn--block" href="08e-vocabulary-reading-detail.html">
+                                Đọc ngay ${icon('arrowRight', 15)}
+                            </a>
+                        </article>
+                    </div>
                 </div>
             </div>
-            <div data-panel="vb-new" hidden role="tabpanel" aria-labelledby="vb-new-tab">
-                <h2 class="t-h2" style="margin-bottom:12px">Chưa làm</h2>
-                ${emptyState({ title: 'Không còn bài chưa làm', body: 'Bạn đã làm hết các bài hiện có. Tạo bài mới theo chủ đề bạn muốn.', action: '<a class="btn btn--primary" href="09-vocabulary-take.html">Tạo bài mới</a>' })}
-            </div>
-            <div data-panel="vb-done" hidden role="tabpanel" aria-labelledby="vb-done-tab">
-                <h2 class="t-h2" style="margin-bottom:12px">Đã làm</h2>
-                <div class="grid g-auto">${skeletonCard(2)}${skeletonCard(2)}${skeletonCard(2)}</div>
-                <p class="t-micro muted" style="text-align:center;margin-top:12px">Đang tải lịch sử…</p>
-            </div>
-        </main>
-
-        <nav class="tabbar only-mobile" aria-label="Điều hướng chính">
-            <a class="tabbar__item" href="04-home.html">${icon('home', 22)}<span>Trang chủ</span></a>
-            <a class="tabbar__item" href="36-ai-chat.html">${icon('sparkle', 22)}<span>AI Coach</span></a>
-            <a class="tabbar__item" href="16-ielts-list.html">${icon('target', 22)}<span>Luyện tập</span></a>
-            <a class="tabbar__item" href="29-weekly-report.html">${icon('chart', 22)}<span>Tiến độ</span></a>
-            <a class="tabbar__item" href="33b-account-menu.html">${icon('menu', 22)}<span>Thêm</span></a>
-        </nav>
-    </div>
-    ${lexiFab()}
-</div>`,
+        `,
+    }),
 },
 
 /* =================================================================== 08b */
@@ -361,15 +479,15 @@ export const screens = {
     title: 'Từ vựng · Theo chủ đề',
     subtitle: '3 tab: Theo chủ đề · Ôn tập · Kiểm tra',
     group: 'Từ vựng',
-    note: 'Hub Từ vựng (/vocabulary) với 3 tab: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test) · /vocabulary/topics và /review redirect về đúng tab',
+    note: 'Hub Từ vựng (/vocabulary) với 3 tab gọn: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test — gộp Trắc nghiệm từ & Đọc hiểu AI) · /vocabulary/topics và /review redirect về đúng tab',
     body: shell({
         active: 'vocabulary',
         title: 'Từ vựng',
-        subtitle: 'Ôn tập tự do theo chủ đề & độ khó CEFR · miễn phí 0 credit',
+        subtitle: 'Ôn tập tự do theo chủ đề & độ khó CEFR',
         container: 'wide',
         headerRight: `${accountHeader()}`,
         body: `
-            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+            <!-- Hub tabs: 3 clean tabs (Theo chủ đề · Ôn tập · Kiểm tra) + Lộ trình Từ vựng -->
             <div class="between wrap g12" style="margin-bottom:16px">
                 <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
                     <a class="pill" href="08b-vocabulary-topics.html" aria-current="page">${icon('book', 16)} Theo chủ đề</a>
@@ -561,6 +679,128 @@ export const screens = {
 .td-grid { gap: 10px; }
 .td-row { flex-direction: column; justify-content: space-between; gap: 10px; }
 .td-saved { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+`,
+},
+
+/* =================================================================== 08e */
+'08e-vocabulary-reading-detail': {
+    file: '08e-vocabulary-reading-detail.html',
+    title: 'Đọc hiểu AI · Chế độ làm bài',
+    subtitle: 'Ngoài shell · Highlight từ mục tiêu + popover nghĩa & loa + 4 câu hỏi',
+    group: 'Từ vựng',
+    note: 'Chế độ làm bài ngoài shell (không sidebar, không tab bar, không Lexi nổi) · thanh trên cố định + Desktop 2 cột (trái: bài đọc 68ch; phải: câu hỏi) + Mobile 2 tab Bài đọc / Câu hỏi + thanh nộp bài cố định đáy',
+    shell: true,
+    body: `
+<div class="take">
+    <header class="take__bar">
+        <div class="take__bar-inner" style="max-width:1200px">
+            <a class="btn btn--ghost btn--icon btn--sm" href="08-vocabulary-list.html" aria-label="Thoát bài đọc hiểu">${icon('cross', 18)}</a>
+            <div class="grow" style="min-width:0">
+                <h1 class="t-h3 truncate">Cleaner Cities Through Smarter Public Transit</h1>
+                <span class="t-micro muted">B2 · Chủ đề Environment · 8 từ mục tiêu</span>
+            </div>
+            <span class="chip chip--teal">3 / 4 câu</span>
+        </div>
+    </header>
+
+    <main class="vr-main" id="main">
+        <!-- Mobile 2-tab switch -->
+        <div class="tabs only-mobile" data-tabs="vr" style="margin-bottom:14px" role="tablist">
+            <button class="tab" role="tab" id="vr-pass-tab" aria-controls="vr-pass" aria-selected="true" data-tab="vr-pass">Bài đọc</button>
+            <button class="tab" role="tab" id="vr-quiz-tab" aria-controls="vr-quiz" aria-selected="false" data-tab="vr-quiz">Câu hỏi (4)</button>
+        </div>
+
+        <div class="vr-split">
+            <!-- Left: Reading passage with clickable highlighted target words -->
+            <article class="card card--edge pad-x stack g16 vr-pass" id="vr-pass" data-panel="vr-pass">
+                <div class="between wrap g8">
+                    <div class="row g8 wrap">
+                        <span class="chip chip--teal">B2</span>
+                        <span class="chip">8 từ mục tiêu</span>
+                    </div>
+                    <span class="t-micro muted">Chạm vào từ tô màu để xem nghĩa &amp; nghe</span>
+                </div>
+
+                <!-- Highlighted passage (68ch comfortable reading measure) -->
+                <div class="vr-passage t-body">
+                    <p>
+                        Rapid urban growth has forced many municipalities to rethink how residents move each day.
+                        To <button class="vr-hl vr-hl--active" type="button">mitigate</button> rising carbon
+                        <button class="vr-hl" type="button">emissions</button>, city planners increasingly invest in
+                        <button class="vr-hl" type="button">sustainable</button> rail networks rather than widening highways.
+                    </p>
+                    <p style="margin-top:12px">
+                        When commuters rely on clean electric buses, communities also protect local
+                        <button class="vr-hl" type="button">biodiversity</button> and encourage long-term
+                        <button class="vr-hl" type="button">conservation</button> of green corridors around dense districts.
+                    </p>
+                </div>
+
+                <!-- Inline tap-word detail (zero nested card) -->
+                <div class="rowbox rowbox--between rowbox--wrap vr-word-pop" role="region" aria-label="Nghĩa của từ mitigate">
+                    <div class="grow" style="min-width:180px">
+                        <div class="row g8 wrap">
+                            <strong class="t-label">mitigate</strong>
+                            <span class="t-micro mono" style="color:var(--teal)">/ˈmɪtɪɡeɪt/</span>
+                        </div>
+                        <span class="t-micro soft" style="display:block;margin-top:2px">làm giảm bớt mức độ nghiêm trọng</span>
+                    </div>
+                    <button class="btn btn--ghost btn--sm" type="button" aria-label="Nghe mitigate">
+                        ${icon('headphones', 15)} Nghe
+                    </button>
+                </div>
+            </article>
+
+            <!-- Right: 3-4 Comprehension Questions -->
+            <section class="card card--edge pad-x stack g16" id="vr-quiz" data-panel="vr-quiz">
+                <div class="between g8">
+                    <h2 class="t-h3">Câu hỏi đọc hiểu</h2>
+                    <span class="chip chip--teal">3 / 4 câu</span>
+                </div>
+
+                <div class="stack g12">
+                    <div class="rowbox stack g8">
+                        <strong class="t-label">1. Why are city planners investing in rail networks instead of highways?</strong>
+                        <div class="stack g6" data-group>
+                            <button class="answer" type="button" data-select aria-pressed="true"><span class="answer__key">A</span><span>To lower rising carbon emissions sustainably</span></button>
+                            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">B</span><span>To increase private car ownership</span></button>
+                            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">C</span><span>To replace green parks with roads</span></button>
+                        </div>
+                    </div>
+
+                    <div class="rowbox stack g8">
+                        <strong class="t-label">2. What is an additional benefit of clean electric buses?</strong>
+                        <div class="stack g6" data-group>
+                            <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">A</span><span>Faster highway construction</span></button>
+                            <button class="answer answer--correct" type="button"><span class="answer__key">B</span><span>Protecting local biodiversity and green corridors</span></button>
+                        </div>
+                        <span class="t-micro" style="color:var(--correct)">${icon('check', 14)} Chính xác — đoạn 2 nêu rõ xe buýt điện giúp bảo vệ đa dạng sinh học địa phương.</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner" style="max-width:1200px">
+            <a class="btn btn--ghost" href="08-vocabulary-list.html">${icon('arrowLeft', 18)} Danh sách kiểm tra</a>
+            <div class="grow"></div>
+            <button class="btn btn--primary btn--lg" type="button">Nộp bài</button>
+        </div>
+    </footer>
+</div>`,
+    style: `
+.vr-main { width: 100%; max-width: 1200px; margin-inline: auto; padding: 20px 16px; flex: 1; }
+.vr-split { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; align-items: start; }
+@media (min-width: 1024px) { .vr-pass { position: sticky; top: 84px; max-height: calc(100dvh - 168px); overflow-y: auto; } }
+.vr-passage { max-width: 68ch; line-height: 1.75; }
+.vr-hl {
+    display: inline; padding: 1px 6px; border: 0; border-radius: 6px;
+    background: var(--teal-soft); color: var(--teal); font: inherit; font-weight: 800; cursor: pointer;
+}
+.vr-hl--active { background: var(--amber-soft); color: var(--attention); box-shadow: inset 0 0 0 2px var(--amber); }
+.vr-word-pop { border: 2px solid var(--teal); background: var(--surface); }
+@media (max-width: 1023px) { .vr-split { grid-template-columns: 1fr; } }
 `,
 },
 

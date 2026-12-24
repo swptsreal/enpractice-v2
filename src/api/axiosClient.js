@@ -25,7 +25,7 @@ function unwrapApiBody(body, fallbackStatus = 200) {
     if (body && typeof body === "object" && "success" in body) {
         if (!body.success) {
             throw new ApiError(
-                body.message || "Yeu cau that bai.",
+                body.message || "Request failed.",
                 fallbackStatus,
                 body.data,
             );
@@ -160,7 +160,7 @@ export class ApiError extends Error {
         this.name = "ApiError";
         this.status = status;
         this.data = data;
-        /** Mã lỗi ổn định từ envelope (`code`), để caller phân nhánh theo mã thay vì câu chữ. */
+        /** Stable error code from the envelope (`code`), to allow callers to branch on the code rather than the message. */
         this.code = code;
     }
 }
@@ -221,7 +221,7 @@ async function requestRefreshToken() {
     if (!refreshToken || isTokenExpired(refreshTokenExpiresAt, 0)) {
         clearAuthSession();
         throw new ApiError(
-            "Phien dang nhap het han. Vui long dang nhap lai.",
+            "Session has expired. Please login again.",
             401,
         );
     }
@@ -324,7 +324,7 @@ axiosClient.interceptors.request.use(
 
         return config;
     },
-    () => Promise.reject(new ApiError("Loi cau hinh request.", 0)),
+    () => Promise.reject(new ApiError("Request configuration error.", 0)),
 );
 
 axiosClient.interceptors.response.use(
@@ -345,8 +345,8 @@ axiosClient.interceptors.response.use(
         if (!error.response) {
             const message =
                 error.code === "ECONNABORTED"
-                    ? "Request timeout. Vui long kiem tra ket noi mang."
-                    : "Khong the ket noi den server. Vui long thu lai.";
+                    ? "Request timeout. Please try again."
+                    : "Network error. Please check your internet connection.";
 
             if (import.meta.env.DEV && shouldLogApiPayload(error.config)) {
                 console.error(
@@ -393,7 +393,7 @@ axiosClient.interceptors.response.use(
             dispatchLogoutEvent("expired");
             const message =
                 data?.message ||
-                "Phien dang nhap het han. Vui long dang nhap lai.";
+                "Session has expired. Please login again.";
             return Promise.reject(
                 new ApiError(message, 401, data?.data, data?.code),
             );
@@ -401,14 +401,14 @@ axiosClient.interceptors.response.use(
 
         if (status === 403) {
             const message =
-                data?.message || "Ban khong co quyen truy cap tai nguyen nay.";
+                data?.message || "You do not have permission to access this resource.";
             return Promise.reject(
                 new ApiError(message, 403, data?.data, data?.code),
             );
         }
 
         if (status === 422) {
-            const message = data?.message || "Du lieu khong hop le.";
+            const message = data?.message || "Invalid data.";
             return Promise.reject(
                 new ApiError(message, 422, data?.data, data?.code),
             );
@@ -416,7 +416,7 @@ axiosClient.interceptors.response.use(
 
         if (status >= 500) {
             const message =
-                data?.message || "Loi server. Vui long thu lai sau.";
+                data?.message || "Server error. Please try again later.";
             return Promise.reject(
                 new ApiError(message, status, data?.data, data?.code),
             );

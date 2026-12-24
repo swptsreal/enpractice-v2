@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookMarked, RotateCcw, TrendingUp, TrendingDown } from 'lucide-react';
+import { ArrowRight, BarChart3, BookMarked, Check, RotateCcw, Target, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, RowBox } from '../../components/ui/Card';
-import { Chip, Stat } from '../../components/ui/Primitives';
+import { Chip, ProgressBar, Stat } from '../../components/ui/Primitives';
 import { Lexi } from '../../components/mascot/Lexi';
 
 import { createExplainRequestId } from '../../features/vocabulary-explain/vocabularyExplainState';
@@ -110,7 +110,7 @@ export default function ReviewResultPage() {
     const diff = hasComparison ? Math.round(summary.accuracy - previousAccuracy) : 0;
 
     return (
-        <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4">
+        <div className="mx-auto flex w-full max-w-[var(--container-wide)] flex-col gap-4">
             {/* NO STEPPER. Step 1 dropped it for being an entry point; this step drops it because the
                 flow is OVER — "3 of 3" tells the learner something they already know, and it occupied
                 the strip directly above the result they came for. The retry exits below say what to do
@@ -122,7 +122,7 @@ export default function ReviewResultPage() {
                 centred stack and not one merged heading. The sentence is its own line because it is
                 the fact ("17 trên 20"); folding it into the heading with an em dash made the heading
                 do two jobs and left the reader nothing to scan for. */}
-            <Card level="hero" padding="xl">
+            <Card radius="hero" padding="xl">
                 <div className="flex flex-wrap items-center gap-4">
                     <Lexi mood="celebrate" size="md" />
                     <div className="min-w-0 flex-1">
@@ -150,10 +150,10 @@ export default function ReviewResultPage() {
                 tokens — so a green "correct" and a red "wrong" here would be colours invented on this
                 screen. The verdict above already carries correct/wrong; the tiles are counts. */}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Stat value={summary.total} label={t('review.result.total')} />
-                <Stat value={summary.correct} label={t('review.result.correct')} tone="teal" />
-                <Stat value={summary.incorrect} label={t('review.result.incorrect')} />
-                <Stat value={`${summary.accuracy}%`} label={t('review.result.accuracy')} tone="amber" />
+                <Stat value={summary.total} label={t('review.result.total')} icon={Target} />
+                <Stat value={summary.correct} label={t('review.result.correct')} tone="teal" icon={Check} />
+                <Stat value={summary.incorrect} label={t('review.result.incorrect')} icon={X} />
+                <Stat value={`${summary.accuracy}%`} label={t('review.result.accuracy')} tone="amber" icon={BarChart3} />
             </div>
 
             <Card padding="lg">
@@ -174,12 +174,11 @@ export default function ReviewResultPage() {
                     )}
                 </div>
                 {/* The bar renders either way: a first number is worth as much as a delta. */}
-                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                    <div
-                        className="h-full rounded-full bg-[var(--teal)]"
-                        style={{ width: `${Math.min(100, Math.max(0, summary.accuracy))}%` }}
-                    />
-                </div>
+                <ProgressBar
+                    value={summary.accuracy}
+                    label={t('review.result.accuracyTitle')}
+                    className="mt-3"
+                />
             </Card>
 
             <Card padding="lg">
@@ -205,19 +204,24 @@ export default function ReviewResultPage() {
                         <tbody>
                             {answers.map((answer, index) => (
                                 <tr key={`${answer.englishWord}-${index}`}>
-                                    <td className="mono t-micro border-b border-[var(--border)] py-2 pr-3">
+                                    <td className="t-mono t-micro muted border-b border-[var(--border)] py-2.5 pr-3">
                                         {index + 1}
                                     </td>
-                                    <td className="t-body border-b border-[var(--border)] py-2 pr-3 font-bold">
+                                    <td className="t-body border-b border-[var(--border)] py-2.5 pr-3 font-bold text-[var(--teal)]">
                                         {answer.prompt}
                                     </td>
-                                    <td className="t-body border-b border-[var(--border)] py-2 pr-3">
+                                    <td
+                                        className={
+                                            't-body border-b border-[var(--border)] py-2.5 pr-3 ' +
+                                            (answer.isCorrect ? 'text-[var(--correct)]' : 'text-[var(--wrong)]')
+                                        }
+                                    >
                                         {answer.givenAnswer}
                                     </td>
-                                    <td className="t-body border-b border-[var(--border)] py-2 pr-3">
+                                    <td className="t-body soft border-b border-[var(--border)] py-2.5 pr-3">
                                         {answer.correctAnswer}
                                     </td>
-                                    <td className="border-b border-[var(--border)] py-2">
+                                    <td className="border-b border-[var(--border)] py-2.5">
                                         <Chip tone={answer.isCorrect ? 'correct' : 'wrong'}>
                                             {answer.isCorrect
                                                 ? t('review.result.table.correctTag')
@@ -235,12 +239,17 @@ export default function ReviewResultPage() {
                         <li key={`${answer.englishWord}-m-${index}`}>
                             <RowBox>
                                 <span className="min-w-0 flex-1">
-                                    <span className="t-body block font-bold break-words">{answer.prompt}</span>
-                                    <span className="t-micro soft block break-words">
+                                    <span className="t-label block break-words text-[var(--teal)]">{answer.prompt}</span>
+                                    <span
+                                        className={
+                                            't-micro block break-words ' +
+                                            (answer.isCorrect ? 'text-[var(--correct)]' : 'text-[var(--wrong)]')
+                                        }
+                                    >
                                         {t('review.result.table.yourAnswer')}: {answer.givenAnswer}
                                     </span>
                                     {!answer.isCorrect ? (
-                                        <span className="t-micro soft block break-words">
+                                        <span className="t-micro muted block break-words">
                                             {t('review.result.table.correctAnswer')}: {answer.correctAnswer}
                                         </span>
                                     ) : null}
@@ -262,23 +271,29 @@ export default function ReviewResultPage() {
                 </p>
             ) : null}
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-3">
                 {summary.wrong.length > 0 ? (
                     <Button
                         variant="primary"
                         size="lg"
-                        block
+                        className="flex-1"
                         onClick={() => navigate(`/review/session?${retrySearch(direction, summary.wrong)}`)}
                     >
                         <RotateCcw size={18} aria-hidden="true" />
                         {t('review.result.retryWrong', { count: summary.wrong.length })}
                     </Button>
                 ) : null}
-                <Button variant="secondary" size="lg" block onClick={() => navigate('/review')}>
+                <Button
+                    variant={summary.wrong.length > 0 ? 'ghost' : 'primary'}
+                    size="lg"
+                    className={summary.wrong.length > 0 ? undefined : 'flex-1'}
+                    onClick={() => navigate('/review')}
+                >
+                    <RotateCcw size={18} aria-hidden="true" />
                     {t('review.result.retryAll')}
                     <ArrowRight size={18} aria-hidden="true" />
                 </Button>
-                <Button variant="ghost" size="lg" block onClick={() => navigate('/dictionary/review')}>
+                <Button variant="ghost" size="lg" onClick={() => navigate('/dictionary/review')}>
                     <BookMarked size={18} aria-hidden="true" />
                     {t('review.result.notebook')}
                 </Button>

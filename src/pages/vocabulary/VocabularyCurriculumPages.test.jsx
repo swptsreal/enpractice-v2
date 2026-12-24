@@ -716,7 +716,7 @@ describe('VocabularyHubPage (/vocabulary)', () => {
         expect(screen.getByRole('link', { name: 'Ôn tập' })).toHaveAttribute('aria-current', 'page');
 
         await user.click(screen.getByRole('link', { name: 'Kiểm tra' }));
-        expect(await screen.findByText(/Tạo bài test mới/i)).toBeInTheDocument();
+        expect(await screen.findByText(/Tạo bài kiểm tra mới/i)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Kiểm tra' })).toHaveAttribute('aria-current', 'page');
     });
 });

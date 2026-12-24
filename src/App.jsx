@@ -51,6 +51,9 @@ const VocabularyHistoryPage = lazy(() => import('./pages/vocabulary/VocabularyHi
 const VocabularyTopicDetailPage = lazy(() => import('./pages/vocabulary/VocabularyTopicDetailPage'));
 const VocabularyLessonPage = lazy(() => import('./pages/vocabulary/VocabularyLessonPage'));
 const VocabularyLessonResultPage = lazy(() => import('./pages/vocabulary/VocabularyLessonResultPage'));
+const VocabularyPlacementPage = lazy(() => import('./pages/vocabulary/VocabularyPlacementPage'));
+const VocabularyPlacementResultPage = lazy(() => import('./pages/vocabulary/VocabularyPlacementResultPage'));
+const VocabularyReadingDetailPage = lazy(() => import('./pages/vocabulary/VocabularyReadingDetailPage'));
 const DictionaryPage = lazy(() => import('./pages/vocabulary/DictionaryPage'));
 const DictionaryReviewPage = lazy(() => import('./pages/vocabulary/DictionaryReviewPage'));
 const VocabularyCheckPage = lazy(() => import('./pages/vocabulary/VocabularyCheckPage'));
@@ -178,6 +181,14 @@ export default function App() {
                         element={
                             <RequireAuth>
                                 <VocabularyLessonResultPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/placement/result/:attemptId"
+                        element={
+                            <RequireAuth>
+                                <VocabularyPlacementResultPage />
                             </RequireAuth>
                         }
                     />
@@ -501,6 +512,22 @@ export default function App() {
                         element={
                             <RequireAuth>
                                 <VocabularyLessonPage mode="quick" />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/placement"
+                        element={
+                            <RequireAuth>
+                                <VocabularyPlacementPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/vocabulary/reading/:readingId"
+                        element={
+                            <RequireAuth>
+                                <VocabularyReadingDetailPage />
                             </RequireAuth>
                         }
                     />

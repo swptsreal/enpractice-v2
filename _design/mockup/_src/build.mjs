@@ -102,7 +102,7 @@ ${inlineLexi(s.body)}
         if (tab) {
             var group = tab.closest('[data-tabs]');
             group.querySelectorAll('[data-tab]').forEach(function (t) {
-                t.setAttribute('aria-selected', String(t === tab));
+                t.setAttribute('aria-selected', String(t.dataset.tab === tab.dataset.tab));
             });
             var scope = group.dataset.tabs;
             document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {

@@ -266,6 +266,31 @@
                             
                         </button>
                 </div>
+                <div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border)">
+                    <a class="btn btn--ghost btn--sm btn--block" href="06e-vocabulary-placement.html">
+                        <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg> Kiểm tra lại trình độ từ vựng
+                    </a>
+                </div>
+            </section>
+
+            <!-- Compact Placement Test banner (shown only when learner has NOT taken placement yet) -->
+            <section class="card card--flat pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
+                <div class="row g12 wrap">
+                    <span><img class="lexi lexi--xs " data-mood="explain"
+        src="assets/lexi-study-1.webp" width="40" height="48"
+        loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    <div class="grow" style="min-width:180px">
+                        <strong class="t-label" style="display:block">Chưa rõ bắt đầu từ lộ trình nào?</strong>
+                        <span class="t-micro muted">Đo nhanh trình độ từ vựng A2–C1 · 16 câu</span>
+                    </div>
+                    <a class="btn btn--primary btn--sm" href="06e-vocabulary-placement.html">
+                        Kiểm tra ngay <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                    </a>
+                </div>
             </section>
 
             <!-- Continuous lesson chain across ALL topics in the track (5 lessons per batch, scroll to load more) -->
@@ -575,7 +600,7 @@
         if (tab) {
             var group = tab.closest('[data-tabs]');
             group.querySelectorAll('[data-tab]').forEach(function (t) {
-                t.setAttribute('aria-selected', String(t === tab));
+                t.setAttribute('aria-selected', String(t.dataset.tab === tab.dataset.tab));
             });
             var scope = group.dataset.tabs;
             document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {

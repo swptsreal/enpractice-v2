@@ -50,5 +50,7 @@ export function pageTitleKey(pathname) {
     if (/^\/custom-speaking\/[^/]+$/.test(pathname)) return 'customSpeaking.resultTitle';
     if (/^\/vocabulary\/topics\/[^/]+$/.test(pathname)) return 'nav.vocabTopics';
     if (/^\/vocabulary\/lessons\/[^/]+\/result$/.test(pathname)) return 'vocabCurriculum.resultTitle';
+    if (/^\/vocabulary\/placement\/result\/[^/]+$/.test(pathname)) return 'vocabCurriculum.placementResultTitle';
+    if (/^\/vocabulary\/reading\/[^/]+$/.test(pathname)) return 'vocabCurriculum.vocabTabReading';
     return 'common.appName';
 }

@@ -137,10 +137,11 @@ describe('VocabularyListPage — generation status', () => {
         expect(screen.getByRole('button', { name: /^Làm lại: Education vocabulary$/ })).toBeEnabled();
     });
 
-    it('shows a failed card distinctly from a ready one', async () => {
+    it('hides failed tests so learners simply generate a new test', async () => {
         getTests.mockResolvedValue(pageOf([{ ...READY_TEST, status: 'FAILED' }]));
         renderList();
-        expect(await screen.findByText('Tạo lỗi')).toBeInTheDocument();
+        expect(await screen.findByText('Chưa có bài test nào')).toBeInTheDocument();
+        expect(screen.queryByText('Tạo lỗi')).not.toBeInTheDocument();
     });
 });
 
@@ -162,8 +163,8 @@ describe('VocabularyListPage — empty and error', () => {
         const user = userEvent.setup();
         const { container } = renderList();
 
-        // press one of the build buttons
-        const build = await screen.findByRole('button', { name: /10 câu/ });
+        // select count and click generate button
+        const build = await screen.findByRole('button', { name: /Tạo bài test/i });
         await user.click(build);
 
         await waitFor(() => {
@@ -182,7 +183,7 @@ describe('VocabularyListPage — empty and error', () => {
 
         const user = userEvent.setup();
         renderList();
-        await user.click(await screen.findByRole('button', { name: /10 câu/ }));
+        await user.click(await screen.findByRole('button', { name: /Tạo bài test/i }));
 
         await waitFor(() => {
             expect(screen.getByText('Đã có lỗi xảy ra')).toBeInTheDocument();
@@ -207,6 +208,7 @@ describe('VocabularyListPage — empty and error', () => {
 
         const btn5 = screen.getByRole('button', { name: /5 câu/i });
         await user.click(btn5);
+        await user.click(screen.getByRole('button', { name: /Tạo bài test/i }));
 
         await waitFor(() => {
             expect(generateTest).toHaveBeenCalledWith(
@@ -214,7 +216,7 @@ describe('VocabularyListPage — empty and error', () => {
             );
         });
 
-        expect(screen.getByText('Tạo bài test mới')).toBeInTheDocument();
+        expect(screen.getByText('Tạo bài kiểm tra mới')).toBeInTheDocument();
     });
 
     it('renders "New" tag when test is created within 24 hours and not completed', async () => {

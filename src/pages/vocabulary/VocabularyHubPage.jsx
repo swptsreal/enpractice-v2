@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Clock, Target } from 'lucide-react';
 import { ButtonLink } from '../../components/ui/Button';
@@ -33,12 +33,15 @@ const VOCAB_TABS = [
 
 function normalizeVocabTab(raw) {
     const value = String(raw ?? '').trim().toLowerCase();
-    if (value === 'review' || value === 'test' || value === 'topics') return value;
+    if (value === 'review' || value === 'test' || value === 'topics') {
+        return value;
+    }
     return 'topics';
 }
 
 function TestTabPanel() {
-    useSetPageHeaderSubtitle(null);
+    const { t } = useTranslation();
+    useSetPageHeaderSubtitle(t('vocabCurriculum.vocabTestHubSubtitle'));
     return <VocabularyListPage />;
 }
 
@@ -48,12 +51,20 @@ function TestTabPanel() {
  * Groups the three vocabulary workflows under one primary destination:
  *   - `topics` (default) -> `VocabularyTopicsPage` (`08b`)
  *   - `review`           -> `ReviewConfigPage` (`15`)
- *   - `test`             -> `VocabularyListPage` (`08`)
+ *   - `test`             -> `VocabularyListPage` (`08`, unified Trắc nghiệm & Đọc hiểu)
+ *
+ * Legacy `?tab=reading` redirects cleanly to `?tab=test&type=reading`.
  */
 export default function VocabularyHubPage() {
     const { t } = useTranslation();
     const [params] = useSearchParams();
-    const activeTab = normalizeVocabTab(params.get('tab'));
+    const rawTab = String(params.get('tab') ?? '').trim().toLowerCase();
+
+    if (rawTab === 'reading') {
+        return <Navigate to="/vocabulary?tab=test&type=reading" replace />;
+    }
+
+    const activeTab = normalizeVocabTab(rawTab);
 
     const fallback = (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

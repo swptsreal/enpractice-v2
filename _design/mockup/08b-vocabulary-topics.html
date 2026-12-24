@@ -77,7 +77,7 @@
             
             <div class="grow" style="min-width:0">
                 <h1 class="t-h1 truncate">Từ vựng</h1>
-                <p class="t-micro muted truncate">Ôn tập tự do theo chủ đề & độ khó CEFR · miễn phí 0 credit</p>
+                <p class="t-micro muted truncate">Ôn tập tự do theo chủ đề & độ khó CEFR</p>
             </div>
             <!-- The account block is the DEFAULT now, not an empty string: an undefined right-hand
                  side is how the top-right profile went undesigned for the whole first build. A
@@ -97,7 +97,7 @@
 </div>
         </header>
         <main class="shell__content shell__content--wide">
-            <!-- Hub tabs: Theo chủ đề · Ôn tập · Kiểm tra + Lộ trình Từ vựng -->
+            <!-- Hub tabs: 3 clean tabs (Theo chủ đề · Ôn tập · Kiểm tra) + Lộ trình Từ vựng -->
             <div class="between wrap g12" style="margin-bottom:16px">
                 <div class="pills" role="tablist" aria-label="Chế độ học từ vựng">
                     <a class="pill" href="08b-vocabulary-topics.html" aria-current="page"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -393,7 +393,7 @@
         if (tab) {
             var group = tab.closest('[data-tabs]');
             group.querySelectorAll('[data-tab]').forEach(function (t) {
-                t.setAttribute('aria-selected', String(t === tab));
+                t.setAttribute('aria-selected', String(t.dataset.tab === tab.dataset.tab));
             });
             var scope = group.dataset.tabs;
             document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {
