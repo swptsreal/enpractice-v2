@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -35,13 +35,15 @@ import { MemoryRouter } from 'react-router-dom';
 const getProfile = vi.fn();
 const getPreferences = vi.fn();
 const updatePreferences = vi.fn();
+const getAchievements = vi.fn();
+const getEquippedItems = vi.fn();
 
 /* `useAuth` phải được mock: SettingsPage đọc trạng thái email và gọi changePassword. Dựng
    AuthProvider thật ở đây sẽ kéo theo session restore + 4 module api khác, không liên quan tới
    những gì test này kiểm tra. */
 const { changePasswordMock, authUser } = vi.hoisted(() => ({
     changePasswordMock: vi.fn(),
-    authUser: { email: 'learner@example.com', emailVerified: true },
+    authUser: { email: 'learner@example.com', emailVerified: true, membershipTier: 'FREE', avatarFrameUrl: null },
 }));
 
 vi.mock('../../contexts/AuthContext', () => ({
@@ -51,6 +53,8 @@ vi.mock('../../contexts/AuthContext', () => ({
 vi.mock('../../api', () => ({
     ApiError: class ApiError extends Error {},
     profileApi: { getProfile: (...a) => getProfile(...a), updateProfile: vi.fn() },
+    achievementApi: { getAchievements: (...a) => getAchievements(...a) },
+    inventoryApi: { getEquippedItems: (...a) => getEquippedItems(...a) },
     notificationApi: {
         getPreferences: (...a) => getPreferences(...a),
         updatePreferences: (...a) => updatePreferences(...a),
@@ -247,19 +251,26 @@ describe('ProfilePage', () => {
         );
     }
 
+    beforeEach(() => {
+        getAchievements.mockResolvedValue(envelope([]));
+        getEquippedItems.mockResolvedValue(envelope([]));
+        authUser.membershipTier = 'FREE';
+        authUser.avatarFrameUrl = null;
+    });
+
     it('asks for a goal instead of drawing a bar toward nothing', async () => {
         getProfile.mockResolvedValue(envelope(NEW_PROFILE));
         renderProfile();
 
         expect(await screen.findByText(/chưa đặt band mục tiêu hay ngày thi/)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Đặt mục tiêu/ })).toHaveAttribute('href', '/settings');
+        expect(screen.queryByText('Tiến độ tới mục tiêu')).not.toBeInTheDocument();
     });
 
     it('renders when the api hands back the PAYLOAD, which is what the real client does', async () => {
         /* Every other test in this file mocks the response WRAPPER `{ data: { success, data } }`
-           — and `axiosClient` strips that wrapper in its response interceptor, so no screen ever
-           sees it. The wrapper-only assumption is exactly how a double unwrap shipped: all 200s
-           in the network tab, every screen empty. This case uses the real shape. */
+           — and `axiosClient` strips that wrapper in its response interceptor, so no screen
+           ever sees it. This case uses the real shape. */
         getProfile.mockResolvedValue(NEW_PROFILE);
         renderProfile();
 
@@ -267,20 +278,61 @@ describe('ProfilePage', () => {
         expect(screen.getByText('New Learner')).toBeInTheDocument();
     });
 
-    it('shows the target band once one is set', async () => {
+    it('shows the membership tier as a TAG beside the name', async () => {
+        authUser.membershipTier = 'PREMIUM';
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        const name = await screen.findByRole('heading', { name: 'New Learner' });
+        expect(name.parentElement).toContainElement(screen.getByText('Premium'));
+        /* The email line no longer carries the plan. */
+        expect(screen.getByText('new@enpractice.test').textContent).toBe('new@enpractice.test');
+    });
+
+    it('sends "Sửa hồ sơ" and "Đổi mục tiêu" to settings instead of editing here', async () => {
+        getProfile.mockResolvedValue(
+            envelope({ ...NEW_PROFILE, goals: { ...NEW_PROFILE.goals, targetIeltsBand: 7 } })
+        );
+        renderProfile();
+
+        expect(await screen.findByRole('link', { name: /Sửa hồ sơ/ })).toHaveAttribute('href', '/settings');
+        expect(screen.getByRole('link', { name: 'Đổi mục tiêu' })).toHaveAttribute('href', '/settings');
+    });
+
+    it('shows the target band and a progress bar once there is a target AND a measured band', async () => {
         getProfile.mockResolvedValue(
             envelope({
                 ...NEW_PROFILE,
                 goals: { ...NEW_PROFILE.goals, targetIeltsBand: 7, targetExamDate: '2026-12-01' },
-                overallBand: 6,
+                bandProgress: { ...NEW_PROFILE.bandProgress, overall: { current: 6, previous: 5.5 } },
             })
         );
         renderProfile();
 
-        expect(await screen.findByText('7.0')).toBeInTheDocument();
-        expect(screen.getByText('Hiện tại 6.0')).toBeInTheDocument();
+        expect(await screen.findByText('Band mục tiêu')).toBeInTheDocument();
+        const bar = screen.getByRole('progressbar', { name: 'Tiến độ tới mục tiêu 86%' });
+        expect(bar).toHaveAttribute('aria-valuenow', '86');
+        expect(screen.getByText('Band hiện tại 6.0 → mục tiêu 7.0')).toBeInTheDocument();
         /* The trend is measured, never a promise about reaching the target. */
         expect(screen.queryByText(/sẽ đạt|chắc chắn đạt/i)).not.toBeInTheDocument();
+    });
+
+    it('draws no goal progress when a target is set but nothing has been measured', async () => {
+        getProfile.mockResolvedValue(
+            envelope({ ...NEW_PROFILE, goals: { ...NEW_PROFILE.goals, targetIeltsBand: 7 } })
+        );
+        renderProfile();
+
+        await screen.findByText('Band mục tiêu');
+        expect(screen.queryByRole('progressbar', { name: /Tiến độ tới mục tiêu/ })).not.toBeInTheDocument();
+    });
+
+    it('states the daily study time as a row of the goals card', async () => {
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        expect(await screen.findByText('Thời gian học mỗi ngày')).toBeInTheDocument();
+        expect(screen.getByText('30 phút')).toBeInTheDocument();
     });
 
     it('explains what earns XP rather than implying a locked feature', async () => {
@@ -289,6 +341,7 @@ describe('ProfilePage', () => {
 
         expect(await screen.findByText(/XP đến từ việc học thật/)).toBeInTheDocument();
         expect(screen.getByText(/Không có tính năng nào bị khoá sau cấp/)).toBeInTheDocument();
+        expect(screen.getByText('Còn 100 XP nữa để lên cấp (đã có 0)')).toBeInTheDocument();
     });
 
     it('renders the level as an accessible progressbar', async () => {
@@ -299,19 +352,31 @@ describe('ProfilePage', () => {
         expect(bar).toHaveAttribute('aria-valuemax', '100');
     });
 
-    it('states the streak calmly, with the grace days named as a gift', async () => {
+    it('names the streak in the hero and in Lexi, and leaves Lexi quiet at 0', async () => {
         getProfile.mockResolvedValue(envelope(NEW_PROFILE));
-        renderProfile();
+        const { unmount } = renderProfile();
+        expect(await screen.findByText('Chuỗi 0 ngày')).toBeInTheDocument();
+        /* No claim about a streak that is not there. */
+        expect(screen.queryByText(/giữ nhịp học/)).not.toBeInTheDocument();
+        unmount();
 
-        const calm = await screen.findByText(/chuỗi không phải một khoản nợ/);
-        expect(calm.textContent).toMatch(/Nghỉ một ngày cũng không sao/);
-        expect(screen.getByText('2 ngày nghỉ mỗi tháng')).toBeInTheDocument();
+        getProfile.mockResolvedValue(
+            envelope({ ...NEW_PROFILE, overview: { ...NEW_PROFILE.overview, currentStreak: 12 } })
+        );
+        renderProfile();
+        expect(await screen.findByText('Chuỗi 12 ngày')).toBeInTheDocument();
+        expect(screen.getByText('Lexi đang cùng bạn giữ nhịp học 12 ngày liên tiếp.')).toBeInTheDocument();
     });
 
-    it('says the user is unranked rather than showing rank 0', async () => {
+    it('no longer carries the rank card, the streak card or the weak-skills list', async () => {
         getProfile.mockResolvedValue(envelope(NEW_PROFILE));
         renderProfile();
-        expect(await screen.findByText(/chưa có điểm xếp hạng/)).toBeInTheDocument();
+
+        await screen.findByText(/chưa đặt band mục tiêu/);
+        expect(screen.queryByText(/chưa có điểm xếp hạng/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/chuỗi không phải một khoản nợ/)).not.toBeInTheDocument();
+        /* `weakSkills` is a backend DEFAULT list, not a measurement; /evaluation owns it. */
+        expect(screen.queryByText('Academic Vocabulary')).not.toBeInTheDocument();
     });
 
     it('renders the INITIALS when avatarUrl is null, which is the new-account state', async () => {
@@ -331,21 +396,32 @@ describe('ProfilePage', () => {
 
         const avatar = await screen.findByRole('img', { name: 'New Learner' });
         expect(avatar).toHaveAttribute('src', avatarUrl);
-        /* and the fallback initials are gone */
         expect(screen.queryByText('NE')).not.toBeInTheDocument();
     });
 
-    it('renders "—" for every unmeasured skill and NEVER 0.0', async () => {
+    it('lays the equipped frame over the avatar as decoration, not as a second image', async () => {
+        authUser.avatarFrameUrl = 'https://cdn.swpts.site/frames/leaf.png';
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        const { container } = renderProfile();
+
+        await screen.findByText('NE');
+        const frame = container.querySelector('img[src="https://cdn.swpts.site/frames/leaf.png"]');
+        expect(frame).not.toBeNull();
+        expect(frame).toHaveAttribute('aria-hidden', 'true');
+        expect(frame).toHaveAttribute('alt', '');
+    });
+
+    it('says "Chưa đo" for every unmeasured skill and NEVER 0.0', async () => {
         /* Verified live: bandProgress is all zeroes for a new account, and zero there
            means "chưa đo" — printing 0.0 would state a band the backend never measured. */
         getProfile.mockResolvedValue(envelope(NEW_PROFILE));
         renderProfile();
 
         await screen.findByText(/chưa đặt band mục tiêu/);
-        expect(screen.getAllByText('—')).toHaveLength(4);
+        expect(screen.getAllByText('Chưa đo')).toHaveLength(4);
         expect(screen.queryByText('0.0')).not.toBeInTheDocument();
-        /* The reason is stated, and it is also what a screen reader gets for the dash. */
-        expect(screen.getAllByText('Chưa có dữ liệu hiển thị').length).toBeGreaterThan(0);
+        /* The estimated-band tile says "—" too, rather than a score. */
+        expect(screen.getByText('Band ước tính').parentElement.nextElementSibling?.textContent).toBe('—');
     });
 
     it('shows a measured band to one decimal, and only for the skills that have one', async () => {
@@ -358,13 +434,10 @@ describe('ProfilePage', () => {
         renderProfile();
 
         expect(await screen.findByText('6.5')).toBeInTheDocument();
-        /* the previous band is context, not a second score */
-        expect(screen.getByText('Band 5.5')).toBeInTheDocument();
-        /* the other three skills stay unmeasured */
-        expect(screen.getAllByText('—')).toHaveLength(3);
+        expect(screen.getAllByText('Chưa đo')).toHaveLength(3);
     });
 
-    it('shows the vocabulary and dictionary counts with labels', async () => {
+    it('shows ONE vocabulary card with the split, and the total only as the notebook tile', async () => {
         getProfile.mockResolvedValue(
             envelope({
                 ...NEW_PROFILE,
@@ -374,47 +447,76 @@ describe('ProfilePage', () => {
         );
         renderProfile();
 
-        /* Both blocks render the total, so this is deliberately not unique. */
-        expect((await screen.findAllByText('12')).length).toBeGreaterThan(1);
-        expect(screen.getByText('Đang ôn')).toBeInTheDocument();
-        expect(screen.getByText('Đang xây nền')).toBeInTheDocument();
-        expect(screen.getByText('Ôn hôm nay')).toBeInTheDocument();
+        expect(await screen.findByText('Từ trong sổ tay')).toBeInTheDocument();
+        /* The total appears once, in its tile — the cards used to repeat it. */
+        expect(screen.getAllByText('12')).toHaveLength(1);
+        expect(screen.getByText('Đã thuộc')).toBeInTheDocument();
+        expect(screen.getByText('Đang học')).toBeInTheDocument();
+        expect(screen.getByText('Cần ôn hôm nay')).toBeInTheDocument();
         expect(screen.getByText('Yêu thích')).toBeInTheDocument();
-        expect(screen.getAllByText('Đã thành thạo').length).toBeGreaterThan(0);
         /* 4 of 12 words is a real rate, so it is drawn with an accessible value. */
-        expect(screen.getByText(/4 \/ 12 từ đã thành thạo/)).toBeInTheDocument();
-        expect(screen.getByRole('progressbar', { name: 'Tỷ lệ thành thạo 33%' })).toBeInTheDocument();
+        expect(screen.getByRole('progressbar', { name: 'Mức thuộc 33%' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Sổ tay' })).toHaveAttribute('href', '/dictionary');
     });
 
     it('omits the mastery rate entirely when no word has been saved', async () => {
-        /* 0 of 0 words is not 0% mastery — it is no data, and a bar at 0% would say
-           the learner is failing at something they have not started. */
+        /* 0 of 0 words is not 0% mastery — it is no data. */
         getProfile.mockResolvedValue(envelope(NEW_PROFILE));
         renderProfile();
 
         await screen.findByText(/chưa đặt band mục tiêu/);
-        expect(screen.queryByRole('progressbar', { name: /Tỷ lệ thành thạo/ })).not.toBeInTheDocument();
-    });
-
-    it('presents weakSkills as SUGGESTED focus, never as measured from the learner', async () => {
-        /* The backend returns a default list for an account with no practice history,
-           so the screen must not claim these came from the learner's own work. */
-        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
-        renderProfile();
-
-        expect(await screen.findByText('Academic Vocabulary')).toBeInTheDocument();
-        expect(screen.getByText('Map Labeling')).toBeInTheDocument();
-        expect(screen.getByText(/Những gợi ý ưu tiên dựa trên mục tiêu hiện tại/)).toBeInTheDocument();
-        expect(screen.queryByText(/từ bài làm|đo được từ|dựa trên bài viết của bạn/i)).not.toBeInTheDocument();
-    });
-
-    it('says the focus list is empty rather than showing an empty card', async () => {
-        getProfile.mockResolvedValue(envelope({ ...NEW_PROFILE, weakSkills: [] }));
-        renderProfile();
-
-        await screen.findByText(/chưa đặt band mục tiêu/);
-        expect(screen.queryByText('Academic Vocabulary')).not.toBeInTheDocument();
+        expect(screen.queryByRole('progressbar', { name: /Mức thuộc/ })).not.toBeInTheDocument();
         expect(screen.getAllByText('Chưa có dữ liệu hiển thị').length).toBeGreaterThan(0);
+    });
+
+    it('counts only UNLOCKED badges and lists the four most recent, newest first', async () => {
+        getAchievements.mockResolvedValue(
+            envelope([
+                { code: 'a', title: 'Chuỗi 7 ngày', unlocked: true, unlockedAt: '2026-12-20T00:00:00Z' },
+                { code: 'b', title: '100 từ', unlocked: true, unlockedAt: '2026-12-23T00:00:00Z' },
+                { code: 'c', title: 'Reading 7.0', unlocked: false, unlockedAt: null },
+                { code: 'd', title: '10,000 XP', unlocked: true, unlockedAt: '2026-12-01T00:00:00Z' },
+            ])
+        );
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        expect(await screen.findByText('100 từ')).toBeInTheDocument();
+        expect(screen.queryByText('Reading 7.0')).not.toBeInTheDocument();
+        expect(screen.getByText('Huy hiệu').parentElement.nextElementSibling?.textContent).toBe('3');
+        const chips = ['100 từ', 'Chuỗi 7 ngày', '10,000 XP'].map((name) => screen.getByText(name));
+        expect(chips[0].compareDocumentPosition(chips[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('says so, in one line, when there are no badges yet', async () => {
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        expect(await screen.findByText(/Chưa có huy hiệu nào/)).toBeInTheDocument();
+    });
+
+    it('keeps the profile when the badge request fails, with "—" in the tile', async () => {
+        getAchievements.mockRejectedValue(new Error('boom'));
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        expect(await screen.findByText('New Learner')).toBeInTheDocument();
+        expect(await screen.findByText(/Chưa có huy hiệu nào/)).toBeInTheDocument();
+        expect(screen.getByText('Huy hiệu').parentElement.nextElementSibling?.textContent).toBe('—');
+    });
+
+    it('names the equipped frame and title, and says "Chưa dùng" for an empty slot', async () => {
+        getEquippedItems.mockResolvedValue(
+            envelope([{ type: 'AVATAR_FRAME', item: { name: 'Lá', type: 'AVATAR_FRAME' } }])
+        );
+        getProfile.mockResolvedValue(envelope(NEW_PROFILE));
+        renderProfile();
+
+        expect(await screen.findByText('Lá')).toBeInTheDocument();
+        expect(screen.getByText('Khung avatar')).toBeInTheDocument();
+        expect(screen.getByText('Danh hiệu')).toBeInTheDocument();
+        expect(screen.getByText('Chưa dùng')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Đổi' })).toHaveAttribute('href', '/rewards');
     });
 });
 

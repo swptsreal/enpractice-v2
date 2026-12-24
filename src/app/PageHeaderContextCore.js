@@ -41,4 +41,26 @@ export function useSetPageHeaderSubtitle(subtitle) {
     }, [setSubtitle, subtitle]);
 }
 
+/** Read side of the header's optional action link, used by the shell. */
+export function usePageHeaderAction() {
+    return useContext(PageHeaderContext)?.action ?? null;
+}
+
+/**
+ * Write side: one link in the header's right-hand side (profile draws "Cài đặt" there).
+ *
+ * Two PRIMITIVES, not a node: a JSX element or `{to, label}` object built during render has a new
+ * identity every time, so an effect keyed on it would set state on every render and loop. Strings
+ * compare by value, and the object is built inside the effect.
+ */
+export function useSetPageHeaderAction(to, label) {
+    const setAction = useContext(PageHeaderContext)?.setAction;
+
+    useEffect(() => {
+        if (!setAction || !to || !label) return undefined;
+        setAction({ to, label });
+        return () => setAction(null);
+    }, [setAction, to, label]);
+}
+
 export default PageHeaderContext;
