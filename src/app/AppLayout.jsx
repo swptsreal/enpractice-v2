@@ -1,7 +1,7 @@
 import { Suspense, lazy, useRef, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, Coins } from 'lucide-react';
+import { Bell, Coins, Settings } from 'lucide-react';
 import { Sidebar, TabBar } from './Shell';
 import { MoreSheet } from './MoreSheet';
 import OnboardingAutoOpen from './OnboardingAutoOpen';
@@ -11,7 +11,7 @@ import { Badge } from '../components/ui/Primitives';
 import { pageTitleKey } from './pageTitles';
 import { ProviderStack } from './ProviderLayout';
 import { PageHeaderProvider } from './PageHeaderContext';
-import { usePageHeaderSubtitle } from './PageHeaderContextCore';
+import { usePageHeaderAction, usePageHeaderSubtitle } from './PageHeaderContextCore';
 import { useAuth } from '../contexts/AuthContext';
 import { useCredit } from '../contexts/CreditContextCore';
 import { useUnreadCount } from '../features/notification/useNotifications';
@@ -86,6 +86,8 @@ function ShellChrome({ title, t, pathname }) {
        puts it under the h1 as `t-micro muted`, so the header is a two-line block at
        >=1024px and still one line with no subtitle. */
     const subtitle = usePageHeaderSubtitle();
+    /* An optional link beside the title, published by the page (profile's "Cài đặt"). */
+    const headerAction = usePageHeaderAction();
 
     /* The helper's panel: open when opened on the CURRENT route; automatically closes
        on navigation without an effect. Suppressed on /ai-chat. */
@@ -134,6 +136,17 @@ function ShellChrome({ title, t, pathname }) {
                         <h1 className="t-h1 truncate">{t(title)}</h1>
                         {subtitle ? <p className="t-micro muted truncate">{subtitle}</p> : null}
                     </div>
+
+                    {headerAction ? (
+                        <Link
+                            to={headerAction.to}
+                            aria-label={headerAction.label}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--r-sm)] border-2 border-[var(--border-strong)] px-2.5 text-sm font-extrabold text-[var(--teal)] transition-colors hover:bg-[var(--teal-soft)] sm:px-3.5"
+                        >
+                            <Settings size={16} aria-hidden="true" />
+                            <span className="hidden sm:inline">{headerAction.label}</span>
+                        </Link>
+                    ) : null}
 
                     {isAuthenticated ? (
                         <Link

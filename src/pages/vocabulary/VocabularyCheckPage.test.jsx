@@ -50,9 +50,11 @@ vi.mock('../../contexts/CreditContextCore', async () => {
     return { default: Stub, useCredit: () => creditState };
 });
 
+const addWord = vi.fn();
+
 vi.mock('../../features/vocabulary/useDictionary', async () => {
     const actual = await vi.importActual('../../features/vocabulary/useDictionary');
-    return { ...actual, useWordMutations: () => ({ addWord: vi.fn() }) };
+    return { ...actual, useWordMutations: () => ({ addWord }) };
 });
 
 const { i18nReady } = await import('../../i18n');
@@ -66,6 +68,7 @@ beforeAll(async () => {
    rather than left to whatever ran before it. */
 beforeEach(() => {
     authState = { isAuthenticated: false, loading: false };
+    window.localStorage.clear();
 });
 
 function renderPage() {
@@ -191,7 +194,9 @@ describe('VocabularyCheckPage — streamed states', () => {
         expect(screen.getByText('Hết thời gian chờ')).toBeInTheDocument();
     });
 
-    it('offers to save a completed explanation into the notebook', () => {
+    it('saves a completed explanation into the notebook with valid backend sourceType WORD_EXPLORER and shows tick', async () => {
+        addWord.mockReset();
+        addWord.mockResolvedValue({ id: 'dict-1' });
         explainState = {
             isConnected: true,
             costEntry: null,
@@ -200,9 +205,40 @@ describe('VocabularyCheckPage — streamed states', () => {
             },
         };
         creditState = { availableBalance: 10 };
+        const user = userEvent.setup();
         renderPage();
 
-        expect(screen.getByRole('button', { name: /Lưu vào sổ tay/ })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Lưu vào sổ tay/ }));
+        expect(addWord).toHaveBeenCalledWith(
+            expect.objectContaining({
+                word: 'mitigate',
+                sourceType: 'WORD_EXPLORER',
+            })
+        );
+        const savedBtn = await screen.findByRole('button', { name: /Đã lưu/ });
+        expect(savedBtn).toBeDisabled();
+        expect(savedBtn.querySelector('svg.lucide-check')).not.toBeNull();
+    });
+
+    it('shows an inline error next to the save button and allows retry when saving fails', async () => {
+        addWord.mockReset();
+        addWord.mockRejectedValue({
+            response: { data: { message: 'Word already exists in your dictionary' } },
+        });
+        explainState = {
+            isConnected: true,
+            costEntry: null,
+            requestsById: {
+                'req-1': { requestId: 'req-1', word: 'mitigate', status: 'complete', markdown: 'Nghĩa là giảm bớt.' },
+            },
+        };
+        creditState = { availableBalance: 10 };
+        const user = userEvent.setup();
+        renderPage();
+
+        await user.click(screen.getByRole('button', { name: /Lưu vào sổ tay/ }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Word already exists in your dictionary');
+        expect(screen.getByRole('button', { name: /Lưu vào sổ tay/ })).toBeEnabled();
     });
 
     it('warns that the stream is unavailable before the first attempt', () => {
@@ -211,6 +247,40 @@ describe('VocabularyCheckPage — streamed states', () => {
         renderPage();
 
         expect(screen.getByText(/Đang kết nối tới máy chủ AI/)).toBeInTheDocument();
+    });
+
+    it('persists recent lookups to localStorage, caps at 20 words, and restores cached explanation on click', async () => {
+        const existing20 = Array.from({ length: 20 }, (_, i) => ({
+            word: `word-${i + 1}`,
+            markdown: `Giải thích cho word-${i + 1}`,
+        }));
+        window.localStorage.setItem('enpractice:vocab-check:recent', JSON.stringify(existing20));
+
+        explainState = { requestsById: {}, isConnected: true, costEntry: null };
+        creditState = { availableBalance: 10 };
+        start.mockReset();
+        start.mockResolvedValue('req-21');
+
+        const user = userEvent.setup();
+        renderPage();
+
+        // All 20 persisted words render immediately
+        expect(screen.getByRole('button', { name: /Xem lại: word-1$/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Xem lại: word-20$/ })).toBeInTheDocument();
+
+        // Looking up a 21st word pushes it to front and drops the oldest (word-20)
+        await user.type(screen.getByPlaceholderText(/Nhập một từ tiếng Anh/), 'resilient');
+        await user.click(screen.getByRole('button', { name: /^Giải thích$/ }));
+
+        const saved = JSON.parse(window.localStorage.getItem('enpractice:vocab-check:recent'));
+        expect(saved).toHaveLength(20);
+        expect(saved[0].word).toBe('resilient');
+        expect(saved.some((item) => item.word === 'word-20')).toBe(false);
+
+        // Clicking a persisted word restores its cached explanation without calling start() again
+        await user.click(screen.getByRole('button', { name: /Xem lại: word-1$/ }));
+        expect(await screen.findByText('Giải thích cho word-1')).toBeInTheDocument();
+        expect(start).toHaveBeenCalledTimes(1);
     });
 });
 

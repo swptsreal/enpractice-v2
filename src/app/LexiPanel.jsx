@@ -72,20 +72,6 @@ function LexiPanelComposer({
 
     return (
         <>
-            {/* Three suggestions, not ten: single row with horizontal scroll. */}
-            <div className="flex w-full min-w-0 max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                {PANEL_SUGGESTIONS.map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        onClick={() => setDraft(t(key))}
-                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer"
-                    >
-                        {t(key)}
-                    </button>
-                ))}
-            </div>
-
             <form
                 onSubmit={onSubmit}
                 className="flex flex-col gap-1.5 border-t-2 border-[var(--border)] pt-3"
@@ -127,9 +113,6 @@ function LexiPanelComposer({
                 {/* Cost before the press, and the connection state, because a panel that silently
                     receives nothing is the hardest failure to notice. */}
                 <span className="t-micro muted flex flex-wrap items-center gap-x-2">
-                    <span>{affordable ? t('aiChat.costNote') : t('aiChat.insufficient')}</span>
-                    <span>·</span>
-                    <span>{balanceKnown ? t('aiChat.balance', { count: balance }) : '—'}</span>
                     {!isConnected ? <span>· {t('aiChat.connecting')}</span> : null}
                 </span>
                 {sendError ? (

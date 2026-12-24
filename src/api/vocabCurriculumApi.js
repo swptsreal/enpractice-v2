@@ -42,6 +42,38 @@ export const vocabCurriculumApi = {
     getWritingSpeakingHints(params = {}) {
         return axiosClient.get('/vocab/writing-speaking-hints', { params });
     },
+
+    getLatestPlacement() {
+        return axiosClient.get('/vocab/placement/latest');
+    },
+
+    getPlacementResult(attemptId) {
+        return axiosClient.get(`/vocab/placement/${attemptId}`);
+    },
+
+    startPlacement() {
+        return axiosClient.post('/vocab/placement/start');
+    },
+
+    submitPlacement(attemptId, payload) {
+        return axiosClient.post(`/vocab/placement/${attemptId}/submit`, payload);
+    },
+
+    listReadings(params = {}) {
+        return axiosClient.get('/vocab/readings', { params });
+    },
+
+    generateReading(payload) {
+        return axiosClient.post('/vocab/readings/generate', payload);
+    },
+
+    getReadingDetail(readingId) {
+        return axiosClient.get(`/vocab/readings/${readingId}`);
+    },
+
+    submitReading(readingId, payload) {
+        return axiosClient.post(`/vocab/readings/${readingId}/submit`, payload);
+    },
 };
 
 export default vocabCurriculumApi;

@@ -1,59 +1,78 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import {
-    Flame,
-    Target,
+    BarChart3,
     BookOpen,
+    Check,
     Clock,
-    Trophy,
-    TrendingUp,
+    Flame,
+    Medal,
+    Pencil,
     Sparkles,
-    AlertCircle,
-    Compass,
     Star,
+    Trophy,
 } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
 import { Band, Chip, Stat, SkeletonCard, ProgressBar } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
+import { useAuth } from '../../contexts/AuthContext';
 import { formatDate } from '../../lib/datetime';
 import { useProfile, hasTarget, daysUntil, avatarInitials } from '../../features/profile/useProfile';
+import { useAchievements, useEquippedItems } from '../../features/profile/useProfileExtras';
+import { membershipTierKey } from '../../features/account/accountMenuModel';
+import { useSetPageHeaderAction, useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
+import { formatNumber } from '../../utils/profile';
 
 /**
- * Profile — `/profile` (screen 33).
+ * Profile — `/profile` (screen 33), built from `_design/mockup/33-profile.html`.
  *
- * THE HONESTY REQUIREMENT HERE IS ABOUT EMPTY GOALS. Verified live: a new account's
- * `goals` is entirely null except `dailyGoalMinutes: 30`. So there is no target band and
- * no exam date to draw progress against, and this screen ASKS for one instead of
- * rendering a bar at 0% — a progress bar toward an unset target is a fabricated
- * measurement.
+ * Hero (avatar + frame, name with the membership TAG beside it, email, chips, "Sửa hồ sơ") → four
+ * tiles → left: goals, band by skill, Lexi → right: vocabulary, equipped decorations, recent badges,
+ * recent activity. "Cài đặt" is published to the shell header, as the frame draws it.
  *
- * THE SAME RULE APPLIES TO `bandProgress`. It exists in the payload and is all zeroes
- * for a new account, and zero there means "chưa đo" (nothing graded yet), NOT band 0.0 —
- * so every unmeasured skill renders "—" and the block says why. No bar is drawn, because
- * there is no target behind it. `weakSkills` arrives pre-filled with a default on a new
- * account, so it is presented as SUGGESTED focus, never as "đo được từ bài làm".
+ * THE HONESTY REQUIREMENTS, all verified live against a brand-new account:
  *
- * THE LEVEL IS EXPLAINED, NOT JUST DISPLAYED. `levelInfo` starts at
- * `currentLevel: 1, totalXp: 0, xpNeededForNextLevel: 100`, so the panel states what
- * earns XP and how much is left. The design is explicit that level is COSMETIC and
- * gates nothing, so no lock icon or "unlock" language appears anywhere near it.
+ *  - `goals` is entirely null except `dailyGoalMinutes: 30`, so there is no target to measure
+ *    against. The goal card ASKS for one rather than drawing a bar toward nothing, and the progress
+ *    bar needs BOTH a target band and a measured band.
+ *  - `bandProgress` is all zeroes for a new account, and 0 means "chưa đo", not band 0.0 — every
+ *    unmeasured skill (and the estimated-band tile) renders "—".
+ *  - A mastery RATE needs a denominator: 0 of 0 words is not 0% mastery.
+ *  - `/user/profile` carries no account-created date, so there is no "member since" line, and the
+ *    Lexi card claims only the streak (omitted at 0) and the XP left to the next level.
  *
- * The streak renders calm, per the product's gamification ethics: the grace days are
- * named as a gift ("2 ngày nghỉ mỗi tháng"), never as a debt, and a streak of 0 is shown
- * as a starting point rather than a failure.
+ * Level is cosmetic and gates nothing, which is why no lock or "unlock" language appears near it.
+ * Badges and equipped items are decoration: if either request fails the card shows its empty state
+ * rather than an error over a profile that loaded.
  */
 export default function ProfilePage() {
     const { t } = useTranslation();
-    const { profile, level, band, vocabulary, weakSkills, overallBand, avatarUrl, loading, error, reload } = useProfile();
+    const { user } = useAuth();
+    const { profile, level, band, vocabulary, overallBand, avatarUrl, loading, error, reload } = useProfile();
+    const badges = useAchievements();
+    const equipped = useEquippedItems(profile?.id ?? null);
+
+    useSetPageHeaderSubtitle(t('profile.headerSubtitle'));
+    useSetPageHeaderAction('/settings', t('profile.settingsLink'));
 
     const overview = profile?.overview ?? {};
     const goals = profile?.goals ?? {};
     const remaining = daysUntil(goals.targetExamDate);
     const goalsSet = hasTarget(goals);
+    const streak = overview.currentStreak ?? 0;
+    const frameUrl = typeof user?.avatarFrameUrl === 'string' && user.avatarFrameUrl.trim() ? user.avatarFrameUrl : null;
+    const displayName = profile?.displayName ?? t('profile.unnamed');
+
+    const targetBand = goals.targetIeltsBand != null ? Number(goals.targetIeltsBand) : null;
+    const showGoalProgress = targetBand != null && targetBand > 0 && overallBand != null;
+    const goalProgress = showGoalProgress ? Math.min(100, Math.round((overallBand / targetBand) * 100)) : 0;
+
+    const xpLeft = Math.max(0, level.xpNeededForNextLevel - level.xpIntoCurrentLevel);
 
     return (
-        <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4">
+        <div className="flex w-full flex-col gap-4">
             <AsyncBoundary
                 loading={loading}
                 error={error}
@@ -69,353 +88,321 @@ export default function ProfilePage() {
                 emptyBody={t('profile.emptyBody')}
             >
                 {/* --- identity hero ------------------------------------------ */}
-                <Card level="hero" padding="xl" className="flex flex-col gap-5 md:flex-row md:items-center">
-                    {/* The image when the account has one, the initials when it does
-                        not: `avatarUrl` is null for a new account (verified), and
-                        `<img src={null}>` renders a broken-image glyph. */}
-                    {avatarUrl ? (
-                        <img
-                            src={avatarUrl}
-                            alt={profile?.displayName ?? t('profile.unnamed')}
-                            className="size-20 shrink-0 rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] object-cover"
-                        />
-                    ) : (
-                        <span
-                            aria-hidden="true"
-                            className="grid size-20 shrink-0 place-items-center rounded-[var(--r-chip)] bg-[var(--teal)] font-mono text-2xl font-bold text-[var(--on-teal)]"
-                        >
-                            {avatarInitials(profile?.displayName)}
-                        </span>
-                    )}
+                <Card radius="hero" padding="xl" className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                    <span className="relative shrink-0">
+                        {/* The image when the account has one, the initials when it does not:
+                            `avatarUrl` is null for a new account, and `<img src={null}>` renders a
+                            broken-image glyph. */}
+                        {avatarUrl ? (
+                            <img
+                                src={avatarUrl}
+                                alt={displayName}
+                                className="size-20 rounded-full border-2 border-[var(--border-strong)] object-cover"
+                            />
+                        ) : (
+                            <span
+                                aria-hidden="true"
+                                className="grid size-20 place-items-center rounded-full bg-[var(--teal)] text-[2rem] font-extrabold text-[var(--on-teal)]"
+                            >
+                                {avatarInitials(profile?.displayName)}
+                            </span>
+                        )}
+                        {frameUrl ? (
+                            <img
+                                src={frameUrl}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] max-w-none object-contain"
+                            />
+                        ) : null}
+                    </span>
 
                     <div className="min-w-0 flex-1">
-                        {/* `h2` on purpose: the shell header's `h1` is this page's title ("Cá nhân"),
-                            and the learner's name is the card's heading, not a second page title.
-                            The `t-h1` class is kept so the visual weight the design asks for is
-                            unchanged. */}
-                        <h2 className="t-h1 break-words">{profile?.displayName ?? t('profile.unnamed')}</h2>
-                        <p className="t-micro muted">{profile?.email}</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <Chip tone="neutral" icon={Sparkles}>
-                                {t('profile.levelChip', { level: level.currentLevel })}
-                            </Chip>
-                            <Chip tone="neutral" icon={Flame}>
-                                {t('common.streakDays', { count: overview.currentStreak ?? 0 })}
-                            </Chip>
-                            {overallBand != null ? (
-                                <Chip tone="teal" icon={TrendingUp}>
-                                    {t('profile.bandChip', { value: overallBand.toFixed(1) })}
-                                </Chip>
+                        {/* `h2` on purpose: the shell header's `h1` is this page's title. */}
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="t-h2 break-words">{displayName}</h2>
+                            {/* The tier is a TAG beside the name. It reads the account's tier and
+                                gates nothing. */}
+                            <Chip tone="outline">{t(membershipTierKey(user?.membershipTier))}</Chip>
+                        </div>
+                        <p className="t-micro muted break-words">{profile?.email}</p>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                            {targetBand != null ? (
+                                <Chip tone="teal">{t('profile.goalBandChip', { value: targetBand.toFixed(1) })}</Chip>
                             ) : null}
+                            <Chip tone="amber" icon={Flame}>
+                                {t('profile.streakChip', { count: streak })}
+                            </Chip>
+                            <Chip icon={Star}>{t('profile.xpTotal', { value: formatNumber(level.totalXp) })}</Chip>
                         </div>
                     </div>
+
+                    <ButtonLink to="/settings" variant="ghost" size="sm" className="self-start sm:self-center">
+                        <Pencil size={16} aria-hidden="true" />
+                        {t('profile.editProfile')}
+                    </ButtonLink>
                 </Card>
 
                 {/* --- four stat tiles ---------------------------------------- */}
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    <Stat value={overview.totalStudyMinutes ?? 0} label={t('profile.studyMinutes')} tone="teal" />
-                    <Stat value={overview.totalWordsLearned ?? 0} label={t('profile.wordsLearned')} />
-                    <Stat value={overview.totalLessonsCompleted ?? 0} label={t('profile.lessons')} />
-                    <Stat value={profile?.weeklyXp ?? overview.weeklyXp ?? 0} label={t('profile.weeklyXp')} tone="amber" />
+                    <Stat
+                        value={overview.totalLessonsCompleted ?? 0}
+                        label={t('profile.statLessons')}
+                        tone="teal"
+                        icon={Check}
+                    />
+                    <Stat value={vocabulary.totalWords} label={t('profile.statNotebook')} icon={BookOpen} />
+                    <Stat
+                        value={overallBand != null ? overallBand.toFixed(1) : '—'}
+                        label={t('profile.statBand')}
+                        tone="amber"
+                        icon={BarChart3}
+                    />
+                    <Stat
+                        value={badges.count ?? '—'}
+                        label={t('profile.statBadges')}
+                        icon={Trophy}
+                    />
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                    {/* --- learning goals ------------------------------------ */}
-                    <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                        <h2 className="t-h3 flex items-center gap-2">
-                            <Target size={18} aria-hidden="true" />
-                            {t('profile.goalsTitle')}
-                        </h2>
+                    <div className="flex flex-col gap-4">
+                        {/* --- learning goals -------------------------------- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-4">
+                            <h2 className="t-h3">{t('profile.goalsTitle')}</h2>
 
-                        {goalsSet ? (
-                            <>
-                                {goals.targetIeltsBand != null ? (
-                                    <RowBox center>
-                                        <span className="min-w-0 flex-1">
-                                            <span className="t-micro muted block">{t('profile.targetBand')}</span>
-                                            <span className="font-mono text-2xl font-bold text-[var(--teal)]">
-                                                {Number(goals.targetIeltsBand).toFixed(1)}
+                            {goalsSet ? (
+                                <div className="flex flex-col gap-4">
+                                    {targetBand != null ? (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="t-label">{t('profile.targetBand')}</span>
+                                            <Band value={targetBand.toFixed(1)} />
+                                        </div>
+                                    ) : null}
+                                    {goals.targetExamDate ? (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="t-label">{t('profile.examDate')}</span>
+                                            <span className="t-body t-mono">
+                                                {formatDate(goals.targetExamDate) ?? '—'}
                                             </span>
-                                        </span>
-                                        {overallBand != null ? (
-                                            <Chip tone={overallBand >= goals.targetIeltsBand ? 'correct' : 'neutral'}>
-                                                {t('profile.currentBand', { value: overallBand.toFixed(1) })}
-                                            </Chip>
-                                        ) : null}
-                                    </RowBox>
-                                ) : null}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : (
+                                <div className="flex flex-col gap-2">
+                                    <p className="t-body soft">{t('profile.noGoalBody')}</p>
+                                    <ButtonLink to="/settings" size="sm" variant="secondary" className="self-start">
+                                        {t('profile.setGoal')}
+                                    </ButtonLink>
+                                </div>
+                            )}
 
-                                {goals.targetExamDate ? (
-                                    <RowBox center>
-                                        <span className="min-w-0 flex-1">
-                                            <span className="t-micro muted block">{t('profile.examDate')}</span>
-                                            <span className="t-label">{formatDate(goals.targetExamDate) ?? '—'}</span>
-                                        </span>
-                                        {remaining != null ? (
-                                            <Chip tone="amber">{t('profile.daysLeft', { count: remaining })}</Chip>
-                                        ) : (
-                                            <Chip tone="neutral">{t('profile.datePassed')}</Chip>
-                                        )}
-                                    </RowBox>
-                                ) : null}
-                            </>
-                        ) : (
-                            <div className="flex flex-col gap-2">
-                                <p className="t-body soft">{t('profile.noGoalBody')}</p>
-                                <ButtonLink to="/settings" size="sm" variant="secondary" className="self-start">
-                                    {t('profile.setGoal')}
-                                </ButtonLink>
-                            </div>
-                        )}
-
-                        <div className="mt-auto flex flex-wrap gap-2 border-t-2 border-[var(--border)] pt-3 text-sm">
                             {goals.dailyGoalMinutes ? (
-                                <Chip tone="neutral" icon={Clock}>
-                                    {t('profile.dailyGoal', { count: goals.dailyGoalMinutes })}
-                                </Chip>
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="t-label">{t('profile.dailyStudy')}</span>
+                                    <span className="t-body t-mono">
+                                        {t('profile.dailyMinutes', { count: goals.dailyGoalMinutes })}
+                                    </span>
+                                </div>
                             ) : null}
-                            {goals.weeklyWordGoal ? (
-                                <Chip tone="neutral" icon={BookOpen}>
-                                    {t('profile.weeklyWords', { count: goals.weeklyWordGoal })}
-                                </Chip>
-                            ) : null}
-                        </div>
-                    </Card>
 
-                    {/* --- Lexi level: explained, and cosmetic ------------------- */}
-                    <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                        <h2 className="t-h3">{t('profile.levelTitle')}</h2>
-
-                        <div className="flex items-center gap-4">
-                            <Lexi mood={level.currentLevel > 3 ? 'celebrate' : 'happy'} size="md" />
-                            <div className="min-w-0 flex-1">
-                                <span className="t-label block">
-                                    {t('profile.levelOf', { level: level.currentLevel, next: level.nextLevel })}
-                                </span>
-                                <span
-                                    role="progressbar"
-                                    aria-valuemin={0}
-                                    aria-valuemax={level.xpNeededForNextLevel || 100}
-                                    aria-valuenow={level.xpIntoCurrentLevel}
-                                    aria-label={t('profile.levelAria', {
-                                        into: level.xpIntoCurrentLevel,
-                                        needed: level.xpNeededForNextLevel,
-                                    })}
-                                    className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-[var(--surface-alt)]"
-                                >
-                                    <span
-                                        className="block h-full rounded-full bg-[var(--teal)]"
-                                        style={{ width: `${Math.min(100, level.progressPercentage)}%` }}
+                            {/* The bar needs BOTH ends: a target and a measured band. */}
+                            {showGoalProgress ? (
+                                <div className="flex flex-col gap-1.5">
+                                    <span className="t-label">{t('profile.goalProgress')}</span>
+                                    <ProgressBar
+                                        value={goalProgress}
+                                        label={`${t('profile.goalProgress')} ${goalProgress}%`}
                                     />
-                                </span>
-                                <span className="t-micro muted mt-1 block">
-                                    {t('profile.xpToNext', {
-                                        into: level.xpIntoCurrentLevel,
-                                        needed: level.xpNeededForNextLevel,
-                                    })}
-                                </span>
-                            </div>
-                        </div>
+                                    <span className="t-micro muted">
+                                        {remaining != null
+                                            ? t('profile.goalProgressHelpDays', {
+                                                  current: overallBand.toFixed(1),
+                                                  target: targetBand.toFixed(1),
+                                                  count: remaining,
+                                              })
+                                            : t('profile.goalProgressHelp', {
+                                                  current: overallBand.toFixed(1),
+                                                  target: targetBand.toFixed(1),
+                                              })}
+                                    </span>
+                                </div>
+                            ) : null}
 
-                        {/* The unlock condition, stated. Level is cosmetic, so this
-                            explains what earns XP rather than implying a locked door. */}
-                        <p className="t-micro muted border-t-2 border-[var(--border)] pt-3">{t('profile.xpExplainer')}</p>
-                        <p className="t-micro muted">{t('profile.levelCosmetic')}</p>
-                    </Card>
-                </div>
+                            {goalsSet ? (
+                                <ButtonLink to="/settings" variant="ghost" size="sm" block>
+                                    {t('profile.changeGoal')}
+                                </ButtonLink>
+                            ) : null}
+                        </Card>
 
-                {/* --- band progress ------------------------------------------ */}
-                <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                    <h2 className="t-h3 flex items-center gap-2">
-                        <TrendingUp size={18} aria-hidden="true" />
-                        {t('profilePage.skillsSection.title')}
-                    </h2>
-                    <p className="t-micro muted -mt-1">{t('profilePage.skillsSection.subtitle')}</p>
-
-                    <ul className="flex flex-col gap-1">
-                        {band.rows.map((row) => (
-                            <li key={row.skill}>
-                                <RowBox center className="py-2">
-                                    <span className="t-label min-w-0 flex-1">{t(row.labelKey)}</span>
-                                    {row.measured ? (
-                                        <span className="flex items-center gap-2">
-                                            <Band value={row.current.toFixed(1)} />
-                                            {row.previous != null && row.previous !== row.current ? (
+                        {/* --- band by skill --------------------------------- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <h2 className="t-h3">{t('profile.skillsTitle')}</h2>
+                            <ul className="grid gap-2 sm:grid-cols-2">
+                                {band.rows.map((row) => (
+                                    <li key={row.skill}>
+                                        <RowBox center className="justify-between px-3.5 py-3">
+                                            <span className="t-label">{t(row.labelKey)}</span>
+                                            {row.measured ? (
+                                                <Band value={row.current.toFixed(1)} />
+                                            ) : (
+                                                /* "—" is the whole point: 0 means chưa đo, and the words
+                                                   are what a screen reader gets instead of a dash. */
                                                 <span className="t-micro muted">
-                                                    {t('profile.bandChip', { value: row.previous.toFixed(1) })}
+                                                    <span aria-hidden="true">— </span>
+                                                    {t('profile.skillUnmeasured')}
                                                 </span>
-                                            ) : null}
+                                            )}
+                                        </RowBox>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Card>
+
+                        {/* --- Lexi: explained, and cosmetic ------------------ */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <h2 className="t-h3">{t('profile.lexiTitle')}</h2>
+                            <div className="flex items-start gap-4">
+                                <Lexi mood={level.currentLevel > 3 ? 'celebrate' : 'happy'} size="lg" />
+                                <div className="min-w-0 flex-1">
+                                    <Chip tone="teal">{t('profile.levelChip', { level: level.currentLevel })}</Chip>
+                                    {streak > 0 ? (
+                                        <p className="t-body soft mt-2">{t('profile.lexiStreak', { count: streak })}</p>
+                                    ) : null}
+                                    <div className="mt-2.5 flex flex-col gap-1.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="t-micro muted">{t('profile.lexiProgress')}</span>
+                                            <span className="t-micro t-mono">{Math.round(level.progressPercentage)}%</span>
+                                        </div>
+                                        <ProgressBar
+                                            value={level.progressPercentage}
+                                            tone="amber"
+                                            label={t('profile.levelAria', {
+                                                into: level.xpIntoCurrentLevel,
+                                                needed: level.xpNeededForNextLevel,
+                                            })}
+                                        />
+                                        <span className="t-micro muted">
+                                            {t('profile.lexiXpLeft', { left: xpLeft, into: level.xpIntoCurrentLevel })}
                                         </span>
-                                    ) : (
-                                        /* "—" is the whole point: 0 here means chưa đo, and
-                                           the sr-only text is what a screen reader gets
-                                           instead of a silent dash. */
-                                        <span className="flex items-center gap-2">
-                                            <span
-                                                className="font-mono text-lg font-bold text-[var(--ink-faint)]"
-                                                aria-hidden="true"
-                                            >
-                                                —
-                                            </span>
-                                            <span className="sr-only">{t('profilePage.consistency.empty')}</span>
-                                        </span>
-                                    )}
-                                </RowBox>
-                            </li>
-                        ))}
-                    </ul>
-
-                    {/* 0 in `bandProgress` means "nothing graded yet", so it is said in
-                        words rather than rendered as a score. */}
-                    {!band.anyMeasured ? (
-                        <p className="t-micro muted border-t-2 border-[var(--border)] pt-3">
-                            {t('profilePage.consistency.empty')}
-                        </p>
-                    ) : null}
-                </Card>
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                    {/* --- vocabulary ---------------------------------------- */}
-                    <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                        <h2 className="t-h3 flex items-center gap-2">
-                            <BookOpen size={18} aria-hidden="true" />
-                            {t('profilePage.vocabularySection.title')}
-                        </h2>
-                        <p className="t-micro muted -mt-1">{t('profilePage.vocabularySection.subtitle')}</p>
-
-                        <div className="grid grid-cols-3 gap-2">
-                            <Stat value={vocabulary.totalWords} label={t('profilePage.skills.vocabulary')} />
-                            <Stat value={vocabulary.masteredWords} label={t('profilePage.vocabulary.mastered')} tone="teal" />
-                            <Stat value={vocabulary.reviewingWords} label={t('profilePage.vocabulary.reviewing')} />
-                        </div>
-
-                        <p className="t-micro muted">
-                            {t('profilePage.vocabularySection.masteredWords', {
-                                mastered: vocabulary.masteredWords,
-                                total: vocabulary.totalWords,
-                            })}
-                        </p>
-
-                        {/* A rate needs a denominator. 0 of 0 words is not 0% mastery. */}
-                        {vocabulary.masteryPercentage != null ? (
-                            <div className="flex flex-col gap-1.5">
-                                <span className="t-micro muted">
-                                    {t('profilePage.vocabularySection.masteryRate')} · {vocabulary.masteryPercentage}%
-                                </span>
-                                <ProgressBar
-                                    value={vocabulary.masteryPercentage}
-                                    thin
-                                    label={`${t('profilePage.vocabularySection.masteryRate')} ${vocabulary.masteryPercentage}%`}
-                                />
+                                        {/* What earns XP, and that the level gates nothing. */}
+                                        <span className="t-micro muted">{t('profile.xpExplainer')}</span>
+                                        <span className="t-micro muted">{t('profile.levelCosmetic')}</span>
+                                    </div>
+                                </div>
                             </div>
-                        ) : (
-                            <p className="t-micro muted">{t('profilePage.consistency.empty')}</p>
-                        )}
-                    </Card>
+                        </Card>
+                    </div>
 
-                    {/* --- dictionary stats ---------------------------------- */}
-                    <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                        <h2 className="t-h3 flex items-center gap-2">
-                            <Compass size={18} aria-hidden="true" />
-                            {t('nav.dictionary')}
-                        </h2>
+                    <div className="flex flex-col gap-4">
+                        {/* --- vocabulary: one card, the split and the rate --- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <h2 className="t-h3">{t('profile.vocabTitle')}</h2>
+                                <Link className="t-micro" to="/dictionary">
+                                    {t('profile.vocabNotebook')}
+                                </Link>
+                            </div>
+                            <ul className="grid gap-2 sm:grid-cols-2">
+                                {[
+                                    [Check, 'profile.vocabMastered', vocabulary.masteredWords],
+                                    [BookOpen, 'profile.vocabLearning', vocabulary.learningWords],
+                                    [Clock, 'profile.vocabDue', vocabulary.wordsToReviewToday],
+                                    [Star, 'profile.vocabFavorites', vocabulary.favoriteWords],
+                                ].map(([Icon, key, value]) => (
+                                    <li key={key}>
+                                        <RowBox center className="justify-between px-3.5 py-3">
+                                            <span className="t-micro soft flex items-center gap-2">
+                                                <Icon size={15} aria-hidden="true" className="text-[var(--teal)]" />
+                                                {t(key)}
+                                            </span>
+                                            <strong className="t-label t-mono">{value}</strong>
+                                        </RowBox>
+                                    </li>
+                                ))}
+                            </ul>
 
-                        <div className="grid grid-cols-3 gap-2">
-                            <Stat value={vocabulary.totalWords} label={t('profilePage.skills.vocabulary')} />
-                            <Stat value={vocabulary.newWords} label={t('profilePage.vocabulary.building')} />
-                            <Stat value={vocabulary.learningWords} label={t('profilePage.vocabularySection.learning')} />
-                            <Stat value={vocabulary.wordsToReviewToday} label={t('profilePage.vocabularySection.reviewToday')} tone="amber" />
-                            <Stat value={vocabulary.favoriteWords} label={t('profilePage.vocabularySection.favorites')} icon={Star} />
-                            <Stat value={vocabulary.masteredWords} label={t('profilePage.vocabulary.mastered')} tone="teal" />
-                        </div>
-                    </Card>
-                </div>
+                            {/* A rate needs a denominator. 0 of 0 words is not 0% mastery. */}
+                            {vocabulary.masteryPercentage != null ? (
+                                <div className="flex flex-col gap-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="t-micro muted">{t('profile.vocabRate')}</span>
+                                        <span className="t-micro t-mono">{vocabulary.masteryPercentage}%</span>
+                                    </div>
+                                    <ProgressBar
+                                        value={vocabulary.masteryPercentage}
+                                        label={`${t('profile.vocabRate')} ${vocabulary.masteryPercentage}%`}
+                                    />
+                                </div>
+                            ) : (
+                                <p className="t-micro muted">{t('profilePage.consistency.empty')}</p>
+                            )}
+                        </Card>
 
-                {/* --- weak skills: suggested focus, not a measurement -------- */}
-                <Card level="edge" padding="xl" className="flex flex-col gap-3">
-                    <h2 className="t-h3 flex items-center gap-2">
-                        <AlertCircle size={18} aria-hidden="true" />
-                        {t('profilePage.goals.needsFocus')}
-                    </h2>
-
-                    {weakSkills.length > 0 ? (
-                        <>
-                            <div className="flex flex-wrap gap-2">
-                                {weakSkills.map((skill) => (
-                                    <Chip key={skill} tone="amber">
-                                        {skill}
-                                    </Chip>
+                        {/* --- equipped decorations -------------------------- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <h2 className="t-h3">{t('profile.decorTitle')}</h2>
+                                <Link className="t-micro" to="/rewards">
+                                    {t('profile.decorChange')}
+                                </Link>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                {[
+                                    [Medal, 'profile.decorFrame', equipped.frameName],
+                                    [Sparkles, 'profile.decorTitleItem', equipped.titleName],
+                                ].map(([Icon, key, name]) => (
+                                    <RowBox key={key} className="flex-col items-center py-3 text-center">
+                                        <Icon size={22} aria-hidden="true" className="text-[var(--teal)]" />
+                                        <span className="t-micro muted">{t(key)}</span>
+                                        <strong className="t-label break-words">{name ?? t('profile.decorNone')}</strong>
+                                    </RowBox>
                                 ))}
                             </div>
-                            {/* A new account already has a DEFAULT list here, so this
-                                states where the list comes from instead of implying
-                                the learner's own essays produced it. */}
-                            <p className="t-micro muted border-t-2 border-[var(--border)] pt-3">
-                                {t('profilePage.recommendations.subtitle')}
-                            </p>
-                        </>
-                    ) : (
-                        <p className="t-body soft">{t('profilePage.consistency.empty')}</p>
-                    )}
-                </Card>
+                        </Card>
 
-                {/* --- recent activity ---------------------------------------- */}
-                <Card level="edge" padding="xl">
-                    <h2 className="t-h3">{t('profile.activityTitle')}</h2>
-                    {(profile?.recentActivities ?? []).length > 0 ? (
-                        <ul className="mt-3 flex flex-col gap-2">
-                            {profile.recentActivities.slice(0, 6).map((item, i) => (
-                                <li key={item.id ?? i}>
-                                    <RowBox center>
-                                        <span className="t-micro muted">
-                                            {formatDate(item.occurredAt ?? item.createdAt) ?? '—'}
-                                        </span>
-                                        <span className="t-body min-w-0 flex-1">
-                                            {item.description ?? item.title ?? item.type ?? '—'}
-                                        </span>
-                                        {item.xpEarned ? (
-                                            <Chip tone="amber">{t('profile.xpEarned', { count: item.xpEarned })}</Chip>
-                                        ) : null}
-                                    </RowBox>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="t-body soft mt-2">{t('profile.activityEmpty')}</p>
-                    )}
-                </Card>
+                        {/* --- recent badges --------------------------------- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <h2 className="t-h3">{t('profile.badgesTitle')}</h2>
+                            {badges.recent.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                    {badges.recent.map((badge) => (
+                                        <Chip key={badge.code ?? badge.definitionId} tone="amber" icon={Star}>
+                                            {badge.title}
+                                        </Chip>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="t-micro muted">{t('profile.badgesEmpty')}</p>
+                            )}
+                        </Card>
 
-                {/* --- streak, kept calm -------------------------------------- */}
-                <Card level="flat" padding="lg">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Flame size={18} aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]" />
-                        <p className="t-micro soft flex-1">
-                            {t('profile.streakCalm', { current: overview.currentStreak ?? 0, longest: overview.longestStreak ?? 0 })}
-                        </p>
-                        <Chip tone="neutral">{t('profile.graceDays')}</Chip>
+                        {/* --- recent activity ------------------------------- */}
+                        <Card as="section" padding="xl" className="flex flex-col gap-3">
+                            <h2 className="t-h3">{t('profile.activityTitle')}</h2>
+                            {(profile?.recentActivities ?? []).length > 0 ? (
+                                <ul className="flex flex-col">
+                                    {profile.recentActivities.slice(0, 6).map((item, i) => (
+                                        <li
+                                            key={item.id ?? i}
+                                            className="flex items-center justify-between gap-3 border-b-2 border-[var(--border)] py-2 last:border-b-0"
+                                        >
+                                            <span className="t-micro soft min-w-0 flex-1 break-words">
+                                                {item.description ?? item.title ?? item.type ?? '—'}
+                                            </span>
+                                            <span className="t-micro muted shrink-0">
+                                                {formatDate(item.occurredAt ?? item.createdAt) ?? '—'}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="t-micro muted">{t('profile.activityEmpty')}</p>
+                            )}
+                        </Card>
                     </div>
-                </Card>
-
-                {profile?.leaderboardSummary?.myRank?.rank ? (
-                    <Card level="flat" padding="lg">
-                        <div className="flex items-center gap-3">
-                            <Trophy size={18} aria-hidden="true" className="shrink-0 text-[var(--amber)]" />
-                            <p className="t-micro soft flex-1">
-                                {t('profile.rankNote', { rank: profile.leaderboardSummary.myRank.rank })}
-                            </p>
-                            <ButtonLink to="/leaderboard" size="sm" variant="ghost">
-                                {t('nav.leaderboard')}
-                            </ButtonLink>
-                        </div>
-                    </Card>
-                ) : (
-                    <Card level="flat" padding="lg">
-                        <div className="flex items-center gap-3">
-                            <AlertCircle size={18} aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]" />
-                            <p className="t-micro muted flex-1">{t('profile.rankUnranked')}</p>
-                        </div>
-                    </Card>
-                )}
+                </div>
             </AsyncBoundary>
         </div>
     );

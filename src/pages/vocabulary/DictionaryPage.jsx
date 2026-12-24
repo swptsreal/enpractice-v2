@@ -10,11 +10,11 @@ import {
     Layers,
     RefreshCw,
     AlertTriangle,
-    ChevronDown,
 } from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Select } from '../../components/ui/Select';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { MasteryRing } from '../../components/vocabulary/MasteryRing';
 import { cn } from '../../lib/cn';
@@ -124,6 +124,11 @@ export default function DictionaryPage() {
             setKeyword(value.trim());
         }, 300);
     }
+
+    const sourceOptions = useMemo(
+        () => SOURCE_OPTIONS.map((src) => ({ value: src.id, label: t(src.labelKey) })),
+        [t]
+    );
 
     const allTags = useMemo(
         () => [...new Set(words.items.flatMap((w) => w.tags ?? []))].slice(0, 12),
@@ -310,26 +315,14 @@ export default function DictionaryPage() {
                         ) : null}
                     </div>
 
-                    <label className="relative min-w-[168px] shrink-0">
-                        <span className="sr-only">{t('vocabCurriculum.sourceFilterLabel')}</span>
-                        <select
-                            aria-label={t('vocabCurriculum.sourceFilterLabel')}
-                            value={sourceType}
-                            onChange={(e) => setSourceType(e.target.value)}
-                            className="min-h-11 w-full cursor-pointer appearance-none rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] py-2 pl-3.5 pr-9 text-sm font-bold text-[var(--ink)] focus:border-[var(--teal)] focus:outline-3 focus:outline-offset-2 focus:outline-[var(--teal)]"
-                        >
-                            {SOURCE_OPTIONS.map((src) => (
-                                <option key={src.id || 'all'} value={src.id}>
-                                    {t(src.labelKey)}
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronDown
-                            size={16}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--ink-muted)]"
-                        />
-                    </label>
+                    <Select
+                        ariaLabel={t('vocabCurriculum.sourceFilterLabel')}
+                        value={sourceType}
+                        onChange={setSourceType}
+                        options={sourceOptions}
+                        align="right"
+                        className="min-w-[168px] shrink-0"
+                    />
                 </div>
 
                 {allTags.length > 0 ? (

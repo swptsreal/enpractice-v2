@@ -2160,10 +2160,10 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ==================================================================== 33 */
 '33-profile': { file: '33-profile.html', title: 'Trang cá nhân', subtitle: 'Mục tiêu band · trang trí · Lexi', group: 'Tài khoản',
-  note: 'Lexi tiến hoá theo level, chỉ hiển thị ở đây và lúc mở khoá', body: wrap('account', `
+  note: 'Lexi tiến hoá theo level, chỉ hiển thị ở đây và lúc mở khoá · Sửa hồ sơ và Đổi mục tiêu đều dẫn sang Cài đặt · không còn hạng bảng xếp hạng, thẻ chuỗi, Cần tập trung', body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Trang cá nhân</h1>
-    <p class="t-micro muted">Thành viên từ 02/2026</p></div>
+    <p class="t-micro muted">Tiến độ, mục tiêu và thành tích của bạn</p></div>
     <a class="btn btn--ghost btn--sm" href="35-settings.html">${icon('settings', 16)} Cài đặt</a>
     ${accountHeader()}
 </header>
@@ -2171,15 +2171,19 @@ fieldset { border: 0; padding: 0; margin: 0; }
     <section class="card card--hero pad-x prof-head">
         <span class="prof-av">M<span class="prof-av__frame" aria-hidden="true"></span></span>
         <div class="grow">
-            <h2 class="t-h2">Minh Nguyễn</h2>
-            <p class="t-micro muted">minh@email.com · Gói miễn phí</p>
+            <!-- The membership label is a TAG beside the name, not a clause in the email line. It reads the
+                 account's tier (Free / Premium / Pro / Special) and gates nothing. -->
+            <div class="row g8 wrap"><h2 class="t-h2">Minh Nguyễn</h2><span class="chip chip--outline">Free</span></div>
+            <p class="t-micro muted">minh@email.com</p>
             <div class="row g8 wrap" style="margin-top:10px">
                 <span class="chip chip--teal">Mục tiêu band 6.5</span>
                 <span class="chip chip--amber">${icon('flame', 14)} Chuỗi 12 ngày</span>
                 <span class="chip">${icon('star', 14)} 2,480 XP</span>
             </div>
         </div>
-        <div class="row g8"><button class="btn btn--ghost btn--sm" type="button">${icon('pen', 16)} Sửa hồ sơ</button></div>
+        <!-- A LINK TO SETTINGS, not a form. Name and goals are edited in /settings; a second editor here
+             would be a second place for the same fields to drift. -->
+        <div class="row g8"><a class="btn btn--ghost btn--sm" href="35-settings.html">${icon('pen', 16)} Sửa hồ sơ</a></div>
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
@@ -2203,7 +2207,22 @@ fieldset { border: 0; padding: 0; margin: 0; }
                     ${bar(75)}
                     <span class="field__help">Band hiện tại 6.0 → mục tiêu 6.5 · còn 68 ngày</span>
                 </div>
-                <button class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" type="button">Đổi mục tiêu</button>
+                <a class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" href="35-settings.html">Đổi mục tiêu</a>
+            </section>
+
+            <!-- ADDED IN THE 2026-12 PROFILE PASS. The four skill bands the learner already has
+                 (bandProgress). A zero from the API means "chưa đo", never band 0.0, so an unmeasured skill
+                 draws a dash and the words "Chưa đo" - drawn here on Speaking so the state is designed, not
+                 improvised. No bar toward a target: the goals card above owns that. -->
+            <section class="card card--edge pad-x">
+                <h2 class="t-h3">Band theo kỹ năng</h2>
+                <div class="grid g-2" style="margin-top:12px">
+                    ${[['Listening', '6.5', true], ['Reading', '7.0', true], ['Writing', '5.5', true], ['Speaking', '—', false]].map(([k, v, ok]) => `
+                        <div class="rowbox rowbox--between" style="padding:12px 14px">
+                            <span class="t-label">${k}</span>
+                            ${ok ? `<span class="band">${v}</span>` : `<span class="t-micro muted">${v} Chưa đo</span>`}
+                        </div>`).join('')}
+                </div>
             </section>
 
             <section class="card card--edge pad-x">
@@ -2211,12 +2230,19 @@ fieldset { border: 0; padding: 0; margin: 0; }
                 <div class="row g16" style="margin-top:10px">
                     <span data-lexi="happy" data-size="lg" data-label="Lexi"></span>
                     <div class="grow">
-                        <span class="chip chip--teal">Intermediate</span>
-                        <p class="t-body soft" style="margin-top:8px">Lexi đã đồng hành cùng bạn 4 tháng và giữ nhịp học trong 12 ngày liên tiếp.</p>
+                        <!-- ONLY WHAT THE API CARRIES. An earlier draft said "đồng hành cùng bạn 4 tháng" and gated
+                             the next stage on "một bài Writing hoặc Speaking đạt band 6.0". /user/profile returns no
+                             account-created date, and the level is XP-based, so both were claims with no data behind
+                             them. The sentence now names the streak (shown only when it is above 0) and the bar says
+                             how many XP are left. -->
+                        <span class="chip chip--teal">Cấp 4</span>
+                        <p class="t-body soft" style="margin-top:8px">Lexi đang cùng bạn giữ nhịp học 12 ngày liên tiếp.</p>
                         <div class="field" style="margin-top:10px">
-                            <div class="between"><span class="t-micro muted">Tiến độ tới mốc tiếp theo</span><span class="t-micro mono">62%</span></div>
+                            <div class="between"><span class="t-micro muted">Tiến độ tới cấp tiếp theo</span><span class="t-micro mono">62%</span></div>
                             ${bar(62, 'amber')}
-                            <span class="field__help">Cần một bài Writing hoặc Speaking đạt band 6.0 để mở mốc tiếp theo</span>
+                            <span class="field__help">Còn 38 XP nữa để lên cấp (đã có 62)</span>
+                            <span class="field__help">XP đến từ việc học thật: hoàn thành bài test, nộp bài Writing hoặc Speaking, và ôn từ vựng đúng hạn.</span>
+                            <span class="field__help">Cấp chỉ để đổi diện mạo Lexi. Không có tính năng nào bị khoá sau cấp, nên bạn không cần cày XP.</span>
                         </div>
                     </div>
                 </div>
@@ -2224,10 +2250,30 @@ fieldset { border: 0; padding: 0; margin: 0; }
         </div>
 
         <div class="stack g16">
+            <!-- ADDED IN THE 2026-12 PROFILE PASS. ONE vocabulary card. The code used to draw two (a vocabulary
+                 card and a notebook card) that repeated the same total three times. The total is already the
+                 "Từ trong sổ tay" tile above, so this card carries only what the tile cannot: how the words split
+                 and how many are due today. The mastery rate needs a denominator: with 0 words the bar is
+                 replaced by the empty line, never drawn at 0%. -->
+            <section class="card card--edge pad-x">
+                <div class="between"><h2 class="t-h3">Từ vựng</h2><a class="t-micro" href="12-dictionary.html">Sổ tay</a></div>
+                <div class="grid g-2" style="margin-top:12px">
+                    ${[['Đã thuộc', '24', 'check'], ['Đang học', '71', 'book'], ['Cần ôn hôm nay', '12', 'clock'], ['Yêu thích', '9', 'star']].map(([k, v, ic]) => `
+                        <div class="rowbox rowbox--between" style="padding:12px 14px">
+                            <span class="row g8 t-micro soft"><span style="color:var(--teal)">${icon(ic, 15)}</span>${k}</span>
+                            <strong class="t-label mono">${v}</strong>
+                        </div>`).join('')}
+                </div>
+                <div class="field" style="margin-top:14px">
+                    <div class="between"><span class="t-micro muted">Mức thuộc</span><span class="t-micro mono">19%</span></div>
+                    ${bar(19)}
+                </div>
+            </section>
+
             <section class="card card--edge pad-x">
                 <div class="between"><h2 class="t-h3">Trang trí đang dùng</h2><a class="t-micro" href="31-rewards.html">Đổi</a></div>
                 <div class="grid g-2" style="margin-top:12px">
-                    ${[['Khung avatar', 'Lá', 'shield'], ['Hiệu ứng tên', 'Sóng', 'sparkle']].map(([k, v, ic]) => `
+                    ${[['Khung avatar', 'Lá', 'shield'], ['Danh hiệu', 'Người bền bỉ', 'sparkle']].map(([k, v, ic]) => `
                         <div class="rowbox" style="text-align:center;flex-direction:column;align-items:center">
                             <span style="color:var(--teal)">${icon(ic, 22)}</span>
                             <p class="t-micro muted" style="margin-top:6px">${k}</p>
@@ -2237,6 +2283,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
             </section>
 
             <section class="card card--edge pad-x">
+                <!-- Badges come from the achievements endpoint; the card shows the four most recent. A new
+                     account has none: the card keeps its title and says so in one line instead of drawing empty
+                     slots, because an empty slot reads as a locked reward rather than as "nothing yet". -->
                 <h2 class="t-h3">Huy hiệu gần đây</h2>
                 <div class="row g8 wrap" style="margin-top:10px">
                     ${['Chuỗi 7 ngày', '10,000 XP', 'Reading 7.0', '100 từ'].map((b) => `<span class="chip chip--amber">${icon('star', 14)} ${b}</span>`).join('')}

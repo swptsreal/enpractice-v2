@@ -371,6 +371,7 @@ The kit is small and owned. Nothing is imported from a component library: antd i
 | `Chip` | `neutral`, `teal`, `amber`, `correct`, `wrong` | no | Pill, 13px 700 label. |
 | `Badge` | `count`, `status`, `band` | no | Band uses `mono`. |
 | `Input` / `Textarea` | default, error, disabled | no | Label **above**, helper below, error below that. Never placeholder-as-label. |
+| `Select` | `sm` / `md` / `lg`; default, open, error, disabled | subtle 2px | Custom WAI-ARIA combobox (`role="combobox"` + Level-2 raised `role="listbox"` popover, `--r-card` menu, `--r-sm` options with `--teal-soft` + `Check` glyph). Replaces OS-native `<select>` popups; zero blur. |
 | `Sheet` | `bottom` (mobile), `side` (desktop drawer) | no | Level-2 surface, 28px top radius on mobile. |
 | `SpeechBubble` | `lexi`, `user` | no | Baloo 2, one tail direction each. |
 | `StatTile` | `xp`, `streak`, `band`, `credit` | no | Icon + `mono` value + `micro` label. |

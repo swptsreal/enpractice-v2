@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen, ChevronDown, Layers } from 'lucide-react';
+import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Primitives';
+import { Select } from '../../components/ui/Select';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { cn } from '../../lib/cn';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
@@ -57,6 +58,14 @@ export default function VocabularyTopicsPage() {
         return null;
     }
 
+    const trackOptions = useMemo(
+        () => [
+            { value: '', label: t('vocabCurriculum.allTracks') },
+            ...tracks.map((tr) => ({ value: tr.slug, label: tr.title })),
+        ],
+        [t, tracks]
+    );
+
     return (
         <div className="flex flex-col gap-4">
             {/* Search + Track select + CEFR + status toolbar */}
@@ -72,27 +81,13 @@ export default function VocabularyTopicsPage() {
                     />
                 </label>
 
-                <label className="relative min-w-[180px] shrink-0">
-                    <span className="sr-only">{t('vocabCurriculum.allTracks')}</span>
-                    <select
-                        aria-label={t('vocabCurriculum.allTracks')}
-                        value={trackSlug}
-                        onChange={(e) => setTrackSlug(e.target.value)}
-                        className="min-h-[44px] w-full cursor-pointer appearance-none rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] py-2 pl-3.5 pr-9 text-sm font-bold text-[var(--ink)] focus:border-[var(--teal)] focus:outline-3 focus:outline-offset-2 focus:outline-[var(--teal)]"
-                    >
-                        <option value="">{t('vocabCurriculum.allTracks')}</option>
-                        {tracks.map((tr) => (
-                            <option key={tr.id} value={tr.slug}>
-                                {tr.title}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown
-                        size={16}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--ink-muted)]"
-                    />
-                </label>
+                <Select
+                    ariaLabel={t('vocabCurriculum.allTracks')}
+                    value={trackSlug}
+                    onChange={setTrackSlug}
+                    options={trackOptions}
+                    className="min-w-[190px] shrink-0"
+                />
 
                 <div
                     className="inline-flex gap-1 rounded-[var(--r-chip)] bg-[var(--surface-alt)] p-1"

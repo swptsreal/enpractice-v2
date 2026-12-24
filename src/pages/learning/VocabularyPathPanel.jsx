@@ -8,8 +8,11 @@ import {
     Lock,
     RotateCcw,
     Search,
+    Sparkles,
     Trophy,
 } from 'lucide-react';
+import { vocabCurriculumApi } from '../../api';
+import { unwrapData } from '../../api/envelope';
 import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, ProgressBar } from '../../components/ui/Primitives';
@@ -52,7 +55,30 @@ export function VocabularyPathPanel({ switcher }) {
     } = useVocabPath();
     const [pickerOpen, setPickerOpen] = useState(false);
     const [selectedLessonId, setSelectedLessonId] = useState(null);
+    const [placementStatus, setPlacementStatus] = useState(() =>
+        typeof vocabCurriculumApi.getLatestPlacement === 'function' ? 'loading' : 'done'
+    );
     const sentinelRef = useRef(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        if (typeof vocabCurriculumApi.getLatestPlacement !== 'function') {
+            return undefined;
+        }
+        vocabCurriculumApi
+            .getLatestPlacement()
+            .then((res) => {
+                if (cancelled) return;
+                const latest = unwrapData(res);
+                setPlacementStatus(latest ? 'done' : 'none');
+            })
+            .catch(() => {
+                if (!cancelled) setPlacementStatus('done');
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const track = path?.track ?? null;
     const tracks = path?.tracks ?? [];
@@ -286,6 +312,36 @@ export function VocabularyPathPanel({ switcher }) {
                                         </button>
                                     );
                                 })}
+                            </div>
+                            <div className="mt-2.5 border-t-2 border-[var(--border)] pt-2.5">
+                                <ButtonLink to="/vocabulary/placement" variant="ghost" size="sm" block>
+                                    <Sparkles size={15} aria-hidden="true" />
+                                    {t('vocabCurriculum.placementRetakeInPicker')}
+                                </ButtonLink>
+                            </div>
+                        </Card>
+                    ) : null}
+
+                    {placementStatus === 'none' ? (
+                        <Card
+                            level="flat"
+                            padding="md"
+                            aria-label={t('vocabCurriculum.placementBannerAria')}
+                        >
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Lexi mood="explain" size="xs" />
+                                <div className="min-w-[180px] flex-1">
+                                    <strong className="t-label block">
+                                        {t('vocabCurriculum.placementBannerTitle')}
+                                    </strong>
+                                    <span className="t-micro muted block">
+                                        {t('vocabCurriculum.placementBannerSubtitle')}
+                                    </span>
+                                </div>
+                                <ButtonLink to="/vocabulary/placement" variant="primary" size="sm">
+                                    {t('vocabCurriculum.placementBannerCta')}
+                                    <ArrowRight size={15} aria-hidden="true" />
+                                </ButtonLink>
                             </div>
                         </Card>
                     ) : null}

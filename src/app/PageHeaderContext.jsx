@@ -11,8 +11,9 @@ import PageHeaderContext from './PageHeaderContextCore';
  */
 export function PageHeaderProvider({ children }) {
     const [subtitle, setSubtitle] = useState(null);
+    const [action, setAction] = useState(null);
     return (
-        <PageHeaderContext.Provider value={{ subtitle, setSubtitle }}>
+        <PageHeaderContext.Provider value={{ subtitle, setSubtitle, action, setAction }}>
             {children}
         </PageHeaderContext.Provider>
     );

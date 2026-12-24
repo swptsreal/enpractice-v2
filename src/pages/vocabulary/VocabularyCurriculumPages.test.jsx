@@ -326,8 +326,9 @@ describe('VocabularyTopicsPage & VocabularyTopicDetailPage', () => {
         expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
         const trackSelect = screen.getByRole('combobox', { name: 'Tất cả Track' });
-        expect(trackSelect).toHaveValue('');
-        await user.selectOptions(trackSelect, 'ielts-academic-70');
+        expect(trackSelect).toHaveTextContent('Tất cả Track');
+        await user.click(trackSelect);
+        await user.click(screen.getByRole('option', { name: 'IELTS 7.0+' }));
         await waitFor(() => {
             expect(apiMocks.listTopics).toHaveBeenCalledWith(
                 expect.objectContaining({ trackSlug: 'ielts-academic-70' })
@@ -715,7 +716,7 @@ describe('VocabularyHubPage (/vocabulary)', () => {
         expect(screen.getByRole('link', { name: 'Ôn tập' })).toHaveAttribute('aria-current', 'page');
 
         await user.click(screen.getByRole('link', { name: 'Kiểm tra' }));
-        expect(await screen.findByText(/Tạo bài test mới/i)).toBeInTheDocument();
+        expect(await screen.findByText(/Tạo bài kiểm tra mới/i)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Kiểm tra' })).toHaveAttribute('aria-current', 'page');
     });
 });

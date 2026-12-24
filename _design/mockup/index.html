@@ -191,6 +191,18 @@ const SCREENS = [
         "n": "Hiện rõ lịch ôn SRS từng từ vừa đồng bộ · giữ nguyên mức nhớ cao hơn nếu từ đã có trong Sổ tay"
     },
     {
+        "f": "06e-vocabulary-placement",
+        "t": "Kiểm tra trình độ từ vựng",
+        "g": "Học hằng ngày",
+        "n": "Layout Take không có shell · 4 bậc CEFR (A2/B1/B2/C1) × 4 câu · không hiện đáp án giữa chừng để giữ khách quan"
+    },
+    {
+        "f": "06f-vocabulary-placement-result",
+        "t": "Kết quả kiểm tra trình độ",
+        "g": "Học hằng ngày",
+        "n": "Hiển thị tỷ lệ đúng theo 4 bậc A2/B1/B2/C1 · bấm Bắt đầu lộ trình gợi ý sẽ kích hoạt Track từ bài đầu tiên (không skip bài giữa chừng)"
+    },
+    {
         "f": "07-vocabulary-check",
         "t": "Tra từ & hỏi AI",
         "g": "Từ vựng",
@@ -204,21 +216,27 @@ const SCREENS = [
     },
     {
         "f": "08-vocabulary-list",
-        "t": "Test từ vựng",
+        "t": "Từ vựng · Kiểm tra",
         "g": "Từ vựng",
-        "n": "Empty/loading/error đều được thiết kế"
+        "n": "Hub 3 tab (Theo chủ đề · Ôn tập · Kiểm tra) · 1 khối tạo chuyển dạng (Trắc nghiệm / Đọc hiểu, mặc định Trắc nghiệm) đồng bộ trực tiếp với bộ lọc danh sách bên dưới (bỏ Tất cả, bỏ chữ AI) · nút tạo đặt bên phải thanh filter (chỉ hiện icon coin khi tốn phí, bỏ dòng Bạn còn X credit) · ẩn bài tạo lỗi"
     },
     {
         "f": "08b-vocabulary-topics",
         "t": "Từ vựng · Theo chủ đề",
         "g": "Từ vựng",
-        "n": "Hub Từ vựng (/vocabulary) với 3 tab: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test) · /vocabulary/topics và /review redirect về đúng tab"
+        "n": "Hub Từ vựng (/vocabulary) với 3 tab gọn: Theo chủ đề (?tab=topics, mặc định), Ôn tập (?tab=review), Kiểm tra (?tab=test — gộp Trắc nghiệm từ & Đọc hiểu AI) · /vocabulary/topics và /review redirect về đúng tab"
     },
     {
         "f": "08c-vocabulary-topic-detail",
         "t": "Chi tiết chủ đề · Environment",
         "g": "Từ vựng",
         "n": "Đồng bộ nhịp gọn của 06b · bỏ hộp stat và đoạn giải thích dài · mỗi dòng từ chỉ giữ từ, IPA, nghĩa, trạng thái và 2 nút nghe/lưu"
+    },
+    {
+        "f": "08e-vocabulary-reading-detail",
+        "t": "Đọc hiểu AI · Chế độ làm bài",
+        "g": "Từ vựng",
+        "n": "Chế độ làm bài ngoài shell (không sidebar, không tab bar, không Lexi nổi) · thanh trên cố định + Desktop 2 cột (trái: bài đọc 68ch; phải: câu hỏi) + Mobile 2 tab Bài đọc / Câu hỏi + thanh nộp bài cố định đáy"
     },
     {
         "f": "09-vocabulary-take",
@@ -422,7 +440,7 @@ const SCREENS = [
         "f": "33-profile",
         "t": "Trang cá nhân",
         "g": "Tài khoản",
-        "n": "Lexi tiến hoá theo level, chỉ hiển thị ở đây và lúc mở khoá"
+        "n": "Lexi tiến hoá theo level, chỉ hiển thị ở đây và lúc mở khoá · Sửa hồ sơ và Đổi mục tiêu đều dẫn sang Cài đặt · không còn hạng bảng xếp hạng, thẻ chuỗi, Cần tập trung"
     },
     {
         "f": "34-notifications",

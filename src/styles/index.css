@@ -243,6 +243,48 @@
         display: none;
     }
 
+    /* ----------------------------------------------------------- range input */
+    .range {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 24px;
+        background: transparent;
+        cursor: pointer;
+    }
+    .range:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+    .range::-webkit-slider-runnable-track {
+        height: 10px;
+        border-radius: var(--r-chip);
+        background: var(--surface-alt);
+        border: 2px solid var(--border);
+    }
+    .range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 26px;
+        height: 26px;
+        margin-top: -10px;
+        border-radius: 999px;
+        background: var(--teal);
+        border: 2px solid var(--teal-strong);
+    }
+    .range::-moz-range-track {
+        height: 10px;
+        border-radius: var(--r-chip);
+        background: var(--surface-alt);
+        border: 2px solid var(--border);
+    }
+    .range::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--teal);
+        border: 2px solid var(--teal-strong);
+    }
+
     /* ----------------------------------------------------------- typing dots */
     .typing-dots {
         display: inline-flex;

@@ -190,6 +190,7 @@ data:
 - **Tactile node interaction (no text walls):** Tapping any node (Done / Current / Locked / Checkpoint) opens/swaps the inline **Action Popover Card** right under that node to show only its title, 1-line meta (`Environment · 6 từ · 4 phút · +25 XP`), and direct action (`Bắt đầu học`, `Ôn lại bài này`, or 1-line lock reason + jump to current lesson / `08c`).
 - **Strict sequential progression, no skipping inside a track.** Completing Lesson `N` unlocks Lesson `N+1`; passing the Topic Checkpoint (≥80%, unlimited free retries) unlocks the next Topic. Locked nodes stay focusable and tappable so the reason is explained without cluttering the canvas.
 - **Multi-track switching is lossless.** Each Track stores progress independently; one Track is marked active for Home/Daily Plan; shared words across tracks automatically sync mastery via `canonical_word_id`.
+- **Placement Test entry (`06e` / `06f`):** When the learner has never completed a placement test, a compact 1-row banner sits above the lesson chain (*"Chưa rõ bắt đầu từ lộ trình nào? Đo nhanh trình độ từ vựng A2–C1 · 16 câu · miễn phí 0 credit"*) with a direct CTA into `06e`. The Track picker popover also carries a quiet **"Kiểm tra lại trình độ từ vựng"** link at the bottom so learners can reassess anytime.
 
 ### 06c · Vocabulary lesson (micro-loop) — `/vocabulary/lessons/:lessonId` `[new]`
 - **Layout:** Take — full-bleed inside `ProviderLayout` (no sidebar, no tab bar, no floating Lexi FAB). Sticky top progress bar + sticky bottom action footer.
@@ -202,6 +203,14 @@ data:
 ### 06d · Vocabulary lesson result — `/vocabulary/lessons/:lessonId/result` `[new]`
 - **Layout:** Focus, inside the app shell (exits are navigation once the lesson ends).
 - **Anatomy:** Lexi `celebrate` hero with unlocked-next-lesson chip and XP → 4 stat tiles (words learned, accuracy, duration, XP) → **"Đã đồng bộ vào Sổ tay & Lịch ôn SRS"** list (`.rowbox` rows showing each word's real initial SRS schedule: `level 1 / 1 ngày` for clean recalls, `level 0 / 4 giờ` for missed words, or preserved higher level if the word already existed in the notebook) → primary CTA to the next lesson + secondary links to `06b` and `12`.
+
+### 06e · Vocabulary placement test — `/vocabulary/placement` `[new]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome). Sticky progress bar (`5 / 16`) + sticky bottom footer (`Câu trước` / `Câu tiếp theo` / `Nộp bài`).
+- **Structure:** 16 questions drawn from `vocab_words` (**4 CEFR tiers A2/B1/B2/C1 × 4 questions**, alternating `MEANING_MCQ` and `CLOZE_MCQ`), `0 credit`, zero AI calls, keyboard shortcuts `1–4`, no mid-test verdict so measurement stays objective.
+
+### 06f · Vocabulary placement result — `/vocabulary/placement/result/:attemptId` `[new]`
+- **Layout:** Focus, inside the app shell.
+- **Anatomy:** Lexi `celebrate` hero with estimated CEFR badge (`A2`–`C1`), total accuracy & duration → 4-tier CEFR breakdown card (`A2`/`B1`/`B2`/`C1` proportion bars + pass/reach chips) → Recommended Track card (`IELTS 5.5–6.5`, etc.) with primary **"Bắt đầu lộ trình gợi ý"** (activates the recommended Track from lesson 1 without skipping lessons) and ghost **"Làm lại"**.
 
 ---
 
@@ -242,13 +251,11 @@ way back into the app. The fix is the split above.
 
 
 ### 08 · Vocabulary hub — `/vocabulary?tab=topics|review|test` `[code-verified]`
-- **Layout:** Shell hub with 3 top pill tabs on the left (**Theo chủ đề** `?tab=topics` default — embeds `08b`, **Ôn tập** `?tab=review` — embeds `15` review setup, and **Kiểm tra** `?tab=test` — embeds vocabulary test list) and the **Lộ trình Từ vựng** (`/path?tab=vocabulary`) quick-jump button on the right of the tab bar. Legacy routes `/vocabulary/topics` and `/review` redirect to `/vocabulary?tab=topics` and `/vocabulary?tab=review`.
+- **Layout:** Shell hub with **3 top pill tabs** on the left (**Theo chủ đề** `?tab=topics` default — embeds `08b`, **Ôn tập** `?tab=review` — embeds `15` review setup, and **Kiểm tra** `?tab=test` — unified assessment list combining Vocabulary MCQ Tests and AI Reading Passages) and the **Lộ trình Từ vựng** (`/path?tab=vocabulary`) quick-jump button on the right of the tab bar. Legacy routes `/vocabulary/topics`, `/review`, and `/vocabulary?tab=reading` redirect cleanly to `/vocabulary?tab=topics`, `/vocabulary?tab=review`, and `/vocabulary?tab=test&type=reading`.
 - **Sidebar:** Promoted to primary navigation as **Từ vựng** (`/vocabulary`); individual secondary entries (`Chủ đề từ vựng`, `Ôn tập từ vựng`, `Luyện Writing`, `Luyện Speaking`, `Thông báo`, `Cài đặt`) are removed from the rail.
-- **Kiểm tra tab (Test list):** Tabs (all / not done / done) + filter + a responsive card grid.
-- **Three states all designed:** populated grid, a real empty state with Lexi (`explain` mood) and a create action, and a loading state of skeleton cards — not a spinner.
-- **Each card omits the redundant "Sẵn sàng" tag** and surfaces only non-ready status chips (`Đang tạo` / `Tạo lỗi`) or optional `New` chip when applicable. The test title always reserves 2 lines (`line-clamp-2`, `min-h-[2.75em]`) so card rows align evenly while truncating long titles. Below the title sits a scannable `.rowbox` metric strip with distinct icons for **question count** (`ListChecks`), **duration** (`Clock`), **attempt count** (`RotateCcw` — `Đã làm N lần` or `Chưa làm`), and a compact `%` score tag inside the same strip when attempted (no progress bar); the primary action changes from "Bắt đầu" to ghost "Làm lại" accordingly.
-- **Thao tác tạo nhanh (+5, +10, +20 câu):** Không điều hướng sang màn làm bài, giữ người dùng ở lại trang danh sách; hệ thống tự động poll danh sách và cập nhật thẻ bài mới khi hoàn tất.
-- **Tag New:** Hiển thị chip `New` (`chip--amber`) cho các bài test có `createdAt` dưới 1 ngày và chưa hoàn thành.
+- **Kiểm tra tab (`08-vocabulary-list.html` — gộp Trắc nghiệm & Đọc hiểu, đồng bộ 2 chiều):**
+  - **Unified Generator Card:** Top row pairs Lexi + title on the left with a 2-option segmented switch (**Trắc nghiệm** default | **Đọc hiểu**) on the right. Switching `Trắc nghiệm` / `Đọc hiểu` on the generator bar automatically switches the list filter below (and vice versa) — no `"Tất cả"` filter and no `"AI"` suffix in visible labels. The inline filter-and-action row adapts per mode — question count (`5 câu | 10 câu | 20 câu`) + right-aligned **"Tạo bài test"** for `Trắc nghiệm`; source (`Từ vừa học gần đây | Theo chủ đề (+ <Select>) | Từ hay quên`) + length (`Ngắn · ~150 từ | Vừa · ~250 từ`) + right-aligned **"Tạo bài đọc"** for `Đọc hiểu`. The generate button shows an inline coin icon + cost ONLY when paid (omitting any credit badge or `"Bạn còn X credit"` text when free). Both modes enqueue asynchronously (`HTTP 202`, `status: PENDING`), keep the learner on the list, show a queued notice, and update live via STOMP push (`VOCABULARY_TEST_READY` / `VOCABULARY_READING_READY`) + bounded 3-second polling fallback.
+  - **Synced Saved List (`Bài kiểm tra của bạn`):** Header pairs title on the left with the synced 2-option filter (`Trắc nghiệm` default | `Đọc hiểu`) on the right. Each mode renders its own 3-column grid using the unified card anatomy (omitting failed generations and redundant "Sẵn sàng" chips; fixed 2-line title, `.rowbox` icon metrics + compact `%` tag, full-width primary CTA into `/vocabulary/test` or `/vocabulary/reading/:readingId`; `Đang tạo` cards use ghost `Làm mới`).
 
 ### 08b · Vocabulary topics — `/vocabulary/topics` `[new]`
 - **Layout:** List, inside the app shell. The open-access counterpart to the strict sequential path (`06b`).
@@ -258,6 +265,10 @@ way back into the app. The fix is the split above.
 ### 08c · Vocabulary topic detail — `/vocabulary/topics/:topicSlug` `[new]`
 - **Layout:** Focus, inside the app shell, back link to `08b`. Uses the same compact header rhythm as `06b`.
 - **Anatomy:** Compact Topic hero card (`pad-l`, CEFR + Track chips, title, inline `18/32 từ` progress bar with 1-line mastery breakdown `6 thuộc · 12 đang nhớ · 14 mới`) → **3 concise actions** (`Ôn nhanh · 10 câu`, `Flashcard SRS (12)`, `Tạo bài Test`) + 1 calm micro line stating free `0 credit` review and that it does not bypass sequential path locks → compact **2-column word grid** (`grid-cols-1 sm:grid-cols-2`, `.rowbox` cells with word + IPA + mastery chip on the top row and 2-line meaning + audio & save icon buttons on the bottom row; no nested cards, no horizontal-scroll table).
+
+### 08e · Vocabulary AI reading detail — `/vocabulary/reading/:readingId` `[new]`
+- **Layout:** Focused Take/Split mode **outside the app shell** (no sidebar, no bottom tab bar, no floating Lexi; sticky top take bar with exit, title, CEFR/source meta, and progress chip + sticky bottom submit/retry footer; Desktop 2 columns `1.2fr 0.8fr`, Mobile 2-tab switch `Bài đọc` / `Câu hỏi`).
+- **Anatomy:** Sticky left passage pane on desktop (`68ch` measure, plain text with any inline Markdown emphasis stripped) highlights every target vocabulary word as a tappable button that opens an inline word detail strip showing IPA, Vietnamese meaning, and TTS pronunciation (`/api/tts/synthesize-vocabulary`); right pane displays 3–4 comprehension questions with server-graded score and Vietnamese explanations.
 
 ### 09 · Vocabulary test taking — `/vocabulary/take/:attemptId` `[code-verified]`
 - **Layout:** Take. **One question per screen**, which is the change from v1's batched form.
@@ -822,9 +833,18 @@ to render with no type at all.
 ## Account
 
 ### 33 · Profile — `/profile` `[code-verified]`
-- **Layout:** Focus with a two-column body.
-- **Anatomy:** identity hero (avatar with the equipped frame, target band, streak, XP) → 4 stat tiles → left: learning goals with progress to the target and the days remaining; **Lexi's evolution** with the unlock condition and progress to the next level → right: equipped decorations, badges, recent activity.
-- **Lexi's level progression is explained, not just displayed** ("Cần một bài Writing hoặc Speaking đạt band 6.0"), and the accessories render as SVG groups at `data-level` rather than separate images.
+- **Layout:** Wide with a two-column body (stacks below 1024px). Header: title "Trang cá nhân", a fixed subtitle ("Tiến độ, mục tiêu và thành tích của bạn") and a **Cài đặt** link. The earlier "Thành viên từ 02/2026" line is dropped: `/user/profile` returns no account-created date, and a date drawn from nowhere is the failure this package keeps naming.
+- **Anatomy:** identity hero (avatar with the equipped frame, name with the **membership tier as a tag beside it** (Free / Premium / Pro / Special), email, chips: target band, streak, XP, and a **Sửa hồ sơ** link) → 4 stat tiles (**Bài đã hoàn thành · Từ trong sổ tay · Band ước tính · Huy hiệu**) →
+  - left: **Mục tiêu học tập** (target band, exam date, daily minutes, progress to the target with the days remaining, **Đổi mục tiêu**) → **Band theo kỹ năng** (four rows) → **Lexi của bạn** (evolution with the unlock condition and progress to the next level);
+  - right: **Từ vựng** → **Trang trí đang dùng** → **Huy hiệu gần đây** → **Hoạt động gần đây**.
+- **Decided with the product owner (2026-12-24):** the four tiles follow the design (results, not effort); both "Trang trí đang dùng" (inventory's equipped items) and "Huy hiệu gần đây" (achievements endpoint, the four most recent) are built; "Sửa hồ sơ" and "Đổi mục tiêu" are **links to `/settings`**, not a second editor on this screen; the membership tier is a **tag next to the name** (`AuthContext` already carries `membershipTier`; it gates nothing) while the "member since" subtitle is dropped.
+- **Band theo kỹ năng is honest about "chưa đo".** `bandProgress` is all zero for a new account and 0 means nothing graded yet, not band 0.0, so an unmeasured skill draws a dash and the words "Chưa đo". No bar toward a target here — the goals card owns that comparison.
+- **One vocabulary card, not two.** The code drew a vocabulary card and a notebook card repeating the same total three times. The total is the "Từ trong sổ tay" tile; the card carries only the split (Đã thuộc · Đang học · Cần ôn hôm nay · Yêu thích) and the mastery rate. With 0 words the rate is replaced by one empty line rather than drawn at 0%.
+- **Removed from the code, deliberately:** the weekly leaderboard-rank card (the leaderboard owns it), the standalone calm-streak card (the streak is a hero chip; the grace-day message lives in `/settings`), and "Cần tập trung" (`weakSkills` is a backend default list, not a measurement, and `/evaluation` already shows it).
+- **Goals progress needs both ends.** The bar "Band hiện tại → mục tiêu" renders only when a target band is set **and** at least one band is measured; with no target the card asks for one ("Đặt mục tiêu" → `/settings`) instead of drawing a bar toward nothing.
+- **Empty states:** a new account has no badges (the card keeps its title and says so in one line — an empty slot reads as a locked reward), no recent activity ("Chưa có hoạt động nào. Làm một bài ngắn để bắt đầu."), and no equipped decorations (the card names the default and links to Rewards).
+- **Lexi's level progression is explained, not just displayed**, with only data the API carries: the level chip, a sentence naming the streak (omitted at 0), a bar to the next level, "Còn N XP nữa để lên cấp", what earns XP and the line that the level is cosmetic. The earlier "Cần một bài Writing hoặc Speaking đạt band 6.0" and "đồng hành cùng bạn 4 tháng" were dropped: the level is XP-based and no account-created date is returned. The accessories render as SVG groups at `data-level` rather than separate images.
+- **Trang trí đang dùng shows two equipped items: "Khung avatar" and "Danh hiệu"** (inventory types `AVATAR_FRAME` and `TITLE`). The earlier "Hiệu ứng tên" had no item type behind it. An empty slot reads "Chưa dùng".
 - Level is cosmetic only; nothing about the product is gated behind it.
 
 ### 34 · Notification centre — `/notifications` `[code-verified]`
