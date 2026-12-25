@@ -1,24 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Coins, Flag, Loader2, Mic, MicOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Coins, Flag, Loader2, Mic, MicOff, Volume2 } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { Markdown } from '../../components/ui/Markdown';
+import { LiveRecordingWaveform } from '../../components/speech/LiveRecordingWaveform';
+import { RecordingTranscriptPopover } from '../../components/speech/RecordingTranscriptPopover';
 import { cn } from '../../lib/cn';
 import { useSpeechRecording } from '../../hooks/useSpeechRecording';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { CREDIT_ACTIONS } from '../../features/credits/creditConstants';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
 import { useConversationSession } from '../../features/speaking/useCustomConversation';
+import { speakWithVoice, stopSpeaking } from '../../utils/ttsHelper';
 
 const SUGGESTIONS = [
     'customSpeaking.suggestion1',
     'customSpeaking.suggestion2',
     'customSpeaking.suggestion3',
 ];
+
+function findLastAiIndex(log) {
+    for (let index = log.length - 1; index >= 0; index -= 1) {
+        const entry = log[index];
+        if (entry.role === 'assistant' && entry.text) return index;
+    }
+    return -1;
+}
+
+function aiMessageKey(conversationId, entry, index) {
+    return `${conversationId}:${entry.turnNumber ?? index}:${entry.text}`;
+}
 
 /**
  * Custom speaking conversation — `/custom-speaking/conversation/:conversationId` (screen 27c).
@@ -42,6 +57,12 @@ const SUGGESTIONS = [
  * A TURN IS A RECORDED ANSWER. The learner speaks, speech recognition returns the transcript, and
  * the composer shows that text for correction before sending, because the transcript is what the
  * grader reads. An empty transcript is refused rather than sent.
+ *
+ * LEXI IS SPOKEN, NOT ONLY PRINTED. The latest AI line is read aloud when the screen opens
+ * (including the pending question on resume) and whenever a new reply arrives, using the
+ * conversation's own voiceName. The replay control asks the TTS endpoint again; playback failure
+ * is non-fatal because the line stays on screen. Starting a recording stops the audio first, so
+ * the partner's voice is never captured by the learner's microphone.
  */
 export default function CustomSpeakingConversationPage() {
     const { t } = useTranslation();
@@ -54,15 +75,61 @@ export default function CustomSpeakingConversationPage() {
     const {
         recording,
         transcript,
-        setTranscript,
         timer,
         sttSupported,
+        mediaStream,
         startRecording,
         stopRecording,
+        cancelRecording,
     } = useSpeechRecording();
 
     const [draft, setDraft] = useState('');
+    const [playingKey, setPlayingKey] = useState(null);
+    const playTokenRef = useRef(0);
     const logRef = useRef(null);
+    const voiceName = session.conversation?.voiceName ?? undefined;
+
+    const lastAiIndex = findLastAiIndex(session.log);
+    const lastAiText = lastAiIndex >= 0 ? session.log[lastAiIndex].text : '';
+    const lastAiKey = lastAiIndex >= 0 ? aiMessageKey(conversationId, session.log[lastAiIndex], lastAiIndex) : '';
+
+    const play = useCallback(
+        async (text, key) => {
+            if (!text) return;
+            const token = ++playTokenRef.current;
+            /* Deferred one microtask so an effect can start playback without a synchronous
+               setState, and a newer line or unmount can invalidate the request before it starts. */
+            await Promise.resolve();
+            if (playTokenRef.current !== token) return;
+            setPlayingKey(key);
+            try {
+                await speakWithVoice(text, { voiceName });
+            } catch {
+                /* A blocked autoplay or a failed TTS call is not a screen failure: the line is on
+                   screen in full and its speaker control is the way to hear it. */
+            } finally {
+                if (playTokenRef.current === token) setPlayingKey(null);
+            }
+        },
+        [voiceName]
+    );
+
+    const stopPlayback = useCallback(() => {
+        playTokenRef.current += 1;
+        stopSpeaking();
+        setPlayingKey(null);
+    }, []);
+
+    /* A new AI line — on load, on resume, or after a turn — is read aloud once. Cleanup stops it
+       on unmount or when the line changes, which also makes StrictMode's effect replay safe. */
+    useEffect(() => {
+        if (!lastAiText) return undefined;
+        play(lastAiText, lastAiKey);
+        return () => {
+            playTokenRef.current += 1;
+            stopSpeaking();
+        };
+    }, [lastAiKey, lastAiText, play]);
 
     const costEntry = credit.getCost(CREDIT_ACTIONS.SPEAKING_START);
     const cost = getCreditCostDisplay(costEntry);
@@ -89,15 +156,42 @@ export default function CustomSpeakingConversationPage() {
 
     async function onSend(event) {
         event?.preventDefault?.();
-        const content = (draft || transcript).trim();
-        if (!content || session.sending) return;
+        if (session.sending) return;
+        stopPlayback();
+
+        if (recording) {
+            const seconds = timer;
+            const recognized = String(stopRecording() || '').trim();
+            cancelRecording();
+            if (!recognized) return;
+            setDraft('');
+            const data = await session.sendTurn({ transcript: recognized, timeSpentSeconds: seconds });
+            /* The last allowed answer completes the conversation server-side, so there is no next
+               question to wait for — the result is where the flow goes. */
+            if (data?.conversationComplete) {
+                navigate(`/custom-speaking/${conversationId}`);
+            }
+            return;
+        }
+
+        const content = draft.trim();
+        if (!content) return;
         setDraft('');
         const data = await session.sendTurn({ transcript: content, timeSpentSeconds: timer });
-        /* The last allowed answer completes the conversation server-side, so there is no next
-           question to wait for — the result is where the flow goes. */
         if (data?.conversationComplete) {
             navigate(`/custom-speaking/${conversationId}`);
         }
+    }
+
+    function onMicClick() {
+        if (recording) {
+            /* Pressing the mic again aborts the recording: discard the recognised text and
+               restore the composer with any draft that was there before. */
+            cancelRecording();
+            return;
+        }
+        stopPlayback();
+        startRecording();
     }
 
     async function onFinish() {
@@ -116,7 +210,7 @@ export default function CustomSpeakingConversationPage() {
 
     if (session.loading) {
         return (
-            <div className="mx-auto flex h-dvh w-full max-w-[780px] flex-col justify-center p-4" aria-busy="true">
+            <div className="mx-auto flex h-dvh w-full max-w-[960px] flex-col justify-center p-4" aria-busy="true">
                 <SkeletonCard lines={5} />
             </div>
         );
@@ -124,7 +218,7 @@ export default function CustomSpeakingConversationPage() {
 
     if (!session.conversation) {
         return (
-            <div className="mx-auto flex h-dvh w-full max-w-[780px] items-center justify-center p-4">
+            <div className="mx-auto flex h-dvh w-full max-w-[960px] items-center justify-center p-4">
                 <Card level="edge" padding="xl" className="w-full text-center">
                     <h1 className="t-h2">{t('customSpeaking.goneTitle')}</h1>
                     <p className="t-body muted mt-2">{t('customSpeaking.goneBody')}</p>
@@ -140,7 +234,7 @@ export default function CustomSpeakingConversationPage() {
        arrives, the old one must not be drawn under the new id. */
     if (session.conversation.id !== conversationId) {
         return (
-            <div className="mx-auto flex h-dvh w-full max-w-[780px] flex-col justify-center p-4" aria-busy="true">
+            <div className="mx-auto flex h-dvh w-full max-w-[960px] flex-col justify-center p-4" aria-busy="true">
                 <SkeletonCard lines={5} />
             </div>
         );
@@ -152,7 +246,7 @@ export default function CustomSpeakingConversationPage() {
     }
 
     return (
-        <div className="mx-auto flex h-dvh w-full max-w-[780px] flex-col gap-3 p-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:p-4">
+        <div className="mx-auto flex h-dvh w-full max-w-[960px] flex-col gap-3 p-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:p-4">
             <div className="flex shrink-0 items-center gap-2 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-[0_var(--edge)_0_0_var(--border)] sm:gap-3 sm:px-4 sm:py-3">
                 <Link
                     to="/custom-speaking"
@@ -201,6 +295,7 @@ export default function CustomSpeakingConversationPage() {
             >
                 {session.log.map((entry, index) => {
                     const isUser = entry.role === 'user';
+                    const audioKey = isUser ? null : aiMessageKey(conversationId, entry, index);
                     return (
                         <div
                             key={`${entry.role}-${index}`}
@@ -209,15 +304,37 @@ export default function CustomSpeakingConversationPage() {
                             {!isUser ? <Lexi mood="explain" size="xs" /> : null}
                             <div
                                 className={cn(
-                                    'bubble min-w-0 max-w-[min(84%,540px)]',
-                                    isUser ? 'bubble--user bubble--right' : 'bubble--lexi bubble--left'
+                                    'bubble min-w-0 max-w-[min(84%,680px)]',
+                                    isUser
+                                        ? 'bubble--user bubble--right'
+                                        : 'bubble--lexi bubble--left pr-10'
                                 )}
                             >
                                 <span className="sr-only">{isUser ? t('aiChat.you') : t('aiChat.lexi')}</span>
                                 {isUser ? (
                                     <p className="whitespace-pre-line">{entry.text}</p>
                                 ) : (
-                                    <Markdown content={entry.text} />
+                                    <>
+                                        <Markdown content={entry.text} />
+                                        <span className="absolute bottom-0 right-1.5">
+                                            {playingKey === audioKey ? (
+                                                <span className="t-micro muted inline-flex h-7 items-center px-1.5">
+                                                    {t('customSpeaking.playing')}
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => play(entry.text, audioKey)}
+                                                    disabled={session.sending}
+                                                    aria-label={t('customSpeaking.replayAria')}
+                                                    title={t('customSpeaking.replayAria')}
+                                                    className="inline-flex size-7 items-center justify-center rounded-[var(--r-sm)] text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--teal)] disabled:cursor-not-allowed disabled:opacity-45"
+                                                >
+                                                    <Volume2 size={14} aria-hidden="true" />
+                                                </button>
+                                            )}
+                                        </span>
+                                    </>
                                 )}
                             </div>
                         </div>
@@ -227,7 +344,7 @@ export default function CustomSpeakingConversationPage() {
                 {session.sending ? (
                     <div className="flex items-end gap-2.5">
                         <Lexi mood="thinking" size="xs" />
-                        <div className="bubble bubble--lexi bubble--left min-w-0 max-w-[min(84%,540px)]">
+                        <div className="bubble bubble--lexi bubble--left min-w-0 max-w-[min(84%,680px)]">
                             <span className="t-micro muted mb-1.5 block">{t('customSpeaking.speakingNow')}</span>
                             <span aria-hidden="true" className="flex flex-col gap-2">
                                 <span className="block h-3.5 w-32 animate-pulse rounded bg-[var(--surface-alt)]" />
@@ -237,62 +354,77 @@ export default function CustomSpeakingConversationPage() {
                 ) : null}
             </div>
 
-            <div className="flex shrink-0 flex-col gap-1.5">
-                <span className="t-micro muted">{t('customSpeaking.suggestHeading', 'Gợi ý')}</span>
-                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                    {SUGGESTIONS.map((key) => (
-                        <button
-                            key={key}
-                            type="button"
-                            onClick={() => setDraft(t(key))}
-                            className="inline-flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]"
-                        >
-                            {t(key)}
-                        </button>
-                    ))}
+            {recording ? (
+                <RecordingTranscriptPopover
+                    label={t('customSpeaking.recognizing')}
+                    ariaLabel={t('customSpeaking.recognizing')}
+                    text={transcript}
+                />
+            ) : (
+                <div className="flex shrink-0 flex-col gap-1.5">
+                    <span className="t-micro muted">{t('customSpeaking.suggestHeading', 'Gợi ý')}</span>
+                    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                        {SUGGESTIONS.map((key) => (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setDraft(t(key))}
+                                className="inline-flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]"
+                            >
+                                {t(key)}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
 
-            <form onSubmit={onSend} className="chat__input shrink-0">
+            <form
+                onSubmit={onSend}
+                className={cn('chat__input shrink-0', recording && 'border-[var(--teal)]')}
+            >
                 <button
                     type="button"
-                    aria-label={recording ? t('customSpeaking.stopRecording') : t('customSpeaking.record')}
-                    onClick={() => {
-                        if (recording) {
-                            stopRecording();
-                            setDraft(transcript);
-                        } else {
-                            startRecording();
-                        }
-                    }}
+                    aria-label={
+                        recording ? t('customSpeaking.cancelRecording') : t('customSpeaking.record')
+                    }
+                    title={
+                        recording ? t('customSpeaking.cancelRecording') : t('customSpeaking.record')
+                    }
+                    onClick={onMicClick}
                     className={cn(
                         'inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--r-control)] transition-colors',
                         recording
-                            ? 'animate-pulse bg-[var(--wrong)] text-white'
+                            ? 'bg-[var(--wrong)] text-white'
                             : 'text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]'
                     )}
                 >
                     {recording ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
                 </button>
 
-                <label className="min-w-0 flex-1">
-                    <span className="sr-only">{t('customSpeaking.replyLabel')}</span>
-                    <input
-                        className="chat__input-field"
-                        value={draft || (recording ? transcript : '')}
-                        onChange={(event) => {
-                            setDraft(event.target.value);
-                            if (recording) setTranscript(event.target.value);
-                        }}
-                        placeholder={t('customSpeaking.replyPlaceholder')}
+                {recording ? (
+                    <LiveRecordingWaveform
+                        stream={mediaStream}
+                        label={t('customSpeaking.recordingWaveform')}
                     />
-                </label>
+                ) : (
+                    <label className="min-w-0 flex-1">
+                        <span className="sr-only">{t('customSpeaking.replyLabel')}</span>
+                        <input
+                            className="chat__input-field"
+                            value={draft}
+                            onChange={(event) => setDraft(event.target.value)}
+                            placeholder={t('customSpeaking.replyPlaceholder')}
+                        />
+                    </label>
+                )}
 
                 <Button
                     type="submit"
                     variant="primary"
                     size="md"
-                    disabled={!(draft || transcript).trim() || session.sending}
+                    disabled={
+                        session.sending || (recording ? !transcript.trim() : !draft.trim())
+                    }
                 >
                     {session.sending ? (
                         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
@@ -308,7 +440,7 @@ export default function CustomSpeakingConversationPage() {
                     ? balanceKnown
                         ? t('customSpeaking.chargedAtStart', { amount, balance })
                         : t('customSpeaking.chargedAtStartShort', { amount })
-                    : t('customSpeaking.freeConversation')}
+                    : null}
             </p>
 
             {!sttSupported ? (

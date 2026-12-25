@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stubLiveSpeech } from './helpers/fakeSpeech.js';
 import {
     collectPageProblems,
     expectBodyHasContent,
@@ -133,6 +134,16 @@ const graded = () => ({
 });
 
 async function stubCustomSpeaking(page, state) {
+    state.ttsRequests = [];
+
+    /* Lexi's voice comes from the TTS endpoint. Answering WITHOUT audio forces the helper's
+       browser fallback, so the assertion is about the request — which sentence is asked to be
+       spoken and with which conversation voice — and no audio decoding happens in the test. */
+    await page.route('**/api/tts/**', async (route) => {
+        state.ttsRequests.push(route.request().postDataJSON());
+        return route.fulfill({ json: envelope({ audioBase64: null }) });
+    });
+
     await page.route('**/api/credits/costs*', (route) =>
         route.fulfill({
             json: envelope([{ actionCode: 'SPEAKING_START', cost: 1, mode: 'ENFORCE' }]),
@@ -254,7 +265,16 @@ test.describe('custom speaking', () => {
 
         await expect(page.getByRole('heading', { name: 'Chủ đề có sẵn' })).toBeVisible();
         await expect(page.getByText('Nơi bạn lớn lên')).toBeVisible();
-        await expect(page.getByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).toBeVisible();
+        await expect(page.getByText(/Chọn chủ đề, phong cách và người đối thoại/)).toBeVisible();
+        await expect(page.getByRole('combobox', { name: 'Phong cách nói' })).toBeVisible();
+        await expect(page.getByRole('combobox', { name: 'Giọng đọc' })).toBeVisible();
+        const startButton = page.getByRole('button', { name: /Bắt đầu hội thoại/ });
+        await expect(startButton).toContainText('Bắt đầu hội thoại');
+        await expect(startButton).toContainText('1');
+        await expect(startButton).toHaveClass(/w-auto/);
+        await expect(startButton).not.toHaveClass(/w-full/);
+        await expect(page.getByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).toHaveCount(0);
+        await expect(page.getByText('Hội thoại này miễn phí.')).toHaveCount(0);
         await expect(page.getByText(/Mỗi lượt/)).toHaveCount(0);
         /* The list opens on IELTS and there is no "everything" tab. */
         await expect(page.getByRole('button', { name: 'IELTS' })).toHaveAttribute('aria-pressed', 'true');
@@ -273,8 +293,21 @@ test.describe('custom speaking', () => {
         await expect(page.getByPlaceholder(/du lịch bụi/)).toHaveValue(
             'A job interview at a software company: your projects, teamwork, and why you want this role.'
         );
+        await expect(page.getByRole('combobox', { name: 'Phong cách nói' })).toContainText('Chuyên nghiệp');
+        await expect(page.getByRole('combobox', { name: 'Tính cách người đối thoại' })).toContainText(
+            'Tự tin'
+        );
+        await expect(page.getByRole('combobox', { name: 'Lĩnh vực am hiểu' })).toContainText('Kinh doanh');
+        await expect(page.getByRole('combobox', { name: 'Giọng đọc' })).toContainText('Nam trầm');
         await expect(page.getByRole('button', { name: 'Đang dùng' })).toBeDisabled();
         expect(state.startBody).toBeUndefined();
+
+        /* The selects are real comboboxes: picking an option updates the form (and stops
+           claiming the template is still exactly in use). */
+        await page.getByRole('combobox', { name: 'Phong cách nói' }).click();
+        await page.getByRole('option', { name: 'Thẳng thắn' }).click();
+        await expect(page.getByRole('combobox', { name: 'Phong cách nói' })).toContainText('Thẳng thắn');
+        await expect(page.getByRole('button', { name: 'Đang dùng' })).toHaveCount(0);
 
         await expectNoErrorOverlay(page);
         await expectNoRawKeyOrCrash(page);
@@ -318,6 +351,90 @@ test.describe('custom speaking', () => {
         expectNoProblems(problems);
     });
 
+    test('auto-plays the latest AI line on open, and reads each new reply with the conversation voice', async ({
+        page,
+    }) => {
+        const problems = collectPageProblems(page);
+        const state = {};
+        await stubCustomSpeaking(page, state);
+        await gotoWithRetry(page, '/custom-speaking/conversation/c1');
+
+        await expect(page.getByText('What was the hardest part?')).toBeVisible();
+        await expect.poll(() => state.ttsRequests.length, { timeout: 20_000 }).toBeGreaterThan(0);
+        for (const body of state.ttsRequests) {
+            expect(body.text).toBe('What was the hardest part?');
+            expect(body.voiceName).toBe('US_NEURAL_J');
+        }
+
+        /* Every AI bubble has a speaker icon in its corner; it replays that bubble's line. */
+        const speakers = page.getByRole('button', { name: 'Nghe lại câu của Lexi' });
+        await expect(speakers).toHaveCount(2);
+        const requestsBeforeReplay = state.ttsRequests.length;
+        await speakers.first().click();
+        await expect.poll(() => state.ttsRequests.length).toBeGreaterThan(requestsBeforeReplay);
+        expect(state.ttsRequests.at(-1)).toMatchObject({
+            text: 'Tell me about a project you are proud of.',
+            voiceName: 'US_NEURAL_J',
+        });
+
+        /* A new reply from the turn response is read aloud as soon as it arrives. */
+        await page.getByPlaceholder('Trả lời Lexi…').fill('It was the state management.');
+        await page.getByRole('button', { name: /Gửi/ }).click();
+        await expect(page.getByText('That sounds like my kind of project.')).toBeVisible();
+        await expect
+            .poll(() => state.ttsRequests.some((body) => body.text === 'That sounds like my kind of project.'))
+            .toBe(true);
+        expect(
+            state.ttsRequests.find((body) => body.text === 'That sounds like my kind of project.').voiceName
+        ).toBe('US_NEURAL_J');
+
+        await expectNoErrorOverlay(page);
+        await expectNoRawKeyOrCrash(page);
+        expectNoProblems(problems);
+    });
+
+    test('records into a waveform and popup, sends the recognised text, and cancels without losing the draft', async ({
+        page,
+    }) => {
+        const problems = collectPageProblems(page);
+        const state = {};
+        await stubLiveSpeech(page);
+        await stubCustomSpeaking(page, state);
+        await gotoWithRetry(page, '/custom-speaking/conversation/c1');
+
+        await expect(page.getByText('What was the hardest part?')).toBeVisible();
+
+        /* Typed draft is kept while recording; cancelling restores it and discards speech. */
+        const input = page.getByPlaceholder('Trả lời Lexi…');
+        await input.fill('Draft I already typed');
+        await page.getByRole('button', { name: 'Nói' }).click();
+        await expect(page.getByText('Đang nhận diện')).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Sóng âm thanh đang ghi âm' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Hủy ghi âm' })).toBeVisible();
+        await expect(page.getByPlaceholder('Trả lời Lexi…')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Cho tôi một câu hỏi khó hơn' })).toHaveCount(0);
+
+        await page.evaluate(() => window.__emitSpeech('some wrong words'));
+        await expect(page.getByText('some wrong words')).toBeVisible();
+        await page.getByRole('button', { name: 'Hủy ghi âm' }).click();
+        await expect(page.getByPlaceholder('Trả lời Lexi…')).toHaveValue('Draft I already typed');
+        expect(state.turnBody).toBeUndefined();
+
+        /* Recording + Send sends the recognised transcript, not the stale draft. */
+        await page.getByRole('button', { name: 'Nói' }).click();
+        await expect(page.getByText('Đang nhận diện')).toBeVisible();
+        await page.evaluate(() => window.__emitSpeech('I love coastal towns.'));
+        await expect(page.getByText('I love coastal towns.')).toBeVisible();
+        await page.getByRole('button', { name: /Gửi/ }).click();
+
+        await expect.poll(() => state.turnBody?.transcript).toBe('I love coastal towns.');
+        await expect(page.getByText('That sounds like my kind of project.')).toBeVisible();
+
+        await expectNoErrorOverlay(page);
+        await expectNoRawKeyOrCrash(page);
+        expectNoProblems(problems);
+    });
+
     test('the form keeps the price and saves a named template', async ({ page }) => {
         const problems = collectPageProblems(page);
         const state = {};
@@ -326,12 +443,25 @@ test.describe('custom speaking', () => {
         await expectBodyHasContent(page, { problems });
 
         await expect(page.getByRole('button', { name: /Bắt đầu hội thoại · 1 credit/ })).toBeDisabled();
-        await expect(page.getByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).toBeVisible();
+        const startButton = page.getByRole('button', { name: /Bắt đầu hội thoại/ });
+        await expect(startButton).toContainText('Bắt đầu hội thoại');
+        await expect(startButton).toContainText('1');
+        await expect(startButton).toHaveClass(/w-auto/);
+        await expect(startButton).not.toHaveClass(/w-full/);
+        await expect(page.getByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).toHaveCount(0);
 
         await page.getByPlaceholder(/du lịch bụi/).fill('A trip to the mountains');
         await page.getByText('Lưu thành template').click();
-        await page.getByLabel('Tên template').fill('Chuyến đi của tôi');
-        await page.getByRole('button', { name: 'Lưu' }).click();
+        const saveInput = page.getByLabel('Tên template');
+        const saveButton = page.getByRole('button', { name: 'Lưu' });
+        await expect(saveInput).toBeVisible();
+        await expect(saveButton).toBeVisible();
+        const inputBox = await saveInput.boundingBox();
+        const buttonBox = await saveButton.boundingBox();
+        expect(inputBox.width).toBeGreaterThan(buttonBox.width * 2);
+        expect(Math.abs(inputBox.y + inputBox.height - (buttonBox.y + buttonBox.height))).toBeLessThan(12);
+        await saveInput.fill('Chuyến đi của tôi');
+        await saveButton.click();
         await expect(page.getByRole('button', { name: /Đã lưu/ })).toBeDisabled();
 
         expect(state.created).toMatchObject({

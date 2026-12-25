@@ -112,6 +112,7 @@ vi.mock('../../hooks/useServerSpeechRecording', async () => {
                 },
                 timer: voiceState.timer,
                 sttSupported: voiceState.sttSupported,
+                mediaStream: null,
                 startRecording: () => {
                     startRecording();
                     force((n) => n + 1);
@@ -402,46 +403,52 @@ describe('AiChatPage — the voice pair (listen + speak)', () => {
         expect(payload.content).toBe('Giải thích Matching Headings giúp mình');
     });
 
-    it('puts the MIC TRANSCRIPT INTO THE INPUT instead of sending it', async () => {
+    it('sends the RECOGNISED TRANSCRIPT when Send is pressed during recording', async () => {
         getProfile.mockResolvedValue(profileWith(['Fluency']));
         const user = userEvent.setup();
         publish.mockClear();
         renderPage();
 
-        await user.click(await screen.findByRole('button', { name: /Ghi âm câu hỏi/ }));
+        await user.type(await screen.findByPlaceholderText(/Hỏi Lexi/), 'draft that should not be sent');
+        await user.click(screen.getByRole('button', { name: /Ghi âm câu hỏi/ }));
         expect(startRecording).toHaveBeenCalled();
         /* Lexi is silenced before the microphone opens, or her voice lands in the question. */
         expect(stopSpeaking).toHaveBeenCalled();
 
         /* Speech recognition returns something while the learner talks. */
         __voice.set({ recording: true, transcript: 'How do I improve my reading score?', timer: 7 });
-        const stop = await screen.findByRole('button', { name: /Dừng ghi âm/ });
-        await user.click(stop);
 
-        await waitFor(() =>
-            expect(screen.getByPlaceholderText(/Hỏi Lexi/)).toHaveValue(
-                'How do I improve my reading score?'
-            )
-        );
-        /* NOTHING WAS SENT: the transcript is a draft to check, not a message. */
-        expect(publish).not.toHaveBeenCalled();
+        /* The suggestion strip is replaced by the full-width recognition popover, the input is
+           replaced by the live waveform, and the mic becomes the cancel control. */
+        expect(await screen.findByText('How do I improve my reading score?')).toBeInTheDocument();
+        expect(screen.getByText('Đang nhận diện')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Sóng âm thanh đang ghi âm' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Hủy ghi âm' })).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /Làm sao để cải thiện Matching Headings/ })
+        ).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Gửi/ }));
+        await waitFor(() => expect(publish).toHaveBeenCalled());
+        const [, payload] = publish.mock.calls[0];
+        expect(payload.content).toBe('How do I improve my reading score?');
     });
 
-    it('appends a transcript to what was already typed rather than replacing it', async () => {
+    it('cancels a recording from the mic control and keeps the typed draft', async () => {
         getProfile.mockResolvedValue(profileWith(['Fluency']));
         const user = userEvent.setup();
+        publish.mockClear();
         renderPage();
 
         await user.type(await screen.findByPlaceholderText(/Hỏi Lexi/), 'Giải thích giúp mình');
         await user.click(screen.getByRole('button', { name: /Ghi âm câu hỏi/ }));
         __voice.set({ recording: true, transcript: 'cách làm dạng này', timer: 3 });
-        await user.click(await screen.findByRole('button', { name: /Dừng ghi âm/ }));
+        await user.click(await screen.findByRole('button', { name: 'Hủy ghi âm' }));
 
         await waitFor(() =>
-            expect(screen.getByPlaceholderText(/Hỏi Lexi/)).toHaveValue(
-                'Giải thích giúp mình cách làm dạng này'
-            )
+            expect(screen.getByPlaceholderText(/Hỏi Lexi/)).toHaveValue('Giải thích giúp mình')
         );
+        expect(publish).not.toHaveBeenCalled();
     });
 
     it('shows no mic at all when the browser cannot transcribe', async () => {

@@ -1,10 +1,20 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    forwardRef,
+    memo,
+    useCallback,
+    useEffect,
+    useImperativeHandle,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, Headphones, Mic, RefreshCw, Square } from 'lucide-react';
+import { Check, Copy, Headphones, Mic, MicOff, RefreshCw, Square } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Primitives';
+import { LiveRecordingWaveform } from '../../components/speech/LiveRecordingWaveform';
 import { cn } from '../../lib/cn';
-import { useServerSpeechRecording } from '../../hooks/useServerSpeechRecording';
+import { useChatVoiceRecorder } from './useChatVoiceRecorder';
 import { MAX_STREAM_TTS_CHARS, speakStreaming, stopSpeaking } from '../../utils/ttsHelper';
 import { stripMarkdownForSpeech } from './chatSpeech';
 
@@ -22,16 +32,12 @@ import { stripMarkdownForSpeech } from './chatSpeech';
  *     because that question is one sentence the learner must answer. A coach answer is a page of
  *     explanation, and starting to talk while someone is reading — or in a library — is not a
  *     favour. The answer waits for a press, and the button says it is playing.
- *  2. **The mic is present whenever the browser can record.** Transcription runs on the server,
- *     so Safari/Firefox get the same control as Chrome; a browser without `getUserMedia` gets no
- *     mic, because a control that cannot work and cannot be fixed from this screen is worse than
- *     no control. The input still does the whole job.
+ *  2. **The mic is present whenever the browser can record.** Live interim text uses the
+ *     browser's Web Speech API, with the server-STT fallback for browsers that can record but
+ *     cannot recognise live; a browser without `getUserMedia` gets no mic, because a control that
+ *     cannot work and cannot be fixed from this screen is worse than no control. The input still
+ *     does the whole job.
  */
-
-/** Turn `seconds` into the `mm:ss` the recording chip shows. */
-function clockOf(seconds) {
-    return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 async function copyTextToClipboard(text) {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -187,18 +193,27 @@ export function SpeakButton({ text, className }) {
 }
 
 /**
- * The composer's voice half: a mic button, or — while recording — the recording strip that
- * replaces the input, plus the input itself the rest of the time.
+ * The composer's voice half: a mic button, or — while recording — the cancel control plus the
+ * live waveform that replaces the input, with the input itself the rest of the time.
+ *
+ * The imperative handle lets the parent submit a recording in one action: pressing send calls
+ * `stopAndGetTranscript()` and sends the recognised words, matching the custom-conversation
+ * composer. `onVoiceStateChange` keeps the parent's suggestion strip, popover and send button
+ * in step with the recorder.
  */
-export function ChatComposerField({
-    value,
-    onChange,
-    maxLength,
-    placeholder,
-    label,
-    inputClassName,
-    inputRef,
-}) {
+export const ChatComposerField = forwardRef(function ChatComposerField(
+    {
+        value,
+        onChange,
+        maxLength,
+        placeholder,
+        label,
+        inputClassName,
+        inputRef,
+        onVoiceStateChange,
+    },
+    ref
+) {
     const { t } = useTranslation();
     const [voiceError, setVoiceError] = useState(null);
     const handleVoiceError = useCallback(
@@ -218,74 +233,79 @@ export function ChatComposerField({
         },
         [t]
     );
-    const {
-        recording,
-        transcribing,
-        setTranscript,
-        timer,
-        sttSupported,
-        startRecording,
-        stopRecording,
-    } = useServerSpeechRecording({ onError: handleVoiceError });
+    const voice = useChatVoiceRecorder({ onError: handleVoiceError });
+    const stopAndGetRef = useRef(voice.stopAndGetTranscript);
+    const cancelRef = useRef(voice.cancel);
 
-    /* A ref, not a dependency: `stopRecording` is a new function every render, and this effect must
-       run exactly once, on unmount. Leaving the screen mid-recording would otherwise keep the
-       microphone open. */
-    const stopRef = useRef(stopRecording);
     useEffect(() => {
-        stopRef.current = stopRecording;
+        stopAndGetRef.current = voice.stopAndGetTranscript;
+        cancelRef.current = voice.cancel;
     });
+
+    useImperativeHandle(
+        ref,
+        () => ({
+            stopAndGetTranscript: () => stopAndGetRef.current(),
+        }),
+        []
+    );
+
+    useEffect(() => {
+        onVoiceStateChange?.({
+            recording: voice.recording,
+            transcript: voice.transcript,
+            transcribing: voice.transcribing,
+            liveSupported: voice.liveSupported,
+        });
+    }, [
+        onVoiceStateChange,
+        voice.recording,
+        voice.transcript,
+        voice.transcribing,
+        voice.liveSupported,
+    ]);
+
+    /* Leaving the screen mid-recording must not leave the microphone open. */
     useEffect(
         () => () => {
-            stopRef.current?.();
+            cancelRef.current?.();
             stopSpeaking();
         },
         []
     );
 
-    const start = useCallback(() => {
+    function start() {
         /* Lexi is silenced BEFORE the microphone opens, or her voice ends up inside the learner's
            question. */
         stopSpeaking();
         setVoiceError(null);
-        setTranscript('');
-        startRecording();
-    }, [setTranscript, startRecording]);
+        voice.start();
+    }
 
-    const stop = useCallback(async () => {
-        const spoken = (await stopRecording()).trim();
-        if (!spoken) return;
-        /* THE TRANSCRIPT LANDS IN THE INPUT, it is not sent: speech recognition errs, and a
-           question sent to a paid coach should not be something nobody checked. Appending rather
-           than replacing keeps whatever the learner had already typed. */
-        onChange(value?.trim() ? `${value.trim()} ${spoken}` : spoken);
-    }, [onChange, stopRecording, value]);
-
-    if (recording) {
+    if (voice.recording) {
         return (
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <Button
                     type="button"
-                    variant="primary"
+                    variant="danger"
                     iconOnly
-                    aria-label={t('aiChat.recordStop')}
-                    onClick={stop}
+                    aria-label={t('aiChat.cancelRecording')}
+                    title={t('aiChat.cancelRecording')}
+                    onClick={voice.cancel}
                 >
-                    <Square size={18} aria-hidden="true" />
+                    <MicOff size={18} aria-hidden="true" />
                 </Button>
-                <Chip tone="wrong" icon={Mic}>
-                    {t('aiChat.recording')}
-                </Chip>
-                <span role="timer" className="t-mono tabular-nums">
-                    {clockOf(timer)}
-                </span>
+                <LiveRecordingWaveform
+                    stream={voice.mediaStream}
+                    label={t('aiChat.recordingWaveform')}
+                />
             </div>
         );
     }
 
     return (
         <>
-            {transcribing ? (
+            {voice.transcribing ? (
                 <Chip tone="neutral" role="status">
                     {t('aiChat.transcribing')}
                 </Chip>
@@ -299,7 +319,7 @@ export function ChatComposerField({
                 >
                     {voiceError}
                 </Chip>
-            ) : sttSupported ? (
+            ) : voice.sttSupported ? (
                 <Button
                     type="button"
                     variant="ghost"
@@ -323,4 +343,4 @@ export function ChatComposerField({
             </label>
         </>
     );
-}
+});

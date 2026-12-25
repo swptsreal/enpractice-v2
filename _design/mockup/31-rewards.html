@@ -3,11 +3,153 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Phần thưởng & nhiệm vụ · EN Practice v2</title>
+<title>Phần thưởng · EN Practice v2</title>
 <link rel="stylesheet" href="assets/tokens.css" />
 <link rel="stylesheet" href="assets/shell.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
-<style></style>
+<style>
+    /* Mobile-safe 7-column single-row Check-in strip (never wraps 4+3) */
+    .rw-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .rw-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: var(--r-control); background: var(--surface-alt); border: 2px solid transparent; text-align: center; min-width: 0; }
+    .rw-day--today { background: var(--amber-soft); border-color: var(--amber-edge); }
+    .rw-day--done { background: var(--correct-soft); border-color: transparent; }
+    .rw-day__ic { width: 28px; height: 28px; border-radius: var(--r-chip); display: inline-grid; place-items: center; background: var(--surface); color: var(--ink-muted); }
+    .rw-day--done .rw-day__ic { background: var(--correct); color: var(--on-teal); }
+    .rw-day--today .rw-day__ic { background: var(--amber); color: var(--on-amber); }
+    .rw-day__xp { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; color: var(--ink); line-height: 1; }
+    .rw-day--done .rw-day__xp { color: var(--correct); }
+    .rw-day--today .rw-day__xp { color: var(--attention); }
+    @media (max-width: 639px) {
+        .rw-week { gap: 4px; }
+        .rw-day { gap: 4px; padding: 8px 2px; border-radius: var(--r-sm); }
+        .rw-day__ic { width: 24px; height: 24px; }
+        .rw-day__xp { font-size: .75rem; }
+    }
+
+    /* Horizontal XP Milestone Track — icon-first, minimal text */
+    .rw-ms-stage { position: relative; display: flex; align-items: center; gap: 10px; }
+    .rw-ms-nav { flex-shrink: 0; min-width: 44px; min-height: 44px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; box-shadow: 0 var(--edge) 0 0 var(--border); transition: transform var(--m-press) var(--ease-out), box-shadow var(--m-press) var(--ease-out); }
+    .rw-ms-nav:active { transform: translateY(var(--edge)); box-shadow: none; }
+    .rw-ms-nav:hover { background: var(--surface-alt); }
+    @media (max-width: 639px) { .rw-ms-nav { display: none; } }
+
+    .rw-ms-viewport { flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 4px 10px; }
+    .rw-ms-viewport::-webkit-scrollbar { display: none; }
+    .rw-ms-track { display: flex; align-items: stretch; gap: 0; min-width: max-content; padding-inline: 24px; }
+    @media (max-width: 639px) { .rw-ms-track { padding-inline: 12px; } }
+
+    .rw-ms-slot { display: flex; flex-direction: column; align-items: center; width: 172px; flex-shrink: 0; scroll-snap-align: center; position: relative; padding-inline: 8px; }
+    .rw-ms-slot--focus { width: 196px; }
+
+    /* Connector rail across the top of nodes */
+    .rw-ms-rail { width: 100%; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; height: 28px; }
+    .rw-ms-rail::before, .rw-ms-rail::after { content: ''; position: absolute; top: 50%; height: 4px; width: 50%; transform: translateY(-50%); background: var(--border); z-index: 0; }
+    .rw-ms-rail::before { left: -8px; width: calc(50% + 8px); }
+    .rw-ms-rail::after { right: -8px; width: calc(50% + 8px); }
+    .rw-ms-slot:first-child .rw-ms-rail::before { display: none; }
+    .rw-ms-slot:last-child .rw-ms-rail::after { display: none; }
+    .rw-ms-slot--done .rw-ms-rail::before, .rw-ms-slot--done .rw-ms-rail::after { background: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-rail::before { background: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-rail::after { background: var(--amber); }
+    .rw-ms-slot--active .rw-ms-rail::before { background: var(--teal); }
+
+    /* Icon-only status dot on the rail */
+    .rw-ms-dot { position: relative; z-index: 1; width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--r-chip); border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink-muted); }
+    .rw-ms-slot--done .rw-ms-dot { background: var(--surface-alt); border-color: var(--teal); color: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-dot { background: var(--amber); border-color: var(--amber-edge); color: var(--on-amber); }
+    .rw-ms-slot--active .rw-ms-dot { background: var(--teal); border-color: var(--teal-strong); color: var(--on-teal); }
+
+    /* Compact icon-first node button (never nested .card) */
+    .rw-ms-node { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px 14px; border-radius: var(--r-card); border: 2px solid var(--border-strong); background: var(--surface); box-shadow: 0 var(--edge) 0 0 var(--border); text-align: center; cursor: pointer; transition: transform var(--m-press) var(--ease-out), box-shadow var(--m-press) var(--ease-out), border-color var(--m-fast) var(--ease-out); }
+    .rw-ms-node:hover { border-color: var(--teal); }
+    .rw-ms-node:active { transform: translateY(var(--edge)); box-shadow: none; }
+
+    /* Claimed = calm grey surface with full contrast */
+    .rw-ms-node--claimed { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+    .rw-ms-node--claimed .rw-ms-icon { background: var(--surface); color: var(--ink-muted); opacity: .72; }
+    /* Claimable = amber emphasis (dark ink on amber-soft) */
+    .rw-ms-node--claimable { background: var(--amber-soft); border-color: var(--amber-edge); box-shadow: 0 var(--edge) 0 0 var(--amber-edge); }
+    .rw-ms-node--claimable .rw-ms-icon { background: var(--surface); color: var(--attention); }
+    /* Current in-progress target = teal emphasis */
+    .rw-ms-node--active { border-color: var(--teal); box-shadow: 0 var(--edge) 0 0 var(--teal-strong); }
+
+    /* Icon cluster representing the milestone rewards */
+    .rw-ms-icons { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; }
+    .rw-ms-icon { width: 44px; height: 44px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-ms-icon--solo { width: 52px; height: 52px; border-radius: var(--r-card); }
+    .rw-ms-more { height: 28px; padding: 0 8px; border-radius: var(--r-chip); background: var(--surface); border: 2px solid var(--border); font-family: var(--font-mono); font-size: .75rem; font-weight: 700; color: var(--ink-soft); display: inline-flex; align-items: center; }
+
+    .rw-ms-xp { font-family: var(--font-mono); font-size: .9375rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .rw-ms-node--claimed .rw-ms-xp { color: var(--ink-muted); }
+
+    .rw-ms-prog { width: 100%; display: flex; align-items: center; gap: 6px; }
+    .rw-ms-prog__track { flex: 1 1 auto; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .rw-ms-prog__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); }
+    .rw-ms-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: var(--r-chip); font-size: .75rem; font-weight: 800; }
+    .rw-ms-badge--amber { background: var(--amber); color: var(--on-amber); }
+    .rw-ms-badge--muted { color: var(--ink-muted); padding: 0; }
+
+    /* Detail popup overlay (no backdrop-filter, Level-3 opaque surface) */
+    .rw-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(12 22 27 / .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .rw-modal { width: 100%; max-width: 460px; border-radius: var(--r-card); border: 2px solid var(--border-strong); background: var(--surface); padding: 24px; box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px rgb(20 35 43 / .38); }
+
+    /* Compact filter primitives: segmented status + 1-row horizontal pill rail + 50/50 mobile selects */
+    .rw-seg-mini { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-control); background: var(--surface-alt); }
+    .rw-seg-mini button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-muted); font-size: .875rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .rw-seg-mini button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+    @media (max-width: 639px) {
+        .rw-seg-mini { display: flex; width: 100%; }
+        .rw-seg-mini button { flex: 1 1 0; }
+    }
+
+    .rw-pill-rail { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .rw-pill-rail::-webkit-scrollbar { display: none; }
+    .rw-pill-rail .pill { flex-shrink: 0; white-space: nowrap; }
+
+    .rw-inv-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rw-inv-selects { display: flex; gap: 8px; flex-shrink: 0; }
+    @media (max-width: 639px) {
+        .rw-inv-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+        .rw-inv-selects .rw-select { width: 100%; justify-content: space-between; }
+    }
+
+    .rw-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rw-search { flex: 1 1 220px; min-width: 0; position: relative; }
+    .rw-search input { width: 100%; min-height: 44px; padding: 0 14px 0 38px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); font-size: .9375rem; }
+    .rw-search__ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
+    .rw-select { min-height: 44px; padding: 0 14px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); font-size: .875rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+    .rw-art { width: 72px; height: 72px; border-radius: var(--r-card); background: var(--surface-alt); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-art--sm { width: 42px; height: 42px; border-radius: var(--r-sm); }
+    .rw-reward-slot { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--surface); color: var(--teal); border: 2px solid var(--border); flex-shrink: 0; }
+    .rw-reward-qty { position: absolute; right: -6px; bottom: -6px; height: 20px; padding: 0 6px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); font-family: var(--font-mono); font-size: .6875rem; font-weight: 800; display: inline-flex; align-items: center; }
+    .rw-inv-hit { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 0; border: 0; background: transparent; cursor: pointer; text-align: center; }
+    .rw-inv-hit:hover .rw-art { filter: brightness(.97); }
+    .rw-ms-head-btn { width: 100%; display: flex; align-items: flex-start; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+
+    /* Tab 2 · Quest Row layout (horizontal scan: icon -> goal/progress -> rewards -> action) */
+    .rw-quest-list { display: flex; flex-direction: column; gap: 10px; }
+    .rw-quest { display: flex; align-items: center; gap: 16px; padding: 14px 18px; transition: border-color var(--m-fast) var(--ease-out); }
+    .rw-quest:hover { border-color: var(--teal); }
+    .rw-quest--done { background: var(--surface-alt); box-shadow: 0 2px 0 0 var(--border); }
+    .rw-quest--done:hover { border-color: var(--border-strong); }
+    .rw-quest__main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 14px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+    .rw-quest__icon { width: 48px; height: 48px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-quest--done .rw-quest__icon { background: var(--correct-soft); color: var(--correct); }
+    .rw-quest__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .rw-quest__prog { display: flex; align-items: center; gap: 8px; max-width: 280px; }
+    .rw-quest__track { flex: 1 1 auto; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .rw-quest--done .rw-quest__track { background: var(--surface); }
+    .rw-quest__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--amber); }
+    .rw-quest--done .rw-quest__fill { background: var(--teal); }
+    .rw-quest__tail { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .rw-quest__rewards { display: flex; align-items: center; gap: 8px; }
+    .rw-quest--done .rw-reward-slot { opacity: .72; }
+    @media (max-width: 767px) {
+        .rw-quest { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+        .rw-quest__prog { max-width: none; }
+        .rw-quest__tail { justify-content: space-between; width: 100%; }
+    }
+  </style>
 </head>
 <body>
 <a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
@@ -74,13 +216,7 @@
 </aside><div class="shell__main">
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Phần thưởng</h1>
-    <p class="t-micro muted">Nhiệm vụ và vật phẩm bạn đã mở</p></div>
-    <div class="row g8"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 240</span>
-        <span class="chip chip--teal"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> 2,480 XP</span></div>
+    <p class="t-micro muted">Điểm danh, mốc XP, nhiệm vụ và vật phẩm của bạn</p></div>
     
 <div class="acct">
     <a class="chip chip--teal only-mobile" href="32-credits.html" aria-label="Ví credit" style="text-decoration:none"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -96,169 +232,892 @@
 </div>
 </header>
 <main class="shell__content shell__content--wide" id="main" data-tabs="rw">
-    <div class="segmented" role="tablist" aria-label="Mục" style="margin-bottom:16px">
-        <button role="tab" id="rw-mission-tab" aria-controls="rw-mission" aria-selected="true" data-tab="rw-mission">Nhiệm vụ</button>
+    <!-- Summary strip above tabs: totals come from GET /xp/history and CreditProvider (GET /credits/balance). -->
+    <section class="card card--hero card--edge pad-l row wrap g16" style="margin-bottom:16px">
+        <span><img class="lexi lexi--sm " data-mood="celebrate"
+        src="assets/lexi-laugh.webp" width="56" height="69"
+        loading="lazy" decoding="async" aria-hidden="true" /></span>
+        <div class="grow" style="min-width:180px">
+            <span class="t-micro muted">Tổng XP</span>
+            <div class="row wrap baseline g12">
+                <span class="t-display t-mono" style="color:var(--attention)">2,480</span>
+                <span class="t-micro muted">Tuần này 180 XP</span>
+            </div>
+        </div>
+        <div class="row wrap g8">
+            <a class="btn btn--ghost btn--sm" href="32-credits.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 240 credit</a>
+            <a class="btn btn--ghost btn--sm" href="28-leaderboard.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg> Bảng xếp hạng</a>
+        </div>
+    </section>
+
+    <div class="segmented" role="tablist" aria-label="Mục" style="margin-bottom:20px">
+        <button role="tab" id="rw-rewards-tab" aria-controls="rw-rewards" aria-selected="true" data-tab="rw-rewards">Phần thưởng</button>
+        <button role="tab" id="rw-mission-tab" aria-controls="rw-mission" aria-selected="false" data-tab="rw-mission">Nhiệm vụ</button>
         <button role="tab" id="rw-inv-tab" aria-controls="rw-inv" aria-selected="false" data-tab="rw-inv">Vật phẩm</button>
     </div>
 
     <!--
-        WHAT THIS TAB MAY AND MAY NOT SHOW — measured against the backend, not assumed.
-
-        UserRewardMissionResponse.rewardDefinitions is a SEALED interface: its only members are
-        CREDIT {amount, expiryDays} and INVENTORY_ITEM {itemCode, quantity}. There is no XP reward,
-        so xpValueOf in useGamification always returns null and the "+50 XP" chip this mockup used to
-        draw had NO SOURCE. Only CREDIT entries can be summed, and a mission with no credit reward
-        gets NO chip rather than a "0 credit" chip.
-
-        RewardMissionStatus is LOCKED or CLAIMED and there is no claim route: the backend grants the
-        reward when the trigger fires (claimedAt is set by the server). So the "Đã nhận" button that
-        used to sit on a finished mission was a control that could only do nothing.
-
-        NOTE FOR WHOEVER EDITS THIS FILE: this comment lives INSIDE a template literal, so a
-        backtick anywhere in the prose ends the string. Use plain quotes.
+        TAB 1 · PHẦN THƯỞNG (rw-rewards)
+        Three real API sources, zero invented fields:
+          1. GET /user/check-in/status + POST /user/check-in/today
+          2. GET /user/xp-milestones + POST /user/xp-milestones/{code}/claim
+             HORIZONTAL MILESTONE TRACK (decided with product owner):
+               - Nodes laid out horizontally in ascending requiredTotalXp order with left/right
+                 scroll buttons (desktop) and swipe snap-center (mobile).
+               - Center focus priority: first CLAIMABLE (eligible && !claimed) node; otherwise
+                 the nearest IN-PROGRESS (!eligible && !claimed) node; otherwise the last node.
+               - Claimed nodes render in calm grey (--surface-alt + check glyph + "Đã nhận").
+               - In-progress target node carries a compact progress bar (currentXp / requiredTotalXp).
+               - Each node is icon-first and minimal-text: 1 large icon (52px) or 2 icons (44px)
+                 plus a "+N" pill when more items exist, the XP threshold, and one compact
+                 state/progress cue (full names and descriptions live in the detail popup).
+               - Clicking ANY node opens the Milestone Detail popup showing full XP progress,
+                 complete reward list with descriptions, and the single valid CTA ("Nhận phần thưởng"
+                 for claimable -> transitions in-place to "Trang bị ngay" / "Xem kho vật phẩm";
+                 "Xem trong kho" for claimed; calm close for in-progress / locked).
+          3. GET /xp/history?page=0&size=8 (XpHistoryEntry: id, source, description, xp, earnedAt)
     -->
-    <div data-panel="rw-mission" role="tabpanel" aria-labelledby="rw-mission-tab">
-        <h2 class="t-h2" style="margin-bottom:12px">Nhiệm vụ đang mở</h2>
-        <div class="grid g-3">
-            
-                <article class="card card--edge pad-x">
-                    <div class="between"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+    <div id="rw-rewards" data-panel="rw-rewards" role="tabpanel" aria-labelledby="rw-rewards-tab" class="stack g24">
+        <section class="card card--edge pad-l stack g16">
+            <div class="between wrap g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2">Điểm danh</h2>
+                    <span class="chip"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +2 credit</span>
-                        <span class="chip chip--correct"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg> 3 ngày</span>
+                </div>
+                <button class="btn btn--reward btn--sm" type="button"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Xong</span></div>
-                    <h3 class="t-h3" style="margin-top:12px">Học 3 ngày liên tiếp</h3>
-                    <p class="t-micro muted">3 / 3</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill " style="width:100%"></div>
-    </div></div>
-                    <p class="t-micro muted" style="margin-top:12px">Phần thưởng được cộng tự động</p>
-                </article>
-                <article class="card card--edge pad-x">
-                    <div class="between"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg> Điểm danh +20 XP</button>
+            </div>
+            <div class="rw-week" role="list" aria-label="Điểm danh 7 ngày trong tuần">
+                
+                    <div role="listitem" aria-label="Thứ 2 · Đã nhận +10 XP" class="rw-day rw-day--done">
+                        <span class="t-micro muted">T2</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +5 credit</span>
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+10</span>
+                    </div>
+                    <div role="listitem" aria-label="Thứ 3 · Đã nhận +15 XP" class="rw-day rw-day--done">
+                        <span class="t-micro muted">T3</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+15</span>
+                    </div>
+                    <div role="listitem" aria-label="Thứ 4 · Đã nhận +15 XP" class="rw-day rw-day--done">
+                        <span class="t-micro muted">T4</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+15</span>
+                    </div>
+                    <div role="listitem" aria-label="Hôm nay · Nhận +20 XP" class="rw-day rw-day--today">
+                        <span class="t-micro muted">T5</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+20</span>
+                    </div>
+                    <div role="listitem" aria-label="Thứ 6 · Sắp tới +20 XP" class="rw-day ">
+                        <span class="t-micro muted">T6</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+20</span>
+                    </div>
+                    <div role="listitem" aria-label="Thứ 7 · Sắp tới +25 XP" class="rw-day ">
+                        <span class="t-micro muted">T7</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+25</span>
+                    </div>
+                    <div role="listitem" aria-label="Chủ nhật · Sắp tới +30 XP" class="rw-day ">
+                        <span class="t-micro muted">CN</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                        </span>
+                        <span class="rw-day__xp">+30</span>
+                    </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-l stack g16">
+            <div class="between wrap g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2">Mốc thưởng XP</h2>
+                    <span class="chip">2 / 5</span>
+                </div>
+                <button class="btn btn--ghost btn--sm" type="button" id="rw-ms-center-btn"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> Về mục tiêu</button>
+            </div>
+
+            <div class="rw-ms-stage">
+                <button class="rw-ms-nav" type="button" id="rw-ms-prev" aria-label="Xem mốc XP trước">
+                    <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M19.5 12h-15"/><path d="M10.5 6l-6 6 6 6"/></svg>
+                </button>
+
+                <div class="rw-ms-viewport" id="rw-ms-viewport" tabindex="0" aria-label="Danh sách mốc thưởng XP theo chiều ngang">
+                    <ol class="rw-ms-track">
+                        
+                            <li class="rw-ms-slot rw-ms-slot--done " >
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node rw-ms-node--claimed"
+                                    data-ms-open="ms-500"
+                                    aria-haspopup="dialog"
+                                    aria-label="Mốc 500 XP · Đã nhận · 1 phần thưởng"
+                                >
+                                    <div class="rw-ms-icons">
+                                        <span class="rw-ms-icon rw-ms-icon--solo"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></span>
+                                        
+                                    </div>
+
+                                    <span class="rw-ms-xp">500 XP</span>
+
+                                    <span class="rw-ms-badge rw-ms-badge--muted"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Đã nhận</span>
+                                </button>
+                            </li>
+                            <li class="rw-ms-slot rw-ms-slot--done " >
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node rw-ms-node--claimed"
+                                    data-ms-open="ms-1000"
+                                    aria-haspopup="dialog"
+                                    aria-label="Mốc 1,000 XP · Đã nhận · 1 phần thưởng"
+                                >
+                                    <div class="rw-ms-icons">
+                                        <span class="rw-ms-icon rw-ms-icon--solo"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                                        
+                                    </div>
+
+                                    <span class="rw-ms-xp">1,000 XP</span>
+
+                                    <span class="rw-ms-badge rw-ms-badge--muted"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Đã nhận</span>
+                                </button>
+                            </li>
+                            <li class="rw-ms-slot rw-ms-slot--claimable rw-ms-slot--focus" data-ms-focus="true">
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node rw-ms-node--claimable"
+                                    data-ms-open="ms-2000"
+                                    aria-haspopup="dialog"
+                                    aria-label="Mốc 2,000 XP · Có thể nhận · 3 phần thưởng"
+                                >
+                                    <div class="rw-ms-icons">
+                                        <span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span><span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></span>
+                                        <span class="rw-ms-more">+1</span>
+                                    </div>
+
+                                    <span class="rw-ms-xp">2,000 XP</span>
+
+                                    <span class="rw-ms-badge rw-ms-badge--amber"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg> Nhận</span>
+                                </button>
+                            </li>
+                            <li class="rw-ms-slot rw-ms-slot--active " >
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node rw-ms-node--active"
+                                    data-ms-open="ms-5000"
+                                    aria-haspopup="dialog"
+                                    aria-label="Mốc 5,000 XP · Đang thực hiện 50% · 2 phần thưởng"
+                                >
+                                    <div class="rw-ms-icons">
+                                        <span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span>
+                                        
+                                    </div>
+
+                                    <span class="rw-ms-xp">5,000 XP</span>
+
+                                    <div class="rw-ms-prog"><span class="rw-ms-prog__track"><span class="rw-ms-prog__fill" style="width:50%"></span></span><span class="t-micro t-mono muted">50%</span></div>
+                                </button>
+                            </li>
+                            <li class="rw-ms-slot  " >
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node "
+                                    data-ms-open="ms-10000"
+                                    aria-haspopup="dialog"
+                                    aria-label="Mốc 10,000 XP · Đang khóa · 1 phần thưởng"
+                                >
+                                    <div class="rw-ms-icons">
+                                        <span class="rw-ms-icon rw-ms-icon--solo"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg></span>
+                                        
+                                    </div>
+
+                                    <span class="rw-ms-xp">10,000 XP</span>
+
+                                    <span class="rw-ms-badge rw-ms-badge--muted"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+                                </button>
+                            </li>
+                    </ol>
+                </div>
+
+                <button class="rw-ms-nav" type="button" id="rw-ms-next" aria-label="Xem mốc XP tiếp theo">
+                    <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-l stack g12">
+            <div class="between wrap g8">
+                <h2 class="t-h2">Lịch sử XP gần đây</h2>
+                <button class="btn btn--ghost btn--sm" type="button">Xem thêm</button>
+            </div>
+            <ul class="stack g8">
+                
+                    <li class="rowbox rowbox--between">
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Hoàn thành bài IELTS Reading</span>
+                            <span class="t-micro muted">22/10/2026</span>
                         </div>
-                    <h3 class="t-h3" style="margin-top:12px">Hoàn thành 5 bài Reading</h3>
-                    <p class="t-micro muted">3 / 5</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill bar__fill--amber" style="width:60%"></div>
-    </div></div>
-                    <a class="btn btn--primary btn--sm btn--block" style="margin-top:12px" href="04-home.html">Làm ngay</a>
-                </article>
-                <article class="card card--edge pad-x">
-                    <div class="between"><span></span>
+                        <span class="t-mono" style="color:var(--attention)">+40 XP</span>
+                    </li>
+                    <li class="rowbox rowbox--between">
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Điểm danh hằng ngày</span>
+                            <span class="t-micro muted">21/10/2026</span>
                         </div>
-                    <h3 class="t-h3" style="margin-top:12px">Đạt 80% bài test từ vựng</h3>
-                    <p class="t-micro muted">0 / 1</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill bar__fill--amber" style="width:0%"></div>
-    </div></div>
-                    <a class="btn btn--primary btn--sm btn--block" style="margin-top:12px" href="04-home.html">Làm ngay</a>
-                </article>
-                <article class="card card--edge pad-x">
-                    <div class="between"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +3 credit</span>
+                        <span class="t-mono" style="color:var(--attention)">+15 XP</span>
+                    </li>
+                    <li class="rowbox rowbox--between">
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Ôn tập 20 từ vựng</span>
+                            <span class="t-micro muted">20/10/2026</span>
                         </div>
-                    <h3 class="t-h3" style="margin-top:12px">Nói 10 phút trong tuần</h3>
-                    <p class="t-micro muted">6 / 10</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill bar__fill--amber" style="width:60%"></div>
-    </div></div>
-                    <a class="btn btn--primary btn--sm btn--block" style="margin-top:12px" href="04-home.html">Làm ngay</a>
-                </article>
-                <article class="card card--edge pad-x">
-                    <div class="between"><span></span>
-                        </div>
-                    <h3 class="t-h3" style="margin-top:12px">Ôn hết từ đến hạn</h3>
-                    <p class="t-micro muted">12 / 34</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill bar__fill--amber" style="width:35%"></div>
-    </div></div>
-                    <a class="btn btn--primary btn--sm btn--block" style="margin-top:12px" href="04-home.html">Làm ngay</a>
-                </article>
-                <article class="card card--edge pad-x">
-                    <div class="between"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        <span class="t-mono" style="color:var(--attention)">+25 XP</span>
+                    </li>
+            </ul>
+        </section>
+
+        <p class="t-micro muted row g8" style="justify-content:center">
+            <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +10 credit</span>
-                        <span class="chip chip--correct"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> Xong</span></div>
-                    <h3 class="t-h3" style="margin-top:12px">Viết 1 bài Task 2</h3>
-                    <p class="t-micro muted">1 / 1</p>
-                    <div style="margin-top:10px"><div class="bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill " style="width:100%"></div>
-    </div></div>
-                    <p class="t-micro muted" style="margin-top:12px">Phần thưởng được cộng tự động</p>
-                </article>
-        </div>
+        aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg> XP và phần thưởng chỉ đến từ việc học thật, không thể mua.
+        </p>
     </div>
 
     <!--
-        INVENTORY. The fields below are the ones UserInventoryItemResponse actually returns:
-        item.type, item.usageType, item.name, item.description, item.assetUrl, item.rarity,
-        grantSource, grantedAt, equipped, used.
-
-        The filter row is buildable rather than decorative, because inventoryItemType, used and name
-        are real query parameters — and it is needed: the list is paginated, and the screen used to
-        show the first 8 rows with no way to reach the rest.
-
-        A LOCKED CARD IS GONE. The item catalogue is admin-only (/api/admin/inventory/items), so a
-        user's inventory contains only what they own and there is no data behind "Chưa mở".
+        MILESTONE DETAIL POPUP (previewed interactively when clicking any node above).
+        Shows XP threshold, status chip, full XP progress bar, complete rewardItems list with
+        descriptions, and the state-appropriate action ("Nhận phần thưởng" / "Xem trong kho" / "Đóng").
     -->
-    <div data-panel="rw-inv" hidden role="tabpanel" aria-labelledby="rw-inv-tab">
-        <div class="between wrap g12" style="margin-bottom:12px">
-            <h2 class="t-h2">Vật phẩm của bạn · 12</h2>
-            <div class="pills" role="group" aria-label="Lọc vật phẩm">
-                <button class="pill" type="button" aria-pressed="true">Tất cả</button>
-                <button class="pill" type="button" aria-pressed="false">Huy hiệu</button>
-                <button class="pill" type="button" aria-pressed="false">Khung avatar</button>
-                <button class="pill" type="button" aria-pressed="false">Thẻ thưởng</button>
-            </div>
-        </div>
-        <div class="grid g-4">
-            
-                <article class="card card--edge pad-x" style="text-align:center">
-                    <span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--surface-alt);color:var(--teal)"><svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+    <div id="rw-ms-modal" class="rw-modal-backdrop" hidden>
+        <div class="rw-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="rw-ms-modal-title">
+            <div class="between g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2" id="rw-ms-modal-title">Mốc 2,000 XP</h2>
+                    <span class="chip chip--amber" id="rw-ms-modal-badge">Có thể nhận</span>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-dismiss="rw-ms-modal" aria-label="Đóng">
+                    <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
-                    <h3 class="t-h3" style="margin-top:12px">Khung avatar: Lá</h3>
-                    <p class="t-micro muted">Khung avatar · Đã trang bị</p>
-                    <button class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" type="button">Bỏ trang bị</button>
-                </article>
-                <article class="card card--edge pad-x" style="text-align:center">
-                    <span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--surface-alt);color:var(--teal)"><svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="stack g4">
+                <div class="between t-micro muted">
+                    <span id="rw-ms-modal-progress-text">2,480 / 2,000 XP</span>
+                    <span class="t-mono" id="rw-ms-modal-pct">100%</span>
+                </div>
+                <div class="bar bar--amber"><span id="rw-ms-modal-bar" style="width:100%"></span></div>
+                <p class="t-micro muted" id="rw-ms-modal-note">Đủ điều kiện nhận phần thưởng mốc này</p>
+            </div>
+
+            <div class="stack g8">
+                <h3 class="t-h3">Phần thưởng trong mốc</h3>
+                <ul class="stack g8" id="rw-ms-modal-items">
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span>
-                    <h3 class="t-h3" style="margin-top:12px">Hiệu ứng tên: Sóng</h3>
-                    <p class="t-micro muted">Hiệu ứng · Đã mở</p>
-                    <button class="btn btn--primary btn--sm btn--block" style="margin-top:12px" type="button">Trang bị</button>
-                </article>
-                <article class="card card--edge pad-x" style="text-align:center">
-                    <span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--surface-alt);color:var(--teal)"><svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Danh hiệu: Kiên trì</span>
+                            <span class="t-micro muted" style="display:block">Danh hiệu · Hiếm</span>
+                            <span class="t-micro soft">Hiển thị cạnh tên của bạn trên trang cá nhân và bảng xếp hạng.</span>
+                        </div>
+                    </li>
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></span>
-                    <h3 class="t-h3" style="margin-top:12px">Lexi: Khăn quàng</h3>
-                    <p class="t-micro muted">Trang trí · Đã dùng</p>
-                    <button class="btn btn--primary btn--sm btn--block" style="margin-top:12px" type="button">Trang bị</button>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Huy hiệu: Bền bỉ</span>
+                            <span class="t-micro muted" style="display:block">Huy hiệu · Hiếm</span>
+                            <span class="t-micro soft">Dấu ấn hoàn thành chặng 2,000 XP học thật.</span>
+                        </div>
+                    </li>
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg></span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Nền hồ sơ: Bình minh</span>
+                            <span class="t-micro muted" style="display:block">Nền · Hiếm</span>
+                            <span class="t-micro soft">Nền trang trí nhẹ nhàng cho hồ sơ cá nhân.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="row g8" id="rw-ms-modal-actions">
+                <button class="btn btn--reward btn--sm grow" type="button" data-dismiss="rw-ms-modal">Nhận phần thưởng</button>
+                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var viewport = document.getElementById('rw-ms-viewport');
+        var prevBtn = document.getElementById('rw-ms-prev');
+        var nextBtn = document.getElementById('rw-ms-next');
+        var centerBtn = document.getElementById('rw-ms-center-btn');
+        var modal = document.getElementById('rw-ms-modal');
+        if (!viewport) return;
+
+        function centerFocus(behavior) {
+            var focusEl = viewport.querySelector('[data-ms-focus="true"]');
+            if (!focusEl) return;
+            var left = focusEl.offsetLeft - (viewport.clientWidth - focusEl.clientWidth) / 2;
+            viewport.scrollTo({ left: Math.max(0, left), behavior: behavior || 'auto' });
+        }
+        window.addEventListener('load', function () { centerFocus('auto'); });
+        setTimeout(function () { centerFocus('auto'); }, 60);
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { viewport.scrollBy({ left: -190, behavior: 'smooth' }); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { viewport.scrollBy({ left: 190, behavior: 'smooth' }); });
+        if (centerBtn) centerBtn.addEventListener('click', function () { centerFocus('smooth'); });
+
+        var DATA = {
+            'ms-500': {
+                title: 'Mốc 500 XP', badge: 'Đã nhận', badgeClass: 'chip chip--correct', pct: 100,
+                progress: '2,480 / 500 XP', note: 'Bạn đã nhận phần thưởng mốc này và có thể trang bị trong kho vật phẩm.',
+                cta: 'inventory',
+                items: [['Huy hiệu: Khởi đầu', 'Huy hiệu · Thường', 'Mở khóa khi đạt 500 XP tích lũy đầu tiên.']]
+            },
+            'ms-1000': {
+                title: 'Mốc 1,000 XP', badge: 'Đã nhận', badgeClass: 'chip chip--correct', pct: 100,
+                progress: '2,480 / 1,000 XP', note: 'Bạn đã nhận phần thưởng mốc này và có thể trang bị trong kho vật phẩm.',
+                cta: 'inventory',
+                items: [['Khung avatar: Đồng', 'Khung avatar · Thường', 'Khung viền đồng dành cho người học đạt 1,000 XP.']]
+            },
+            'ms-2000': {
+                title: 'Mốc 2,000 XP', badge: 'Có thể nhận', badgeClass: 'chip chip--amber', pct: 100,
+                progress: '2,480 / 2,000 XP', note: 'Đủ điều kiện nhận phần thưởng mốc này.',
+                cta: 'claim',
+                items: [
+                    ['Danh hiệu: Kiên trì', 'Danh hiệu · Hiếm', 'Hiển thị cạnh tên của bạn trên trang cá nhân và bảng xếp hạng.'],
+                    ['Huy hiệu: Bền bỉ', 'Huy hiệu · Hiếm', 'Dấu ấn hoàn thành chặng 2,000 XP học thật.'],
+                    ['Nền hồ sơ: Bình minh', 'Nền · Hiếm', 'Nền trang trí nhẹ nhàng cho hồ sơ cá nhân.']
+                ]
+            },
+            'ms-5000': {
+                title: 'Mốc 5,000 XP', badge: 'Đang thực hiện', badgeClass: 'chip chip--teal', pct: 50,
+                progress: '2,480 / 5,000 XP', note: 'Còn 2,520 XP nữa để mở mốc này. Hoàn thành bài học hoặc điểm danh để tích thêm XP.',
+                cta: 'close',
+                items: [
+                    ['Khung avatar: Bạc', 'Khung avatar · Sử thi', 'Khung viền ánh bạc dành cho mốc 5,000 XP.'],
+                    ['Danh hiệu: Vững nhịp', 'Danh hiệu · Hiếm', 'Danh hiệu cho người giữ nhịp luyện tập đều đặn.']
+                ]
+            },
+            'ms-10000': {
+                title: 'Mốc 10,000 XP', badge: 'Đang khóa', badgeClass: 'chip', pct: 25,
+                progress: '2,480 / 10,000 XP', note: 'Còn 7,520 XP nữa để mở mốc này.',
+                cta: 'close',
+                items: [['Khung avatar: Vàng', 'Khung avatar · Huyền thoại', 'Khung viền vàng cho chặng 10,000 XP.']]
+            }
+        };
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-ms-open]');
+            if (btn && modal) {
+                var info = DATA[btn.dataset.msOpen];
+                if (!info) return;
+                document.getElementById('rw-ms-modal-title').textContent = info.title;
+                var badgeEl = document.getElementById('rw-ms-modal-badge');
+                badgeEl.textContent = info.badge;
+                badgeEl.className = info.badgeClass;
+                document.getElementById('rw-ms-modal-progress-text').textContent = info.progress;
+                document.getElementById('rw-ms-modal-pct').textContent = info.pct + '%';
+                document.getElementById('rw-ms-modal-bar').style.width = info.pct + '%';
+                document.getElementById('rw-ms-modal-note').textContent = info.note;
+
+                var list = document.getElementById('rw-ms-modal-items');
+                list.innerHTML = info.items.map(function (it) {
+                    return '<li class="rowbox rowbox--center"><div class="grow" style="min-width:0">' +
+                        '<span class="t-label" style="display:block">' + it[0] + '</span>' +
+                        '<span class="t-micro muted" style="display:block">' + it[1] + '</span>' +
+                        '<span class="t-micro soft">' + it[2] + '</span></div></li>';
+                }).join('');
+
+                var actions = document.getElementById('rw-ms-modal-actions');
+                if (info.cta === 'claim') {
+                    actions.innerHTML = '<button class="btn btn--reward btn--sm grow" type="button" data-dismiss="rw-ms-modal">Nhận phần thưởng</button>' +
+                        '<button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                } else if (info.cta === 'inventory') {
+                    actions.innerHTML = '<button class="btn btn--primary btn--sm grow" type="button" data-dismiss="rw-ms-modal" data-tab="rw-inv">Xem trong kho</button>' +
+                        '<button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                } else {
+                    actions.innerHTML = '<button class="btn btn--ghost btn--sm btn--block" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                }
+                modal.hidden = false;
+                return;
+            }
+            if (modal && !modal.hidden && e.target === modal) {
+                modal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+        });
+    })();
+    </script>
+
+    <!--
+        TAB 2 · NHIỆM VỤ (rw-mission) — Option A: Horizontal Quest Row layout (approved for mockup review).
+        Backed by GET /user/reward-missions?trigger&status.
+        Single compact filter bar on top (status + trigger pills).
+        Each mission is a horizontal scan row:
+          [48px trigger/done icon] -> [title + thin progress bar or band chip] -> [direct reward visuals] -> [compact action button].
+        Claimed missions calm down to --surface-alt with a green check icon tile so active quests pop.
+        Clicking a row body or reward slot opens the Mission Detail popup with full repeat policy,
+        credit expiry days, item descriptions, and claimed date.
+    -->
+    <div id="rw-mission" data-panel="rw-mission" hidden role="tabpanel" aria-labelledby="rw-mission-tab" class="stack g16">
+        <div class="between wrap g12">
+            <div class="row wrap g12" style="flex:1 1 auto;min-width:0">
+                <h2 class="t-h2">Nhiệm vụ</h2>
+                <div class="rw-seg-mini" role="group" aria-label="Lọc trạng thái nhiệm vụ" data-group>
+                    <button type="button" aria-pressed="true" data-select>Tất cả</button>
+                    <button type="button" aria-pressed="false" data-select>Đang làm</button>
+                    <button type="button" aria-pressed="false" data-select>Đã nhận</button>
+                </div>
+            </div>
+            <div class="rw-pill-rail" role="group" aria-label="Lọc loại nhiệm vụ" data-group>
+                <button class="pill" type="button" aria-pressed="true" data-select>Mọi loại</button>
+                <button class="pill" type="button" aria-pressed="false" data-select><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Ngày</button>
+                <button class="pill" type="button" aria-pressed="false" data-select><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg> Tuần</button>
+                <button class="pill" type="button" aria-pressed="false" data-select><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> IELTS</button>
+            </div>
+        </div>
+
+        <div class="rw-quest-list">
+            
+                <article class="card card--edge rw-quest ">
+                    <button type="button" class="rw-quest__main" data-quest-open="q-daily" aria-haspopup="dialog">
+                        <span class="rw-quest__icon" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+                        <span class="rw-quest__body">
+                            <span class="t-h3 truncate" style="color:var(--ink)">Hoàn thành kế hoạch học hôm nay</span>
+                            <span class="rw-quest__prog"><span class="rw-quest__track"><span class="rw-quest__fill" style="width:67%"></span></span><span class="t-micro t-mono muted">2/3</span></span>
+                        </span>
+                    </button>
+
+                    <div class="rw-quest__tail">
+                        <div class="rw-quest__rewards">
+                            <span class="chip chip--amber t-mono"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +45</span>
+                            <button type="button" class="rw-reward-slot" data-quest-open="q-daily" aria-haspopup="dialog" aria-label="Xem phần thưởng nhiệm vụ Hoàn thành kế hoạch học hôm nay"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg><span class="rw-reward-qty">×1</span></button>
+                        </div>
+
+                        <a class="btn btn--primary btn--sm" href="04-home.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                    </div>
                 </article>
-                <article class="card card--edge pad-x" style="text-align:center">
-                    <span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--surface-alt);color:var(--teal)"><svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                <article class="card card--edge rw-quest ">
+                    <button type="button" class="rw-quest__main" data-quest-open="q-ielts" aria-haspopup="dialog">
+                        <span class="rw-quest__icon" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+                        <span class="rw-quest__body">
+                            <span class="t-h3 truncate" style="color:var(--ink)">Đạt band mục tiêu IELTS Reading</span>
+                            <span><span class="chip chip--teal" style="height:24px;padding:0 10px;font-size:.75rem"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg> Reading ≥ 6.5</span></span>
+                        </span>
+                    </button>
+
+                    <div class="rw-quest__tail">
+                        <div class="rw-quest__rewards">
+                            <span class="chip chip--amber t-mono"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +20</span>
+                            <button type="button" class="rw-reward-slot" data-quest-open="q-ielts" aria-haspopup="dialog" aria-label="Xem phần thưởng nhiệm vụ Đạt band mục tiêu IELTS Reading"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg><span class="rw-reward-qty">×1</span></button>
+                        </div>
+
+                        <a class="btn btn--primary btn--sm" href="16-ielts-list.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                    </div>
+                </article>
+                <article class="card card--edge rw-quest ">
+                    <button type="button" class="rw-quest__main" data-quest-open="q-weekly-open" aria-haspopup="dialog">
+                        <span class="rw-quest__icon" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg></span>
+                        <span class="rw-quest__body">
+                            <span class="t-h3 truncate" style="color:var(--ink)">Hoàn thành 3 thử thách tuần</span>
+                            <span class="rw-quest__prog"><span class="rw-quest__track"><span class="rw-quest__fill" style="width:33%"></span></span><span class="t-micro t-mono muted">1/3</span></span>
+                        </span>
+                    </button>
+
+                    <div class="rw-quest__tail">
+                        <div class="rw-quest__rewards">
+                            <span class="chip chip--amber t-mono"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +30</span>
+                            
+                        </div>
+
+                        <a class="btn btn--primary btn--sm" href="30-challenges.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                    </div>
+                </article>
+                <article class="card card--edge rw-quest rw-quest--done">
+                    <button type="button" class="rw-quest__main" data-quest-open="q-weekly-done" aria-haspopup="dialog">
+                        <span class="rw-quest__icon" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                        <span class="rw-quest__body">
+                            <span class="t-h3 truncate" style="color:var(--ink-muted)">Hoàn thành thử thách tuần đầu tiên</span>
+                            <span class="rw-quest__prog"><span class="rw-quest__track"><span class="rw-quest__fill" style="width:100%"></span></span><span class="t-micro t-mono muted">1/1</span></span>
+                        </span>
+                    </button>
+
+                    <div class="rw-quest__tail">
+                        <div class="rw-quest__rewards">
+                            
+                            <button type="button" class="rw-reward-slot" data-quest-open="q-weekly-done" aria-haspopup="dialog" aria-label="Xem phần thưởng nhiệm vụ Hoàn thành thử thách tuần đầu tiên"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg><span class="rw-reward-qty">×1</span></button>
+                        </div>
+
+                        <button class="btn btn--ghost btn--sm" type="button" data-tab="rw-inv">Xem kho <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></button>
+                    </div>
+                </article>
+        </div>
+
+        <p class="t-micro muted" style="text-align:center">Phần thưởng tự động cộng khi hoàn thành.</p>
+    </div>
+
+    <!-- Mission detail popup preview (interactive on click of any Quest Row) -->
+    <div id="rw-quest-modal" class="rw-modal-backdrop" hidden>
+        <div class="rw-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="rw-q-title">
+            <div class="between g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h3" id="rw-q-title">Hoàn thành kế hoạch học hôm nay</h2>
+                    <span class="chip" id="rw-q-badge">Đang làm</span>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-dismiss="rw-quest-modal" aria-label="Đóng">
+                    <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div class="row wrap g8" id="rw-q-tags">
+                <span class="chip chip--teal">Hằng ngày</span>
+                <span class="t-micro muted">Mỗi ngày</span>
+            </div>
+            <p class="t-micro muted" id="rw-q-meta">Tiến độ: 2/3 nhiệm vụ hôm nay (67%)</p>
+            <ul class="stack g8" id="rw-q-rewards">
+                <li class="rowbox rowbox--center">
+                    <span class="rw-art rw-art--sm" style="background:var(--amber-soft);color:var(--attention)"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg></span>
-                    <h3 class="t-h3" style="margin-top:12px">Thẻ cộng 5 credit</h3>
-                    <p class="t-micro muted">Thẻ thưởng · Đã dùng</p>
-                    <button class="btn btn--primary btn--sm btn--block" style="margin-top:12px" type="button">Trang bị</button>
+                    <div class="grow"><span class="t-label" style="display:block">+45 credit</span><span class="t-micro muted">HSD 30 ngày</span></div>
+                </li>
+                <li class="rowbox rowbox--center">
+                    <span class="rw-art rw-art--sm"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg></span>
+                    <div class="grow"><span class="t-label" style="display:block">Thẻ thưởng ngày ×1</span><span class="t-micro muted">Thẻ thưởng dùng trong kho vật phẩm</span></div>
+                </li>
+            </ul>
+            <p class="t-micro muted" id="rw-q-note">Phần thưởng tự động cộng khi hoàn thành.</p>
+            <div class="row g8" id="rw-q-actions">
+                <a class="btn btn--primary btn--sm grow" href="04-home.html">Làm ngay</a>
+                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var qModal = document.getElementById('rw-quest-modal');
+        if (!qModal) return;
+        var QUESTS = {
+            'q-daily': {
+                title: 'Hoàn thành kế hoạch học hôm nay', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'Hằng ngày', repeat: 'Mỗi ngày', meta: 'Tiến độ: 2/3 nhiệm vụ hôm nay (67%)',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '04-home.html', claimed: false,
+                rewards: [['+45 credit', 'HSD 30 ngày'], ['Thẻ thưởng ngày ×1', 'Thẻ thưởng mở trong kho vật phẩm']]
+            },
+            'q-ielts': {
+                title: 'Đạt band mục tiêu IELTS Reading', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'IELTS', repeat: 'Một lần', meta: 'Điều kiện: Reading · Band ≥ 6.5',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '16-ielts-list.html', claimed: false,
+                rewards: [['+20 credit', 'HSD 30 ngày'], ['Huy hiệu Reading ×1', 'Trang bị hiển thị trên hồ sơ cá nhân']]
+            },
+            'q-weekly-open': {
+                title: 'Hoàn thành 3 thử thách tuần', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'Hằng tuần', repeat: 'Mỗi tuần', meta: 'Tiến độ: 1/3 thử thách tuần (33%)',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '30-challenges.html', claimed: false,
+                rewards: [['+30 credit', 'HSD 30 ngày']]
+            },
+            'q-weekly-done': {
+                title: 'Hoàn thành thử thách tuần đầu tiên', badge: 'Đã nhận', badgeClass: 'chip chip--correct',
+                trigger: 'Hằng tuần', repeat: 'Mỗi tuần', meta: 'Tiến độ: 1/1 thử thách tuần (100%)',
+                note: 'Đã nhận 21/10/2026', href: '', claimed: true,
+                rewards: [['Gói 10 credit ×1', 'Sử dụng trong kho vật phẩm để cộng 10 credit vào ví']]
+            }
+        };
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-quest-open]');
+            if (btn) {
+                var info = QUESTS[btn.dataset.questOpen];
+                if (!info) return;
+                document.getElementById('rw-q-title').textContent = info.title;
+                var b = document.getElementById('rw-q-badge');
+                b.textContent = info.badge;
+                b.className = info.badgeClass;
+                document.getElementById('rw-q-tags').innerHTML = '<span class="chip chip--teal">' + info.trigger + '</span><span class="t-micro muted">' + info.repeat + '</span>';
+                document.getElementById('rw-q-meta').textContent = info.meta;
+                document.getElementById('rw-q-note').textContent = info.note;
+                document.getElementById('rw-q-rewards').innerHTML = info.rewards.map(function (r) {
+                    return '<li class="rowbox rowbox--center"><div class="grow"><span class="t-label" style="display:block">' + r[0] + '</span><span class="t-micro muted">' + r[1] + '</span></div></li>';
+                }).join('');
+                document.getElementById('rw-q-actions').innerHTML = info.claimed
+                    ? '<button class="btn btn--primary btn--sm grow" type="button" data-dismiss="rw-quest-modal" data-tab="rw-inv">Xem trong kho</button><button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>'
+                    : '<a class="btn btn--primary btn--sm grow" href="' + info.href + '">Làm ngay</a><button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>';
+                qModal.hidden = false;
+                return;
+            }
+            if (!qModal.hidden && e.target === qModal) qModal.hidden = true;
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !qModal.hidden) qModal.hidden = true;
+        });
+    })();
+    </script>
+
+    <!--
+        TAB 3 · VẬT PHẨM (rw-inv) — icon / artwork / action first, minimal text.
+        Backed by GET /user/inventory?inventoryItemType&used&name&page&size&sort.
+        Tile face shows only: corner status/credit badge, large centered artwork (72px), 1-line
+        name, 1-word type label, and 1 action button ("Trang bị" / "Gỡ trang bị" / "Dùng ngay").
+        Tapping the artwork/title opens the Item Detail popup with description, rarity, grant date,
+        grant source, credit expiry, and redemption instructions (metadata.useEffect).
+    -->
+    <div id="rw-inv" data-panel="rw-inv" hidden role="tabpanel" aria-labelledby="rw-inv-tab" class="stack g16">
+        <div class="between wrap g12">
+            <div class="row g8">
+                <h2 class="t-h2">Kho vật phẩm</h2>
+                <span class="chip t-mono">12</span>
+            </div>
+        </div>
+
+        <div class="rw-inv-controls">
+            <div class="rw-search">
+                <span class="rw-search__ic"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+                <label class="sr-only" for="rw-inv-search">Tìm vật phẩm theo tên</label>
+                <input id="rw-inv-search" type="search" placeholder="Tìm vật phẩm..." />
+            </div>
+            <div class="rw-inv-selects">
+                <button class="rw-select" type="button" aria-label="Lọc trạng thái sử dụng">
+                    <span>Trạng thái: Tất cả</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <button class="rw-select" type="button" aria-label="Sắp xếp vật phẩm">
+                    <span>Mới nhất</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="rw-pill-rail" role="group" aria-label="Lọc loại vật phẩm" data-group>
+            <button class="pill" type="button" aria-pressed="true" data-select>Tất cả</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Khung avatar</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Danh hiệu</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Huy hiệu</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Thẻ credit</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Thẻ thưởng</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Khác</button>
+        </div>
+
+        <div class="grid g-4">
+            
+                <article class="card card--edge pad stack g12" style="align-items:center;text-align:center">
+                    <div class="between g8" style="width:100%;min-height:24px">
+                        <span class="t-micro muted">Khung avatar</span>
+                        <span class="chip chip--teal" style="height:24px;padding:0 8px"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                    </div>
+                    <button type="button" class="rw-inv-hit" aria-haspopup="dialog" aria-label="Xem chi tiết Khung avatar: Đồng">
+                        <span class="rw-art" style=""><svg class="" width="32" height="32" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                        <span class="t-label truncate" style="max-width:100%;color:var(--ink)">Khung avatar: Đồng</span>
+                    </button>
+                    <div class="grow"></div>
+                    <div style="width:100%">
+                        <button class="btn btn--ghost btn--sm btn--block" type="button">Gỡ trang bị</button>
+                    </div>
+                </article>
+                <article class="card card--edge pad stack g12" style="align-items:center;text-align:center">
+                    <div class="between g8" style="width:100%;min-height:24px">
+                        <span class="t-micro muted">Danh hiệu</span>
+                        
+                    </div>
+                    <button type="button" class="rw-inv-hit" aria-haspopup="dialog" aria-label="Xem chi tiết Danh hiệu: Kiên trì">
+                        <span class="rw-art" style=""><svg class="" width="32" height="32" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span>
+                        <span class="t-label truncate" style="max-width:100%;color:var(--ink)">Danh hiệu: Kiên trì</span>
+                    </button>
+                    <div class="grow"></div>
+                    <div style="width:100%">
+                        <button class="btn btn--primary btn--sm btn--block" type="button">Trang bị</button>
+                    </div>
+                </article>
+                <article class="card card--edge pad stack g12" style="align-items:center;text-align:center">
+                    <div class="between g8" style="width:100%;min-height:24px">
+                        <span class="t-micro muted">Thẻ credit</span>
+                        <span class="chip chip--amber t-mono" style="height:24px;padding:0 8px"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> +10</span>
+                    </div>
+                    <button type="button" class="rw-inv-hit" aria-haspopup="dialog" aria-label="Xem chi tiết Gói 10 credit">
+                        <span class="rw-art" style=""><svg class="" width="32" height="32" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg></span>
+                        <span class="t-label truncate" style="max-width:100%;color:var(--ink)">Gói 10 credit</span>
+                    </button>
+                    <div class="grow"></div>
+                    <div style="width:100%">
+                        <button class="btn btn--reward btn--sm btn--block" type="button">Dùng ngay</button>
+                    </div>
+                </article>
+                <article class="card card--edge pad stack g12" style="align-items:center;text-align:center">
+                    <div class="between g8" style="width:100%;min-height:24px">
+                        <span class="t-micro muted">Thẻ thưởng</span>
+                        <span class="chip" style="height:24px;padding:0 8px"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                    </div>
+                    <button type="button" class="rw-inv-hit" aria-haspopup="dialog" aria-label="Xem chi tiết Thẻ thưởng 50K">
+                        <span class="rw-art" style="opacity:.65"><svg class="" width="32" height="32" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg></span>
+                        <span class="t-label truncate" style="max-width:100%;color:var(--ink)">Thẻ thưởng 50K</span>
+                    </button>
+                    <div class="grow"></div>
+                    <div style="width:100%">
+                        <button class="btn btn--ghost btn--sm btn--block" type="button">Hướng dẫn</button>
+                    </div>
                 </article>
         </div>
-        <div class="row" style="justify-content:center;margin-top:16px">
-            <button class="btn btn--ghost" type="button">Tải thêm</button>
+
+        <div class="row" style="justify-content:center">
+            <button class="btn btn--ghost btn--sm" type="button">Tải thêm (4 / 12)</button>
         </div>
-        <!-- The one product statement the removed shop tab carried, kept because it is a commitment
-             rather than a feature: a purchasable streak repair turns encouragement into debt. -->
-        <p class="t-micro muted" style="text-align:center;margin-top:12px">
+
+        <!-- Product commitment kept from DESIGN-V2 §9 -->
+        <p class="t-micro muted" style="text-align:center">
             v2 không bán streak freeze. Ngày nghỉ được tặng tự động, không mua được.
         </p>
     </div>

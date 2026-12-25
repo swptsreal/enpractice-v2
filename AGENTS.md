@@ -26,6 +26,12 @@ Mọi thay đổi UI, UX, copy trên màn, state flow và kiến trúc trong rep
 - **A11y không phải "bịa".** `aria-label`, `sr-only`, `role`, trạng thái `loading`/`empty`/`error`
   được phép giữ kể cả khi frame không vẽ — màn trắng hoặc nút không có tên là lỗi thật. Chỉ chữ
   **hiển thị** mới chịu luật mockup.
+- **Thiết kế hướng icon / ảnh / action, hạn chế hiển thị nhiều text.** Trên các bề mặt tương tác
+  (card, node, tile, toolbar, màn tổng quan), ưu tiên truyền đạt bằng **icon, ảnh/artwork, chỉ số
+  ngắn gọn và nút hành động** thay vì các dòng mô tả, phụ đề hay giải thích dài. Thông tin chi tiết
+  (mô tả vật phẩm, điều kiện phụ, hướng dẫn) nên đặt trong popup/drawer khi người dùng nhấn xem.
+  Vẫn bắt buộc giữ `aria-label` và glyph phân biệt trạng thái cho a11y; ngoại lệ với nội dung học
+  tập dài (đoạn đọc IELTS, bài viết, transcript, giải thích từ/ngữ pháp).
 - Chỉ thêm UI phục vụ trực tiếp mục tiêu chính của màn hình. Không hiển thị thông tin trùng lặp,
   debug, kỹ thuật, hay nhãn nội bộ.
 - Không lồng card trong card — inset row dùng `RowBox`. Không màu literal ngoài `tokens.css`.

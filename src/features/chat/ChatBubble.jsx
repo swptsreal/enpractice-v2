@@ -26,7 +26,7 @@ export function ChatBubble({ role, children, failed = false, streaming = false, 
             {!isUser ? <Lexi mood={lexiMood ?? (streaming ? 'thinking' : 'idle')} size="xs" /> : null}
             <div
                 className={cn(
-                    'bubble min-w-0 max-w-[min(84%,540px)]',
+                    'bubble min-w-0 max-w-[min(84%,680px)]',
                     isUser ? 'bubble--user bubble--right' : 'bubble--lexi bubble--left',
                     failed && 'border-[var(--wrong)]',
                     className

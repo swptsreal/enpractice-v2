@@ -1,55 +1,37 @@
-import { useCallback, useMemo, useState } from 'react';
-import { leaderboardApi, rewardMissionApi, challengeApi, xpMilestoneApi, inventoryApi } from '../../api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    leaderboardApi,
+    rewardMissionApi,
+    challengeApi,
+    xpMilestoneApi,
+    inventoryApi,
+    checkInApi,
+} from '../../api';
 import { unwrapData, readPage } from '../../api/envelope';
 import { useAsyncData } from '../../hooks/useAsyncData';
 
 /**
- * Leaderboard, reward missions, XP milestones, inventory and weekly challenges.
+ * Leaderboard, check-in, reward missions, XP milestones, inventory and weekly challenges.
  *
- * Contracts CONFIRMED against the running backend:
+ * Contracts CONFIRMED against `en-practice-be`:
  *
- *   GET /leaderboard?period&page&size -> { myRank, topUsers[], page }
- *        entry { rank, userId, displayName, avatarUrl, targetBand, xp, currentStreak,
- *                rankChange, rankChangeDirection }
- *   GET /leaderboard/summary          -> { period, myRank, topThree[] }
- *   GET /xp/history?page&size         -> { totalXP, weeklyXP, history[], page }
- *   GET /user/reward-missions         -> ARRAY of mission objects (not a page)
+ *   GET  /leaderboard?period&page&size             -> { myRank, topUsers[], page }
+ *   GET  /leaderboard/summary                      -> { period, myRank, topThree[] }
+ *   GET  /xp/history?page&size                     -> { totalXP, weeklyXP, history[{ id, source, description, xp, earnedAt }], page }
+ *   GET  /user/check-in/status                     -> { checkedInToday, currentStreak, todayXp, nextXp, week[{ date, checkedIn, today, streakDayIfClaimed, xpReward }] }
+ *   POST /user/check-in/today                      -> { date, streakDay, xpAwarded, alreadyClaimed }
+ *   GET  /user/reward-missions?trigger&status      -> ARRAY of UserRewardMissionResponse
  *        { code, name, active, trigger, repeatPolicy, conditions,
  *          rewardDefinitions[{ itemCode, quantity, type } | { amount, expiryDays, type }],
  *          rewardItemCodes[], rewardItems[], status, claimedAt, progress{current,target,label} }
- *   GET /user/xp-milestones           -> ARRAY (not a page)
- *        { code, requiredTotalXp, rewardItemCodes[], rewardItems[], eligible, claimed,
- *          grantedItems[] }
- *   POST /user/xp-milestones/{code}/claim -> { code, grantedItems[] }
- *   GET /user/inventory?page&size     -> PageResponse
- *        item { id, item{ id, code, type, usageType, name, description, assetUrl,
- *                         rarity, active, metadata }, grantSource, grantSourceId,
- *                grantedAt, equipped, used, usedAt }
- *   GET /user/challenges/weekly/current -> { weekStart, weekEnd, challenges[] }
- *        { definitionId, code, title, description, currentValue, targetValue,
- *          progressPercent, remainingValue, rewardXp, status, completed,
- *          weekStart, weekEnd, completedAt, rewardGrantedAt }
- *
- * FIVE THINGS THAT MATTER AND ARE EASY TO GET WRONG:
- *
- *  1. **`myRank` is NULL for an account with no XP.** Verified. The screen must say
- *     "unranked" rather than render rank 0, which would look like first place or last.
- *  2. **Ranks are NOT unique in the response.** Two accounts with 50 XP both came back
- *     as `rank: 1`. So the list must not key on rank, and a tie must not be presented as
- *     a single winner.
- *  3. **There is NO claim endpoint for reward missions.** `RewardMissionStatus` is only
- *     `LOCKED` or `CLAIMED`, and a completed mission carries `claimedAt` — rewards are
- *     granted automatically. The screen therefore must NOT render a "Claim" button: a
- *     button that does nothing is worse than none.
- *  4. **`/user/reward-missions` returns a bare ARRAY**, not a page. `readPage` would
- *     silently yield zero items, so it is handled separately. `/user/xp-milestones` is a
- *     bare array too, and `/user/inventory` IS a page — the three differ.
- *  5. **XP MILESTONES DO have a claim endpoint** (`POST /user/xp-milestones/{code}/claim`,
- *     verified: 200 `{code, grantedItems[]}`, and 400 VALIDATION_ERROR
- *     "Not enough XP to claim milestone" below the threshold — a real route, not a 404).
- *     `eligible` STAYS TRUE after claiming, so the button must key on `eligible &&
- *     !claimed`; checking `eligible` alone offers a claim that always fails with
- *     "Milestone already claimed".
+ *   GET  /user/xp-milestones                       -> ARRAY of XpMilestoneResponse
+ *        { code, requiredTotalXp, rewardItemCodes[], rewardItems[], eligible, claimed, grantedItems[] }
+ *   POST /user/xp-milestones/{code}/claim          -> { code, grantedItems[] }
+ *   GET  /user/inventory?inventoryItemType&used&name&page&size&sort -> PageResponse<UserInventoryItemResponse>
+ *   POST /user/inventory/{id}/equip                -> UserInventoryItemResponse
+ *   DELETE /user/inventory/equipped/{type}         -> Void
+ *   POST /user/inventory/{id}/use                  -> UserInventoryItemResponse
+ *   GET  /user/challenges/weekly/current           -> { weekStart, weekEnd, challenges[] }
  */
 
 export const LEADERBOARD_PERIODS = ['WEEKLY', 'MONTHLY', 'ALL_TIME'];
@@ -86,23 +68,175 @@ export function useXpHistory({ page = 0, size = 10 } = {}) {
     return {
         totalXp: data?.totalXP ?? 0,
         weeklyXp: data?.weeklyXP ?? 0,
-        history: data?.history ?? [],
+        history: Array.isArray(data?.history) ? data.history : [],
+        totalElements: data?.page?.totalElements ?? (Array.isArray(data?.history) ? data.history.length : 0),
+        totalPages: data?.page?.totalPages ?? 0,
         loading,
         error,
         reload,
     };
 }
 
-export function useRewardMissions() {
-    const loader = useCallback(() => rewardMissionApi.getMissions().then(unwrapData), []);
-    const { data, loading, error, reload } = useAsyncData(loader, 'reward-missions');
+/* ---------------------------------------------------------------- check-in */
+
+export function useCheckIn({ onClaimed } = {}) {
+    const loader = useCallback(() => checkInApi.getStatus().then(unwrapData), []);
+    const { data, loading, error, reload } = useAsyncData(loader, 'user-check-in-status');
+
+    const [claiming, setClaiming] = useState(false);
+    const [claimError, setClaimError] = useState(null);
+    const [claimResult, setClaimResult] = useState(null);
+
+    const claimToday = useCallback(async () => {
+        setClaiming(true);
+        setClaimError(null);
+        try {
+            const result = await checkInApi.claimToday().then(unwrapData);
+            setClaimResult(result);
+            reload();
+            if (onClaimed) await onClaimed(result);
+            return result;
+        } catch (err) {
+            setClaimError(err);
+            return null;
+        } finally {
+            setClaiming(false);
+        }
+    }, [reload, onClaimed]);
+
+    return {
+        status: data ?? null,
+        checkedInToday: Boolean(data?.checkedInToday),
+        currentStreak: Number(data?.currentStreak ?? 0),
+        todayXp: Number(data?.todayXp ?? 0),
+        nextXp: Number(data?.nextXp ?? 0),
+        week: Array.isArray(data?.week) ? data.week : [],
+        claimToday,
+        claiming,
+        claimResult,
+        claimError,
+        loading,
+        error,
+        reload,
+    };
+}
+
+/* ---------------------------------------------------------- reward missions */
+
+export const MISSION_TRIGGER_LABEL_KEYS = {
+    DAILY_TASK_PLAN_COMPLETED: 'rewards.missions.triggers.DAILY_TASK_PLAN_COMPLETED',
+    WEEKLY_CHALLENGE_COMPLETED: 'rewards.missions.triggers.WEEKLY_CHALLENGE_COMPLETED',
+    IELTS_SKILL_COMPLETED: 'rewards.missions.triggers.IELTS_SKILL_COMPLETED',
+};
+
+export const MISSION_REPEAT_LABEL_KEYS = {
+    ONCE_PER_USER: 'rewards.missions.repeats.ONCE_PER_USER',
+    ONCE_PER_DAY: 'rewards.missions.repeats.ONCE_PER_DAY',
+    ONCE_PER_WEEK: 'rewards.missions.repeats.ONCE_PER_WEEK',
+    ONCE_PER_TRIGGER: 'rewards.missions.repeats.ONCE_PER_TRIGGER',
+};
+
+export function missionTriggerLabelKey(trigger) {
+    return MISSION_TRIGGER_LABEL_KEYS[trigger] ?? null;
+}
+
+export function missionRepeatLabelKey(repeatPolicy) {
+    return MISSION_REPEAT_LABEL_KEYS[repeatPolicy] ?? null;
+}
+
+export function missionActionRoute(trigger) {
+    if (trigger === 'WEEKLY_CHALLENGE_COMPLETED') return '/challenges';
+    if (trigger === 'IELTS_SKILL_COMPLETED') return '/ielts';
+    return '/home';
+}
+
+/**
+ * Normalizes `rewardDefinitions` into valid CREDIT / INVENTORY_ITEM entries, falling back
+ * to `rewardItemCodes` when `rewardDefinitions` is absent.
+ */
+export function missionRewardDefinitions(mission) {
+    if (Array.isArray(mission?.rewardDefinitions)) {
+        return mission.rewardDefinitions
+            .map((reward) => {
+                if (reward?.type === 'CREDIT') {
+                    const amount = Number(reward.amount);
+                    const expiryDays = Math.trunc(Number(reward.expiryDays ?? 0));
+                    if (!Number.isFinite(amount) || amount <= 0) return null;
+                    return {
+                        type: 'CREDIT',
+                        amount,
+                        expiryDays: Number.isFinite(expiryDays) && expiryDays > 0 ? expiryDays : 0,
+                    };
+                }
+                if (reward?.type === 'INVENTORY_ITEM') {
+                    const itemCode = typeof reward.itemCode === 'string' ? reward.itemCode.trim() : '';
+                    const quantity = Math.trunc(Number(reward.quantity ?? 1));
+                    if (!itemCode || !Number.isFinite(quantity) || quantity <= 0) return null;
+                    return {
+                        type: 'INVENTORY_ITEM',
+                        itemCode,
+                        quantity,
+                    };
+                }
+                return null;
+            })
+            .filter(Boolean);
+    }
+
+    const codes = Array.isArray(mission?.rewardItemCodes) ? mission.rewardItemCodes : [];
+    return codes
+        .filter((code) => typeof code === 'string' && code.trim())
+        .map((code) => ({ type: 'INVENTORY_ITEM', itemCode: code.trim(), quantity: 1 }));
+}
+
+export function missionInventoryPreview(mission, rewardDef) {
+    if (rewardDef?.type !== 'INVENTORY_ITEM') return null;
+    const items = Array.isArray(mission?.rewardItems) ? mission.rewardItems : [];
+    const match = items.find((item) => item?.code === rewardDef.itemCode);
+    return {
+        ...(match ?? {}),
+        code: match?.code ?? rewardDef.itemCode,
+        name: match?.name ?? rewardDef.itemCode,
+        quantity: rewardDef.quantity,
+    };
+}
+
+export function missionHasInventoryReward(mission) {
+    return missionRewardDefinitions(mission).some((r) => r.type === 'INVENTORY_ITEM');
+}
+
+export function missionCondition(mission) {
+    const conditions = mission?.conditions ?? {};
+    if (mission?.trigger === 'IELTS_SKILL_COMPLETED') {
+        const skill = typeof conditions.skill === 'string' && conditions.skill.trim() ? conditions.skill.trim() : 'IELTS';
+        const minBandScore = conditions.minBandScore != null && conditions.minBandScore !== '' ? conditions.minBandScore : null;
+        return { kind: 'ielts', skill, minBandScore };
+    }
+    if (mission?.trigger === 'WEEKLY_CHALLENGE_COMPLETED' && conditions.challengeCode) {
+        return { kind: 'text', text: String(conditions.challengeCode) };
+    }
+    return null;
+}
+
+export function useRewardMissions({ status, trigger } = {}) {
+    const params = useMemo(
+        () => ({
+            ...(status && status !== 'ALL' ? { status } : {}),
+            ...(trigger && trigger !== 'ALL' ? { trigger } : {}),
+        }),
+        [status, trigger]
+    );
+    const key = `reward-missions|${status ?? 'ALL'}|${trigger ?? 'ALL'}`;
+    const loader = useCallback(
+        () => rewardMissionApi.getMine(params).then(unwrapData),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [key]
+    );
+    const { data, loading, error, reload } = useAsyncData(loader, key);
 
     const missions = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
     const { claimable, locked, claimed } = useMemo(() => {
-        /* Status is only LOCKED or CLAIMED, so anything not claimed is still in progress.
-           "claimable" here means COMPLETE BUT UNCLAIMED, which the backend grants itself —
-           it exists so the screen can explain that, not so it can offer a button. */
         const inProgress = [];
         const done = [];
         for (const mission of missions) {
@@ -117,11 +251,7 @@ export function useRewardMissions() {
 
 /**
  * The credit value of a mission's rewards.
- *
- * `rewardDefinitions` mixes types: `{ type: 'CREDIT', amount, expiryDays }` and
- * `{ type: 'INVENTORY_ITEM', itemCode, quantity }`. Only the CREDIT entries are summed,
- * because that is the one a learner can reason about — dressing an inventory item up as
- * a credit figure would be inventing an exchange rate.
+ * Only CREDIT entries are summed — inventory items are rendered as item previews, never converted.
  */
 export function creditValueOf(mission) {
     const defs = mission?.rewardDefinitions ?? [];
@@ -141,20 +271,74 @@ export function xpValueOf(mission) {
 
 /* ------------------------------------------------------------ xp milestones */
 
-/** Static keys for the three milestone states; a template key is invisible to the audit. */
 export const MILESTONE_STATE_LABEL_KEYS = {
     claimed: 'rewards.milestones.states.claimed',
     claimable: 'rewards.milestones.states.claimable',
+    active: 'rewards.milestones.states.active',
     locked: 'rewards.milestones.states.locked',
 };
 
-/** `claimed | claimable | locked` — derived, because the backend sends two booleans. */
+/** `claimed | claimable | locked` — `claimed` first because `eligible` stays true after claiming. */
 export function milestoneState(milestone) {
     if (milestone?.claimed) return 'claimed';
     return milestone?.eligible ? 'claimable' : 'locked';
 }
 
-/** The names of the items a milestone grants. The list endpoint always sends them. */
+/**
+ * Prepares the horizontal XP milestone track:
+ *  - Sorted ascending by `requiredTotalXp`
+ *  - Assigns 4 visual states (`claimed`, `claimable`, `active`, `locked`), where `active` is
+ *    the nearest incomplete milestone
+ *  - Picks `focusIndex`: first `claimable` node if any, else the `active` node, else last node
+ */
+export function buildMilestoneTrack(milestones, totalXp = 0) {
+    const sorted = [...(Array.isArray(milestones) ? milestones : [])].sort(
+        (a, b) => Number(a?.requiredTotalXp ?? 0) - Number(b?.requiredTotalXp ?? 0)
+    );
+
+    let assignedActive = false;
+    const nodes = sorted.map((milestone) => {
+        const base = milestoneState(milestone);
+        let state = base;
+        if (base === 'locked' && !assignedActive) {
+            state = 'active';
+            assignedActive = true;
+        }
+        const requiredXp = Number(milestone?.requiredTotalXp ?? 0);
+        const safeTotalXp = Number(totalXp ?? 0);
+        const currentXp = Math.min(safeTotalXp, requiredXp);
+        const remainingXp = Math.max(0, requiredXp - safeTotalXp);
+        const pct =
+            state === 'claimed' || state === 'claimable'
+                ? 100
+                : requiredXp > 0
+                  ? Math.min(100, Math.round((currentXp / requiredXp) * 100))
+                  : 0;
+        const rewardItems = Array.isArray(milestone?.rewardItems)
+            ? milestone.rewardItems.filter(Boolean)
+            : [];
+
+        return {
+            milestone,
+            state,
+            requiredXp,
+            currentXp,
+            remainingXp,
+            pct,
+            rewardItems,
+        };
+    });
+
+    let focusIndex = nodes.findIndex((n) => n.state === 'claimable');
+    if (focusIndex === -1) focusIndex = nodes.findIndex((n) => n.state === 'active');
+    if (focusIndex === -1 && nodes.length > 0) focusIndex = nodes.length - 1;
+
+    return {
+        nodes: nodes.map((node, index) => ({ ...node, isFocus: index === focusIndex })),
+        focusIndex,
+    };
+}
+
 export function milestoneRewardNames(milestone) {
     const items = milestone?.rewardItems ?? [];
     return items.map((item) => item?.name).filter((name) => typeof name === 'string' && name !== '');
@@ -182,8 +366,6 @@ export function useXpMilestones() {
         return { claimable: open, locked: blocked, claimed: done };
     }, [milestones]);
 
-    /* Resolves to null on failure and records the reason, so a caller can render
-       `rewards.errors.claimMilestone` instead of an unhandled rejection. */
     const claim = useCallback(
         async (code) => {
             setClaiming(code);
@@ -207,10 +389,6 @@ export function useXpMilestones() {
 
 /* -------------------------------------------------------------- inventory */
 
-/** Static type labels for the NINE backend values, not three. `InventoryItemType` is
-    BADGE, AVATAR_FRAME, TITLE, EMOTE, STICKER, BACKGROUND, REWARD_CARD, CREDIT_PACK, OTHER — the
-    first version of this map covered three, so a TITLE or BACKGROUND row rendered with no type at
-    all, and a template key would have been invisible to `scripts/i18n-audit.mjs`. */
 export const INVENTORY_TYPE_LABEL_KEYS = {
     BADGE: 'rewards.inventory.types.BADGE',
     AVATAR_FRAME: 'rewards.inventory.types.AVATAR_FRAME',
@@ -223,29 +401,72 @@ export const INVENTORY_TYPE_LABEL_KEYS = {
     OTHER: 'rewards.inventory.types.OTHER',
 };
 
-/** null rather than a raw type code when the backend adds a type the locale lacks. */
+export const INVENTORY_GRANT_SOURCE_LABEL_KEYS = {
+    XP_MILESTONE: 'rewards.inventory.grantSources.XP_MILESTONE',
+    REWARD_MISSION: 'rewards.inventory.grantSources.REWARD_MISSION',
+    ADMIN_GRANT: 'rewards.inventory.grantSources.ADMIN_GRANT',
+};
+
+export const INVENTORY_RARITY_LABEL_KEYS = {
+    COMMON: 'rewards.inventory.rarities.COMMON',
+    UNCOMMON: 'rewards.inventory.rarities.UNCOMMON',
+    RARE: 'rewards.inventory.rarities.RARE',
+    EPIC: 'rewards.inventory.rarities.EPIC',
+    LEGENDARY: 'rewards.inventory.rarities.LEGENDARY',
+};
+
+export const INVENTORY_SORT_PARAMS = {
+    NEWEST: 'grantedAt,DESC',
+    NAME: 'item.name,ASC',
+};
+
 export function inventoryTypeLabelKey(type) {
     return INVENTORY_TYPE_LABEL_KEYS[type] ?? null;
 }
 
-/**
- * One page of the learner's inventory.
- *
- * THE FILTERS ARE THE API'S OWN, and they are passed through rather than applied client-side: the
- * endpoint accepts `inventoryItemType` (`InventoryItemType`), `used` (boolean) and `name`, and it
- * PAGES. Filtering a single fetched page in the browser would silently answer "no badges" for a
- * learner whose badges are on page 2.
- */
-export function useInventory({ page = 0, size = 8, inventoryItemType, used } = {}) {
-    const key = `inventory|${page}|${size}|${inventoryItemType ?? 'ALL'}|${used ?? 'ALL'}`;
+export function inventoryGrantSourceLabelKey(source) {
+    return INVENTORY_GRANT_SOURCE_LABEL_KEYS[source] ?? null;
+}
+
+export function inventoryRarityLabelKey(rarity) {
+    if (typeof rarity !== 'string') return null;
+    return INVENTORY_RARITY_LABEL_KEYS[rarity.toUpperCase()] ?? null;
+}
+
+export function creditPackMetadata(item) {
+    if (item?.type !== 'CREDIT_PACK') return null;
+    const meta = item?.metadata;
+    if (!meta || typeof meta !== 'object') return null;
+    const creditAmount = Number(meta.creditAmount);
+    const expiryDays = Math.trunc(Number(meta.expiryDays));
+    if (!Number.isFinite(creditAmount) || creditAmount <= 0) return null;
+    return {
+        creditAmount,
+        expiryDays: Number.isFinite(expiryDays) && expiryDays > 0 ? expiryDays : 0,
+    };
+}
+
+export function inventoryUseEffect(entry) {
+    const effect = entry?.item?.metadata?.useEffect;
+    if (!effect || typeof effect !== 'object') return null;
+    return effect;
+}
+
+/** Single-page inventory hook (kept exported for direct callers). */
+export function useInventory({ page = 0, size = 8, inventoryItemType, used, name, sort = 'NEWEST' } = {}) {
+    const normalizedName = typeof name === 'string' ? name.trim() : '';
+    const sortParam = INVENTORY_SORT_PARAMS[sort] ?? INVENTORY_SORT_PARAMS.NEWEST;
+    const key = `inventory|${page}|${size}|${inventoryItemType ?? 'ALL'}|${used ?? 'ALL'}|${normalizedName}|${sortParam}`;
     const loader = useCallback(
         () =>
             inventoryApi
                 .getMine({
                     page,
                     size,
+                    sort: sortParam,
                     ...(inventoryItemType ? { inventoryItemType } : {}),
                     ...(typeof used === 'boolean' ? { used } : {}),
+                    ...(normalizedName ? { name: normalizedName } : {}),
                 })
                 .then(readPage),
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -256,6 +477,7 @@ export function useInventory({ page = 0, size = 8, inventoryItemType, used } = {
     return {
         items: data?.items ?? [],
         totalElements: data?.totalElements ?? 0,
+        totalPages: data?.totalPages ?? 0,
         loading,
         error,
         reload,
@@ -263,16 +485,106 @@ export function useInventory({ page = 0, size = 8, inventoryItemType, used } = {
 }
 
 /**
- * The three actions an inventory row actually offers.
+ * Append-style paginated inventory feed.
  *
- * `equip(userInventoryItemId)` and `useItem(userInventoryItemId)` take the ROW id, while
- * `unequip(type)` takes the item TYPE — an asymmetry of the API, not a choice here: unequipping
- * removes whatever is equipped in that slot, which is why it cannot take a row id.
- *
- * The error is kept and surfaced rather than swallowed: a failed equip that silently does nothing
- * leaves the learner pressing the same button.
+ * Unlike `useInventory` (which replaces page 0 with page 1 on "Load more"), this hook
+ * accumulates items across pages and resets cleanly whenever any filter/search/sort changes.
  */
-export function useInventoryActions(reload) {
+export function useInventoryFeed({ size = 8, inventoryItemType, used, name, sort = 'NEWEST' } = {}) {
+    const normalizedName = typeof name === 'string' ? name.trim() : '';
+    const sortParam = INVENTORY_SORT_PARAMS[sort] ?? INVENTORY_SORT_PARAMS.NEWEST;
+    const filterKey = `${size}|${inventoryItemType ?? 'ALL'}|${used ?? 'ALL'}|${normalizedName}|${sortParam}`;
+
+    const [items, setItems] = useState([]);
+    const [totalElements, setTotalElements] = useState(0);
+    const [page, setPage] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [error, setError] = useState(null);
+    const requestSeqRef = useRef(0);
+
+    const fetchPage = useCallback(
+        async (targetPage, { append = false, customSize = size } = {}) => {
+            const seq = ++requestSeqRef.current;
+            if (append) setLoadingMore(true);
+            else setLoading(true);
+            setError(null);
+
+            try {
+                const res = await inventoryApi
+                    .getMine({
+                        page: targetPage,
+                        size: customSize,
+                        sort: sortParam,
+                        ...(inventoryItemType ? { inventoryItemType } : {}),
+                        ...(typeof used === 'boolean' ? { used } : {}),
+                        ...(normalizedName ? { name: normalizedName } : {}),
+                    })
+                    .then(readPage);
+
+                if (seq !== requestSeqRef.current) return null;
+
+                const nextItems = Array.isArray(res?.items) ? res.items : [];
+                setTotalElements(Number(res?.totalElements ?? nextItems.length));
+                setPage(targetPage);
+                setItems((prev) => {
+                    if (!append) return nextItems;
+                    const seen = new Set(prev.map((row) => row.id));
+                    const merged = [...prev];
+                    for (const row of nextItems) {
+                        if (!seen.has(row.id)) {
+                            seen.add(row.id);
+                            merged.push(row);
+                        }
+                    }
+                    return merged;
+                });
+                return res;
+            } catch (err) {
+                if (seq === requestSeqRef.current) setError(err);
+                return null;
+            } finally {
+                if (seq === requestSeqRef.current) {
+                    setLoading(false);
+                    setLoadingMore(false);
+                }
+            }
+        },
+        [size, sortParam, inventoryItemType, used, normalizedName]
+    );
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        fetchPage(0, { append: false });
+    }, [filterKey, fetchPage]);
+
+    const loadMore = useCallback(() => {
+        if (loading || loadingMore) return;
+        fetchPage(page + 1, { append: true });
+    }, [fetchPage, loading, loadingMore, page]);
+
+    const reload = useCallback(() => {
+        const keepCount = Math.max(size, (page + 1) * size);
+        return fetchPage(0, { append: false, customSize: keepCount });
+    }, [fetchPage, page, size]);
+
+    return {
+        items,
+        totalElements,
+        hasMore: items.length < totalElements,
+        loading,
+        loadingMore,
+        error,
+        loadMore,
+        reload,
+    };
+}
+
+/**
+ * The three actions an inventory row offers (`equip`, `unequip`, `use`).
+ * Returns the updated item entry on success (or `true` for unequip) and `null` on failure.
+ */
+export function useInventoryActions(reload, { onCreditPackUsed } = {}) {
     const [pendingId, setPendingId] = useState(null);
     const [actionError, setActionError] = useState(null);
 
@@ -281,12 +593,13 @@ export function useInventoryActions(reload) {
             setPendingId(row.id);
             setActionError(null);
             try {
-                await action(row);
-                await reload();
-                return true;
+                const raw = await action(row);
+                const result = raw ? unwrapData(raw) : true;
+                if (reload) await reload();
+                return result ?? true;
             } catch (error) {
                 setActionError(error);
-                return false;
+                return null;
             } finally {
                 setPendingId(null);
             }
@@ -295,13 +608,21 @@ export function useInventoryActions(reload) {
     );
 
     const equip = useCallback((row) => run(row, (r) => inventoryApi.equip(r.id)), [run]);
-    const use = useCallback((row) => run(row, (r) => inventoryApi.useItem(r.id)), [run]);
+    const use = useCallback(
+        async (row) => {
+            const res = await run(row, (r) => inventoryApi.useItem(r.id));
+            if (res && row?.item?.type === 'CREDIT_PACK' && onCreditPackUsed) {
+                await Promise.resolve(onCreditPackUsed(res)).catch(() => null);
+            }
+            return res;
+        },
+        [run, onCreditPackUsed]
+    );
     const unequip = useCallback(
         (row) => run(row, (r) => inventoryApi.unequip(r.item?.type ?? r.type)),
         [run]
     );
 
-    /** Equipped items unequip; everything else equips. One control, two directions. */
     const toggleEquip = useCallback(
         (row) => (row.equipped ? unequip(row) : equip(row)),
         [equip, unequip]

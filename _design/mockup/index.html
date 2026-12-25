@@ -380,13 +380,19 @@ const SCREENS = [
         "f": "27-custom-speaking",
         "t": "Hội thoại tự chọn — chủ đề & cấu hình",
         "g": "IELTS",
-        "n": "Template điền sẵn cấu hình; credit chỉ trừ ở nút bắt đầu"
+        "n": "Template điền sẵn cấu hình; credit chỉ hiện trên nút bắt đầu dạng icon credit + số 1; các thiết lập gom vào select, switch chấm điểm nằm bên cạnh; card Lexi nằm dưới Lưu thành template và chứa câu giới thiệu đã chuyển xuống"
     },
     {
         "f": "27c-custom-speaking-chat",
         "t": "Hội thoại tự chọn — đang nói",
         "g": "IELTS",
-        "n": "Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu"
+        "n": "Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu; câu của Lexi được đọc thành tiếng và tự động phát câu gần nhất khi mở màn"
+    },
+    {
+        "f": "27c-custom-speaking-recording",
+        "t": "Hội thoại tự chọn — đang ghi âm",
+        "g": "IELTS",
+        "n": "Trạng thái ghi âm: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy"
     },
     {
         "f": "27d-custom-speaking-history",
@@ -420,9 +426,9 @@ const SCREENS = [
     },
     {
         "f": "31-rewards",
-        "t": "Phần thưởng & nhiệm vụ",
+        "t": "Phần thưởng",
         "g": "Tiến độ",
-        "n": "Hai tab: Nhiệm vụ · Vật phẩm. Tab Đổi thưởng CẦN backend mua/đổi (chưa có endpoint nào) — xem SCREENS-V2 §31."
+        "n": "Ba tab: Phần thưởng (điểm danh 7 ngày, trục mốc XP ngang có điều hướng 2 bên + căn giữa mục tiêu + popup chi tiết phần thưởng, lịch sử XP gọn) · Nhiệm vụ (lưới 3 cột, lọc trạng thái/loại, thưởng credit + preview vật phẩm, trao tự động) · Vật phẩm (lưới 4 cột, tìm kiếm, lọc loại/trạng thái, sắp xếp, tải thêm nối tiếp, modal nhận/dùng vật phẩm). Tab Đổi thưởng vẫn chưa có API mua/đổi ở backend — xem SCREENS-V2 §31."
     },
     {
         "f": "32-credits",
@@ -465,6 +471,12 @@ const SCREENS = [
         "t": "AI Coach",
         "g": "Tài khoản",
         "n": "Bỏ nút Nghe lớn; dưới mỗi câu trả lời hoàn chỉnh của Lexi là cụm nút icon gọn không viền: Sao chép (đổi dấu tick khi đã copy), Nghe (chỉ hiện khi nội dung thuần < 10.000 ký tự, bấm lại để dừng), và Thử lại (gửi lại câu gần nhất của user; ẩn trên lời chào mở đầu). Ô nhập có mic để hỏi bằng giọng nói."
+    },
+    {
+        "f": "36-ai-chat-recording",
+        "t": "AI Coach — đang ghi âm",
+        "g": "Tài khoản",
+        "n": "Cùng logic với 27c: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy, Gửi gửi luôn text đã nhận diện"
     }
 ];
 /* REGISTRY-END */
