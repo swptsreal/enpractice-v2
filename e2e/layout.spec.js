@@ -38,18 +38,19 @@ test.describe('shell layout — the content scrolls, the header does not', () =>
         await page.locator('#main').waitFor({ state: 'attached' });
     }
 
-    /* /settings is the longest shell route, and it carries the anchor links whose offset broke when
-       the scrollport moved off `html`. */
+    /* /profile is always tall enough to scroll #main on both desktop and mobile viewports. */
     test('the document does not scroll on a shell route', async ({ page }) => {
-        await gotoShellRoute(page, '/settings');
+        await gotoShellRoute(page, '/profile');
+        await expect(page.locator('#main h2').first()).toBeVisible({ timeout: 20_000 });
         await expectShellScrollport(page);
 
         const measured = await measureScrollContainers(page);
-        expect(measured.mainScrolls, 'settings must be long enough to scroll #main').toBe(true);
+        expect(measured.mainScrolls, 'profile must be long enough to scroll #main').toBe(true);
     });
 
     test('the header stays put while the content scrolls', async ({ page }) => {
-        await gotoShellRoute(page, '/settings');
+        await gotoShellRoute(page, '/profile');
+        await expect(page.locator('#main h2').first()).toBeVisible({ timeout: 20_000 });
         await expectShellScrollport(page);
 
         const header = page.locator('header').first();
@@ -69,19 +70,17 @@ test.describe('shell layout — the content scrolls, the header does not', () =>
         expect(scrollTop).toBeGreaterThan(0);
     });
 
-    test('a section anchor lands below the header, not underneath it', async ({ page }) => {
-        await gotoShellRoute(page, '/settings');
+    test('a scrolled-into-view section lands below the header, not underneath it', async ({ page }) => {
+        await gotoShellRoute(page, '/profile');
+        const target = page.locator('#main section').last();
+        await expect(target).toBeVisible({ timeout: 20_000 });
 
-        const target = page.locator('#data');
-        /* The shell's own anchor navigation, the way a user triggers it. */
-        await page.evaluate(() => {
-            document.querySelector('a[href="#data"]')?.click();
-        });
-        await page.waitForTimeout(400);
+        await target.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await page.waitForTimeout(200);
 
         const headerBox = await page.locator('header').first().boundingBox();
         const targetBox = await target.boundingBox();
-        expect(targetBox.y, 'the anchor target is hidden behind the header').toBeGreaterThanOrEqual(
+        expect(targetBox.y, 'the target section is hidden behind the header').toBeGreaterThanOrEqual(
             Math.round(headerBox.height) - 1
         );
     });

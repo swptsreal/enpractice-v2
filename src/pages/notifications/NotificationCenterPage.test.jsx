@@ -156,7 +156,7 @@ describe('NotificationCenterPage', () => {
         expect(screen.getByRole('button', { name: 'Chưa đọc (1)' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Học tập' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Hệ thống' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Cài đặt thông báo/ })).toHaveAttribute('href', '/settings');
+        expect(screen.getByRole('link', { name: /Cài đặt thông báo/ })).toHaveAttribute('href', '/settings?tab=notifications');
         expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     });
 

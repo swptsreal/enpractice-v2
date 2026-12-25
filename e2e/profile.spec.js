@@ -28,7 +28,7 @@ test.describe('the profile screen', () => {
         await expect(name).toBeVisible();
         await expect(name.locator('xpath=..').getByText(/^(Free|Premium|Pro|Special)$/)).toBeVisible();
 
-        await expect(page.getByRole('link', { name: 'Sửa hồ sơ' })).toHaveAttribute('href', '/settings');
+        await expect(page.getByRole('link', { name: 'Sửa hồ sơ' })).toHaveAttribute('href', '/settings?tab=profile');
 
         for (const label of ['Bài đã hoàn thành', 'Từ trong sổ tay', 'Band ước tính', 'Huy hiệu']) {
             await expect(page.getByText(label, { exact: true })).toBeVisible();

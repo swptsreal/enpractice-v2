@@ -52,7 +52,7 @@ test.describe('the notification centre (34-notifications)', () => {
         const systemBtn = main.getByRole('button', { name: 'Hệ thống', exact: true });
 
         await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-        await expect(main.getByRole('link', { name: /Cài đặt thông báo/ })).toHaveAttribute('href', '/settings');
+        await expect(main.getByRole('link', { name: /Cài đặt thông báo/ })).toHaveAttribute('href', '/settings?tab=notifications');
         await expect(main.getByRole('switch')).toHaveCount(0);
 
         /* Switch through filters cleanly */

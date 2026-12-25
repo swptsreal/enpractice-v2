@@ -163,7 +163,7 @@ export default function NotificationCenterPage() {
                             {t('notifications.markAllRead')}
                         </Button>
                     ) : null}
-                    <ButtonLink to="/settings" size="sm" variant="ghost">
+                    <ButtonLink to="/settings?tab=notifications" size="sm" variant="ghost">
                         <Settings size={15} aria-hidden="true" />
                         {t('notifications.preferences')}
                     </ButtonLink>

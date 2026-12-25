@@ -339,7 +339,7 @@
     "f": "35-settings",
     "t": "Cài đặt",
     "g": "Tài khoản",
-    "n": "Hai công tắc gamification nằm ở nhóm đầu tiên, một chạm"
+    "n": "5 tab gọn 100% gắn API và hành vi thật: Hồ sơ (?tab=profile), Mục tiêu học (?tab=learning), Thông báo (?tab=notifications — Tạm dừng + Push/Email + 11 loại chia 3 nhóm mở sẵn), Giao diện & Ngôn ngữ (?tab=appearance — Ngôn ngữ sync BE, Màu, Cỡ chữ CSS thật), Bảo mật (?tab=security — Email, Đổi mật khẩu, Đăng xuất tất cả thiết bị). Bỏ card Dữ liệu, Ngày nghỉ tự động và Tắt theo dõi chuỗi."
   },
   {
     "f": "36b-lexi-panel",

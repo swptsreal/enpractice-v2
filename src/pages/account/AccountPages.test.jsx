@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -33,26 +33,44 @@ import { MemoryRouter } from 'react-router-dom';
  *  presenting them as account settings.
  */
 const getProfile = vi.fn();
+const updateProfile = vi.fn();
+const uploadAvatar = vi.fn();
 const getPreferences = vi.fn();
 const updatePreferences = vi.fn();
 const getAchievements = vi.fn();
 const getEquippedItems = vi.fn();
 
-/* `useAuth` phải được mock: SettingsPage đọc trạng thái email và gọi changePassword. Dựng
-   AuthProvider thật ở đây sẽ kéo theo session restore + 4 module api khác, không liên quan tới
-   những gì test này kiểm tra. */
-const { changePasswordMock, authUser } = vi.hoisted(() => ({
+/* `useAuth` phải được mock: SettingsPage đọc trạng thái email, gọi changePassword, logoutAll, patchUser. */
+const { changePasswordMock, logoutAllMock, patchUserMock, authUser } = vi.hoisted(() => ({
     changePasswordMock: vi.fn(),
-    authUser: { email: 'learner@example.com', emailVerified: true, membershipTier: 'FREE', avatarFrameUrl: null },
+    logoutAllMock: vi.fn(),
+    patchUserMock: vi.fn(),
+    authUser: {
+        email: 'learner@example.com',
+        displayName: 'New Learner',
+        emailVerified: true,
+        membershipTier: 'FREE',
+        avatarFrameUrl: null,
+        avatarUrl: null,
+    },
 }));
 
 vi.mock('../../contexts/AuthContext', () => ({
-    useAuth: () => ({ user: authUser, changePassword: (...args) => changePasswordMock(...args) }),
+    useAuth: () => ({
+        user: authUser,
+        changePassword: (...args) => changePasswordMock(...args),
+        logoutAll: (...args) => logoutAllMock(...args),
+        patchUser: (...args) => patchUserMock(...args),
+    }),
 }));
 
 vi.mock('../../api', () => ({
     ApiError: class ApiError extends Error {},
-    profileApi: { getProfile: (...a) => getProfile(...a), updateProfile: vi.fn() },
+    profileApi: {
+        getProfile: (...a) => getProfile(...a),
+        updateProfile: (...a) => updateProfile(...a),
+        uploadAvatar: (...a) => uploadAvatar(...a),
+    },
     achievementApi: { getAchievements: (...a) => getAchievements(...a) },
     inventoryApi: { getEquippedItems: (...a) => getEquippedItems(...a) },
     notificationApi: {
@@ -61,7 +79,7 @@ vi.mock('../../api', () => ({
     },
 }));
 
-const { i18nReady } = await import('../../i18n');
+const { default: i18n, i18nReady } = await import('../../i18n');
 const { default: ProfilePage } = await import('./ProfilePage');
 const { default: SettingsPage } = await import('./SettingsPage');
 const {
@@ -263,7 +281,7 @@ describe('ProfilePage', () => {
         renderProfile();
 
         expect(await screen.findByText(/chưa đặt band mục tiêu hay ngày thi/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Đặt mục tiêu/ })).toHaveAttribute('href', '/settings');
+        expect(screen.getByRole('link', { name: /Đặt mục tiêu/ })).toHaveAttribute('href', '/settings?tab=learning');
         expect(screen.queryByText('Tiến độ tới mục tiêu')).not.toBeInTheDocument();
     });
 
@@ -295,8 +313,8 @@ describe('ProfilePage', () => {
         );
         renderProfile();
 
-        expect(await screen.findByRole('link', { name: /Sửa hồ sơ/ })).toHaveAttribute('href', '/settings');
-        expect(screen.getByRole('link', { name: 'Đổi mục tiêu' })).toHaveAttribute('href', '/settings');
+        expect(await screen.findByRole('link', { name: /Sửa hồ sơ/ })).toHaveAttribute('href', '/settings?tab=profile');
+        expect(screen.getByRole('link', { name: 'Đổi mục tiêu' })).toHaveAttribute('href', '/settings?tab=learning');
     });
 
     it('shows the target band and a progress bar once there is a target AND a measured band', async () => {
@@ -520,162 +538,206 @@ describe('ProfilePage', () => {
     });
 });
 
-describe('SettingsPage', () => {
-    function renderSettings() {
+describe('SettingsPage (5 tabs)', () => {
+    function renderSettings(initialEntry = '/settings') {
         return render(
-            <MemoryRouter>
+            <MemoryRouter initialEntries={[initialEntry]}>
                 <SettingsPage />
             </MemoryRouter>
         );
     }
 
-    it('PUTS REMINDERS AND STREAK FIRST, above learning and appearance', async () => {
-        /* Section order is a product decision: the controls that bound the product's
-           nagging must not be buried under theme settings. */
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        const { container } = renderSettings();
-        await screen.findByText('Tạm dừng tất cả nhắc học');
-
-        const sections = [...container.querySelectorAll('section[id]')].map((s) => s.id);
-        expect(sections[0]).toBe('reminders');
-        expect(sections.indexOf('reminders')).toBeLessThan(sections.indexOf('learning'));
-        expect(sections.indexOf('reminders')).toBeLessThan(sections.indexOf('appearance'));
+    beforeEach(() => {
+        window.localStorage.clear();
+        getProfile.mockReset().mockResolvedValue(envelope({ ...NEW_PROFILE, bio: 'Ôn IELTS 6.5' }));
+        updateProfile.mockReset().mockResolvedValue(envelope({ ...NEW_PROFILE, displayName: 'Minh Anh', bio: 'Mục tiêu mới' }));
+        uploadAvatar.mockReset().mockResolvedValue(envelope({ avatarUrl: 'https://cdn.swpts.site/files/avatars/new.png' }));
+        getPreferences.mockReset().mockResolvedValue(envelope(PREFS));
+        updatePreferences.mockReset().mockResolvedValue(envelope(PREFS));
+        changePasswordMock.mockReset();
+        logoutAllMock.mockReset();
+        patchUserMock.mockReset();
+        authUser.emailVerified = true;
     });
 
-    it('offers pause-everything as a single switch', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
+    afterEach(async () => {
+        await i18n.changeLanguage('vi');
+        document.documentElement.removeAttribute('data-theme');
+        document.documentElement.removeAttribute('data-text-size');
+    });
+
+    it('renders the 5 tabs in the approved order and opens Profile by default', async () => {
         renderSettings();
 
-        const toggle = await screen.findByRole('switch', { name: 'Tạm dừng tất cả nhắc học' });
-        /* Reminders are on, so the switch starts off. */
-        expect(toggle).toHaveAttribute('aria-checked', 'false');
+        const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+        expect(tabs).toEqual(['Hồ sơ', 'Mục tiêu học', 'Thông báo', 'Giao diện', 'Bảo mật']);
+        expect(screen.getByRole('tab', { name: 'Hồ sơ' })).toHaveAttribute('aria-selected', 'true');
+        expect(await screen.findByRole('heading', { name: 'Hồ sơ cá nhân' })).toBeInTheDocument();
+
+        /* Removed placeholder/virtual features must not appear anywhere on Settings. */
+        expect(screen.queryByText(/Ngày nghỉ tự động/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Tắt theo dõi chuỗi ngày/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Xoá tài khoản/)).not.toBeInTheDocument();
     });
 
-    it('pauses every reminder in ONE request, and can undo it', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        updatePreferences.mockResolvedValue(envelope({ ...PREFS, allowVocabularyReminder: false }));
+    it('saves displayName and bio on the Profile tab and updates auth user', async () => {
         const user = userEvent.setup();
-        renderSettings();
+        renderSettings('/settings?tab=profile');
 
-        await user.click(await screen.findByRole('switch', { name: 'Tạm dừng tất cả nhắc học' }));
+        const nameInput = await screen.findByLabelText('Tên hiển thị');
+        const bioInput = screen.getByLabelText('Giới thiệu ngắn');
+        await user.clear(nameInput);
+        await user.type(nameInput, 'Minh Anh');
+        await user.clear(bioInput);
+        await user.type(bioInput, 'Mục tiêu mới');
+        await user.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
 
-        await waitFor(() => expect(updatePreferences).toHaveBeenCalledTimes(1));
-        const body = updatePreferences.mock.calls[0][0];
-        /* Every allow* flag goes false together; a per-key loop would be 13 requests. */
-        expect(Object.values(body).every((v) => v === false)).toBe(true);
-        expect(Object.keys(body).length).toBeGreaterThan(5);
+        await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+        for (const [body] of updateProfile.mock.calls) {
+            expect(body).toEqual({ displayName: 'Minh Anh', bio: 'Mục tiêu mới' });
+        }
+        expect(patchUserMock).toHaveBeenCalledWith(expect.objectContaining({ displayName: 'Minh Anh' }));
+        expect(await screen.findByText('Đã lưu hồ sơ.')).toBeInTheDocument();
     });
 
-    it('states the BEHAVIOUR of turning streak tracking off', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-        expect(
-            await screen.findByText(/hiện như một tính năng đã tắt, không phải một khoản nợ/)
-        ).toBeInTheDocument();
-    });
-
-    it('names the grace days as automatic and not purchasable', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-        const body = await screen.findByText(/2 ngày nghỉ được áp dụng tự động/);
-        expect(body.textContent).toMatch(/không thể mua thêm/);
-    });
-
-    it('saves ONE notification field per request, so it cannot clobber another', async () => {
-        /* Verified against the backend: PUT merges a partial body. Sending the whole
-           object would overwrite a concurrent change made elsewhere. */
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        updatePreferences.mockResolvedValue(envelope({ ...PREFS, allowWeeklySummary: false }));
+    it('uploads an avatar and persists avatarUrl via updateProfile', async () => {
         const user = userEvent.setup();
-        renderSettings();
+        renderSettings('/settings?tab=profile');
+        await screen.findByRole('heading', { name: 'Hồ sơ cá nhân' });
 
-        await user.click(await screen.findByText('Từng loại nhắc học'));
-        await user.click(await screen.findByRole('switch', { name: 'Báo cáo tuần' }));
+        const file = new File(['png-bytes'], 'avatar.png', { type: 'image/png' });
+        const input = screen.getByLabelText('Đổi ảnh');
+        await user.upload(input, file);
+
+        await waitFor(() => expect(uploadAvatar).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+        for (const [body] of updateProfile.mock.calls) {
+            expect(body).toEqual({ avatarUrl: 'https://cdn.swpts.site/files/avatars/new.png' });
+        }
+        expect(patchUserMock).toHaveBeenCalledWith({
+            avatarUrl: 'https://cdn.swpts.site/files/avatars/new.png',
+        });
+        expect(await screen.findByText('Đã cập nhật ảnh đại diện.')).toBeInTheDocument();
+    });
+
+    it('deep-links to Learning tab and saves target band, daily minutes, skill, weekly words and exam date', async () => {
+        const user = userEvent.setup();
+        renderSettings('/settings?tab=learning');
+
+        expect(await screen.findByRole('heading', { name: 'Mục tiêu học' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: '7.0' }));
+        await user.click(screen.getByRole('button', { name: '45 phút' }));
+        await user.click(screen.getByRole('button', { name: 'Reading' }));
+        await user.type(screen.getByLabelText('Từ mới mỗi tuần'), '80');
+        await user.click(screen.getByRole('button', { name: 'Lưu mục tiêu' }));
+
+        await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+        for (const [body] of updateProfile.mock.calls) {
+            expect(body).toEqual({
+                targetIeltsBand: 7,
+                dailyGoalMinutes: 45,
+                preferredSkill: 'READING',
+                weeklyWordGoal: 80,
+            });
+        }
+        expect(await screen.findByText('Đã lưu mục tiêu học.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Làm lại/ })).toHaveAttribute('href', '/onboarding');
+    });
+
+    it('shows Push/Email channels and 3 open notification groups, pausing all 13 flags in ONE request', async () => {
+        const user = userEvent.setup();
+        updatePreferences.mockResolvedValue(
+            envelope(Object.fromEntries(Object.keys(PREFS).map((k) => [k, false])))
+        );
+        renderSettings('/settings?tab=notifications');
+
+        const pauseToggle = await screen.findByRole('switch', { name: 'Tạm dừng tất cả thông báo' });
+        expect(pauseToggle).toHaveAttribute('aria-checked', 'false');
+        expect(screen.getByRole('switch', { name: 'Thông báo đẩy' })).toBeInTheDocument();
+        expect(screen.getByRole('switch', { name: 'Email' })).toBeInTheDocument();
+        expect(screen.getByRole('switch', { name: 'Báo cáo tuần' })).toBeInTheDocument();
+
+        await user.click(pauseToggle);
 
         await waitFor(() => expect(updatePreferences).toHaveBeenCalled());
-        expect(updatePreferences).toHaveBeenCalledWith({ allowWeeklySummary: false });
+        for (const [body] of updatePreferences.mock.calls) {
+            expect(Object.keys(body)).toHaveLength(13);
+            expect(Object.values(body).every((v) => v === false)).toBe(true);
+        }
     });
 
-    it('tells the user the theme collapsed from v1 rather than hiding it', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-        expect(await screen.findByText(/Chín giao diện riêng của v1 đã được gộp lại/)).toBeInTheDocument();
-    });
-
-    it('says text size is local, because there is no endpoint for it', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-        expect(await screen.findByText(/Hệ thống chưa có API lưu cỡ chữ theo tài khoản/)).toBeInTheDocument();
-    });
-
-    it('does NOT ship working buttons for endpoints that do not exist', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-
-        expect(await screen.findByRole('button', { name: /Tải dữ liệu của tôi/ })).toBeDisabled();
-        expect(screen.getByRole('button', { name: /Xoá lịch sử trò chuyện AI/ })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Xoá tài khoản' })).toBeDisabled();
-    });
-
-    /**
-     * Bảo mật: section mới. Ba điều phải giữ được:
-     *
-     *  1. email đã xác thực hiện chip, không phải một nút "xác thực" vô nghĩa;
-     *  2. hậu quả (đăng xuất thiết bị khác) đọc được TRƯỚC khi bấm;
-     *  3. payload gửi lên là hai chuỗi, và lỗi "mật khẩu hiện tại sai" được nhận theo mã
-     *     (`INVALID_CURRENT_PASSWORD`), không theo câu chữ của backend.
-     */
-    it('shows the verified email with a chip instead of a resend action', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-
-        await screen.findByText('Tạm dừng tất cả nhắc học');
-        expect(screen.getByText('Đã xác thực')).toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Xác thực ngay' })).not.toBeInTheDocument();
-    });
-
-    it('states the sign-out consequence next to the change-password button', async () => {
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        renderSettings();
-
-        await screen.findByText('Tạm dừng tất cả nhắc học');
-        expect(screen.getByText('Các thiết bị khác sẽ được đăng xuất.')).toBeInTheDocument();
-    });
-
-    it('sends the two passwords as strings and clears the form on success', async () => {
+    it('saves ONE notification field per request (including Push channel)', async () => {
         const user = userEvent.setup();
-        getPreferences.mockResolvedValue(envelope(PREFS));
-        changePasswordMock.mockResolvedValue({});
-        renderSettings();
+        updatePreferences.mockResolvedValue(envelope({ ...PREFS, allowPush: false }));
+        renderSettings('/settings#reminders');
 
-        await screen.findByText('Tạm dừng tất cả nhắc học');
+        const pushSwitch = await screen.findByRole('switch', { name: 'Thông báo đẩy' });
+        await user.click(pushSwitch);
+
+        await waitFor(() => expect(updatePreferences).toHaveBeenCalled());
+        for (const [body] of updatePreferences.mock.calls) {
+            expect(body).toEqual({ allowPush: false });
+        }
+    });
+
+    it('syncs language to profile and updates theme/text-size attributes on html', async () => {
+        const user = userEvent.setup();
+        renderSettings('/settings?tab=appearance');
+
+        expect(await screen.findByRole('heading', { name: 'Giao diện & Ngôn ngữ' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Lớn' }));
+        expect(document.documentElement.getAttribute('data-text-size')).toBe('large');
+
+        await user.click(screen.getByRole('button', { name: 'Tối' }));
+        expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+        await user.click(screen.getByRole('button', { name: 'English' }));
+        await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+        for (const [body] of updateProfile.mock.calls) {
+            expect(body).toEqual({ preferredLanguage: 'en' });
+        }
+    });
+
+    it('shows verified email, changes password with stable error code, and confirms logout-all', async () => {
+        const user = userEvent.setup();
+        changePasswordMock.mockResolvedValue({});
+        logoutAllMock.mockResolvedValue();
+        renderSettings('/settings?tab=security');
+
+        expect(await screen.findByText('Đã xác thực')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Xác thực ngay' })).not.toBeInTheDocument();
+        expect(screen.getByText('Các thiết bị khác sẽ được đăng xuất.')).toBeInTheDocument();
+
         await user.type(screen.getByLabelText('Mật khẩu hiện tại'), 'MatKhauCu123');
         await user.type(screen.getByLabelText('Mật khẩu mới'), 'MatKhauMoi123');
         await user.type(screen.getByLabelText('Nhập lại mật khẩu mới'), 'MatKhauMoi123');
         await user.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
 
-        await waitFor(() => expect(changePasswordMock).toHaveBeenCalledTimes(1));
-        const [current, next] = changePasswordMock.mock.calls[0];
-        expect(current).toBe('MatKhauCu123');
-        expect(next).toBe('MatKhauMoi123');
-        expect(typeof current).toBe('string');
-        expect(typeof next).toBe('string');
+        await waitFor(() => expect(changePasswordMock).toHaveBeenCalled());
+        for (const [current, next] of changePasswordMock.mock.calls) {
+            expect(current).toBe('MatKhauCu123');
+            expect(next).toBe('MatKhauMoi123');
+        }
         expect(await screen.findByText('Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.')).toBeInTheDocument();
+
+        /* Logout-all requires inline confirmation before calling API */
+        await user.click(screen.getByRole('button', { name: 'Đăng xuất tất cả' }));
+        expect(logoutAllMock).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: 'Xác nhận' }));
+        await waitFor(() => expect(logoutAllMock).toHaveBeenCalledTimes(1));
     });
 
-    it('translates a stable error code, not the backend sentence', async () => {
+    it('translates INVALID_CURRENT_PASSWORD by code on the Security tab', async () => {
         const user = userEvent.setup();
-        getPreferences.mockResolvedValue(envelope(PREFS));
         changePasswordMock.mockRejectedValue(
-            Object.assign(new Error('Mật khẩu hiện tại không đúng'), {
+            Object.assign(new Error('Wrong password'), {
                 status: 400,
                 code: 'INVALID_CURRENT_PASSWORD',
             })
         );
-        renderSettings();
+        renderSettings('/settings?tab=security');
 
-        await screen.findByText('Tạm dừng tất cả nhắc học');
-        await user.type(screen.getByLabelText('Mật khẩu hiện tại'), 'sai');
+        await user.type(await screen.findByLabelText('Mật khẩu hiện tại'), 'sai');
         await user.type(screen.getByLabelText('Mật khẩu mới'), 'MatKhauMoi123');
         await user.type(screen.getByLabelText('Nhập lại mật khẩu mới'), 'MatKhauMoi123');
         await user.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));

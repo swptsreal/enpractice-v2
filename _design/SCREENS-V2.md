@@ -948,15 +948,16 @@ them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at a
   - **Phân trang nối tiếp:** `Tải thêm (shown / total)` từ `GET /api/notifications?page&size`.
 
 ### 35 · Settings — `/settings` `[code-verified]`
-- **Layout:** Focus with a 240px sticky section nav at ≥1024px, single column below. v1's Settings uses `max-w-[355px]` in one place and `1400px` in another within the same file; v2 uses one container.
-- **Section order is a product decision:** "Nhắc học & chuỗi" comes **first**, above learning preferences and theme. It contains, with no submenu:
-  - **Tạm dừng tất cả nhắc học** — one switch.
-  - **Tắt theo dõi chuỗi ngày** — one switch, and the helper text states the behaviour: the day count will render as a switched-off feature, not as an unpaid debt.
-  - **Ngày nghỉ tự động** — 2 per month, applied automatically, "không thể mua thêm".
-- **Theme control says what v2 did:** light / dark / system only, with an info panel explaining that the nine v1 theme profiles are gone in favour of one interface. Users who liked `mono` deserve to be told rather than to discover it.
-- **Text size** (Vừa / Lớn / Rất lớn) is a real setting that affects reading passages, not just chrome.
-- **Bảo mật** sits between Appearance and Data, because it is account state rather than a preference: the verified address (with a `Đã xác thực` chip, or a resend action when it is not), then the change-password form — current, new, repeat. The helper on the submit row states the consequence ("Các thiết bị khác sẽ được đăng xuất") instead of a success toast inventing it afterwards.
-- Data section: export, delete AI chat history, delete account — with the destructive action in the danger variant and separated.
+- **Layout:** Container tối đa `960px` gồm 2 cột trên desktop (`220px` sidebar tab bên trái + 1 panel bên phải), gập thành thanh tab ngang vuốt mượt ở trên cùng dưới `1024px`. Chỉ hiển thị **1 tab đang chọn** tại một thời điểm, đồng bộ URL qua `?tab=profile|learning|notifications|appearance|security` (hỗ trợ cả `#hash` để tương thích link cũ).
+- **Deep-link từ các màn khác:**
+  - `/profile`: *Sửa hồ sơ* → `/settings?tab=profile`; *Đặt / Đổi mục tiêu* → `/settings?tab=learning`.
+  - `/notifications` và `/challenges`: *Cài đặt thông báo* → `/settings?tab=notifications`.
+- **5 Tab (100% gắn API và hành vi thật — lược bỏ card Dữ liệu chưa có API, Ngày nghỉ tự động, Tắt theo dõi chuỗi, note kể về v1 và 2 link thừa cuối trang):**
+  1. **Hồ sơ (`?tab=profile`):** đổi ảnh đại diện (`POST /api/files/avatar`, cập nhật `avatarUrl`), `displayName` (1–100 ký tự), `bio` (tối đa 500 ký tự) → lưu bằng nút **Lưu hồ sơ** (`PUT /api/user/profile`).
+  2. **Mục tiêu học (`?tab=learning`):** `targetIeltsBand` (`5.0`–`8.5`, bước `0.5`), `dailyGoalMinutes` (`10 / 20 / 30 / 45 / 60` phút), `preferredSkill` (`LISTENING / READING / WRITING / SPEAKING`), `weeklyWordGoal`, `targetExamDate` → lưu bằng nút **Lưu mục tiêu** (`PUT /api/user/profile`, BE tự làm mới lộ trình học). Kèm hàng gọn mở lại `/onboarding`.
+  3. **Thông báo (`?tab=notifications`):** công tắc **Tạm dừng tất cả thông báo** (tắt/khôi phục 13 cờ, lưu snapshot local để hoàn tác) + 2 kênh nhận thật (`allowPush`, `allowEmail`) + 11 loại thông báo của `GET/PUT /api/notification-preferences` chia 3 nhóm mở sẵn (*Học tập & ôn luyện*, *Tiến độ & thi đua*, *Khám phá & hệ thống*), xếp 2 cột trên desktop, lưu ngay từng công tắc (partial update).
+  4. **Giao diện & Ngôn ngữ (`?tab=appearance`):** **Ngôn ngữ** (`Tiếng Việt` / `English`, đổi `i18n` tức thì + đồng bộ `preferredLanguage` lên `PUT /api/user/profile`), **Chế độ màu** (`Sáng` / `Tối` / `Hệ thống`, local), **Cỡ chữ** (`Vừa` / `Lớn` / `Rất lớn`, local kèm CSS thật theo `html[data-text-size]` áp dụng cả bài đọc).
+  5. **Bảo mật (`?tab=security`):** trạng thái email (chip `Đã xác thực` hoặc link gửi lại `/verify-email`), form **Đổi mật khẩu** (`POST /api/auth/change-password`, giữ câu hệ quả *"Các thiết bị khác sẽ được đăng xuất"* ngay cạnh nút), và hành động **Đăng xuất khỏi tất cả thiết bị** (`POST /api/auth/logout-all`, có hàng xác nhận inline trước khi thực hiện).
 
 ### 36 · AI coach — `/ai-chat` `[code-verified]`
 - **Layout:** Chat, 960px max on desktop (bubbles up to 680px), kéo dài toàn bộ chiều dọc (`flex-1 min-h-0`) để text hiển thị trải ngang hơn, ít bị kéo dài theo chiều dọc; mobile giữ full-width. Chat log giãn trọn chiều dọc, cụm gợi ý xếp trên 1 hàng ngang cuộn mượt (`.chat__suggest`), composer ghim sát đáy cùng width với khung chat.

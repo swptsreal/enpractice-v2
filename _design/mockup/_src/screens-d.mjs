@@ -3656,145 +3656,422 @@ span.bubble__audio { padding: 4px 6px; }
 ` },
 
 /* ==================================================================== 35 */
-'35-settings': { file: '35-settings.html', title: 'Cài đặt', subtitle: 'Học tập · thông báo · giao diện', group: 'Tài khoản',
-  note: 'Hai công tắc gamification nằm ở nhóm đầu tiên, một chạm', body: wrap('account', `
+'35-settings': { file: '35-settings.html', title: 'Cài đặt', subtitle: 'Hồ sơ · mục tiêu · thông báo · giao diện · bảo mật', group: 'Tài khoản',
+  note: '5 tab gọn 100% gắn API và hành vi thật: Hồ sơ (?tab=profile), Mục tiêu học (?tab=learning), Thông báo (?tab=notifications — Tạm dừng + Push/Email + 11 loại chia 3 nhóm mở sẵn), Giao diện & Ngôn ngữ (?tab=appearance — Ngôn ngữ sync BE, Màu, Cỡ chữ CSS thật), Bảo mật (?tab=security — Email, Đổi mật khẩu, Đăng xuất tất cả thiết bị). Bỏ card Dữ liệu, Ngày nghỉ tự động và Tắt theo dõi chuỗi.', body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Cài đặt</h1>
-    <p class="t-micro muted">Mọi thay đổi được lưu tự động</p></div>
+    <p class="t-micro muted">Hồ sơ · mục tiêu · thông báo · giao diện · bảo mật</p></div>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <div class="set-cols">
-        <nav class="card card--edge pad-sm hide-lg" aria-label="Mục cài đặt" style="position:sticky;top:80px">
-            <div class="nav">
-                ${[['Học tập', true], ['Nhắc học &amp; chuỗi', false], ['Thông báo', false], ['Giao diện', false], ['Bảo mật', false], ['Tài khoản', false], ['Dữ liệu', false]].map(([t, on]) => `
-                    <a class="nav__item" href="#${t.replace(/[^a-z]/gi, '')}" ${on ? 'aria-current="page"' : ''}>${t}</a>`).join('')}
+    <div class="set-shell">
+        <div class="set-cols">
+            <!-- Sidebar tab trên desktop (>=1024px), thanh pill ngang cuộn mượt trên mobile -->
+            <div class="set-nav" role="tablist" aria-label="Mục cài đặt" data-tabs="set">
+                <button class="set-tab" type="button" role="tab" id="tab-set-profile" aria-controls="panel-set-profile" aria-selected="true" data-tab="set-profile">
+                    ${icon('user', 18)}<span>Hồ sơ</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-learning" aria-controls="panel-set-learning" aria-selected="false" data-tab="set-learning">
+                    ${icon('target', 18)}<span>Mục tiêu học</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-notifications" aria-controls="panel-set-notifications" aria-selected="false" data-tab="set-notifications">
+                    ${icon('bell', 18)}<span>Thông báo</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-appearance" aria-controls="panel-set-appearance" aria-selected="false" data-tab="set-appearance">
+                    ${icon('sun', 18)}<span>Giao diện</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-security" aria-controls="panel-set-security" aria-selected="false" data-tab="set-security">
+                    ${icon('shield', 18)}<span>Bảo mật</span>
+                </button>
             </div>
-        </nav>
 
-        <div class="stack g16">
-            <!-- The gamification controls sit FIRST, both one tap, no submenu -->
-            <section class="card card--edge pad-x" id="Nhchc">
-                <h2 class="t-h3">Nhắc học &amp; chuỗi</h2>
-                <p class="t-micro muted" style="margin-top:4px">Hai công tắc này tắt hẳn tính năng, không chỉ ẩn thông báo.</p>
-                <div class="stack" style="margin-top:12px">
-                    <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Tạm dừng tất cả nhắc học</strong>
-                            <span class="t-micro muted">Chuỗi vẫn được giữ, giao diện sẽ không nhắc bạn nữa</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                    <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Tắt theo dõi chuỗi ngày</strong>
-                            <span class="t-micro muted">Số ngày sẽ hiển thị như một tính năng đang tắt, không phải như một món nợ</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                    <div class="between" style="min-height:56px">
-                        <span><strong class="t-label" style="display:block">Ngày nghỉ tự động</strong>
-                            <span class="t-micro muted">2 ngày mỗi tháng, áp dụng tự động và không thể mua thêm</span></span>
-                        <span class="chip chip--correct">${icon('check', 14)} 2 / 2 còn lại</span>
+            <div class="set-panels">
+                <!-- ================= 1. HỒ SƠ (?tab=profile) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-profile" aria-labelledby="tab-set-profile" data-panel="set-profile">
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('user', 20)}</span>
+                        <h2 class="t-h3">Hồ sơ cá nhân</h2>
                     </div>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Hctp">
-                <h2 class="t-h3">Học tập</h2>
-                <div class="stack" style="margin-top:12px">
-                    <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Band mục tiêu</strong>
-                            <span class="t-micro muted">Dùng để chọn độ khó bài gợi ý</span></span>
-                        <div class="segmented"><button aria-pressed="false">5.5</button><button aria-pressed="true">6.5</button><button aria-pressed="false">7.5</button></div>
+                    <div class="rowbox set-avatar-row">
+                        <span class="set-avatar" aria-hidden="true">M</span>
+                        <div class="grow" style="min-width:0">
+                            <strong class="t-label" style="display:block">Ảnh đại diện</strong>
+                            <span class="t-micro muted">JPG, PNG hoặc WebP · tối đa 5 MB</span>
+                        </div>
+                        <button class="btn btn--secondary btn--sm" type="button">${icon('pen', 15)} Đổi ảnh</button>
                     </div>
-                    <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Thời gian học mỗi ngày</strong>
-                            <span class="t-micro muted">Kế hoạch ngày sẽ gói trong khoảng này</span></span>
-                        <div class="segmented"><button aria-pressed="false">10 phút</button><button aria-pressed="true">20 phút</button><button aria-pressed="false">40 phút</button></div>
+
+                    <div class="stack g16" style="margin-top:16px">
+                        <label class="field">
+                            <span class="field__label">Tên hiển thị</span>
+                            <input class="input" type="text" value="Minh Anh" maxlength="100" />
+                        </label>
+
+                        <label class="field">
+                            <span class="between">
+                                <span class="field__label">Giới thiệu ngắn</span>
+                                <span class="t-micro muted t-mono">38 / 500</span>
+                            </span>
+                            <textarea class="textarea set-bio" maxlength="500" placeholder="Đôi dòng về mục tiêu học tiếng Anh của bạn…">Ôn IELTS 6.5 để nộp hồ sơ cuối năm.</textarea>
+                        </label>
                     </div>
-                    <label class="between" style="min-height:56px">
-                        <span><strong class="t-label" style="display:block">Tự động phát âm thanh</strong>
-                            <span class="t-micro muted">Mặc định tắt cho người dùng mới</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Thngbo">
-                <h2 class="t-h3">Thông báo</h2>
-                <div class="stack" style="margin-top:12px">
-                    ${[['Nhắc học hằng ngày', true, '20:00'], ['Khi bài Writing chấm xong', true, ''], ['Bảng xếp hạng &amp; thử thách', false, ''], ['Tin hệ thống', true, '']].map(([t, on, time]) => `
-                        <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                            <span><strong class="t-label" style="display:block">${t}</strong>${time ? `<span class="t-micro muted">Lúc ${time}</span>` : ''}</span>
-                            <button class="switch" type="button" role="switch" aria-checked="${on}" data-toggle><span></span></button>
-                        </label>`).join('')}
-                </div>
-            </section>
+                    <div class="set-foot">
+                        <button class="btn btn--primary btn--sm" type="button">${icon('check', 16)} Lưu hồ sơ</button>
+                    </div>
+                </section>
 
-            <section class="card card--edge pad-x" id="Giaodin">
-                <h2 class="t-h3">Giao diện</h2>
-                <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border);margin-top:12px">
-                    <span><strong class="t-label" style="display:block">Chế độ màu</strong>
-                        <span class="t-micro muted">v2 có một giao diện duy nhất, chỉ đổi sáng/tối</span></span>
-                    <div class="segmented"><button aria-pressed="false">Sáng</button><button aria-pressed="false">Tối</button><button aria-pressed="true">Theo hệ thống</button></div>
-                </div>
-                <div class="between wrap g8" style="min-height:56px">
-                    <span><strong class="t-label" style="display:block">Cỡ chữ</strong>
-                        <span class="t-micro muted">Ảnh hưởng cả phần bài đọc</span></span>
-                    <div class="segmented"><button aria-pressed="true">Vừa</button><button aria-pressed="false">Lớn</button><button aria-pressed="false">Rất lớn</button></div>
-                </div>
-                <div class="verdict" style="margin-top:14px;border-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--surface));box-shadow:0 4px 0 0 var(--info)">
-                    <span style="color:var(--info)">${icon('shield', 20)}</span>
-                    <span class="t-micro">Bản v2 bỏ 9 theme profile của v1 để có một ngôn ngữ thiết kế thống nhất. Sáng/tối vẫn theo hệ điều hành.</span>
-                </div>
-            </section>
+                <!-- ================= 2. MỤC TIÊU HỌC (?tab=learning) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-learning" aria-labelledby="tab-set-learning" data-panel="set-learning" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('target', 20)}</span>
+                        <h2 class="t-h3">Mục tiêu học</h2>
+                    </div>
 
-            <section class="card card--edge pad-x" id="Bomt">
-                <h2 class="t-h3">Bảo mật</h2>
-                <p class="t-micro muted" style="margin-top:4px">Email xác thực là đường duy nhất để lấy lại mật khẩu.</p>
-                <div class="stack" style="margin-top:12px">
-                    <div class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Email</strong>
-                            <span class="t-micro muted">mi***@example.com</span></span>
+                    <div class="stack g16">
+                        <div class="stack g8">
+                            <span class="t-label">Band IELTS mục tiêu</span>
+                            <div class="set-pills" data-group>
+                                ${['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5'].map((b) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${b === '6.5'}">${b}</button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="stack g8">
+                            <span class="t-label">Thời gian học mỗi ngày</span>
+                            <div class="set-pills" data-group>
+                                ${[['10', '10 phút'], ['20', '20 phút'], ['30', '30 phút'], ['45', '45 phút'], ['60', '60 phút']].map(([v, lbl]) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${v === '30'}">${lbl}</button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="stack g8">
+                            <span class="t-label">Kỹ năng ưu tiên</span>
+                            <div class="set-pills" data-group>
+                                ${[['LISTENING', 'Listening', 'headphones'], ['READING', 'Reading', 'book'], ['WRITING', 'Writing', 'pen'], ['SPEAKING', 'Speaking', 'mic']].map(([v, lbl, ic]) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${v === 'READING'}">${icon(ic, 15)}<span>${lbl}</span></button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="grid g-2">
+                            <label class="field">
+                                <span class="field__label">Từ mới mỗi tuần</span>
+                                <input class="input t-mono" type="number" min="1" max="10000" value="50" />
+                            </label>
+                            <label class="field">
+                                <span class="field__label">Ngày thi dự kiến</span>
+                                <input class="input" type="date" value="2027-03-15" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="set-foot">
+                        <button class="btn btn--primary btn--sm" type="button">${icon('check', 16)} Lưu mục tiêu</button>
+                    </div>
+
+                    <div class="rowbox between wrap g12" style="margin-top:16px">
+                        <span class="row g12">
+                            <span class="set-ic-soft">${icon('sparkle', 17)}</span>
+                            <span>
+                                <strong class="t-label" style="display:block">Khảo sát đầu vào</strong>
+                                <span class="t-micro muted">Thiết lập lại nhanh trong 4 bước</span>
+                            </span>
+                        </span>
+                        <a class="btn btn--ghost btn--sm" href="03-onboarding.html">Làm lại ${icon('arrowRight', 15)}</a>
+                    </div>
+                </section>
+
+                <!-- ================= 3. THÔNG BÁO (?tab=notifications) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-notifications" aria-labelledby="tab-set-notifications" data-panel="set-notifications" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('bell', 20)}</span>
+                        <h2 class="t-h3">Thông báo</h2>
+                    </div>
+
+                    <!-- Tạm dừng tất cả -->
+                    <div class="rowbox between g12">
+                        <span class="row g12 grow" style="min-width:0">
+                            <span class="set-ic-soft set-ic-soft--amber">${icon('pause', 17)}</span>
+                            <span style="min-width:0">
+                                <strong class="t-label" style="display:block">Tạm dừng tất cả thông báo</strong>
+                                <span class="t-micro muted">Tắt toàn bộ, bật lại để khôi phục cấu hình cũ</span>
+                            </span>
+                        </span>
+                        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Tạm dừng tất cả thông báo" data-toggle><span></span></button>
+                    </div>
+
+                    <!-- 2 kênh nhận thật từ BE: allowPush, allowEmail -->
+                    <div class="set-group">
+                        <span class="set-group__label">Kênh nhận</span>
+                        <div class="grid g-2">
+                            <div class="rowbox between g12">
+                                <span class="row g8"><span class="set-ic-inline">${icon('bell', 16)}</span><strong class="t-label">Thông báo đẩy</strong></span>
+                                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Thông báo đẩy" data-toggle><span></span></button>
+                            </div>
+                            <div class="rowbox between g12">
+                                <span class="row g8"><span class="set-ic-inline">${icon('mail', 16)}</span><strong class="t-label">Email</strong></span>
+                                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Email" data-toggle><span></span></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11 loại thông báo thật của BE, chia 3 nhóm mở sẵn, 2 cột trên desktop -->
+                    <div class="set-group">
+                        <span class="set-group__label">Học tập &amp; ôn luyện</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Nhắc ôn từ vựng', true],
+                                ['Báo khi chấm bài xong', true],
+                                ['Nhắc tiến độ học', true],
+                                ['Nhắc quay lại học', false],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="set-group">
+                        <span class="set-group__label">Tiến độ &amp; thi đua</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Báo cáo tuần', true],
+                                ['Thay đổi band ước tính', true],
+                                ['Thông báo thưởng XP', true],
+                                ['Bảng xếp hạng &amp; thử thách', false],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="set-group">
+                        <span class="set-group__label">Khám phá &amp; hệ thống</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Gợi ý cá nhân hoá', true],
+                                ['Nội dung mới', false],
+                                ['Thông báo hệ thống', true],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= 4. GIAO DIỆN & NGÔN NGỮ (?tab=appearance) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-appearance" aria-labelledby="tab-set-appearance" data-panel="set-appearance" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('sun', 20)}</span>
+                        <h2 class="t-h3">Giao diện &amp; Ngôn ngữ</h2>
+                    </div>
+
+                    <div class="stack">
+                        <div class="set-row">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('globe', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Ngôn ngữ</strong>
+                                    <span class="t-micro muted">Đồng bộ theo tài khoản</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="true">Tiếng Việt</button>
+                                <button type="button" data-select aria-pressed="false">English</button>
+                            </div>
+                        </div>
+
+                        <div class="set-row">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('sun', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Chế độ màu</strong>
+                                    <span class="t-micro muted">Lưu trên thiết bị này</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="false">Sáng</button>
+                                <button type="button" data-select aria-pressed="false">Tối</button>
+                                <button type="button" data-select aria-pressed="true">Hệ thống</button>
+                            </div>
+                        </div>
+
+                        <div class="set-row set-row--last">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('type', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Cỡ chữ</strong>
+                                    <span class="t-micro muted">Áp dụng cả bài đọc · lưu trên thiết bị này</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="true">Vừa</button>
+                                <button type="button" data-select aria-pressed="false">Lớn</button>
+                                <button type="button" data-select aria-pressed="false">Rất lớn</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= 5. BẢO MẬT (?tab=security) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-security" aria-labelledby="tab-set-security" data-panel="set-security" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('shield', 20)}</span>
+                        <h2 class="t-h3">Bảo mật</h2>
+                    </div>
+
+                    <div class="rowbox between wrap g12">
+                        <span class="row g12">
+                            <span class="set-ic-soft">${icon('mail', 17)}</span>
+                            <span>
+                                <strong class="t-label" style="display:block">Email tài khoản</strong>
+                                <span class="t-micro muted">mi***@example.com</span>
+                            </span>
+                        </span>
                         <span class="chip chip--correct">${icon('check', 14)} Đã xác thực</span>
                     </div>
-                    <div class="stack g12" style="margin-top:12px">
+
+                    <div class="stack g12" style="margin-top:20px">
+                        <strong class="t-label">Đổi mật khẩu</strong>
                         <label class="field">
                             <span class="field__label">Mật khẩu hiện tại</span>
                             <input class="input" type="password" autocomplete="current-password" />
                         </label>
-                        <label class="field">
-                            <span class="field__label">Mật khẩu mới</span>
-                            <input class="input" type="password" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" />
-                        </label>
-                        <label class="field">
-                            <span class="field__label">Nhập lại mật khẩu mới</span>
-                            <input class="input" type="password" autocomplete="new-password" />
-                        </label>
-                        <div class="row g8 wrap">
+                        <div class="grid g-2">
+                            <label class="field">
+                                <span class="field__label">Mật khẩu mới</span>
+                                <input class="input" type="password" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" />
+                            </label>
+                            <label class="field">
+                                <span class="field__label">Nhập lại mật khẩu mới</span>
+                                <input class="input" type="password" autocomplete="new-password" />
+                            </label>
+                        </div>
+                        <div class="row g12 wrap">
                             <button class="btn btn--primary btn--sm" type="button">${icon('lock', 16)} Đổi mật khẩu</button>
                             <span class="t-micro muted">Các thiết bị khác sẽ được đăng xuất.</span>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Dliu">
-                <h2 class="t-h3">Dữ liệu</h2>
-                <div class="row g8 wrap" style="margin-top:12px">
-                    <button class="btn btn--ghost btn--sm" type="button">Xuất dữ liệu học tập</button>
-                    <button class="btn btn--ghost btn--sm" type="button">Xoá lịch sử chat AI</button>
-                    <button class="btn btn--danger btn--sm" type="button">Xoá tài khoản</button>
-                </div>
-            </section>
+                    <div class="set-danger-block">
+                        <div class="between wrap g12">
+                            <span class="row g12 grow" style="min-width:0">
+                                <span class="set-ic-soft set-ic-soft--wrong">${icon('logout', 17)}</span>
+                                <span style="min-width:0">
+                                    <strong class="t-label" style="display:block">Đăng xuất khỏi tất cả thiết bị</strong>
+                                    <span class="t-micro muted">Thu hồi toàn bộ phiên đang mở trên trình duyệt và điện thoại</span>
+                                </span>
+                            </span>
+                            <button class="btn btn--danger btn--sm" type="button" data-reveal="set-logout-all-confirm">${icon('logout', 15)} Đăng xuất tất cả</button>
+                        </div>
+                        <div class="rowbox between wrap g12" id="set-logout-all-confirm" style="margin-top:12px" hidden>
+                            <span class="t-micro soft">Xác nhận đăng xuất trên mọi thiết bị kể cả máy này?</span>
+                            <div class="row g8">
+                                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="set-logout-all-confirm">Huỷ</button>
+                                <button class="btn btn--danger btn--sm" type="button" data-dismiss="set-logout-all-confirm">Xác nhận</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>`),
   style: `
-.set-cols { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
-@media (max-width: 1023px) { .set-cols { grid-template-columns: 1fr; } }
-.pad-sm { padding: 10px; }
+.set-shell { max-width: 960px; margin-inline: auto; }
+.set-cols { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.set-nav {
+    position: sticky; top: 80px;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 8px; border-radius: var(--r-card);
+    background: var(--surface); border: 2px solid var(--border);
+    box-shadow: 0 var(--edge) 0 0 var(--border);
+}
+.set-tab {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 44px; padding: 0 12px;
+    border: 2px solid transparent; border-radius: var(--r-control);
+    background: transparent; color: var(--ink-soft);
+    font-size: .875rem; font-weight: 700; text-align: left; cursor: pointer;
+    transition: background var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out);
+}
+.set-tab:hover { background: var(--surface-alt); color: var(--ink); }
+.set-tab[aria-selected='true'] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+.set-panels { min-width: 0; }
+.set-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.set-head__ic {
+    width: 36px; height: 36px; border-radius: var(--r-sm);
+    display: grid; place-items: center; flex: 0 0 auto;
+    background: var(--teal-soft); color: var(--teal);
+}
+.set-ic-soft {
+    width: 36px; height: 36px; border-radius: var(--r-sm);
+    display: grid; place-items: center; flex: 0 0 auto;
+    background: var(--surface); color: var(--teal);
+}
+.set-row .set-ic-soft { background: var(--teal-soft); }
+.set-ic-soft--amber { background: var(--amber-soft); color: var(--attention); }
+.set-ic-soft--wrong { background: var(--wrong-soft); color: var(--wrong); }
+.set-ic-inline { color: var(--teal); display: inline-grid; place-items: center; }
+.set-avatar-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.set-avatar {
+    width: 56px; height: 56px; border-radius: var(--r-chip); flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--teal); color: var(--on-teal);
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
+}
+.set-bio { min-height: 88px; }
+.set-foot { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--border); }
+.set-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-choice {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px;
+    border: 2px solid var(--border-strong); border-radius: var(--r-control);
+    background: var(--surface); color: var(--ink-soft);
+    font-size: .875rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 0 0 var(--border);
+}
+.set-choice[aria-pressed='true'] {
+    border-color: var(--teal); background: var(--teal-soft); color: var(--teal);
+    box-shadow: 0 2px 0 0 var(--teal);
+}
+.set-group { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--border); }
+.set-group__label {
+    display: block; margin-bottom: 10px;
+    font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-muted);
+}
+.set-notif-grid { gap: 10px 16px; }
+.set-sw-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 44px; padding: 8px 12px;
+    border-radius: var(--r-control); background: var(--surface-alt);
+}
+.set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; border-bottom: 2px solid var(--border);
+}
+.set-row--last { border-bottom: 0; padding-bottom: 0; }
+.set-danger-block { margin-top: 20px; padding-top: 18px; border-top: 2px solid var(--border); }
 .switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); position: relative; cursor: pointer; padding: 0; flex: 0 0 auto; }
 .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); transition: transform var(--m-fast) var(--ease-out); }
 .switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
 .switch[aria-checked='true'] span { transform: translateX(22px); border-color: var(--teal); }
+@media (max-width: 1023px) {
+    .set-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .set-nav {
+        position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none;
+        padding: 6px; gap: 6px;
+    }
+    .set-nav::-webkit-scrollbar { display: none; }
+    .set-tab { width: auto; flex: 0 0 auto; white-space: nowrap; }
+}
 ` },
 
 /* ========================================================= 36b · panel ==== */
