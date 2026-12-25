@@ -1,79 +1,277 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, Check, Info, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Flame, Gift, Mic, Star, Target, X } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
-import { ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Button, ButtonLink } from '../../components/ui/Button';
+import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
+import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { formatDate } from '../../lib/datetime';
-import { useWeeklyChallenges } from '../../features/gamification/useGamification';
+import { getChallengeRuleMeta, useWeeklyChallenges } from '../../features/gamification/useGamification';
+
+const RULE_ICONS = {
+    mic: Mic,
+    book: BookOpen,
+    flame: Flame,
+    target: Target,
+};
+
+const FILTERS = ['all', 'active', 'done'];
+
+function isChallengeDone(challenge) {
+    return Boolean(challenge?.completed || challenge?.status === 'COMPLETED' || challenge?.status === 'REWARDED');
+}
+
+function isChallengeRewarded(challenge) {
+    return Boolean(challenge?.rewardGrantedAt || challenge?.status === 'REWARDED');
+}
+
+function getStatusBadge(challenge, t) {
+    if (isChallengeRewarded(challenge)) {
+        return { label: t('challenges.statusRewarded'), tone: 'correct' };
+    }
+    if (isChallengeDone(challenge)) {
+        return { label: t('challenges.statusCompleted'), tone: 'correct' };
+    }
+    if (Number(challenge?.currentValue ?? 0) > 0 || challenge?.status === 'IN_PROGRESS') {
+        return { label: t('challenges.statusInProgress'), tone: 'teal' };
+    }
+    return { label: t('challenges.statusNotStarted'), tone: 'neutral' };
+}
+
+function ChallengeDetailModal({ challenge, onClose, t }) {
+    useEffect(() => {
+        if (!challenge) return undefined;
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') onClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [challenge, onClose]);
+
+    if (!challenge) return null;
+
+    const done = isChallengeDone(challenge);
+    const rewarded = isChallengeRewarded(challenge);
+    const notStarted = !done && Number(challenge.currentValue ?? 0) === 0;
+    const pct = Math.max(0, Math.min(100, Number(challenge.progressPercent ?? 0)));
+    const meta = getChallengeRuleMeta(challenge.ruleType);
+    const RuleIcon = done ? Check : RULE_ICONS[meta.iconKey] ?? Target;
+    const status = getStatusBadge(challenge, t);
+
+    const heroIconClass = done
+        ? 'border-[var(--correct)] bg-[var(--correct-soft)] text-[var(--correct)]'
+        : notStarted
+          ? 'border-[var(--border-strong)] bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+          : 'border-[var(--teal)] bg-[var(--teal-soft)] text-[var(--teal)]';
+
+    const completedDate = challenge.completedAt ? formatDate(challenge.completedAt) : null;
+    const grantedDate = challenge.rewardGrantedAt ? formatDate(challenge.rewardGrantedAt) : null;
+
+    const progressSub = done
+        ? completedDate
+            ? t('challenges.modalCompletedOn', { date: completedDate })
+            : t('challenges.statusCompleted')
+        : t('challenges.modalRemainingPct', {
+              count: Number(challenge.remainingValue ?? Math.max(0, (challenge.targetValue ?? 0) - (challenge.currentValue ?? 0))),
+              pct,
+          });
+
+    const rewardSub = rewarded
+        ? grantedDate
+            ? t('challenges.modalGrantedOn', { date: grantedDate })
+            : t('challenges.statusRewarded')
+        : t('challenges.modalAutoGrant');
+
+    return (
+        <div
+            className="fixed inset-0 z-50 grid place-items-center bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] p-4"
+            onClick={(event) => {
+                if (event.target === event.currentTarget) onClose();
+            }}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="wc-detail-title"
+                className="flex max-h-[88vh] w-full max-w-[440px] flex-col gap-4 overflow-y-auto rounded-[var(--r-hero)] border-2 border-[var(--border-strong)] bg-[var(--surface)] p-5 shadow-[0_6px_0_-2px_var(--border),0_18px_36px_-18px_rgb(20_35_43/0.4)]"
+            >
+                {/* Hero header: 56px state icon + rule/status chips + title */}
+                <div className="flex items-start gap-3.5">
+                    <span
+                        aria-hidden="true"
+                        className={`grid size-14 shrink-0 place-items-center rounded-[var(--r-card)] border-2 ${heroIconClass}`}
+                    >
+                        <RuleIcon size={26} />
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <Chip tone="neutral" className="h-6 px-2.5 text-xs">
+                                {t(meta.labelKey)}
+                            </Chip>
+                            <Chip tone={status.tone} className="h-6 px-2.5 text-xs">
+                                {status.label}
+                            </Chip>
+                        </div>
+                        <h2 id="wc-detail-title" className="t-h3 text-[var(--ink)]">
+                            {challenge.title}
+                        </h2>
+                    </div>
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={onClose}
+                        aria-label={t('common.close')}
+                        className="size-9 shrink-0 px-0"
+                    >
+                        <X size={18} aria-hidden="true" />
+                    </Button>
+                </div>
+
+                {challenge.description ? <p className="t-body soft">{challenge.description}</p> : null}
+
+                {/* 2-column metric strip (RowBox, never nested Card) */}
+                <div className="grid grid-cols-2 gap-2.5">
+                    <RowBox className="flex-col items-center justify-center gap-1 px-2.5 py-3 text-center">
+                        <span className="t-micro muted">{t('challenges.modalProgressLabel')}</span>
+                        <span
+                            className={`font-mono text-xl font-extrabold leading-tight tabular-nums ${
+                                done ? 'text-[var(--correct)]' : 'text-[var(--teal)]'
+                            }`}
+                        >
+                            {t('challenges.valueOf', {
+                                current: challenge.currentValue ?? 0,
+                                target: challenge.targetValue ?? 0,
+                            })}
+                        </span>
+                        <span className="t-micro muted">{progressSub}</span>
+                    </RowBox>
+
+                    <RowBox className="flex-col items-center justify-center gap-1 px-2.5 py-3 text-center">
+                        <span className="t-micro muted">{t('challenges.modalRewardLabel')}</span>
+                        <span
+                            className={`inline-flex items-center gap-1 font-mono text-xl font-extrabold leading-tight tabular-nums ${
+                                rewarded ? 'text-[var(--correct)]' : 'text-[var(--attention)]'
+                            }`}
+                        >
+                            {rewarded ? <Check size={16} aria-hidden="true" /> : <Star size={16} aria-hidden="true" />}
+                            +{challenge.rewardXp ?? 0} XP
+                        </span>
+                        <span className="t-micro muted">{rewardSub}</span>
+                    </RowBox>
+                </div>
+
+                {/* Full-width 10px progress bar */}
+                <div
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={Number(challenge.targetValue ?? 100)}
+                    aria-valuenow={Number(challenge.currentValue ?? 0)}
+                    aria-label={t('challenges.progressAria', {
+                        title: challenge.title,
+                        current: challenge.currentValue ?? 0,
+                        target: challenge.targetValue ?? 0,
+                    })}
+                    className="h-2.5 overflow-hidden rounded-[var(--r-chip)] bg-[var(--surface-alt)]"
+                >
+                    <span
+                        className={`block h-full rounded-[var(--r-chip)] transition-[width] duration-[var(--m-base)] ease-[var(--ease-out)] ${
+                            done ? 'bg-[var(--correct)]' : 'bg-[var(--teal)]'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                    />
+                </div>
+
+                <div className="flex items-center gap-2">
+                    {done ? (
+                        <ButtonLink to="/rewards" size="sm" variant="primary" className="flex-1" onClick={onClose}>
+                            {t('challenges.viewRewards')}
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </ButtonLink>
+                    ) : (
+                        <ButtonLink to={meta.to} size="sm" variant="primary" className="flex-1" onClick={onClose}>
+                            {t(meta.ctaKey)}
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </ButtonLink>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={onClose}>
+                        {t('common.close')}
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 /**
- * Weekly challenges — `/challenges` (screen 30).
+ * Weekly challenges — `/challenges` (`30-challenges`).
  *
- * THE OPT-OUT IS PART OF THE SCREEN, not hidden in Settings. The design puts an explicit
- * "stop these" row on this page, next to the challenges themselves, because the moment a
- * user decides they do not want challenges is the moment they are looking at them. The
- * row links to the Settings group that actually owns the switch rather than pretending to
- * toggle something this screen cannot.
- *
- * PROGRESS IS MEASURED, NEVER NUDGED. Each challenge shows `currentValue / targetValue`
- * from the backend and the XP it is worth; there is no countdown pressure, no "you are
- * about to lose", and an incomplete challenge is simply incomplete. `remainingValue` is
- * available and deliberately not phrased as a warning.
- *
- * A COMPLETED CHALLENGE SHOWS ITS GRANT, NOT A CLAIM BUTTON — the backend records
- * `rewardGrantedAt` and there is no claim endpoint, same as reward missions.
+ * Matches `_design/mockup/30-challenges.html` and `_design/SCREENS-V2.md` §30:
+ * - Wide 2-column layout (`minmax(0,380px)` overview + nearest spotlight on left,
+ *   filterable icon-first Quest Row list on right, stacks cleanly `<1024px`).
+ * - Calm framing: date range + "không bắt buộc" in the shell header, no red countdown,
+ *   no fake opt-out switch, no invented badge rewards.
+ * - `ruleType` from BE maps each challenge to its skill icon and direct practice route.
+ * - Clicking any challenge opens the icon-first 2-metric `ChallengeDetailModal`.
  */
 export default function ChallengesPage() {
     const { t } = useTranslation();
-    const { weekStart, weekEnd, challenges, completedCount, totalXpAvailable, loading, error, reload } =
-        useWeeklyChallenges();
+    const {
+        weekStart,
+        weekEnd,
+        orderedChallenges,
+        completedCount,
+        earnedXp,
+        totalXpAvailable,
+        spotlight,
+        loading,
+        error,
+        reload,
+    } = useWeeklyChallenges();
 
-    /* The one nearest completion leads, which is the useful order for deciding what to do
-     * next. Completed ones move to the end regardless of progress. */
-    const ordered = [...challenges].sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return Number(b.progressPercent ?? 0) - Number(a.progressPercent ?? 0);
-    });
+    const [filter, setFilter] = useState('all');
+    const [selectedChallenge, setSelectedChallenge] = useState(null);
 
-    const active = ordered.find((c) => !c.completed) ?? null;
+    const headerSubtitle = useMemo(() => {
+        const from = weekStart ? formatDate(weekStart) : null;
+        const to = weekEnd ? formatDate(weekEnd) : null;
+        if (from && to) return t('challenges.headerSubtitleRange', { from, to });
+        return t('challenges.subtitle');
+    }, [weekStart, weekEnd, t]);
+
+    useSetPageHeaderSubtitle(headerSubtitle);
+
+    const visibleChallenges = useMemo(() => {
+        if (filter === 'active') return orderedChallenges.filter((c) => !isChallengeDone(c));
+        if (filter === 'done') return orderedChallenges.filter((c) => isChallengeDone(c));
+        return orderedChallenges;
+    }, [filter, orderedChallenges]);
+
+    const totalCount = orderedChallenges.length;
+    const allDone = totalCount > 0 && completedCount >= totalCount;
+    const spotlightMeta = spotlight ? getChallengeRuleMeta(spotlight.ruleType) : null;
+    const SpotlightIcon = spotlightMeta ? RULE_ICONS[spotlightMeta.iconKey] ?? Target : Target;
+    const spotlightPct = spotlight ? Math.max(0, Math.min(100, Number(spotlight.progressPercent ?? 0))) : 0;
 
     return (
-        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4">
-            <p className="t-micro muted">{t('challenges.subtitle')}</p>
-
-            {/* --- the week ------------------------------------------------ */}
-            <Card level="edge" padding="xl" className="flex flex-col gap-4 md:flex-row md:items-center">
-                <Lexi mood="excited" size="md" />
-                <div className="min-w-0 flex-1">
-                    <span className="t-micro muted flex items-center gap-1.5">
-                        <CalendarRange size={13} aria-hidden="true" />
-                        {weekStart && weekEnd
-                            ? t('challenges.weekOf', { from: formatDate(weekStart) ?? '—', to: formatDate(weekEnd) ?? '—' })
-                            : t('challenges.thisWeek')}
-                    </span>
-                    {/* `h2`: the shell header already renders this route's title as the page's `h1`. */}
-                    <h2 className="t-h2 mt-1">
-                        {challenges.length > 0
-                            ? t('challenges.progressHeadline', { done: completedCount, total: challenges.length })
-                            : t('challenges.title')}
-                    </h2>
-                    {totalXpAvailable > 0 ? (
-                        <p className="t-body soft mt-1">{t('challenges.xpAvailable', { count: totalXpAvailable })}</p>
-                    ) : null}
-                </div>
-            </Card>
-
+        <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
             <AsyncBoundary
                 loading={loading}
                 error={error}
-                isEmpty={!loading && !error && challenges.length === 0}
+                isEmpty={!loading && !error && totalCount === 0}
                 onRetry={reload}
                 skeleton={
-                    <div className="flex flex-col gap-3">
-                        <SkeletonCard lines={3} />
-                        <SkeletonCard lines={2} />
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+                        <div className="flex flex-col gap-4">
+                            <SkeletonCard lines={3} />
+                            <SkeletonCard lines={3} />
+                        </div>
+                        <div className="flex flex-col gap-3">
+                            <SkeletonCard lines={2} />
+                            <SkeletonCard lines={2} />
+                            <SkeletonCard lines={2} />
+                        </div>
                     </div>
                 }
                 emptyTitle={t('challenges.emptyTitle')}
@@ -84,141 +282,264 @@ export default function ChallengesPage() {
                     </ButtonLink>
                 }
             >
-                <div className="flex flex-col gap-4">
-                    {/* --- the active challenge, as a hero ------------------- */}
-                    {active ? (
-                        <Card level="hero" padding="xl" className="flex flex-col gap-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Chip tone="teal" icon={Target}>
-                                    {t('challenges.activeChip')}
-                                </Chip>
-                                {active.rewardXp ? (
-                                    <Chip tone="amber" icon={Sparkles}>
-                                        {t('rewards.xp', { count: active.rewardXp })}
-                                    </Chip>
-                                ) : null}
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+                    {/* --- LEFT COLUMN: Weekly overview + nearest active spotlight --- */}
+                    <div className="flex flex-col gap-4">
+                        <Card as="section" level="edge" radius="hero" padding="lg" className="flex flex-col gap-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <Lexi mood={allDone ? 'celebrate' : 'excited'} size="sm" />
+                                    <div className="min-w-0 flex-1">
+                                        <span className="t-micro muted block">{t('challenges.weekProgressLabel')}</span>
+                                        <strong className="t-h3 block truncate text-[var(--ink)]">
+                                            {allDone
+                                                ? t('challenges.allDoneHeadline')
+                                                : t('challenges.weekCount', {
+                                                      done: completedCount,
+                                                      total: totalCount,
+                                                  })}
+                                        </strong>
+                                    </div>
+                                </div>
+                                <ButtonLink to="/rewards" size="sm" variant="ghost" className="shrink-0">
+                                    <Gift size={15} aria-hidden="true" />
+                                    {t('nav.rewards')}
+                                </ButtonLink>
                             </div>
 
-                            <h2 className="t-h3">{active.title}</h2>
-                            {active.description ? <p className="t-body soft">{active.description}</p> : null}
-
-                            <div className="flex items-center gap-3">
-                                <span className="t-mono text-sm tabular-nums">
-                                    {t('challenges.valueOf', { current: active.currentValue, target: active.targetValue })}
-                                </span>
-                                <span
-                                    role="progressbar"
-                                    aria-valuemin={0}
-                                    aria-valuemax={active.targetValue}
-                                    aria-valuenow={active.currentValue}
-                                    aria-label={t('challenges.progressAria', {
-                                        title: active.title,
-                                        current: active.currentValue,
-                                        target: active.targetValue,
-                                    })}
-                                    className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-alt)]"
-                                >
-                                    <span
-                                        className="block h-full rounded-full bg-[var(--teal)]"
-                                        style={{ width: `${Math.min(100, Number(active.progressPercent ?? 0))}%` }}
-                                    />
-                                </span>
+                            <div className="grid grid-cols-2 gap-2">
+                                <RowBox className="flex-col items-center justify-center gap-0.5 px-2 py-2.5 text-center">
+                                    <span className="font-mono text-lg font-extrabold leading-tight tabular-nums text-[var(--teal)]">
+                                        {completedCount} / {totalCount}
+                                    </span>
+                                    <span className="t-micro muted">{t('challenges.metricCompleted')}</span>
+                                </RowBox>
+                                <RowBox className="flex-col items-center justify-center gap-0.5 px-2 py-2.5 text-center">
+                                    <span className="inline-flex items-center gap-1 font-mono text-lg font-extrabold leading-tight tabular-nums text-[var(--attention)]">
+                                        <Star size={15} aria-hidden="true" />
+                                        {earnedXp} / {totalXpAvailable}
+                                    </span>
+                                    <span className="t-micro muted">{t('challenges.metricWeeklyXp')}</span>
+                                </RowBox>
                             </div>
-
-                            {/* The number remaining, stated as a fact and not as a warning. */}
-                            {active.remainingValue > 0 ? (
-                                <p className="t-micro muted">
-                                    {t('challenges.remaining', { count: active.remainingValue })}
-                                </p>
-                            ) : null}
                         </Card>
-                    ) : null}
 
-                    {/* --- the rest ----------------------------------------- */}
-                    <ul className="flex flex-col gap-2">
-                        {ordered.map((challenge) => {
-                            const pct = Math.min(100, Number(challenge.progressPercent ?? 0));
-                            return (
-                                <li key={challenge.definitionId ?? challenge.code}>
-                                    <RowBox
-                                        center
-                                        className={challenge.completed ? 'border-l-4 border-l-[var(--correct)]' : undefined}
+                        {spotlight && spotlightMeta ? (
+                            <Card as="section" level="edge" padding="lg" className="flex flex-col gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <Chip tone="teal" icon={Flame}>
+                                        {t('challenges.spotlightBadge')}
+                                    </Chip>
+                                    {spotlight.rewardXp ? (
+                                        <Chip tone="amber" icon={Star} className="font-mono tabular-nums">
+                                            +{spotlight.rewardXp} XP
+                                        </Chip>
+                                    ) : null}
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className="grid size-12 shrink-0 place-items-center rounded-[var(--r-control)] bg-[var(--teal-soft)] text-[var(--teal)]"
                                     >
-                                        <span
-                                            aria-hidden="true"
+                                        <SpotlightIcon size={22} />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <h2 className="t-h3 text-[var(--ink)]">{spotlight.title}</h2>
+                                        <span className="t-micro muted font-mono block">
+                                            {t('challenges.spotlightMeta', {
+                                                current: spotlight.currentValue ?? 0,
+                                                target: spotlight.targetValue ?? 0,
+                                                pct: spotlightPct,
+                                            })}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <ProgressBar
+                                    value={spotlightPct}
+                                    thin
+                                    label={t('challenges.progressAria', {
+                                        title: spotlight.title,
+                                        current: spotlight.currentValue ?? 0,
+                                        target: spotlight.targetValue ?? 0,
+                                    })}
+                                />
+
+                                <div className="flex items-center gap-2">
+                                    <ButtonLink to={spotlightMeta.to} size="sm" variant="primary" className="flex-1">
+                                        {t(spotlightMeta.ctaKey)}
+                                        <ArrowRight size={15} aria-hidden="true" />
+                                    </ButtonLink>
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        aria-haspopup="dialog"
+                                        onClick={() => setSelectedChallenge(spotlight)}
+                                    >
+                                        {t('challenges.detailAction')}
+                                    </Button>
+                                </div>
+                            </Card>
+                        ) : null}
+                    </div>
+
+                    {/* --- RIGHT COLUMN: Filterable Quest Row list --- */}
+                    <div className="flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="t-h2">{t('challenges.listTitle')}</h2>
+                            <div
+                                role="group"
+                                aria-label={t('challenges.filterAria')}
+                                className="grid w-full grid-cols-3 gap-0.5 rounded-[var(--r-control)] border-2 border-[var(--border)] bg-[var(--surface-alt)] p-0.5 sm:inline-grid sm:w-auto"
+                            >
+                                {FILTERS.map((key) => {
+                                    const active = filter === key;
+                                    const label =
+                                        key === 'all'
+                                            ? t('challenges.filterAll')
+                                            : key === 'active'
+                                              ? t('challenges.filterActive')
+                                              : t('challenges.filterDone');
+                                    return (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setFilter(key)}
                                             className={
-                                                'grid size-10 shrink-0 place-items-center rounded-[var(--r-sm)] ' +
-                                                (challenge.completed
-                                                    ? 'bg-[var(--correct-soft)] text-[var(--correct)]'
-                                                    : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]')
+                                                'min-h-9 cursor-pointer whitespace-nowrap rounded-[calc(var(--r-control)-4px)] px-3 text-[0.8125rem] font-bold transition-colors ' +
+                                                (active
+                                                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[0_2px_0_0_var(--border)]'
+                                                    : 'bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]')
                                             }
                                         >
-                                            {challenge.completed ? <Check size={18} /> : <Target size={18} />}
-                                        </span>
+                                            {label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
 
-                                        <span className="min-w-0 flex-1">
-                                            <strong className="t-label block text-[var(--ink)]">{challenge.title}</strong>
-                                            <span className="t-micro muted">
-                                                {t('challenges.valueOf', {
-                                                    current: challenge.currentValue,
-                                                    target: challenge.targetValue,
-                                                })}
-                                                {challenge.completed
-                                                    ? ` · ${challenge.rewardGrantedAt ? t('challenges.granted') : t('challenges.completed')}`
-                                                    : ''}
-                                            </span>
-                                            <span
-                                                className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]"
-                                                aria-hidden="true"
+                        {visibleChallenges.length === 0 ? (
+                            <Card level="flat" padding="lg">
+                                <p className="t-body soft text-center">
+                                    {filter === 'active'
+                                        ? t('challenges.filterEmptyActive')
+                                        : t('challenges.filterEmptyDone')}
+                                </p>
+                            </Card>
+                        ) : (
+                            <div className="flex flex-col gap-2.5">
+                                {visibleChallenges.map((challenge) => {
+                                    const done = isChallengeDone(challenge);
+                                    const idle = !done && Number(challenge.currentValue ?? 0) === 0;
+                                    const pct = Math.max(0, Math.min(100, Number(challenge.progressPercent ?? 0)));
+                                    const meta = getChallengeRuleMeta(challenge.ruleType);
+                                    const RowIcon = done ? Check : RULE_ICONS[meta.iconKey] ?? Target;
+
+                                    const iconBoxClass = done
+                                        ? 'bg-[var(--correct-soft)] text-[var(--correct)]'
+                                        : idle
+                                          ? 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+                                          : 'bg-[var(--teal-soft)] text-[var(--teal)]';
+
+                                    return (
+                                        <Card
+                                            key={challenge.definitionId ?? challenge.code}
+                                            as="article"
+                                            level="edge"
+                                            padding="none"
+                                            className={
+                                                'flex flex-col gap-2.5 px-3.5 py-3 sm:flex-row sm:items-center sm:gap-3.5 ' +
+                                                (done
+                                                    ? 'bg-[var(--surface-alt)] shadow-[0_2px_0_0_var(--border)]'
+                                                    : '')
+                                            }
+                                        >
+                                            <button
+                                                type="button"
+                                                aria-haspopup="dialog"
+                                                onClick={() => setSelectedChallenge(challenge)}
+                                                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--teal)]"
                                             >
                                                 <span
-                                                    className={
-                                                        'block h-full rounded-full ' +
-                                                        (challenge.completed ? 'bg-[var(--correct)]' : 'bg-[var(--teal)]')
-                                                    }
-                                                    style={{ width: `${pct}%` }}
-                                                />
-                                            </span>
-                                        </span>
+                                                    aria-hidden="true"
+                                                    className={`grid size-11 shrink-0 place-items-center rounded-[var(--r-control)] ${iconBoxClass}`}
+                                                >
+                                                    <RowIcon size={20} />
+                                                </span>
+                                                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                                                    <span
+                                                        className={`t-h3 block truncate ${
+                                                            done ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)]'
+                                                        }`}
+                                                    >
+                                                        {challenge.title}
+                                                    </span>
+                                                    <span className="flex items-center gap-2">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className={`h-1.5 flex-1 overflow-hidden rounded-[var(--r-chip)] sm:max-w-[220px] ${
+                                                                done ? 'bg-[var(--surface)]' : 'bg-[var(--surface-alt)]'
+                                                            }`}
+                                                        >
+                                                            <span
+                                                                className={`block h-full rounded-[var(--r-chip)] ${
+                                                                    done ? 'bg-[var(--correct)]' : 'bg-[var(--teal)]'
+                                                                }`}
+                                                                style={{ width: `${pct}%` }}
+                                                            />
+                                                        </span>
+                                                        <span className="t-micro muted font-mono shrink-0 tabular-nums">
+                                                            {t('challenges.valueOf', {
+                                                                current: challenge.currentValue ?? 0,
+                                                                target: challenge.targetValue ?? 0,
+                                                            })}
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                            </button>
 
-                                        <span className="flex shrink-0 flex-col items-end gap-1">
-                                            {challenge.rewardXp ? (
-                                                <span className="t-mono text-[var(--amber)]">+{challenge.rewardXp}</span>
-                                            ) : null}
-                                            {challenge.completed ? (
-                                                <Chip tone="correct">{t('rewards.claimed')}</Chip>
-                                            ) : (
-                                                <Chip tone="neutral">{t('challenges.inProgress')}</Chip>
-                                            )}
-                                        </span>
-                                    </RowBox>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                                            <div className="flex shrink-0 items-center justify-between gap-2.5 border-t-2 border-[var(--border)] pt-2 sm:justify-end sm:border-t-0 sm:pt-0">
+                                                {done ? (
+                                                    <Chip tone="correct" icon={Check} className="font-mono tabular-nums">
+                                                        +{challenge.rewardXp ?? 0} XP
+                                                    </Chip>
+                                                ) : (
+                                                    <>
+                                                        {challenge.rewardXp ? (
+                                                            <Chip
+                                                                tone="amber"
+                                                                icon={Star}
+                                                                className="font-mono tabular-nums"
+                                                            >
+                                                                +{challenge.rewardXp} XP
+                                                            </Chip>
+                                                        ) : null}
+                                                        <ButtonLink to={meta.to} size="sm" variant="primary">
+                                                            {t('challenges.doActionShort')}
+                                                            <ArrowRight size={15} aria-hidden="true" />
+                                                        </ButtonLink>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </Card>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        <p className="t-micro muted mt-1 text-center">{t('challenges.calmFooter')}</p>
+                    </div>
                 </div>
             </AsyncBoundary>
 
-            {/* --- the opt-out, ON this screen ----------------------------- */}
-            <Card level="flat" padding="lg">
-                <div className="flex flex-wrap items-center gap-3">
-                    <Info size={16} className="shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
-                    <p className="t-micro soft flex-1">{t('challenges.optOutNote')}</p>
-                    <ButtonLink to="/settings" size="sm" variant="secondary">
-                        {t('challenges.optOutAction')}
-                    </ButtonLink>
-                </div>
-            </Card>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-                <Stat value={completedCount} label={t('challenges.completedStat')} tone="teal" />
-                <ButtonLink to="/rewards" size="sm" variant="ghost">
-                    {t('nav.rewards')}
-                </ButtonLink>
-                <ButtonLink to="/leaderboard" size="sm" variant="ghost">
-                    {t('nav.leaderboard')}
-                </ButtonLink>
-            </div>
+            <ChallengeDetailModal
+                challenge={selectedChallenge}
+                onClose={() => setSelectedChallenge(null)}
+                t={t}
+            />
         </div>
     );
 }

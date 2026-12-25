@@ -784,18 +784,92 @@ export function useInventoryActions(reload, { onCreditPackUsed } = {}) {
     return { equip, unequip, use, toggleEquip, pendingId, actionError };
 }
 
+const CHALLENGE_RULE_META_MAP = Object.freeze({
+    SPEAKING_DAYS: {
+        iconKey: 'mic',
+        to: '/speaking',
+        labelKey: 'challenges.ruleLabel.SPEAKING_DAYS',
+        ctaKey: 'challenges.ruleCta.SPEAKING_DAYS',
+    },
+    VOCAB_REVIEWS: {
+        iconKey: 'book',
+        to: '/review',
+        labelKey: 'challenges.ruleLabel.VOCAB_REVIEWS',
+        ctaKey: 'challenges.ruleCta.VOCAB_REVIEWS',
+    },
+    STREAK_GOAL: {
+        iconKey: 'flame',
+        to: '/home',
+        labelKey: 'challenges.ruleLabel.STREAK_GOAL',
+        ctaKey: 'challenges.ruleCta.STREAK_GOAL',
+    },
+    LEARNING_COMPLETIONS: {
+        iconKey: 'target',
+        to: '/home',
+        labelKey: 'challenges.ruleLabel.LEARNING_COMPLETIONS',
+        ctaKey: 'challenges.ruleCta.LEARNING_COMPLETIONS',
+    },
+});
+
+const CHALLENGE_RULE_FALLBACK = Object.freeze({
+    iconKey: 'target',
+    to: '/home',
+    labelKey: 'challenges.ruleLabel.DEFAULT',
+    ctaKey: 'challenges.ruleCta.DEFAULT',
+});
+
+export function getChallengeRuleMeta(ruleType) {
+    return CHALLENGE_RULE_META_MAP[ruleType] ?? CHALLENGE_RULE_FALLBACK;
+}
+
+/** Incomplete challenges nearest completion lead; completed challenges settle calmly at the end. */
+export function sortWeeklyChallenges(challenges) {
+    if (!Array.isArray(challenges)) return [];
+    return [...challenges].sort((a, b) => {
+        const aDone = Boolean(a?.completed);
+        const bDone = Boolean(b?.completed);
+        if (aDone !== bDone) return aDone ? 1 : -1;
+        const pctDiff = Number(b?.progressPercent ?? 0) - Number(a?.progressPercent ?? 0);
+        if (pctDiff !== 0) return pctDiff;
+        return Number(a?.remainingValue ?? 0) - Number(b?.remainingValue ?? 0);
+    });
+}
+
+export function computeWeeklyChallengeSummary(challenges) {
+    const ordered = sortWeeklyChallenges(challenges);
+    let completedCount = 0;
+    let earnedXp = 0;
+    let totalXpAvailable = 0;
+    for (const c of ordered) {
+        const xp = Number(c?.rewardXp) || 0;
+        totalXpAvailable += xp;
+        if (c?.completed || c?.status === 'COMPLETED' || c?.status === 'REWARDED') {
+            completedCount += 1;
+            earnedXp += xp;
+        }
+    }
+    const spotlight = ordered.find((c) => !c?.completed && c?.status !== 'COMPLETED' && c?.status !== 'REWARDED') ?? null;
+    return {
+        orderedChallenges: ordered,
+        completedCount,
+        earnedXp,
+        totalXpAvailable,
+        spotlight,
+    };
+}
+
 export function useWeeklyChallenges() {
     const loader = useCallback(() => challengeApi.getCurrentWeekly().then(unwrapData), []);
     const { data, loading, error, reload } = useAsyncData(loader, 'weekly-challenges');
 
     const challenges = useMemo(() => data?.challenges ?? [], [data]);
+    const summary = useMemo(() => computeWeeklyChallengeSummary(challenges), [challenges]);
 
     return {
         weekStart: data?.weekStart ?? null,
         weekEnd: data?.weekEnd ?? null,
         challenges,
-        completedCount: challenges.filter((c) => c.completed).length,
-        totalXpAvailable: challenges.reduce((sum, c) => sum + (Number(c.rewardXp) || 0), 0),
+        ...summary,
         loading,
         error,
         reload,

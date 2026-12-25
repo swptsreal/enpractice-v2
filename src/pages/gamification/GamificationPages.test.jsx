@@ -67,6 +67,8 @@ const {
     buildMilestoneTrack,
     computeTopPercent,
     parseEquippedBatch,
+    getChallengeRuleMeta,
+    computeWeeklyChallengeSummary,
     inventoryTypeLabelKey,
     missionRewardDefinitions,
     missionInventoryPreview,
@@ -707,6 +709,29 @@ describe('RewardsPage — 3 tabs: Phần thưởng · Nhiệm vụ · Vật ph�
     });
 });
 
+describe('weekly challenge pure helpers', () => {
+    it('maps each BE ruleType to its destination route and falls back safely', () => {
+        expect(getChallengeRuleMeta('SPEAKING_DAYS').to).toBe('/speaking');
+        expect(getChallengeRuleMeta('VOCAB_REVIEWS').to).toBe('/review');
+        expect(getChallengeRuleMeta('STREAK_GOAL').to).toBe('/home');
+        expect(getChallengeRuleMeta('LEARNING_COMPLETIONS').to).toBe('/home');
+        expect(getChallengeRuleMeta(undefined).to).toBe('/home');
+    });
+
+    it('computes totals, earned XP, and picks the nearest incomplete spotlight', () => {
+        const summary = computeWeeklyChallengeSummary([
+            { code: 'A', progressPercent: 20, remainingValue: 8, rewardXp: 100, completed: false },
+            { code: 'B', progressPercent: 100, remainingValue: 0, rewardXp: 120, completed: true, status: 'REWARDED' },
+            { code: 'C', progressPercent: 75, remainingValue: 1, rewardXp: 200, completed: false },
+        ]);
+        expect(summary.completedCount).toBe(1);
+        expect(summary.earnedXp).toBe(120);
+        expect(summary.totalXpAvailable).toBe(420);
+        expect(summary.spotlight?.code).toBe('C');
+        expect(summary.orderedChallenges.map((c) => c.code)).toEqual(['C', 'A', 'B']);
+    });
+});
+
 describe('ChallengesPage', () => {
     const WEEK = {
         weekStart: '2026-10-04T17:00:00Z',
@@ -714,70 +739,109 @@ describe('ChallengesPage', () => {
         challenges: [
             {
                 definitionId: 'd1',
-                code: 'WEEKLY_LEARNING_5',
-                title: 'Giữ nhịp 5 phiên học',
-                description: 'Hoàn thành 5 phiên học thật trong tuần này.',
+                code: 'WEEKLY_SPEAKING_3',
+                title: 'Luyện Speaking 3 ngày trong tuần',
+                description: 'Hoàn thành ít nhất 1 lượt Speaking trong 3 ngày khác nhau.',
+                ruleType: 'SPEAKING_DAYS',
                 currentValue: 2,
-                targetValue: 5,
-                progressPercent: 40,
-                remainingValue: 3,
-                rewardXp: 40,
+                targetValue: 3,
+                progressPercent: 67,
+                remainingValue: 1,
+                rewardXp: 200,
                 status: 'IN_PROGRESS',
                 completed: false,
             },
             {
                 definitionId: 'd2',
-                code: 'WEEKLY_WORDS_20',
-                title: 'Học 20 từ mới',
-                currentValue: 20,
-                targetValue: 20,
+                code: 'WEEKLY_VOCAB_50',
+                title: 'Ôn 50 lượt từ vựng',
+                description: 'Ôn tập tổng cộng 50 lượt từ trong tuần.',
+                ruleType: 'VOCAB_REVIEWS',
+                currentValue: 0,
+                targetValue: 50,
+                progressPercent: 0,
+                remainingValue: 50,
+                rewardXp: 150,
+                status: 'NOT_STARTED',
+                completed: false,
+            },
+            {
+                definitionId: 'd3',
+                code: 'WEEKLY_LEARN_3',
+                title: 'Hoàn thành bài học 3 ngày',
+                description: 'Hoàn thành bài học trong 3 ngày khác nhau.',
+                ruleType: 'LEARNING_COMPLETIONS',
+                currentValue: 3,
+                targetValue: 3,
                 progressPercent: 100,
                 remainingValue: 0,
-                rewardXp: 30,
-                status: 'COMPLETED',
+                rewardXp: 120,
+                status: 'REWARDED',
                 completed: true,
-                rewardGrantedAt: '2026-10-10T00:00:00Z',
+                completedAt: '2026-10-09T08:00:00Z',
+                rewardGrantedAt: '2026-10-09T08:01:00Z',
             },
         ],
     };
 
-    it('leads with the challenge nearest completion', async () => {
-        getCurrentWeekly.mockResolvedValue(envelope(WEEK));
-        const { container } = renderWith(<ChallengesPage />);
-
-        await screen.findAllByText('Giữ nhịp 5 phiên học');
-        const hero = container.querySelector('.t-h3');
-        expect(hero?.textContent ?? '').toMatch(/Giữ nhịp/);
-    });
-
-    it('reports remaining as a plain fact, not a warning', async () => {
+    it('renders the 2-column overview, nearest spotlight with ruleType CTA, and calm footer', async () => {
         getCurrentWeekly.mockResolvedValue(envelope(WEEK));
         renderWith(<ChallengesPage />);
 
-        const remaining = await screen.findByText(/Còn 3 nữa là xong/);
-        expect(remaining.textContent).not.toMatch(/sắp|hết hạn|mất|nguy/i);
+        expect(await screen.findByText('1 / 3 thử thách')).toBeInTheDocument();
+        expect(screen.getByText('120 / 470')).toBeInTheDocument();
+        expect(screen.getByText('Gần đạt nhất')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Luyện Speaking/ })).toHaveAttribute('href', '/speaking');
+        expect(screen.getByText(/không ảnh hưởng band hay lộ trình/)).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Tắt trong cài đặt/ })).not.toBeInTheDocument();
     });
 
-    it('shows a granted challenge as granted rather than offering a claim', async () => {
+    it('filters challenges between All, In Progress, and Done', async () => {
         getCurrentWeekly.mockResolvedValue(envelope(WEEK));
+        const user = userEvent.setup();
         renderWith(<ChallengesPage />);
 
-        expect(await screen.findByText(/Đã trao thưởng/)).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Nhận/i })).not.toBeInTheDocument();
+        await screen.findByText('Ôn 50 lượt từ vựng');
+
+        await user.click(screen.getByRole('button', { name: 'Đã xong' }));
+        expect(screen.queryByText('Ôn 50 lượt từ vựng')).not.toBeInTheDocument();
+        expect(screen.getByText('Hoàn thành bài học 3 ngày')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Đang làm' }));
+        expect(screen.getByText('Ôn 50 lượt từ vựng')).toBeInTheDocument();
+        expect(screen.queryByText('Hoàn thành bài học 3 ngày')).not.toBeInTheDocument();
     });
 
-    it('puts the OPT-OUT on this screen, not only in Settings', async () => {
+    it('opens and closes the icon-first 2-metric detail popup when clicking a challenge', async () => {
         getCurrentWeekly.mockResolvedValue(envelope(WEEK));
+        const user = userEvent.setup();
         renderWith(<ChallengesPage />);
 
-        const optOut = await screen.findByRole('link', { name: /Tắt trong cài đặt/ });
-        expect(optOut).toHaveAttribute('href', '/settings');
+        await screen.findByText('Ôn 50 lượt từ vựng');
+        await user.click(screen.getByRole('button', { name: /Ôn 50 lượt từ vựng/ }));
+
+        const dialog = screen.getByRole('dialog');
+        expect(dialog).toBeInTheDocument();
+        expect(dialog).toHaveTextContent('Ôn tập tổng cộng 50 lượt từ trong tuần.');
+        expect(dialog).toHaveTextContent('Tự động cộng');
+        expect(screen.getByRole('link', { name: /Ôn từ vựng/ })).toHaveAttribute('href', '/review');
+
+        await user.click(screen.getAllByRole('button', { name: 'Đóng' })[0]);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('totals the XP available across the week', async () => {
+    it('shows a rewarded challenge in the modal with its granted state and link to Rewards', async () => {
         getCurrentWeekly.mockResolvedValue(envelope(WEEK));
+        const user = userEvent.setup();
         renderWith(<ChallengesPage />);
-        expect(await screen.findByText(/Tổng 70 XP/)).toBeInTheDocument();
+
+        await screen.findByText('Hoàn thành bài học 3 ngày');
+        await user.click(screen.getByRole('button', { name: /Hoàn thành bài học 3 ngày/ }));
+
+        const dialog = screen.getByRole('dialog');
+        expect(dialog).toHaveTextContent('Đã cộng XP');
+        expect(screen.getByRole('link', { name: /Xem Phần thưởng/ })).toHaveAttribute('href', '/rewards');
+        expect(screen.queryByRole('button', { name: /Nhận phần thưởng/i })).not.toBeInTheDocument();
     });
 
     it('shows an empty state instead of an error when the week has none', async () => {

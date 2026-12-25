@@ -839,9 +839,17 @@ way back into the app. The fix is the split above.
 - Goals next week are checkboxes that feed back into the daily plan.
 
 ### 30 · Weekly challenges — `/challenges` `[code-verified]`
-- **Layout:** Focus.
-- **The countdown is calm:** "Kết thúc Chủ nhật 19/10 · không bắt buộc" in muted ink. No red timer, no urgency theatre, no "2 ngày còn lại!" pressure.
-- One active challenge as a hero with progress and reward, then a list of others, then an explicit opt-out row: "Thử thách không ảnh hưởng đến band hay lộ trình. Bỏ qua cũng không mất gì." with "Tắt thử thách".
+- **Điều hướng:** Xuất hiện trực tiếp trong nhóm `Khác` trên Sidebar desktop và `MoreSheet` mobile (`Thử thách tuần`, icon `Flame`, cạnh `Bảng xếp hạng` và `Phần thưởng`).
+- **Layout:** Wide (`shell__content--wide`), 2 cột trên desktop (`minmax(0,380px)` trái + `1fr` phải, xếp dọc `<1024px`). Header title `Thử thách tuần`, subtitle đẩy lên shell header dạng bình tĩnh `{{from}} – {{to}} · không bắt buộc` (không có đồng hồ đếm ngược đỏ hay cảnh báo mất thưởng).
+- **Dữ liệu thật (`GET /api/user/challenges/weekly/current`):** `weekStart`, `weekEnd`, `challenges[]` gồm `definitionId`, `code`, `title`, `description`, `ruleType` (`LEARNING_COMPLETIONS` · `VOCAB_REVIEWS` · `SPEAKING_DAYS` · `STREAK_GOAL`), `currentValue`, `targetValue`, `progressPercent`, `remainingValue`, `rewardXp`, `status` (`NOT_STARTED` · `IN_PROGRESS` · `COMPLETED` · `REWARDED`), `completed`, `completedAt`, `rewardGrantedAt`.
+- **Cột trái — Tổng quan tuần + Tiêu điểm gần đạt nhất:**
+  - **Thẻ Tổng quan tuần (2 tầng gọn):** tầng trên gồm Lexi (`excited`, chuyển `celebrate` khi xong toàn bộ) + `Tiến độ tuần này` (`done / total thử thách`) + nút gọn `Phần thưởng` → `/rewards`; tầng dưới là 2 ô `.rowbox` chia đôi (**Hoàn thành** `done / total`, `--teal` và **XP tuần này** `★ earned / total`, `--attention`).
+  - **Thẻ Tiêu điểm (`Gần đạt nhất`, ẩn khi đã hoàn thành hết):** ưu tiên thử thách chưa xong có `progressPercent` cao nhất, hiển thị icon theo `ruleType`, `+rewardXp XP`, thanh tiến độ `8px`, nút hành động dẫn thẳng đúng kỹ năng (`SPEAKING_DAYS` → `/speaking`, `VOCAB_REVIEWS` → `/review`, `LEARNING_COMPLETIONS`/`STREAK_GOAL` → `/home`) và nút `Chi tiết`.
+- **Cột phải — Danh sách thử thách tuần (Quest Row hướng icon, ít text):**
+  - Thanh tiêu đề `Danh sách thử thách` + segmented lọc nhanh `Tất cả` | `Đang làm` | `Đã xong`.
+  - Mỗi thử thách là 1 **Quest Row** độc lập (không lồng `.card` trong `.card`): ô icon `44×44` theo `ruleType` (chuyển sang `✓` `--correct-soft` và nền hàng `--surface-alt` dịu khi `COMPLETED`/`REWARDED`), tiêu đề 1 dòng, thanh progress mảnh `6px` + `current / target`, chip `+rewardXp XP` (đổi thành chip xanh `✓ +XP` khi đã cộng) và nút `Làm →` (khi chưa xong).
+  - **Popup Chi tiết thử thách:** nhấn vào bất kỳ thử thách nào mở dialog Level-3 (không `backdrop-filter`) theo bố cục hướng icon & 2 ô chỉ số: đầu popup gồm ô icon `56×56` đổi sắc thái theo trạng thái (`--teal` đang làm / `--ink-muted` chưa bắt đầu / `✓ --correct` đã xong) + chip loại & trạng thái + tiêu đề; đoạn `description` ngắn từ BE; cặp 2 ô `.rowbox` (**Tiến độ** `current / target` + còn lại/ngày hoàn thành, và **Phần thưởng** `★ +rewardXp XP` + `Tự động cộng` / ngày cộng); thanh tiến độ `10px`; và nút hành động chính dẫn thẳng đúng kỹ năng (hoặc `Xem Phần thưởng` khi đã xong).
+- **Độ trung thực:** Bỏ huy hiệu thưởng (`Huy hiệu Tai Thính`) và nút `Tắt thử thách` (BE chỉ thưởng XP tự động và chưa có cờ tắt thử thách). Giữ 1 dòng cam kết bình tĩnh cuối danh sách: *"Thử thách tuần chỉ giúp giữ nhịp học và nhận thêm XP — không ảnh hưởng band hay lộ trình."*
 
 ### 31 · Rewards — `/rewards` `[code-verified]`
 - **Layout:** Wide (`shell__content--wide`). Header title "Phần thưởng", subtitle "Điểm danh, mốc XP, nhiệm vụ và vật phẩm của bạn".

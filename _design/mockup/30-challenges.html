@@ -7,7 +7,53 @@
 <link rel="stylesheet" href="assets/tokens.css" />
 <link rel="stylesheet" href="assets/shell.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
-<style></style>
+<style>
+    .wc-layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1023px) { .wc-layout { grid-template-columns: 1fr; } }
+
+    .wc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wc-metric { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 8px; text-align: center; }
+
+    .wc-focus-ic { width: 48px; height: 48px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+
+    .wc-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--surface-alt); border: 2px solid var(--border); border-radius: var(--r-control); gap: 2px; }
+    .wc-seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: calc(var(--r-control) - 4px); background: transparent; color: var(--ink-muted); font-weight: 700; font-size: .8125rem; cursor: pointer; white-space: nowrap; }
+    .wc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+    @media (max-width: 639px) { .wc-seg { display: grid; width: 100%; } }
+
+    .wc-list { display: flex; flex-direction: column; gap: 10px; }
+    .wc-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+    .wc-row--done { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+    .wc-row__main { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; background: transparent; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+    .wc-row__ic { width: 44px; height: 44px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-row--idle .wc-row__ic { background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-row--done .wc-row__ic { background: var(--correct-soft); color: var(--correct); }
+    .wc-row__body { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
+    .wc-row__prog { display: flex; align-items: center; gap: 8px; }
+    .wc-row__track { flex: 1 1 auto; max-width: 220px; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-row--done .wc-row__track { background: var(--surface); }
+    .wc-row__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); }
+    .wc-row--done .wc-row__fill { background: var(--correct); }
+    .wc-row__tail { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    @media (max-width: 639px) {
+        .wc-row { flex-direction: column; align-items: stretch; gap: 10px; }
+        .wc-row__tail { justify-content: space-between; padding-top: 8px; border-top: 2px solid var(--border); }
+        .wc-row__track { max-width: none; }
+    }
+
+    .wc-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+    .wc-modal-backdrop[hidden] { display: none; }
+    .wc-modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-hero); padding: 20px; box-shadow: 0 6px 0 -2px var(--border), 0 18px 36px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+    .wc-modal__head { display: flex; align-items: flex-start; gap: 14px; }
+    .wc-modal__hero-ic { width: 56px; height: 56px; border-radius: var(--r-card); border: 2px solid var(--teal); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-modal__hero-ic--idle { border-color: var(--border-strong); background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-modal__hero-ic--done { border-color: var(--correct); background: var(--correct-soft); color: var(--correct); }
+    .wc-modal__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .wc-modal__stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 12px 10px; text-align: center; }
+    .wc-modal__bar { height: 10px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-modal__bar-fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); transition: width var(--m-base) var(--ease-out); }
+    .wc-modal__bar-fill--done { background: var(--correct); }
+  </style>
 </head>
 <body>
 <a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
@@ -55,6 +101,9 @@
             <a class="nav__item" href="28-leaderboard.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg><span>Bảng xếp hạng</span></a>
+            <a class="nav__item" href="30-challenges.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg><span>Thử thách tuần</span></a>
             <a class="nav__item" href="31-rewards.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg><span>Phần thưởng</span></a>
@@ -74,7 +123,7 @@
 </aside><div class="shell__main">
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Thử thách tuần</h1>
-    <p class="t-micro muted">Kết thúc Chủ nhật 19/10 · không bắt buộc</p></div>
+    <p class="t-micro muted">19/10 – 25/10 · không bắt buộc</p></div>
     
 <div class="acct">
     <a class="chip chip--teal only-mobile" href="32-credits.html" aria-label="Ví credit" style="text-decoration:none"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -89,65 +138,305 @@
     
 </div>
 </header>
-<main class="shell__content shell__content--focus" id="main">
-    <section class="card card--hero pad-x">
-        <div class="between wrap g16">
-            <div>
-                <span class="chip chip--amber">Đang diễn ra</span>
-                <h2 class="t-h2" style="margin-top:10px">Hoàn thành 5 bài Listening trong tuần</h2>
-                <p class="t-body soft">3 / 5 bài · còn 3 ngày</p>
-            </div>
-            <div><img class="lexi lexi--md " data-mood="excited"
-        src="assets/lexi-love.webp" width="88" height="92"
-        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></div>
-        </div>
-        <div style="margin-top:16px"><div class="bar" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill bar__fill--amber" style="width:60%"></div>
-    </div></div>
-        <div class="row g8" style="margin-top:10px">
-            <span class="chip">+300 XP</span><span class="chip">Huy hiệu Tai Thính</span>
-        </div>
-        <a class="btn btn--primary btn--block" style="margin-top:16px" href="16-ielts-list.html">Làm bài Listening tiếp theo</a>
-    </section>
-
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Thử thách khác</h2>
-        <ul class="stack g12" style="margin-top:12px">
-            
-                <li class="rowbox rowbox--wrap">
-                    <span class="grow"><strong class="t-label" style="display:block">Viết 2 bài Writing</strong>
-                        <span class="t-micro muted">0 / 2</span>
-                        <div style="margin-top:8px;max-width:280px"><div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill " style="width:0%"></div>
-    </div></div></span>
-                    <span class="chip chip--amber">+400 XP</span>
-                </li>
-                <li class="rowbox rowbox--wrap">
-                    <span class="grow"><strong class="t-label" style="display:block">Ôn 100 từ trong sổ tay</strong>
-                        <span class="t-micro muted">34 / 100</span>
-                        <div style="margin-top:8px;max-width:280px"><div class="bar" role="progressbar" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill " style="width:34%"></div>
-    </div></div></span>
-                    <span class="chip chip--amber">+250 XP</span>
-                </li>
-                <li class="rowbox rowbox--wrap">
-                    <span class="grow"><strong class="t-label" style="display:block">Học 6 ngày trong tuần</strong>
-                        <span class="t-micro muted">5 / 6</span>
-                        <div style="margin-top:8px;max-width:280px"><div class="bar" role="progressbar" aria-valuenow="83" aria-valuemin="0" aria-valuemax="100">
-        <div class="bar__fill " style="width:83%"></div>
-    </div></div></span>
-                    <span class="chip chip--amber">+350 XP</span>
-                </li>
-        </ul>
-    </section>
-
-    <div class="card card--flat pad row g12" style="margin-top:16px">
-        <span style="color:var(--ink-muted)"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+<main class="shell__content shell__content--wide" id="main">
+    <!--
+        Backed by GET /api/user/challenges/weekly/current:
+        { weekStart, weekEnd, challenges[{ definitionId, code, title, description, ruleType,
+          currentValue, targetValue, progressPercent, remainingValue, rewardXp, status,
+          completed, completedAt, rewardGrantedAt }] }.
+        - Rewards are XP-only (auto-granted; no claim button, no badges).
+        - ruleType maps each challenge to its icon and direct practice route:
+            LEARNING_COMPLETIONS -> /home, VOCAB_REVIEWS -> /review,
+            SPEAKING_DAYS -> /speaking, STREAK_GOAL -> /home.
+        - No opt-out switch (BE has no disable-challenges preference).
+    -->
+    <div class="wc-layout">
+        <!-- LEFT: Weekly overview + nearest active spotlight -->
+        <div class="stack g16">
+            <section class="card card--hero pad-x stack g16">
+                <div class="between g12">
+                    <div class="row g12" style="min-width:0">
+                        <span><img class="lexi lexi--sm " data-mood="excited"
+        src="assets/lexi-love.webp" width="56" height="58"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-micro muted" style="display:block">Tiến độ tuần này</span>
+                            <strong class="t-h3 truncate" style="display:block">1 / 4 thử thách</strong>
+                        </div>
+                    </div>
+                    <a class="btn btn--ghost btn--sm" href="31-rewards.html"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        <p class="t-micro soft grow">Thử thách không ảnh hưởng đến band hay lộ trình. Bỏ qua cũng không mất gì.</p>
-        <a class="btn btn--ghost btn--sm" href="35-settings.html">Tắt thử thách</a>
+        aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg> Phần thưởng</a>
+                </div>
+                <div class="wc-metrics">
+                    <div class="rowbox wc-metric">
+                        <span class="mono" style="font-size:1.125rem;font-weight:800;color:var(--teal)">1 / 4</span>
+                        <span class="t-micro muted">Hoàn thành</span>
+                    </div>
+                    <div class="rowbox wc-metric">
+                        <span class="row g4 mono" style="font-size:1.125rem;font-weight:800;color:var(--attention)"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> 120 / 620</span>
+                        <span class="t-micro muted">XP tuần này</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x stack g12">
+                <div class="between wrap g8">
+                    <span class="chip chip--teal"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg> Gần đạt nhất</span>
+                    <span class="chip chip--amber mono"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> +200 XP</span>
+                </div>
+                <div class="row g12">
+                    <span class="wc-focus-ic" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg></span>
+                    <div class="grow" style="min-width:0">
+                        <h2 class="t-h3">Luyện Speaking 3 ngày trong tuần</h2>
+                        <span class="t-micro muted mono">2 / 3 · 67%</span>
+                    </div>
+                </div>
+                <div><div class="bar" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:67%"></div>
+    </div></div>
+                <div class="row g8">
+                    <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                    <button class="btn btn--ghost btn--sm" type="button" data-wc-open="wc-speaking">Chi tiết</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT: Filterable Quest Row list -->
+        <div class="stack g12">
+            <div class="between wrap g12">
+                <h2 class="t-h2">Danh sách thử thách</h2>
+                <div class="wc-seg" role="group" aria-label="Lọc trạng thái thử thách" data-wc-filter>
+                    <button type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+                    <button type="button" aria-pressed="false" data-filter="active">Đang làm</button>
+                    <button type="button" aria-pressed="false" data-filter="done">Đã xong</button>
+                </div>
+            </div>
+
+            <div class="wc-list" id="wc-list">
+                
+                    <article class="card card--edge wc-row " data-wc-state="active">
+                        <button type="button" class="wc-row__main" data-wc-open="wc-speaking" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg></span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:var(--ink)">Luyện Speaking 3 ngày trong tuần</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:67%"></span></span>
+                                    <span class="t-micro mono muted">2 / 3</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            <span class="chip chip--amber mono"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> +200 XP</span>
+                                   <a class="btn btn--primary btn--sm" href="24-speaking-list.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                        </div>
+                    </article>
+                    <article class="card card--edge wc-row " data-wc-state="active">
+                        <button type="button" class="wc-row__main" data-wc-open="wc-vocab" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg></span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:var(--ink)">Ôn 50 lượt từ vựng trong tuần</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:36%"></span></span>
+                                    <span class="t-micro mono muted">18 / 50</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            <span class="chip chip--amber mono"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> +150 XP</span>
+                                   <a class="btn btn--primary btn--sm" href="15-review.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                        </div>
+                    </article>
+                    <article class="card card--edge wc-row wc-row--idle" data-wc-state="active">
+                        <button type="button" class="wc-row__main" data-wc-open="wc-streak" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg></span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:var(--ink)">Đạt mục tiêu học hằng ngày 5 ngày</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:0%"></span></span>
+                                    <span class="t-micro mono muted">0 / 5</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            <span class="chip chip--amber mono"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> +150 XP</span>
+                                   <a class="btn btn--primary btn--sm" href="04-home.html">Làm <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                        </div>
+                    </article>
+                    <article class="card card--edge wc-row wc-row--done" data-wc-state="done">
+                        <button type="button" class="wc-row__main" data-wc-open="wc-learn" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg></span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:var(--ink-muted)">Hoàn thành bài học 3 ngày khác nhau</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:100%"></span></span>
+                                    <span class="t-micro mono muted">3 / 3</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            <span class="chip chip--correct mono"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg> +120 XP</span>
+                        </div>
+                    </article>
+            </div>
+
+            <p class="t-micro muted" style="text-align:center;margin-top:4px">
+                Thử thách tuần chỉ giúp giữ nhịp học và nhận thêm XP — không ảnh hưởng band hay lộ trình.
+            </p>
+        </div>
     </div>
+
+    <!-- Challenge Detail Modal — icon-first 2-metric layout (interactive preview on click of any challenge row) -->
+    <div id="wc-modal" class="wc-modal-backdrop" hidden>
+        <div class="wc-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="wc-m-title">
+            <div class="wc-modal__head">
+                <span class="wc-modal__hero-ic" id="wc-m-ic" aria-hidden="true"><svg class="" width="26" height="26" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg></span>
+                <div class="grow stack g6" style="min-width:0">
+                    <div class="row wrap g6">
+                        <span class="chip" id="wc-m-rule" style="height:24px;padding:0 10px;font-size:.75rem">Speaking</span>
+                        <span class="chip chip--teal" id="wc-m-status" style="height:24px;padding:0 10px;font-size:.75rem">Đang làm</span>
+                    </div>
+                    <h2 class="t-h3" id="wc-m-title">Luyện Speaking 3 ngày trong tuần</h2>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-wc-close aria-label="Đóng">
+                    <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+
+            <p class="t-body soft" id="wc-m-desc">Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.</p>
+
+            <div class="wc-modal__stats">
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Tiến độ</span>
+                    <span class="mono" id="wc-m-frac" style="font-size:1.25rem;font-weight:800;color:var(--teal)">2 / 3</span>
+                    <span class="t-micro muted" id="wc-m-remain">Còn 1 nữa · 67%</span>
+                </div>
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Phần thưởng</span>
+                    <span class="row g4 mono" id="wc-m-xp" style="font-size:1.25rem;font-weight:800;color:var(--attention)"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> +200 XP</span>
+                    <span class="t-micro muted" id="wc-m-reward-sub">Tự động cộng</span>
+                </div>
+            </div>
+
+            <div class="wc-modal__bar" aria-hidden="true">
+                <span class="wc-modal__bar-fill" id="wc-m-bar" style="width:67%"></span>
+            </div>
+
+            <div class="row g8" id="wc-m-actions">
+                <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking <svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg></a>
+                <button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var modal = document.getElementById('wc-modal');
+        var filterBar = document.querySelector('[data-wc-filter]');
+        var rows = document.querySelectorAll('[data-wc-state]');
+        if (filterBar) {
+            filterBar.addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-filter]');
+                if (!btn) return;
+                filterBar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+                var mode = btn.dataset.filter;
+                rows.forEach(function (r) { r.hidden = mode !== 'all' && r.dataset.wcState !== mode; });
+            });
+        }
+        var ICONS = {
+            mic: "<svg class=\"\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11.5a6.5 6.5 0 0 0 13 0\"/><path d=\"M12 18v3.5\"/></svg>",
+            book: "<svg class=\"\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z\"/><path d=\"M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z\"/></svg>",
+            flame: "<svg class=\"\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z\"/><path d=\"M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z\"/></svg>",
+            check: "<svg class=\"\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"M4.5 12.5 9.5 18 19.5 6.5\"/></svg>",
+            star: "<svg class=\"\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z\"/></svg>",
+            checkSm: "<svg class=\"\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"M4.5 12.5 9.5 18 19.5 6.5\"/></svg>",
+            arrow: "<svg class=\"\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\"\n        stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\n        aria-hidden=\"true\"><path d=\"M4.5 12h15\"/><path d=\"M13.5 6l6 6-6 6\"/></svg>"
+        };
+        var ITEMS = {
+            'wc-speaking': { title: 'Luyện Speaking 3 ngày trong tuần', ic: 'mic', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Speaking', xp: '+200 XP', rewardSub: 'Tự động cộng', desc: 'Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.', frac: '2 / 3', remain: 'Còn 1 nữa · 67%', pct: 67, cta: 'Luyện Speaking', href: '24-speaking-list.html', done: false },
+            'wc-vocab': { title: 'Ôn 50 lượt từ vựng trong tuần', ic: 'book', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Ôn từ vựng', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Ôn tập tổng cộng 50 lượt từ trong Sổ tay hoặc phiên ôn tập trong tuần.', frac: '18 / 50', remain: 'Còn 32 nữa · 36%', pct: 36, cta: 'Ôn từ vựng', href: '15-review.html', done: false },
+            'wc-streak': { title: 'Đạt mục tiêu học hằng ngày 5 ngày', ic: 'flame', icMod: 'wc-modal__hero-ic--idle', status: 'Chưa bắt đầu', statusCls: 'chip', rule: 'Mục tiêu ngày', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Đạt đủ số phút học mục tiêu mỗi ngày trong 5 ngày của tuần này.', frac: '0 / 5', remain: 'Còn 5 nữa · 0%', pct: 0, cta: 'Học bài hôm nay', href: '04-home.html', done: false },
+            'wc-learn': { title: 'Hoàn thành bài học 3 ngày khác nhau', ic: 'check', icMod: 'wc-modal__hero-ic--done', status: 'Đã cộng XP', statusCls: 'chip chip--correct', rule: 'Bài học', xp: '+120 XP', rewardSub: 'Đã cộng 21/10', desc: 'Hoàn thành ít nhất 1 hoạt động học tập mỗi ngày trong 3 ngày khác nhau của tuần.', frac: '3 / 3', remain: 'Hoàn thành 21/10', pct: 100, cta: '', href: '', done: true }
+        };
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-wc-open]');
+            if (trigger && modal) {
+                var info = ITEMS[trigger.dataset.wcOpen];
+                if (!info) return;
+                var icEl = document.getElementById('wc-m-ic');
+                icEl.innerHTML = ICONS[info.ic];
+                icEl.className = 'wc-modal__hero-ic ' + info.icMod;
+                document.getElementById('wc-m-title').textContent = info.title;
+                var st = document.getElementById('wc-m-status');
+                st.textContent = info.status; st.className = info.statusCls;
+                document.getElementById('wc-m-rule').textContent = info.rule;
+                document.getElementById('wc-m-desc').textContent = info.desc;
+                var fracEl = document.getElementById('wc-m-frac');
+                fracEl.textContent = info.frac;
+                fracEl.style.color = info.done ? 'var(--correct)' : 'var(--teal)';
+                document.getElementById('wc-m-remain').textContent = info.remain;
+                var xpEl = document.getElementById('wc-m-xp');
+                xpEl.innerHTML = (info.done ? ICONS.checkSm : ICONS.star) + ' ' + info.xp;
+                xpEl.style.color = info.done ? 'var(--correct)' : 'var(--attention)';
+                document.getElementById('wc-m-reward-sub').textContent = info.rewardSub;
+                var barEl = document.getElementById('wc-m-bar');
+                barEl.style.width = info.pct + '%';
+                barEl.className = 'wc-modal__bar-fill' + (info.done ? ' wc-modal__bar-fill--done' : '');
+                document.getElementById('wc-m-actions').innerHTML = info.done
+                    ? '<a class="btn btn--primary btn--sm grow" href="31-rewards.html">Xem Phần thưởng ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>'
+                    : '<a class="btn btn--primary btn--sm grow" href="' + info.href + '">' + info.cta + ' ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>';
+                modal.hidden = false;
+                return;
+            }
+            if (modal && !modal.hidden && (e.target === modal || e.target.closest('[data-wc-close]'))) {
+                modal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+        });
+    })();
+    </script>
 </main>
 <nav class="tabbar only-mobile" aria-label="Điều hướng chính">
     <a class="tabbar__item" href="04-home.html" ><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none"

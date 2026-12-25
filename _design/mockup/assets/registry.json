@@ -303,7 +303,7 @@
     "f": "30-challenges",
     "t": "Thử thách tuần",
     "g": "Tiến độ",
-    "n": "Không tạo áp lực xã hội · không có đồng hồ đếm ngược đỏ"
+    "n": "Layout 2 cột wide · hướng icon/action ít text · đồng bộ ruleType từ BE (icon + CTA dẫn thẳng đúng kỹ năng) · không đếm ngược đỏ · bỏ huy hiệu và nút Tắt thử thách không có API BE · nhấn bất kỳ thử thách để mở popup chi tiết"
   },
   {
     "f": "31-rewards",

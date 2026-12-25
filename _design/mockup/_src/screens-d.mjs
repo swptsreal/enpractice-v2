@@ -23,6 +23,7 @@ const rail = (active) => `
             <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
             <a class="nav__item" href="27-custom-speaking.html">${icon('chat', 18)}<span>Hội thoại tự chọn</span></a>
             <a class="nav__item" href="28-leaderboard.html">${icon('trophy', 18)}<span>Bảng xếp hạng</span></a>
+            <a class="nav__item" href="30-challenges.html">${icon('flame', 18)}<span>Thử thách tuần</span></a>
             <a class="nav__item" href="31-rewards.html">${icon('gift', 18)}<span>Phần thưởng</span></a>
             <a class="nav__item" href="32-credits.html">${icon('coin', 18)}<span>Ví credit</span></a>
         </div>
@@ -2123,52 +2124,318 @@ span.bubble__audio { padding: 4px 6px; }
 ` },
 
 /* ==================================================================== 30 */
-'30-challenges': { file: '30-challenges.html', title: 'Thử thách tuần', subtitle: 'Mục tiêu cộng đồng', group: 'Tiến độ',
-  note: 'Không tạo áp lực xã hội · không có đồng hồ đếm ngược đỏ', body: wrap('progress', `
+'30-challenges': { file: '30-challenges.html', title: 'Thử thách tuần', subtitle: 'Tổng quan · tiêu điểm · danh sách thử thách', group: 'Tiến độ',
+  note: 'Layout 2 cột wide · hướng icon/action ít text · đồng bộ ruleType từ BE (icon + CTA dẫn thẳng đúng kỹ năng) · không đếm ngược đỏ · bỏ huy hiệu và nút Tắt thử thách không có API BE · nhấn bất kỳ thử thách để mở popup chi tiết',
+  style: `
+    .wc-layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1023px) { .wc-layout { grid-template-columns: 1fr; } }
+
+    .wc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wc-metric { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 8px; text-align: center; }
+
+    .wc-focus-ic { width: 48px; height: 48px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+
+    .wc-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--surface-alt); border: 2px solid var(--border); border-radius: var(--r-control); gap: 2px; }
+    .wc-seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: calc(var(--r-control) - 4px); background: transparent; color: var(--ink-muted); font-weight: 700; font-size: .8125rem; cursor: pointer; white-space: nowrap; }
+    .wc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+    @media (max-width: 639px) { .wc-seg { display: grid; width: 100%; } }
+
+    .wc-list { display: flex; flex-direction: column; gap: 10px; }
+    .wc-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+    .wc-row--done { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+    .wc-row__main { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; background: transparent; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+    .wc-row__ic { width: 44px; height: 44px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-row--idle .wc-row__ic { background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-row--done .wc-row__ic { background: var(--correct-soft); color: var(--correct); }
+    .wc-row__body { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
+    .wc-row__prog { display: flex; align-items: center; gap: 8px; }
+    .wc-row__track { flex: 1 1 auto; max-width: 220px; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-row--done .wc-row__track { background: var(--surface); }
+    .wc-row__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); }
+    .wc-row--done .wc-row__fill { background: var(--correct); }
+    .wc-row__tail { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    @media (max-width: 639px) {
+        .wc-row { flex-direction: column; align-items: stretch; gap: 10px; }
+        .wc-row__tail { justify-content: space-between; padding-top: 8px; border-top: 2px solid var(--border); }
+        .wc-row__track { max-width: none; }
+    }
+
+    .wc-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+    .wc-modal-backdrop[hidden] { display: none; }
+    .wc-modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-hero); padding: 20px; box-shadow: 0 6px 0 -2px var(--border), 0 18px 36px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+    .wc-modal__head { display: flex; align-items: flex-start; gap: 14px; }
+    .wc-modal__hero-ic { width: 56px; height: 56px; border-radius: var(--r-card); border: 2px solid var(--teal); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-modal__hero-ic--idle { border-color: var(--border-strong); background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-modal__hero-ic--done { border-color: var(--correct); background: var(--correct-soft); color: var(--correct); }
+    .wc-modal__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .wc-modal__stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 12px 10px; text-align: center; }
+    .wc-modal__bar { height: 10px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-modal__bar-fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); transition: width var(--m-base) var(--ease-out); }
+    .wc-modal__bar-fill--done { background: var(--correct); }
+  `,
+  body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Thử thách tuần</h1>
-    <p class="t-micro muted">Kết thúc Chủ nhật 19/10 · không bắt buộc</p></div>
+    <p class="t-micro muted">19/10 – 25/10 · không bắt buộc</p></div>
     ${accountHeader()}
 </header>
-<main class="shell__content shell__content--focus" id="main">
-    <section class="card card--hero pad-x">
-        <div class="between wrap g16">
-            <div>
-                <span class="chip chip--amber">Đang diễn ra</span>
-                <h2 class="t-h2" style="margin-top:10px">Hoàn thành 5 bài Listening trong tuần</h2>
-                <p class="t-body soft">3 / 5 bài · còn 3 ngày</p>
+<main class="shell__content shell__content--wide" id="main">
+    <!--
+        Backed by GET /api/user/challenges/weekly/current:
+        { weekStart, weekEnd, challenges[{ definitionId, code, title, description, ruleType,
+          currentValue, targetValue, progressPercent, remainingValue, rewardXp, status,
+          completed, completedAt, rewardGrantedAt }] }.
+        - Rewards are XP-only (auto-granted; no claim button, no badges).
+        - ruleType maps each challenge to its icon and direct practice route:
+            LEARNING_COMPLETIONS -> /home, VOCAB_REVIEWS -> /review,
+            SPEAKING_DAYS -> /speaking, STREAK_GOAL -> /home.
+        - No opt-out switch (BE has no disable-challenges preference).
+    -->
+    <div class="wc-layout">
+        <!-- LEFT: Weekly overview + nearest active spotlight -->
+        <div class="stack g16">
+            <section class="card card--hero pad-x stack g16">
+                <div class="between g12">
+                    <div class="row g12" style="min-width:0">
+                        <span data-lexi="excited" data-size="sm" data-label="Lexi"></span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-micro muted" style="display:block">Tiến độ tuần này</span>
+                            <strong class="t-h3 truncate" style="display:block">1 / 4 thử thách</strong>
+                        </div>
+                    </div>
+                    <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 15)} Phần thưởng</a>
+                </div>
+                <div class="wc-metrics">
+                    <div class="rowbox wc-metric">
+                        <span class="mono" style="font-size:1.125rem;font-weight:800;color:var(--teal)">1 / 4</span>
+                        <span class="t-micro muted">Hoàn thành</span>
+                    </div>
+                    <div class="rowbox wc-metric">
+                        <span class="row g4 mono" style="font-size:1.125rem;font-weight:800;color:var(--attention)">${icon('star', 15)} 120 / 620</span>
+                        <span class="t-micro muted">XP tuần này</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x stack g12">
+                <div class="between wrap g8">
+                    <span class="chip chip--teal">${icon('flame', 14)} Gần đạt nhất</span>
+                    <span class="chip chip--amber mono">${icon('star', 14)} +200 XP</span>
+                </div>
+                <div class="row g12">
+                    <span class="wc-focus-ic" aria-hidden="true">${icon('mic', 22)}</span>
+                    <div class="grow" style="min-width:0">
+                        <h2 class="t-h3">Luyện Speaking 3 ngày trong tuần</h2>
+                        <span class="t-micro muted mono">2 / 3 · 67%</span>
+                    </div>
+                </div>
+                <div>${bar(67)}</div>
+                <div class="row g8">
+                    <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking ${icon('arrowRight', 15)}</a>
+                    <button class="btn btn--ghost btn--sm" type="button" data-wc-open="wc-speaking">Chi tiết</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT: Filterable Quest Row list -->
+        <div class="stack g12">
+            <div class="between wrap g12">
+                <h2 class="t-h2">Danh sách thử thách</h2>
+                <div class="wc-seg" role="group" aria-label="Lọc trạng thái thử thách" data-wc-filter>
+                    <button type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+                    <button type="button" aria-pressed="false" data-filter="active">Đang làm</button>
+                    <button type="button" aria-pressed="false" data-filter="done">Đã xong</button>
+                </div>
             </div>
-            <div data-lexi="excited" data-size="md" data-label="Lexi"></div>
-        </div>
-        <div style="margin-top:16px">${bar(60, 'amber')}</div>
-        <div class="row g8" style="margin-top:10px">
-            <span class="chip">+300 XP</span><span class="chip">Huy hiệu Tai Thính</span>
-        </div>
-        <a class="btn btn--primary btn--block" style="margin-top:16px" href="16-ielts-list.html">Làm bài Listening tiếp theo</a>
-    </section>
 
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Thử thách khác</h2>
-        <ul class="stack g12" style="margin-top:12px">
-            ${[
-                ['Viết 2 bài Writing', '0 / 2', 0, '+400 XP'],
-                ['Ôn 100 từ trong sổ tay', '34 / 100', 34, '+250 XP'],
-                ['Học 6 ngày trong tuần', '5 / 6', 83, '+350 XP'],
-            ].map(([t, p, pct, xp]) => `
-                <li class="rowbox rowbox--wrap">
-                    <span class="grow"><strong class="t-label" style="display:block">${t}</strong>
-                        <span class="t-micro muted">${p}</span>
-                        <div style="margin-top:8px;max-width:280px">${bar(pct)}</div></span>
-                    <span class="chip chip--amber">${xp}</span>
-                </li>`).join('')}
-        </ul>
-    </section>
+            <div class="wc-list" id="wc-list">
+                ${[
+                    {
+                        id: 'wc-speaking',
+                        rule: 'SPEAKING_DAYS',
+                        ic: 'mic',
+                        title: 'Luyện Speaking 3 ngày trong tuần',
+                        frac: '2 / 3',
+                        pct: 67,
+                        xp: '+200 XP',
+                        state: 'in_progress',
+                        href: '24-speaking-list.html',
+                    },
+                    {
+                        id: 'wc-vocab',
+                        rule: 'VOCAB_REVIEWS',
+                        ic: 'book',
+                        title: 'Ôn 50 lượt từ vựng trong tuần',
+                        frac: '18 / 50',
+                        pct: 36,
+                        xp: '+150 XP',
+                        state: 'in_progress',
+                        href: '15-review.html',
+                    },
+                    {
+                        id: 'wc-streak',
+                        rule: 'STREAK_GOAL',
+                        ic: 'flame',
+                        title: 'Đạt mục tiêu học hằng ngày 5 ngày',
+                        frac: '0 / 5',
+                        pct: 0,
+                        xp: '+150 XP',
+                        state: 'not_started',
+                        href: '04-home.html',
+                    },
+                    {
+                        id: 'wc-learn',
+                        rule: 'LEARNING_COMPLETIONS',
+                        ic: 'check',
+                        title: 'Hoàn thành bài học 3 ngày khác nhau',
+                        frac: '3 / 3',
+                        pct: 100,
+                        xp: '+120 XP',
+                        state: 'rewarded',
+                        href: '04-home.html',
+                    },
+                ].map((c) => {
+                    const isDone = c.state === 'rewarded';
+                    const isIdle = c.state === 'not_started';
+                    return `
+                    <article class="card card--edge wc-row ${isDone ? 'wc-row--done' : isIdle ? 'wc-row--idle' : ''}" data-wc-state="${isDone ? 'done' : 'active'}">
+                        <button type="button" class="wc-row__main" data-wc-open="${c.id}" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true">${icon(c.ic, 20)}</span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:${isDone ? 'var(--ink-muted)' : 'var(--ink)'}">${c.title}</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:${c.pct}%"></span></span>
+                                    <span class="t-micro mono muted">${c.frac}</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            ${isDone
+                                ? `<span class="chip chip--correct mono">${icon('check', 13)} ${c.xp}</span>`
+                                : `<span class="chip chip--amber mono">${icon('star', 13)} ${c.xp}</span>
+                                   <a class="btn btn--primary btn--sm" href="${c.href}">Làm ${icon('arrowRight', 15)}</a>`}
+                        </div>
+                    </article>`;
+                }).join('')}
+            </div>
 
-    <div class="card card--flat pad row g12" style="margin-top:16px">
-        <span style="color:var(--ink-muted)">${icon('shield', 20)}</span>
-        <p class="t-micro soft grow">Thử thách không ảnh hưởng đến band hay lộ trình. Bỏ qua cũng không mất gì.</p>
-        <a class="btn btn--ghost btn--sm" href="35-settings.html">Tắt thử thách</a>
+            <p class="t-micro muted" style="text-align:center;margin-top:4px">
+                Thử thách tuần chỉ giúp giữ nhịp học và nhận thêm XP — không ảnh hưởng band hay lộ trình.
+            </p>
+        </div>
     </div>
+
+    <!-- Challenge Detail Modal — icon-first 2-metric layout (interactive preview on click of any challenge row) -->
+    <div id="wc-modal" class="wc-modal-backdrop" hidden>
+        <div class="wc-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="wc-m-title">
+            <div class="wc-modal__head">
+                <span class="wc-modal__hero-ic" id="wc-m-ic" aria-hidden="true">${icon('mic', 26)}</span>
+                <div class="grow stack g6" style="min-width:0">
+                    <div class="row wrap g6">
+                        <span class="chip" id="wc-m-rule" style="height:24px;padding:0 10px;font-size:.75rem">Speaking</span>
+                        <span class="chip chip--teal" id="wc-m-status" style="height:24px;padding:0 10px;font-size:.75rem">Đang làm</span>
+                    </div>
+                    <h2 class="t-h3" id="wc-m-title">Luyện Speaking 3 ngày trong tuần</h2>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-wc-close aria-label="Đóng">
+                    ${icon('cross', 18)}
+                </button>
+            </div>
+
+            <p class="t-body soft" id="wc-m-desc">Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.</p>
+
+            <div class="wc-modal__stats">
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Tiến độ</span>
+                    <span class="mono" id="wc-m-frac" style="font-size:1.25rem;font-weight:800;color:var(--teal)">2 / 3</span>
+                    <span class="t-micro muted" id="wc-m-remain">Còn 1 nữa · 67%</span>
+                </div>
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Phần thưởng</span>
+                    <span class="row g4 mono" id="wc-m-xp" style="font-size:1.25rem;font-weight:800;color:var(--attention)">${icon('star', 16)} +200 XP</span>
+                    <span class="t-micro muted" id="wc-m-reward-sub">Tự động cộng</span>
+                </div>
+            </div>
+
+            <div class="wc-modal__bar" aria-hidden="true">
+                <span class="wc-modal__bar-fill" id="wc-m-bar" style="width:67%"></span>
+            </div>
+
+            <div class="row g8" id="wc-m-actions">
+                <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking ${icon('arrowRight', 15)}</a>
+                <button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var modal = document.getElementById('wc-modal');
+        var filterBar = document.querySelector('[data-wc-filter]');
+        var rows = document.querySelectorAll('[data-wc-state]');
+        if (filterBar) {
+            filterBar.addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-filter]');
+                if (!btn) return;
+                filterBar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+                var mode = btn.dataset.filter;
+                rows.forEach(function (r) { r.hidden = mode !== 'all' && r.dataset.wcState !== mode; });
+            });
+        }
+        var ICONS = {
+            mic: ${JSON.stringify(icon('mic', 26))},
+            book: ${JSON.stringify(icon('book', 26))},
+            flame: ${JSON.stringify(icon('flame', 26))},
+            check: ${JSON.stringify(icon('check', 26))},
+            star: ${JSON.stringify(icon('star', 16))},
+            checkSm: ${JSON.stringify(icon('check', 16))},
+            arrow: ${JSON.stringify(icon('arrowRight', 15))}
+        };
+        var ITEMS = {
+            'wc-speaking': { title: 'Luyện Speaking 3 ngày trong tuần', ic: 'mic', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Speaking', xp: '+200 XP', rewardSub: 'Tự động cộng', desc: 'Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.', frac: '2 / 3', remain: 'Còn 1 nữa · 67%', pct: 67, cta: 'Luyện Speaking', href: '24-speaking-list.html', done: false },
+            'wc-vocab': { title: 'Ôn 50 lượt từ vựng trong tuần', ic: 'book', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Ôn từ vựng', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Ôn tập tổng cộng 50 lượt từ trong Sổ tay hoặc phiên ôn tập trong tuần.', frac: '18 / 50', remain: 'Còn 32 nữa · 36%', pct: 36, cta: 'Ôn từ vựng', href: '15-review.html', done: false },
+            'wc-streak': { title: 'Đạt mục tiêu học hằng ngày 5 ngày', ic: 'flame', icMod: 'wc-modal__hero-ic--idle', status: 'Chưa bắt đầu', statusCls: 'chip', rule: 'Mục tiêu ngày', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Đạt đủ số phút học mục tiêu mỗi ngày trong 5 ngày của tuần này.', frac: '0 / 5', remain: 'Còn 5 nữa · 0%', pct: 0, cta: 'Học bài hôm nay', href: '04-home.html', done: false },
+            'wc-learn': { title: 'Hoàn thành bài học 3 ngày khác nhau', ic: 'check', icMod: 'wc-modal__hero-ic--done', status: 'Đã cộng XP', statusCls: 'chip chip--correct', rule: 'Bài học', xp: '+120 XP', rewardSub: 'Đã cộng 21/10', desc: 'Hoàn thành ít nhất 1 hoạt động học tập mỗi ngày trong 3 ngày khác nhau của tuần.', frac: '3 / 3', remain: 'Hoàn thành 21/10', pct: 100, cta: '', href: '', done: true }
+        };
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-wc-open]');
+            if (trigger && modal) {
+                var info = ITEMS[trigger.dataset.wcOpen];
+                if (!info) return;
+                var icEl = document.getElementById('wc-m-ic');
+                icEl.innerHTML = ICONS[info.ic];
+                icEl.className = 'wc-modal__hero-ic ' + info.icMod;
+                document.getElementById('wc-m-title').textContent = info.title;
+                var st = document.getElementById('wc-m-status');
+                st.textContent = info.status; st.className = info.statusCls;
+                document.getElementById('wc-m-rule').textContent = info.rule;
+                document.getElementById('wc-m-desc').textContent = info.desc;
+                var fracEl = document.getElementById('wc-m-frac');
+                fracEl.textContent = info.frac;
+                fracEl.style.color = info.done ? 'var(--correct)' : 'var(--teal)';
+                document.getElementById('wc-m-remain').textContent = info.remain;
+                var xpEl = document.getElementById('wc-m-xp');
+                xpEl.innerHTML = (info.done ? ICONS.checkSm : ICONS.star) + ' ' + info.xp;
+                xpEl.style.color = info.done ? 'var(--correct)' : 'var(--attention)';
+                document.getElementById('wc-m-reward-sub').textContent = info.rewardSub;
+                var barEl = document.getElementById('wc-m-bar');
+                barEl.style.width = info.pct + '%';
+                barEl.className = 'wc-modal__bar-fill' + (info.done ? ' wc-modal__bar-fill--done' : '');
+                document.getElementById('wc-m-actions').innerHTML = info.done
+                    ? '<a class="btn btn--primary btn--sm grow" href="31-rewards.html">Xem Phần thưởng ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>'
+                    : '<a class="btn btn--primary btn--sm grow" href="' + info.href + '">' + info.cta + ' ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>';
+                modal.hidden = false;
+                return;
+            }
+            if (modal && !modal.hidden && (e.target === modal || e.target.closest('[data-wc-close]'))) {
+                modal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+        });
+    })();
+    </script>
 </main>`),
 },
 

@@ -108,6 +108,7 @@ const SECONDARY = [
     { label: 'Tra từ & hỏi AI',   icon: 'search', href: '07-vocabulary-check.html' },
     { label: 'Hội thoại tự chọn', icon: 'chat',   href: '27-custom-speaking.html' },
     { label: 'Bảng xếp hạng',     icon: 'trophy', href: '28-leaderboard.html' },
+    { label: 'Thử thách tuần',    icon: 'flame',  href: '30-challenges.html' },
     { label: 'Phần thưởng',       icon: 'gift',   href: '31-rewards.html' },
     { label: 'Ví credit',         icon: 'coin',   href: '32-credits.html' },
 ];
