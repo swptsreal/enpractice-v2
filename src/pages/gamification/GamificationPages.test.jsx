@@ -29,6 +29,7 @@ const getInventory = vi.fn();
 const equipInventory = vi.fn();
 const unequipInventory = vi.fn();
 const useInventoryItem = vi.fn();
+const getEquippedItemsByUserIds = vi.fn();
 const getCheckInStatus = vi.fn();
 const claimCheckInToday = vi.fn();
 
@@ -46,6 +47,7 @@ vi.mock('../../api', () => ({
         equip: (...a) => equipInventory(...a),
         unequip: (...a) => unequipInventory(...a),
         useItem: (...a) => useInventoryItem(...a),
+        getEquippedItemsByUserIds: (...a) => getEquippedItemsByUserIds(...a),
     },
     checkInApi: {
         getStatus: (...a) => getCheckInStatus(...a),
@@ -63,6 +65,8 @@ const {
     milestoneState,
     milestoneRewardNames,
     buildMilestoneTrack,
+    computeTopPercent,
+    parseEquippedBatch,
     inventoryTypeLabelKey,
     missionRewardDefinitions,
     missionInventoryPreview,
@@ -119,6 +123,7 @@ beforeEach(() => {
     equipInventory.mockResolvedValue(envelope({ id: 'eq-1', equipped: true }));
     unequipInventory.mockResolvedValue(envelope(null));
     useInventoryItem.mockResolvedValue(envelope({ id: 'use-1', used: true }));
+    getEquippedItemsByUserIds.mockResolvedValue(envelope([]));
     claimMilestone.mockResolvedValue(envelope({ code: 'XP_REWARD_1000', grantedItems: [] }));
 });
 
@@ -213,6 +218,27 @@ describe('pure gamification helpers', () => {
         );
         expect(allClaimed.focusIndex).toBe(3);
     });
+
+    it('computes honest Top % and parses equipped-items batch response', () => {
+        expect(computeTopPercent(7, 42)).toBe(17);
+        expect(computeTopPercent(1, 100)).toBe(1);
+        expect(computeTopPercent(0, 42)).toBeNull();
+        expect(computeTopPercent(5, 0)).toBeNull();
+
+        expect(
+            parseEquippedBatch([
+                {
+                    userId: 'u-a',
+                    equippedItems: [
+                        { type: 'AVATAR_FRAME', item: { assetUrl: 'https://cdn.example/frame.png' } },
+                        { type: 'TITLE', item: { name: 'Kiên trì' } },
+                    ],
+                },
+            ])
+        ).toEqual({
+            'u-a': { frameUrl: 'https://cdn.example/frame.png', titleName: 'Kiên trì' },
+        });
+    });
 });
 
 describe('creditValueOf / xpValueOf — only stated values', () => {
@@ -249,49 +275,89 @@ describe('creditValueOf / xpValueOf — only stated values', () => {
 });
 
 describe('LeaderboardPage', () => {
-    it('says UNRANKED when myRank is null, instead of showing rank 0', async () => {
+    const SIX_ENTRIES = [
+        ...TIED_ENTRIES,
+        { rank: 4, userId: 'u-d', displayName: 'Nam', xp: 12, currentStreak: 0, rankChange: 2, rankChangeDirection: 'UP' },
+        { rank: 5, userId: 'u-e', displayName: 'Hanh', xp: 10, currentStreak: 0, rankChange: 0, rankChangeDirection: 'STABLE' },
+        { rank: 5, userId: 'u-f', displayName: 'Khang', xp: 10, currentStreak: 0, rankChange: -1, rankChangeDirection: 'DOWN' },
+    ];
+
+    it('says UNRANKED when myRank is null, instead of showing rank #0', async () => {
         getLeaderboard.mockResolvedValue(leaderboardPage(null));
         renderWith(<LeaderboardPage />);
 
-        expect(await screen.findByText(/chưa có điểm xếp hạng/)).toBeInTheDocument();
-        expect(screen.queryByText('Vị trí của bạn · Tuần này')).not.toBeInTheDocument();
-        expect(screen.getByText('XP của bạn')).toBeInTheDocument();
+        expect(await screen.findByText('Chưa có hạng')).toBeInTheDocument();
+        expect(screen.queryByText('#0')).not.toBeInTheDocument();
     });
 
-    it('shows the real rank, XP and distance to the next rank when ranked', async () => {
+    it('renders the 2-tier standing card, Top 3 Podium, Rank 4+ list, and batch equipped titles', async () => {
         getLeaderboard.mockResolvedValue(
-            leaderboardPage({ rank: 7, totalParticipants: 42, xp: 120, xpToNextRank: 30, rankChange: 2, rankChangeDirection: 'UP' })
+            envelope({
+                myRank: { rank: 7, totalParticipants: 42, xp: 120, rankChange: 3, rankChangeDirection: 'UP' },
+                topUsers: SIX_ENTRIES,
+                page: { page: 0, size: 20, totalElements: 42, totalPages: 3 },
+            })
+        );
+        getEquippedItemsByUserIds.mockResolvedValue(
+            envelope([
+                {
+                    userId: 'u-a',
+                    equippedItems: [{ type: 'TITLE', item: { name: 'Bậc thầy' } }],
+                },
+                {
+                    userId: 'u-d',
+                    equippedItems: [
+                        { type: 'AVATAR_FRAME', item: { assetUrl: 'https://cdn.example/f.png' } },
+                        { type: 'TITLE', item: { name: 'Vững nhịp' } },
+                    ],
+                },
+            ])
         );
         renderWith(<LeaderboardPage />);
 
-        expect(await screen.findByText('7')).toBeInTheDocument();
-        expect(screen.getByText(/trong 42 người/)).toBeInTheDocument();
-        expect(screen.getByText(/Còn 30 XP/)).toBeInTheDocument();
+        expect(await screen.findByText('#7')).toBeInTheDocument();
+        expect(screen.getByText(/Top 17% · 42 người/)).toBeInTheDocument();
+        expect(screen.getByText('+3')).toBeInTheDocument();
+        expect(screen.getByText('+2')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Top 3' })).toBeInTheDocument();
+        expect(screen.getByText('Nam')).toBeInTheDocument();
+        expect(await screen.findByText('Bậc thầy')).toBeInTheDocument();
+        expect(screen.getByText('Vững nhịp')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Tải thêm (6 / 42)' })).toBeInTheDocument();
     });
 
-    it('renders a TIE as a tie, keyed by user, not as one winner', async () => {
-        getLeaderboard.mockResolvedValue(leaderboardPage({ rank: 3, xp: 10, xpToNextRank: 5, rankChange: 0 }));
+    it('renders ties honestly as ties rather than breaking them arbitrarily', async () => {
+        getLeaderboard.mockResolvedValue(
+            envelope({
+                myRank: { rank: 3, xp: 15, rankChange: 0 },
+                topUsers: SIX_ENTRIES,
+                page: { page: 0, size: 20, totalElements: SIX_ENTRIES.length, totalPages: 1 },
+            })
+        );
         renderWith(<LeaderboardPage />);
 
         expect(await screen.findByText('Flow')).toBeInTheDocument();
         expect(screen.getByText('VF')).toBeInTheDocument();
-        expect(screen.getAllByText(/đồng hạng/).length).toBeGreaterThan(0);
+        expect(screen.getByText('Khang')).toBeInTheDocument();
+        expect(screen.getAllByTitle('đồng hạng').length).toBeGreaterThanOrEqual(2);
     });
 
-    it('states the period, because a rank means nothing without it', async () => {
-        getLeaderboard.mockResolvedValue(leaderboardPage({ rank: 3, xp: 10, xpToNextRank: 5, rankChange: 0 }));
+    it('switches period cleanly via the 3-period segmented bar', async () => {
+        getLeaderboard.mockResolvedValue(leaderboardPage({ rank: 3, xp: 10, rankChange: 0 }));
         const user = userEvent.setup();
         renderWith(<LeaderboardPage />);
 
         await screen.findByText('Flow');
-        await user.click(screen.getByRole('button', { name: 'Tháng này' }));
-        expect(getLeaderboard).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'MONTHLY' }));
+        await user.click(screen.getByRole('button', { name: 'Tháng' }));
+        await waitFor(() =>
+            expect(getLeaderboard).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'MONTHLY' }))
+        );
     });
 
-    it('carries the ethics note, so rank is framed rather than implied', async () => {
-        getLeaderboard.mockResolvedValue(leaderboardPage({ rank: 3, xp: 10, xpToNextRank: 5, rankChange: 0 }));
+    it('carries the concise ethics commitment without fake opt-out claims', async () => {
+        getLeaderboard.mockResolvedValue(leaderboardPage({ rank: 3, xp: 10, rankChange: 0 }));
         renderWith(<LeaderboardPage />);
-        expect(await screen.findByText(/Không có phần thưởng nào bị khoá sau thứ hạng/)).toBeInTheDocument();
+        expect(await screen.findByText(/không khóa phần thưởng/)).toBeInTheDocument();
     });
 });
 

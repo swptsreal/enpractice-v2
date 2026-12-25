@@ -36,6 +36,44 @@ import { useAsyncData } from '../../hooks/useAsyncData';
 
 export const LEADERBOARD_PERIODS = ['WEEKLY', 'MONTHLY', 'ALL_TIME'];
 
+/** Computes honest "Top X%" from real `rank` and `totalElements`; returns null if invalid. */
+export function computeTopPercent(rank, total) {
+    const r = Number(rank);
+    const t = Number(total);
+    if (!Number.isFinite(r) || !Number.isFinite(t) || r <= 0 || t <= 0) return null;
+    return Math.max(1, Math.min(100, Math.ceil((r / t) * 100)));
+}
+
+/**
+ * Normalizes `POST /api/users/equipped-items/batch` response (`[{ userId, equippedItems }]`)
+ * into a lookup map keyed by `userId`: `{ frameUrl, titleName }`.
+ */
+export function parseEquippedBatch(rows) {
+    const map = {};
+    if (!Array.isArray(rows)) return map;
+    for (const row of rows) {
+        if (!row?.userId) continue;
+        const list = Array.isArray(row.equippedItems)
+            ? row.equippedItems
+            : Array.isArray(row.items)
+              ? row.items
+              : [];
+        let frameUrl = null;
+        let titleName = null;
+        for (const eq of list) {
+            const type = eq?.type ?? eq?.itemType ?? eq?.item?.type;
+            if (type === 'AVATAR_FRAME' && typeof eq?.item?.assetUrl === 'string' && eq.item.assetUrl.trim()) {
+                frameUrl = eq.item.assetUrl.trim();
+            }
+            if (type === 'TITLE' && typeof eq?.item?.name === 'string' && eq.item.name.trim()) {
+                titleName = eq.item.name.trim();
+            }
+        }
+        map[row.userId] = { frameUrl, titleName };
+    }
+    return map;
+}
+
 export function useLeaderboard({ period = 'WEEKLY', page = 0, size = 20 } = {}) {
     const key = `leaderboard|${period}|${page}|${size}`;
     const loader = useCallback(
@@ -54,6 +92,121 @@ export function useLeaderboard({ period = 'WEEKLY', page = 0, size = 20 } = {}) 
         error,
         reload,
     };
+}
+
+/**
+ * Append-style paginated leaderboard feed (`GET /api/leaderboard?period&page&size`).
+ * Resets cleanly when `period` changes and appends deduplicated rows on `loadMore()`.
+ */
+export function useLeaderboardFeed({ period = 'WEEKLY', size = 20 } = {}) {
+    const [myRank, setMyRank] = useState(null);
+    const [entries, setEntries] = useState([]);
+    const [totalElements, setTotalElements] = useState(0);
+    const [page, setPage] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [error, setError] = useState(null);
+    const seqRef = useRef(0);
+
+    const fetchPage = useCallback(
+        async (targetPage, { append = false } = {}) => {
+            const seq = ++seqRef.current;
+            if (append) setLoadingMore(true);
+            else setLoading(true);
+            setError(null);
+
+            try {
+                const res = await leaderboardApi
+                    .getLeaderboard({ period, page: targetPage, size })
+                    .then(unwrapData);
+                if (seq !== seqRef.current) return null;
+
+                const nextEntries = Array.isArray(res?.topUsers) ? res.topUsers : [];
+                const total = Number(res?.page?.totalElements ?? nextEntries.length);
+                if (!append) setMyRank(res?.myRank ?? null);
+                setTotalElements(total);
+                setPage(targetPage);
+                setEntries((prev) => {
+                    if (!append) return nextEntries;
+                    const seen = new Set(prev.map((e) => e.userId));
+                    const merged = [...prev];
+                    for (const entry of nextEntries) {
+                        if (!seen.has(entry.userId)) {
+                            seen.add(entry.userId);
+                            merged.push(entry);
+                        }
+                    }
+                    return merged;
+                });
+                return res;
+            } catch (err) {
+                if (seq === seqRef.current) setError(err);
+                return null;
+            } finally {
+                if (seq === seqRef.current) {
+                    setLoading(false);
+                    setLoadingMore(false);
+                }
+            }
+        },
+        [period, size]
+    );
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        fetchPage(0, { append: false });
+    }, [period, size, fetchPage]);
+
+    const loadMore = useCallback(() => {
+        if (loading || loadingMore) return;
+        fetchPage(page + 1, { append: true });
+    }, [fetchPage, loading, loadingMore, page]);
+
+    const reload = useCallback(() => fetchPage(0, { append: false }), [fetchPage]);
+
+    return {
+        myRank,
+        entries,
+        totalElements,
+        hasMore: entries.length < totalElements,
+        loading,
+        loadingMore,
+        error,
+        loadMore,
+        reload,
+    };
+}
+
+/**
+ * Batch-fetches equipped avatar frames and titles for visible leaderboard users.
+ * Fails silently: decorations must never block the leaderboard from rendering.
+ */
+export function useEquippedItemsBatch(userIds) {
+    const [decorations, setDecorations] = useState({});
+    const uniqueKey = useMemo(() => {
+        const ids = [...new Set((Array.isArray(userIds) ? userIds : []).filter(Boolean))].sort();
+        return ids.join(',');
+    }, [userIds]);
+
+    useEffect(() => {
+        if (!uniqueKey || typeof inventoryApi.getEquippedItemsByUserIds !== 'function') return undefined;
+        let cancelled = false;
+        const ids = uniqueKey.split(',');
+        inventoryApi
+            .getEquippedItemsByUserIds(ids)
+            .then(unwrapData)
+            .then((rows) => {
+                if (cancelled) return;
+                const parsed = parseEquippedBatch(rows);
+                setDecorations((prev) => ({ ...prev, ...parsed }));
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [uniqueKey]);
+
+    return decorations;
 }
 
 export function useXpHistory({ page = 0, size = 10 } = {}) {

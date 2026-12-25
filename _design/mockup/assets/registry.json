@@ -291,7 +291,7 @@
     "f": "28-leaderboard",
     "t": "Bảng xếp hạng",
     "g": "Tiến độ",
-    "n": "Không phơi 50 người lạ · mặc định tắt, dùng biệt danh"
+    "n": "Wide 2 cột (trái: vị trí của bạn + Podium Top 3; phải: danh sách từ hạng 4 có Tải thêm & highlight dòng của bạn). Hiển thị avatar thật + Khung avatar (AVATAR_FRAME) + Danh hiệu (TITLE) từ POST /users/equipped-items/batch. Xử lý trung thực đồng hạng (tie) và chưa xếp hạng (myRank = null). Bỏ câu giả \"mặc định tắt / biệt danh\" vì BE chưa có setting này — xem SCREENS-V2 §28."
   },
   {
     "f": "29-weekly-report",
@@ -315,7 +315,7 @@
     "f": "32-credits",
     "t": "Ví credit",
     "g": "Tiến độ",
-    "n": "Bảng phí công khai · nói rõ cái gì miễn phí"
+    "n": "Bảng phí công khai kèm mã hành động thật từ BE · nói rõ cái gì miễn phí · chỉ hiển thị dữ liệu BE hỗ trợ"
   },
   {
     "f": "33b-account-menu",

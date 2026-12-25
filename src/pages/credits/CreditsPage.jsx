@@ -1,81 +1,143 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Coins, Lock, Check, Info, Receipt, RefreshCw } from 'lucide-react';
-import { Lexi } from '../../components/mascot/Lexi';
-import { Card, RowBox } from '../../components/ui/Card';
+import { Check, Coins, Gift, Lock } from 'lucide-react';
+import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useAsyncData } from '../../hooks/useAsyncData';
+import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { creditApi } from '../../api';
 import { unwrapData, readPage } from '../../api/envelope';
 import { formatDateTime } from '../../lib/datetime';
-import { CREDIT_MODES } from '../../features/credits/creditConstants';
+import { CREDIT_MODES, WALLET_STATUSES } from '../../features/credits/creditConstants';
+import {
+    CREDIT_ACTION_LABEL_KEYS,
+    formatCreditNumber,
+    formatCreditTransactionAmount,
+    resolveCreditTransactionLabel,
+} from '../../features/credits/creditTransactions';
+
+const PAGE_SIZE = 10;
 
 /**
- * Action code -> STATIC i18n key.
- *
- * Interpolating the key (`credits.action.${code}`) would need a `defaultValue`
- * fallback for an unknown code, and the i18n audit fails on inline `defaultValue` in
- * a component — correctly, because that is how an untranslated surface hides. A
- * lookup gives the same safety with keys the audit can see, and an unknown code falls
- * back to the raw code rather than to nothing.
+ * Append-style paginated loader for `GET /api/credits/transactions`.
+ * Keeps strict-mode double invocations idempotent via a monotonic request token.
  */
-const ACTION_LABEL_KEYS = {
-    AI_CHAT: 'credits.action.AI_CHAT',
-    AI_EXPLAIN: 'credits.action.AI_EXPLAIN',
-    VOCABULARY_TEST_GENERATE: 'credits.action.VOCABULARY_TEST_GENERATE',
-    IELTS_START: 'credits.action.IELTS_START',
-    WRITING_START: 'credits.action.WRITING_START',
-    WRITING_PRACTICE_START: 'credits.action.WRITING_PRACTICE_START',
-    WRITING_PRACTICE_GENERATE: 'credits.action.WRITING_PRACTICE_GENERATE',
-    SPEAKING_START: 'credits.action.SPEAKING_START',
-};
+function useTransactionsFeed() {
+    const [items, setItems] = useState([]);
+    const [page, setPage] = useState(0);
+    const [totalElements, setTotalElements] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [error, setError] = useState(null);
+    const [reloadTick, setReloadTick] = useState(0);
+    const requestSeq = useRef(0);
+
+    useEffect(() => {
+        const seq = ++requestSeq.current;
+        let cancelled = false;
+
+        creditApi
+            .getTransactions({ page: 0, size: PAGE_SIZE })
+            .then(readPage)
+            .then((res) => {
+                if (cancelled || seq !== requestSeq.current) return;
+                const nextItems = res.items ?? [];
+                setItems(nextItems);
+                setPage(res.page ?? 0);
+                setTotalElements(res.totalElements ?? nextItems.length);
+                setTotalPages(res.totalPages ?? (nextItems.length > 0 ? 1 : 0));
+                setError(null);
+            })
+            .catch((err) => {
+                if (cancelled || seq !== requestSeq.current) return;
+                setError(err);
+            })
+            .finally(() => {
+                if (!cancelled && seq === requestSeq.current) {
+                    setLoading(false);
+                    setLoadingMore(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [reloadTick]);
+
+    const reload = useCallback(() => {
+        setLoading(true);
+        setError(null);
+        setReloadTick((n) => n + 1);
+    }, []);
+
+    const loadMore = useCallback(async () => {
+        if (loadingMore || loading) return;
+        const seq = ++requestSeq.current;
+        const nextPage = page + 1;
+        setLoadingMore(true);
+        setError(null);
+        try {
+            const res = await creditApi.getTransactions({ page: nextPage, size: PAGE_SIZE }).then(readPage);
+            if (seq !== requestSeq.current) return;
+            const nextItems = res.items ?? [];
+            setItems((prev) => {
+                const seen = new Set(prev.map((entry) => entry.id));
+                return [...prev, ...nextItems.filter((entry) => !seen.has(entry.id))];
+            });
+            setPage(res.page ?? nextPage);
+            setTotalElements(res.totalElements ?? nextItems.length);
+            setTotalPages(res.totalPages ?? (nextItems.length > 0 ? 1 : 0));
+        } catch (err) {
+            if (seq !== requestSeq.current) return;
+            setError(err);
+        } finally {
+            if (seq === requestSeq.current) {
+                setLoadingMore(false);
+            }
+        }
+    }, [loading, loadingMore, page]);
+
+    const hasMore = items.length < totalElements && page + 1 < Math.max(totalPages, 1);
+
+    return { items, totalElements, loading, loadingMore, error, hasMore, reload, loadMore };
+}
 
 /**
- * Credits — `/credits`.
+ * Credits Wallet — `/credits` (`32-credits`).
  *
- * This page exists to make the free/paid boundary LEGIBLE, which is a `PRODUCT.md`
- * commitment. Two consequences shape it:
- *
- *  1. **The cost table lists every action, including the free ones.** Showing only
- *     what costs money implies everything else might too. The free rows carry a
- *     check glyph and say so, so a reader can see the size of the free surface
- *     rather than infer it.
- *  2. **A DISABLED action is shown as unavailable, not as free.** The backend
- *     returns `mode: DISABLED` with `cost: 0` for features that are switched off
- *     (verified: `AI_CHAT` currently comes back that way). Rendering that as
- *     "0 credits" would advertise a feature as free that cannot be used at all,
- *     which is exactly the kind of half-truth this page is meant to prevent.
- *
- * Transactions come from `GET /credits/transactions` in the standard
- * `PageResponse` shape (`items`/`page`).
+ * Matches `_design/mockup/32-credits.html` and `_design/SCREENS-V2.md` §32:
+ * - Wide 2-column layout (`1.15fr` action-price table + `0.85fr` transaction history & held-credit card).
+ * - Hero balance card shows only backend-backed fields (`availableBalance`, `reservedBalance`, `status`)
+ *   and links to `/rewards` to earn more credits — no invented expiry date or non-existent top-up flow.
+ * - Every action row shows its readable label plus internal `actionCode` in mono so costs are auditable,
+ *   and distinguishes `DISABLED` (unavailable), `OBSERVE` (not yet charged), free (`0`), and paid actions.
  */
 export default function CreditsPage() {
     const { t } = useTranslation();
-    const [showAll, setShowAll] = useState(false);
+    useSetPageHeaderSubtitle(t('credits.subtitle'));
 
     const balanceLoader = useCallback(() => creditApi.getBalance().then(unwrapData), []);
     const costsLoader = useCallback(() => creditApi.getCosts().then(unwrapData), []);
-    const txLoader = useCallback(() => creditApi.getTransactions({ page: 0, size: 20 }).then(readPage), []);
 
     const balance = useAsyncData(balanceLoader, 'credits-balance');
     const costs = useAsyncData(costsLoader, 'credits-costs');
-    const transactions = useAsyncData(txLoader, 'credits-transactions');
+    const transactions = useTransactionsFeed();
 
-    const costRows = useMemo(() => costs.data ?? [], [costs.data]);
-
-    const { freeActions, paidActions, disabledActions } = useMemo(() => {
-        const free = [];
+    const orderedCosts = useMemo(() => {
+        const rows = costs.data ?? [];
         const paid = [];
+        const free = [];
         const disabled = [];
-        for (const row of costRows) {
+        for (const row of rows) {
             if (row.mode === CREDIT_MODES.DISABLED) disabled.push(row);
             else if (Number(row.cost) > 0) paid.push(row);
             else free.push(row);
         }
-        return { freeActions: free, paidActions: paid, disabledActions: disabled };
-    }, [costRows]);
+        return { rows: [...paid, ...free, ...disabled], disabledCount: disabled.length };
+    }, [costs.data]);
 
     const reloadAll = () => {
         balance.reload();
@@ -83,171 +145,211 @@ export default function CreditsPage() {
         transactions.reload();
     };
 
-    return (
-        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4">
-            <p className="t-micro muted">{t('credits.subtitle')}</p>
+    const availableBalance = balance.data?.availableBalance;
+    const reservedBalance = Number(balance.data?.reservedBalance ?? 0);
+    const isFrozen = balance.data?.status === WALLET_STATUSES.FROZEN;
 
+    return (
+        <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
             <AsyncBoundary
                 loading={balance.loading && costs.loading}
                 error={balance.error ?? costs.error}
                 onRetry={reloadAll}
-                skeleton={<SkeletonCard lines={3} />}
+                skeleton={
+                    <div className="flex flex-col gap-4">
+                        <SkeletonCard lines={2} />
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+                            <SkeletonCard lines={6} />
+                            <div className="flex flex-col gap-4">
+                                <SkeletonCard lines={5} />
+                                <SkeletonCard lines={2} />
+                            </div>
+                        </div>
+                    </div>
+                }
                 isEmpty={false}
             >
-                {/* --- balance ------------------------------------------------- */}
-                <Card level="hero" padding="xl" className="flex flex-col gap-5 md:flex-row md:items-center">
-                    <Lexi mood="happy" size="lg" />
-                    <div className="min-w-0 flex-1">
-                        <span className="t-micro muted">{t('credits.balanceLabel')}</span>
-                        <div className="flex items-baseline gap-3">
-                            <span className="font-mono text-5xl font-bold tabular-nums text-[var(--teal)]">
-                                {balance.data?.availableBalance ?? '—'}
-                            </span>
-                            {balance.data?.reservedBalance > 0 ? (
-                                <Chip tone="amber" icon={Lock}>
-                                    {t('credits.reserved', { count: balance.data.reservedBalance })}
+                {/* --- Hero balance ------------------------------------------ */}
+                <Card as="section" level="edge" radius="hero" padding="xl">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="min-w-0">
+                            <span className="t-micro muted block">{t('credits.balanceLabel')}</span>
+                            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                                <span className="font-mono text-4xl font-bold leading-none tabular-nums text-[var(--teal)] sm:text-5xl">
+                                    {availableBalance != null ? formatCreditNumber(availableBalance) : '—'}
+                                </span>
+                                <span className="t-body muted">{t('credits.unit')}</span>
+                                {reservedBalance > 0 ? (
+                                    <Chip tone="amber" icon={Lock}>
+                                        {t('credits.reserved', { count: formatCreditNumber(reservedBalance) })}
+                                    </Chip>
+                                ) : null}
+                                {isFrozen ? (
+                                    <Chip tone="wrong" icon={Lock}>
+                                        {t('credits.frozen')}
+                                    </Chip>
+                                ) : null}
+                            </div>
+                        </div>
+
+                        <ButtonLink to="/rewards" variant="primary" className="w-full sm:w-auto">
+                            <Gift size={16} aria-hidden="true" />
+                            {t('credits.earnMore')}
+                        </ButtonLink>
+                    </div>
+                </Card>
+
+                {/* --- Two-column body: Action costs | History + Held note --- */}
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+                    {/* Left: Action costs */}
+                    <Card as="section" level="edge" padding="lg">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="t-h3">{t('credits.costsTitle')}</h2>
+                            {orderedCosts.disabledCount > 0 ? (
+                                <Chip tone="neutral">
+                                    {t('credits.someUnavailable', { count: orderedCosts.disabledCount })}
                                 </Chip>
                             ) : null}
                         </div>
-                        <p className="t-body soft mt-2">{t('credits.balanceNote')}</p>
-                    </div>
-                </Card>
 
-                {/* --- what costs what ----------------------------------------- */}
-                <Card level="edge" padding="xl">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="t-h3">{t('credits.costsTitle')}</h2>
-                        {disabledActions.length > 0 ? (
-                            <Chip tone="neutral">{t('credits.someUnavailable', { count: disabledActions.length })}</Chip>
-                        ) : null}
-                    </div>
+                        <ul className="mt-2.5 flex flex-col">
+                            {orderedCosts.rows.map((row) => {
+                                const disabled = row.mode === CREDIT_MODES.DISABLED;
+                                const observed = row.mode === CREDIT_MODES.OBSERVE;
+                                const cost = Number(row.cost ?? 0);
+                                const label = CREDIT_ACTION_LABEL_KEYS[row.actionCode]
+                                    ? t(CREDIT_ACTION_LABEL_KEYS[row.actionCode])
+                                    : row.actionCode;
 
-                    <ul className="mt-3.5 flex flex-col gap-2">
-                        {[...paidActions, ...freeActions, ...disabledActions].map((row) => {
-                            const disabled = row.mode === CREDIT_MODES.DISABLED;
-                            const observed = row.mode === CREDIT_MODES.OBSERVE;
-                            return (
-                                <li key={row.actionCode}>
-                                    <RowBox center>
-                                        <span aria-hidden="true" className={disabled ? 'text-[var(--ink-faint)]' : 'text-[var(--teal)]'}>
-                                            {Number(row.cost) > 0 ? <Coins size={18} /> : <Check size={18} />}
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <strong className="t-label block text-[var(--ink)]">
-                                                {ACTION_LABEL_KEYS[row.actionCode]
-                                                    ? t(ACTION_LABEL_KEYS[row.actionCode])
-                                                    : row.actionCode}
-                                            </strong>
-                                            {observed ? (
-                                                <span className="t-micro muted">{t('credits.observeNote')}</span>
-                                            ) : null}
-                                        </span>
-                                        <span className="shrink-0 text-right">
-                                            {disabled ? (
-                                                <Chip tone="neutral">{t('credits.unavailable')}</Chip>
-                                            ) : Number(row.cost) > 0 ? (
-                                                <span className="t-mono text-[var(--amber)]">
-                                                    {t('credits.costAmount', { count: row.cost })}
-                                                </span>
-                                            ) : (
-                                                <span className="t-label text-[var(--correct)]">{t('credits.free')}</span>
-                                            )}
-                                        </span>
-                                    </RowBox>
-                                </li>
-                            );
-                        })}
-                    </ul>
-
-                    <p className="t-micro muted mt-3.5 flex items-start gap-2">
-                        <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                        {t('credits.freeSurfaceNote')}
-                    </p>
-                </Card>
-
-                {/* --- transactions -------------------------------------------- */}
-                <Card level="edge" padding="xl">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="t-h3">{t('credits.transactionsTitle')}</h2>
-                        <Button size="sm" variant="ghost" onClick={reloadAll}>
-                            <RefreshCw size={15} aria-hidden="true" />
-                            {t('common.retry')}
-                        </Button>
-                    </div>
-
-                    <AsyncBoundary
-                        loading={transactions.loading}
-                        error={transactions.error}
-                        isEmpty={!transactions.loading && !transactions.error && (transactions.data?.items?.length ?? 0) === 0}
-                        onRetry={transactions.reload}
-                        skeleton={<SkeletonCard lines={2} />}
-                        emptyTitle={t('credits.noTransactionsTitle')}
-                        emptyBody={t('credits.noTransactionsBody')}
-                    >
-                        <ul className="mt-3 flex flex-col gap-2">
-                            {(transactions.data?.items ?? []).slice(0, showAll ? undefined : 5).map((tx) => {
-                                const credit = Number(tx.amount) > 0;
                                 return (
-                                    <li key={tx.id}>
-                                        <RowBox center>
-                                            <span
-                                                aria-hidden="true"
+                                    <li
+                                        key={row.actionCode}
+                                        className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] py-3 last:border-b-0 last:pb-0"
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <strong
                                                 className={
-                                                    'grid size-9 shrink-0 place-items-center rounded-[var(--r-sm)] ' +
-                                                    (credit ? 'bg-[var(--correct-soft)] text-[var(--correct)]' : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]')
+                                                    't-label block ' +
+                                                    (disabled ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)]')
                                                 }
                                             >
-                                                <Receipt size={16} />
+                                                {label}
+                                            </strong>
+                                            <span className="t-micro muted font-mono block break-all">
+                                                {row.actionCode}
                                             </span>
-                                            <span className="min-w-0 flex-1">
-                                                <strong className="t-label block text-[var(--ink)]">
-                                                    {tx.actionCode ?? tx.sourceType ?? tx.transactionType}
-                                                </strong>
-                                                <span className="t-micro muted">
-                                                    {formatDateTime(tx.createdAt) ?? '—'}
+                                            {observed ? (
+                                                <span className="t-micro muted mt-0.5 block">
+                                                    {t('credits.observeNote')}
                                                 </span>
-                                            </span>
-                                            <span className="shrink-0 text-right">
-                                                {/* Sign is part of the message, and the label
-                                                    carries it too so colour is not the only cue. */}
-                                                <span
-                                                    className={
-                                                        't-mono block ' +
-                                                        (credit ? 'text-[var(--correct)]' : 'text-[var(--ink-muted)]')
-                                                    }
-                                                >
-                                                    {credit ? '+' : ''}
-                                                    {tx.amount}
-                                                </span>
-                                                <span className="t-micro muted">
-                                                    {t('credits.balanceAfter', { count: tx.availableBalanceAfter })}
-                                                </span>
-                                            </span>
-                                        </RowBox>
+                                            ) : null}
+                                        </div>
+
+                                        <div className="shrink-0">
+                                            {disabled ? (
+                                                <Chip tone="neutral">{t('credits.unavailable')}</Chip>
+                                            ) : cost > 0 ? (
+                                                <Chip tone="teal" icon={Coins} className="font-mono tabular-nums">
+                                                    {formatCreditNumber(cost)}
+                                                </Chip>
+                                            ) : (
+                                                <Chip tone="correct" icon={Check}>
+                                                    {t('credits.free')}
+                                                </Chip>
+                                            )}
+                                        </div>
                                     </li>
                                 );
                             })}
                         </ul>
 
-                        {(transactions.data?.items?.length ?? 0) > 5 ? (
-                            <Button size="sm" variant="ghost" className="mt-3" onClick={() => setShowAll((v) => !v)}>
-                                {showAll ? t('credits.showLess') : t('credits.showAll', { count: transactions.data.items.length })}
-                            </Button>
-                        ) : null}
-                    </AsyncBoundary>
-                </Card>
+                        <div className="mt-4 flex items-start gap-3 rounded-[var(--r-control)] border-2 border-[var(--correct)] bg-[var(--correct-soft)] px-3.5 py-3 shadow-[0_var(--edge)_0_0_var(--correct)]">
+                            <Check size={20} className="mt-0.5 shrink-0 text-[var(--correct)]" aria-hidden="true" />
+                            <p className="t-micro text-[var(--ink)]">
+                                {t('credits.freeSurfaceLead')}{' '}
+                                <strong>{t('credits.freeSurfaceStrong')}</strong>
+                                {t('credits.freeSurfaceTail')}
+                            </p>
+                        </div>
+                    </Card>
+
+                    {/* Right: Transaction history + Held credit explainer */}
+                    <div className="flex flex-col gap-4">
+                        <Card as="section" level="edge" padding="lg">
+                            <h2 className="t-h3">{t('credits.transactionsTitle')}</h2>
+
+                            <AsyncBoundary
+                                loading={transactions.loading}
+                                error={transactions.error}
+                                isEmpty={!transactions.loading && !transactions.error && transactions.items.length === 0}
+                                onRetry={transactions.reload}
+                                skeleton={<SkeletonCard lines={3} className="mt-3" />}
+                                emptyTitle={t('credits.noTransactionsTitle')}
+                                emptyBody={t('credits.noTransactionsBody')}
+                            >
+                                <ul className="mt-2.5 flex flex-col">
+                                    {transactions.items.map((tx) => {
+                                        const label = resolveCreditTransactionLabel(tx, t);
+                                        const { text: signedAmount, positive } = formatCreditTransactionAmount(tx);
+                                        const when = formatDateTime(tx.createdAt) ?? '—';
+                                        const afterLabel =
+                                            tx.availableBalanceAfter != null
+                                                ? t('credits.balanceAfter', {
+                                                      count: formatCreditNumber(tx.availableBalanceAfter),
+                                                  })
+                                                : undefined;
+
+                                        return (
+                                            <li
+                                                key={tx.id}
+                                                className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] py-2.5 last:border-b-0 last:pb-0"
+                                            >
+                                                <div className="min-w-0 flex-1">
+                                                    <strong className="t-label block truncate text-[var(--ink)]">
+                                                        {label}
+                                                    </strong>
+                                                    <span className="t-micro muted block">{when}</span>
+                                                </div>
+                                                <span
+                                                    title={afterLabel}
+                                                    aria-label={afterLabel ? `${signedAmount} (${afterLabel})` : signedAmount}
+                                                    className={
+                                                        'shrink-0 font-mono text-sm font-bold tabular-nums ' +
+                                                        (positive ? 'text-[var(--correct)]' : 'text-[var(--ink-soft)]')
+                                                    }
+                                                >
+                                                    {signedAmount}
+                                                </span>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+
+                                {transactions.hasMore ? (
+                                    <div className="mt-3 flex justify-center">
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            loading={transactions.loadingMore}
+                                            onClick={transactions.loadMore}
+                                        >
+                                            {t('credits.loadMore', {
+                                                shown: transactions.items.length,
+                                                total: transactions.totalElements,
+                                            })}
+                                        </Button>
+                                    </div>
+                                ) : null}
+                            </AsyncBoundary>
+                        </Card>
+
+                        <Card as="section" level="flat" padding="lg">
+                            <h2 className="t-h3">{t('credits.holdTitle')}</h2>
+                            <p className="t-micro soft mt-1.5">{t('credits.holdBody')}</p>
+                        </Card>
+                    </div>
+                </div>
             </AsyncBoundary>
-
-            <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/home" variant="primary">
-                    {t('nav.home')}
-                </ButtonLink>
-                <ButtonLink to="/vocabulary" variant="ghost">
-                    {t('nav.vocabTest')}
-                </ButtonLink>
-            </div>
-
-            <Stat value={balance.data?.status ?? '—'} label={t('credits.walletStatus')} />
         </div>
     );
 }

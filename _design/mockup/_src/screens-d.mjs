@@ -1863,83 +1863,180 @@ span.bubble__audio { padding: 4px 6px; }
 ` },
 
 /* ==================================================================== 28 */
-'28-leaderboard': { file: '28-leaderboard.html', title: 'Bảng xếp hạng', subtitle: 'Podium + hạng của bạn', group: 'Tiến độ',
-  note: 'Không phơi 50 người lạ · mặc định tắt, dùng biệt danh', body: wrap('progress', `
+'28-leaderboard': { file: '28-leaderboard.html', title: 'Bảng xếp hạng', subtitle: 'Wide 2 cột · Podium Top 3 có khung/danh hiệu + danh sách hạng 4+', group: 'Tiến độ',
+  note: 'Wide 2 cột (trái: vị trí của bạn + Podium Top 3; phải: danh sách từ hạng 4 có Tải thêm & highlight dòng của bạn). Hiển thị avatar thật + Khung avatar (AVATAR_FRAME) + Danh hiệu (TITLE) từ POST /users/equipped-items/batch. Xử lý trung thực đồng hạng (tie) và chưa xếp hạng (myRank = null). Bỏ câu giả "mặc định tắt / biệt danh" vì BE chưa có setting này — xem SCREENS-V2 §28.',
+  body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Bảng xếp hạng</h1>
-    <p class="t-micro muted">Tuần 13–19/10 · 1,204 người tham gia</p></div>
-    <div class="segmented" role="group" aria-label="Khoảng thời gian">
-        <button aria-pressed="true">Tuần</button><button aria-pressed="false">Tháng</button>
-    </div>
+    <p class="t-micro muted">XP luyện tập · 84 người tham gia</p></div>
     ${accountHeader()}
 </header>
-<main class="shell__content shell__content--focus" id="main">
-    <!-- Your own standing first: the only comparison that motivates -->
-    <section class="card card--hero pad-x">
-        <div class="between wrap g16">
-            <div class="row g16">
-                <span class="rank">214</span>
-                <div>
-                    <strong class="t-h3" style="display:block">Minh (bạn)</strong>
-                    <span class="t-micro muted">Top 18% tuần này · hạng 214 / 1,204</span>
-                </div>
-            </div>
-            <div class="row g8"><span class="chip chip--amber">${icon('star', 14)} 2,480 XP</span>
-                <span class="chip chip--correct">${icon('chart', 14)} ↑ 32 hạng</span></div>
-        </div>
-        <div class="row g12" style="margin-top:14px">
-            <span class="t-micro muted" style="flex:0 0 auto">Bạn</span>${bar(82)}
-            <span class="t-micro muted" style="flex:0 0 auto">Top 10%</span>
-        </div>
-    </section>
+<main class="shell__content shell__content--wide" id="main">
+    <!--
+        API CONTRACT (verified against en-practice-be):
+          - GET /api/leaderboard?period=WEEKLY|MONTHLY|ALL_TIME&page&size
+              -> { myRank: { rank, xp, rankChange, rankChangeDirection } | null,
+                   topUsers: [{ rank, userId, displayName, avatarUrl, xp, rankChange, rankChangeDirection }],
+                   page: { page, totalPages, totalElements } }
+          - POST /api/users/equipped-items/batch { userIds[] }
+              -> [{ userId, items: [{ itemType, item: { name, assetUrl, ... } }] }]
+              Used to render AVATAR_FRAME (frame ring/overlay) and TITLE (compact badge).
 
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <div class="between"><h2 class="t-h3">Ba người dẫn đầu</h2><span class="t-micro muted">Biệt danh công khai</span></div>
-        <ol class="podium" style="margin-top:16px">
-            ${[['2', 'linh.reads', '3,120'], ['1', 'bao.ielts', '3,840'], ['3', 'thaovy', '2,960']].map(([r, n, xp]) => `
-                <li class="podium__i podium__i--${r}">
-                    <span class="podium__av">${n.charAt(0).toUpperCase()}</span>
-                    <strong class="t-label">${n}</strong>
-                    <span class="t-micro muted">${xp} XP</span>
-                    <span class="podium__base mono">${r}</span>
-                </li>`).join('')}
-        </ol>
-    </section>
-
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Huy hiệu tuần này</h2>
-        <p class="t-micro muted">Huy hiệu được chứng minh là có tác dụng thúc đẩy hơn thứ hạng.</p>
-        <div class="grid g-auto" style="margin-top:12px">
-            ${[
-                ['flame', 'Chuỗi 7 ngày', 'done'],
-                ['star', '10,000 XP', 'done'],
-                ['headphones', 'Nghe 60 phút', '' ],
-                ['pen', 'Viết 5 bài', ''],
-            ].map(([ic, t, done]) => `
-                <div class="rowbox rowbox--center" style="${done ? '' : 'opacity:.62'}">
-                    <span style="color:${done ? 'var(--amber)' : 'var(--ink-faint)'}">${icon(ic, 22)}</span>
-                    <span class="grow t-micro">${t}</span>
-                    ${done ? `<span style="color:var(--correct)">${icon('check', 16)}</span>` : icon('lock', 16)}
-                </div>`).join('')}
+        UNDRAWN STATES SPECIFIED HERE (matching SCREENS-V2 §28):
+          - Unranked (myRank = null): the standing hero renders Lexi (happy, sm) + "Chưa có hạng" +
+            a single "Kiếm XP" link to /rewards — never rank 0.
+          - Tie (two entries sharing the same rank): both keep the same rank number and carry an "="
+            tie badge ("Đồng hạng") rather than breaking ties arbitrarily.
+          - No invented claims: BE does not fill xpToNextRank or support a leaderboard opt-out/pseudonym
+            setting, so those sentences are deliberately absent.
+    -->
+    <div class="between wrap g12" style="margin-bottom:16px">
+        <div class="lb-seg" role="group" aria-label="Khoảng thời gian" data-group>
+            <button type="button" aria-pressed="true" data-select>Tuần</button>
+            <button type="button" aria-pressed="false" data-select>Tháng</button>
+            <button type="button" aria-pressed="false" data-select>Tất cả</button>
         </div>
-    </section>
-
-    <div class="card card--flat pad row g12" style="margin-top:16px">
-        <span style="color:var(--ink-muted)">${icon('shield', 20)}</span>
-        <p class="t-micro soft grow">Bảng xếp hạng mặc định tắt. Bạn có thể tắt hoàn toàn hoặc đổi biệt danh bất kỳ lúc nào trong Cài đặt.</p>
-        <a class="btn btn--ghost btn--sm" href="35-settings.html">Cài đặt</a>
+        <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 16)} Kiếm XP</a>
     </div>
+
+    <div class="lb-grid">
+        <!-- LEFT COLUMN: Your standing + Top 3 Podium -->
+        <div class="stack g16">
+            <section class="card card--hero card--edge pad-l stack g16">
+                <div class="between g12">
+                    <div class="row g12" style="min-width:0">
+                        <span class="lb-av lb-av--lg lb-av--framed" aria-hidden="true">M</span>
+                        <div class="stack g4" style="min-width:0">
+                            <strong class="t-h3 truncate">Minh</strong>
+                            <span class="t-micro muted">Top 15% · 84 người</span>
+                        </div>
+                    </div>
+                    <span class="lb-title-tag" style="flex-shrink:0">${icon('sparkle', 12)} Kiên trì</span>
+                </div>
+
+                <div class="lb-metrics">
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--teal)">#12</span>
+                        <span class="t-micro muted">Hạng</span>
+                    </div>
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--attention)">${icon('star', 15)} 1,240</span>
+                        <span class="t-micro muted">XP</span>
+                    </div>
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--correct)">${icon('arrowUp', 15)} +3</span>
+                        <span class="t-micro muted">Biến động</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-l stack g16">
+                <div class="between g8">
+                    <h2 class="t-h2">Top 3</h2>
+                    <span class="chip">Tuần này</span>
+                </div>
+                <ol class="podium">
+                    ${[
+                        { rank: 2, name: 'linh.reads', title: 'Chăm chỉ', xp: '3,120', framed: true },
+                        { rank: 1, name: 'bao.ielts', title: 'Bậc thầy', xp: '3,840', framed: true },
+                        { rank: 3, name: 'thaovy', title: '', xp: '2,960', framed: false },
+                    ].map((p) => `
+                        <li class="podium__i podium__i--${p.rank}">
+                            ${p.rank === 1 ? `<span class="podium__crown" aria-hidden="true">${icon('trophy', 20)}</span>` : ''}
+                            <span class="podium__av ${p.framed ? 'lb-av--framed' : ''}" aria-hidden="true">${p.name.charAt(0).toUpperCase()}</span>
+                            <strong class="t-label truncate" style="max-width:100%">${p.name}</strong>
+                            ${p.title ? `<span class="lb-title-tag truncate">${p.title}</span>` : `<span class="lb-title-spacer" aria-hidden="true"></span>`}
+                            <span class="t-micro t-mono" style="color:${p.rank === 1 ? 'var(--attention)' : 'var(--ink-soft)'}">${p.xp} XP</span>
+                            <span class="podium__base t-mono">${p.rank}</span>
+                        </li>`).join('')}
+                </ol>
+            </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Rank 4+ list with avatar, equipped frame/title, tie support, highlight self, Load more -->
+        <section class="card card--edge pad-l stack g12">
+            <div class="between g8">
+                <h2 class="t-h2">Xếp hạng</h2>
+                <span class="chip t-mono">84</span>
+            </div>
+
+            <ul class="stack g8">
+                ${[
+                    { rank: 4, tie: false, name: 'nam.reading', title: 'Vững nhịp', delta: 2, xp: '2,410', framed: true, me: false },
+                    { rank: 5, tie: false, name: 'hanh.vn', title: '', delta: 0, xp: '2,180', framed: false, me: false },
+                    { rank: 5, tie: true, name: 'khang.ielts', title: 'Khởi đầu', delta: 1, xp: '2,180', framed: false, me: false },
+                    { rank: 7, tie: false, name: 'thao.speak', title: '', delta: -1, xp: '1,890', framed: false, me: false },
+                    { rank: 8, tie: false, name: 'duy.write', title: '', delta: 4, xp: '1,650', framed: true, me: false },
+                    { rank: 12, tie: false, name: 'Minh', title: 'Kiên trì', delta: 3, xp: '1,240', framed: true, me: true },
+                ].map((r) => `
+                    <li class="rowbox rowbox--center lb-row ${r.me ? 'lb-row--me' : ''} ${r.tie ? 'lb-row--tie' : ''}">
+                        <span class="lb-pos t-mono">
+                            ${r.rank}${r.tie ? `<span class="lb-tie-mark" title="Đồng hạng">=</span>` : ''}
+                        </span>
+                        <span class="lb-av ${r.framed ? 'lb-av--framed' : ''}" aria-hidden="true">${r.name.charAt(0).toUpperCase()}</span>
+                        <div class="grow" style="min-width:0">
+                            <div class="row wrap g6">
+                                <strong class="t-label truncate">${r.name}</strong>
+                                ${r.me ? `<span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.75rem">Bạn</span>` : ''}
+                                ${r.title ? `<span class="lb-title-tag">${r.title}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="row g8" style="flex-shrink:0">
+                            ${r.delta > 0
+                                ? `<span class="lb-delta lb-delta--up t-mono">${icon('arrowUp', 12)}+${r.delta}</span>`
+                                : r.delta < 0
+                                    ? `<span class="lb-delta t-mono">${icon('arrowDown', 12)}${r.delta}</span>`
+                                    : ''}
+                            <span class="t-mono" style="color:var(--attention)">${r.xp} XP</span>
+                        </div>
+                    </li>`).join('')}
+            </ul>
+
+            <div class="row" style="justify-content:center;padding-top:4px">
+                <button class="btn btn--ghost btn--sm" type="button">Tải thêm (9 / 84)</button>
+            </div>
+        </section>
+    </div>
+
+    <p class="t-micro muted" style="text-align:center;margin-top:16px">
+        Thứ hạng chỉ để tham khảo nhịp học, không khóa phần thưởng.
+    </p>
 </main>`),
   style: `
-.rank { width: 62px; height: 62px; display: grid; place-items: center; border-radius: var(--r-chip); background: var(--teal-soft); color: var(--teal); font-family: var(--font-mono); font-size: 1.375rem; font-weight: 700; }
-.podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; list-style: none; padding: 0; }
-.podium__i { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; max-width: 160px; }
-.podium__av { width: 52px; height: 52px; border-radius: 999px; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font-weight: 800; font-size: 1.125rem; }
-.podium__base { display: grid; place-items: center; width: 100%; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--surface-alt); color: var(--ink-muted); font-weight: 700; }
-.podium__i--1 .podium__av { width: 64px; height: 64px; background: var(--amber); color: var(--on-amber); }
+.lb-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-control); background: var(--surface-alt); }
+.lb-seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-muted); font-size: .875rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lb-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+@media (max-width: 639px) { .lb-seg { display: flex; width: 100%; } .lb-seg button { flex: 1 1 0; } }
+
+.lb-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .lb-grid { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); } }
+
+.lb-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lb-metric { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; text-align: center; }
+.lb-metric__val { display: inline-flex; align-items: center; gap: 4px; font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
+.lb-av { width: 40px; height: 40px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); display: inline-grid; place-items: center; font-weight: 800; font-size: .9375rem; flex-shrink: 0; }
+.lb-av--lg { width: 52px; height: 52px; font-size: 1.125rem; }
+.lb-av--framed { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--amber-edge); }
+.lb-title-tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: var(--r-chip); background: var(--amber-soft); color: var(--attention); font-size: .75rem; font-weight: 700; max-width: 100%; }
+.lb-title-spacer { height: 22px; display: block; }
+
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; list-style: none; padding: 4px 0 0; }
+.podium__i { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; max-width: 140px; text-align: center; }
+.podium__crown { color: var(--attention); }
+.podium__av { width: 52px; height: 52px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font-weight: 800; font-size: 1.125rem; }
+.podium__base { display: grid; place-items: center; width: 100%; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--surface-alt); color: var(--ink-muted); font-size: 1.125rem; font-weight: 800; margin-top: 4px; }
+.podium__i--1 .podium__av { width: 64px; height: 64px; background: var(--amber); color: var(--on-amber); font-size: 1.375rem; }
 .podium__i--1 .podium__base { height: 76px; background: var(--amber-soft); color: var(--attention); }
 .podium__i--2 .podium__base { height: 56px; }
-.podium__i--3 .podium__base { height: 40px; }
+.podium__i--3 .podium__base { height: 42px; }
+
+.lb-row { padding: 10px 12px; gap: 10px; border: 2px solid transparent; }
+.lb-row--me { background: var(--teal-soft); border-color: var(--teal); }
+.lb-row--tie { border-left: 4px solid var(--amber-edge); }
+.lb-pos { width: 34px; text-align: center; color: var(--ink-muted); font-weight: 800; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.lb-tie-mark { color: var(--attention); font-size: .75rem; }
+.lb-delta { display: inline-flex; align-items: center; gap: 2px; font-size: .75rem; color: var(--ink-muted); }
+.lb-delta--up { color: var(--correct); }
 ` },
 
 /* ==================================================================== 29 */
@@ -2904,23 +3001,30 @@ span.bubble__audio { padding: 4px 6px; }
 
 /* ==================================================================== 32 */
 '32-credits': { file: '32-credits.html', title: 'Ví credit', subtitle: 'Số dư · bảng phí · lịch sử', group: 'Tiến độ',
-  note: 'Bảng phí công khai · nói rõ cái gì miễn phí', body: wrap('progress', `
+  note: 'Bảng phí công khai kèm mã hành động thật từ BE · nói rõ cái gì miễn phí · chỉ hiển thị dữ liệu BE hỗ trợ', body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Ví credit</h1>
     <p class="t-micro muted">Credit dùng cho các hành động AI tốn chi phí thật</p></div>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
+    <!-- Balance comes from GET /api/credits/balance ({ availableBalance, reservedBalance, status }).
+         Expiry date and top-up CTA are intentionally omitted because BE does not expose expiring lots
+         or a purchase flow yet. When reservedBalance > 0 or status === 'FROZEN', real status chips
+         appear beside the balance. -->
     <section class="card card--hero pad-x">
         <div class="between wrap g16">
             <div>
                 <span class="t-micro muted">Số dư hiện tại</span>
-                <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">240</span>
-                    <span class="t-body muted">credit</span></div>
-                <p class="t-micro muted" style="margin-top:6px">8 credit hết hạn vào 31/10/2026</p>
+                <div class="row g12 baseline wrap">
+                    <span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">240</span>
+                    <span class="t-body muted">credit</span>
+                    <span class="chip chip--amber">${icon('lock', 14)} Đang tạm giữ 2</span>
+                </div>
             </div>
-            <div class="row g8"><a class="btn btn--primary" href="32-credits.html">Nạp credit</a>
-                <a class="btn btn--ghost" href="31-rewards.html">Đổi bằng XP</a></div>
+            <div class="row g8">
+                <a class="btn btn--primary" href="31-rewards.html">${icon('gift', 16)} Nhận thêm credit</a>
+            </div>
         </div>
     </section>
 
@@ -2932,15 +3036,19 @@ span.bubble__audio { padding: 4px 6px; }
                     ['Làm đề IELTS (Listening + Reading)', 1, 'IELTS_START'],
                     ['Chấm Writing Task 1 &amp; 2', 1, 'WRITING_START'],
                     ['Chấm Writing Practice', 1, 'WRITING_PRACTICE_START'],
+                    ['Tạo đề Writing Practice bằng AI', 1, 'WRITING_PRACTICE_GENERATE'],
+                    ['Luyện Speaking với AI', 1, 'SPEAKING_START'],
                     ['Hỏi AI Coach (mỗi tin nhắn)', 1, 'AI_CHAT'],
                     ['Tạo bài test từ vựng bằng AI', 2, 'VOCABULARY_TEST_GENERATE'],
+                    ['Tạo bài đọc từ vựng bằng AI', 1, 'VOCABULARY_READING_GENERATE'],
                     ['Giải thích từ bằng AI', 1, 'AI_EXPLAIN'],
-                    ['Hội thoại Speaking với AI (mỗi lượt)', 1, 'SPEAKING_CONVERSATION'],
                 ].map(([label, cost, code]) => `
-                    <li class="between wrap g8" style="padding:12px 0;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">${label}</strong>
-                            <span class="t-micro muted mono">${code}</span></span>
-                        <span class="chip chip--teal">${icon('coin', 14)} ${cost}</span>
+                    <li class="between wrap g8 cr-row">
+                        <span class="grow" style="min-width:0">
+                            <strong class="t-label" style="display:block">${label}</strong>
+                            <span class="t-micro muted mono">${code}</span>
+                        </span>
+                        <span class="chip chip--teal mono">${icon('coin', 14)} ${cost}</span>
                     </li>`).join('')}
             </ul>
             <div class="verdict" style="margin-top:14px;border-color:var(--correct);background:var(--correct-soft);box-shadow:0 4px 0 0 var(--correct)">
@@ -2952,19 +3060,25 @@ span.bubble__audio { padding: 4px 6px; }
         <div class="stack g16">
             <section class="card card--edge pad-x">
                 <h2 class="t-h3">Lịch sử giao dịch</h2>
-                <ul class="stack g8" style="margin-top:10px">
+                <ul class="stack" style="margin-top:10px">
                     ${[
-                        ['−1', 'Chấm Writing Task 2', '13/10 15:04'],
-                        ['+50', 'Hoàn credit (chấm lỗi)', '13/10 15:06'],
-                        ['−1', 'Giải thích từ "mitigate"', '13/10 14:20'],
-                        ['−1', 'Làm đề Cambridge 19 Test 1', '13/10 13:40'],
-                        ['+100', 'Thưởng chuỗi 7 ngày', '06/10 09:12'],
+                        ['−1', 'Chấm Writing Task 1 &amp; 2', '13/10 15:04'],
+                        ['+1', 'Hoàn credit tạm giữ', '13/10 15:06'],
+                        ['−1', 'Giải thích từ bằng AI', '13/10 14:20'],
+                        ['−1', 'Làm đề IELTS (Listening + Reading)', '13/10 13:40'],
+                        ['+50', 'Thưởng nhiệm vụ', '06/10 09:12'],
                     ].map(([amt, label, when]) => `
-                        <li class="between wrap g8" style="padding:8px 0;border-bottom:2px solid var(--border)">
-                            <span><strong class="t-label" style="display:block">${label}</strong><span class="t-micro muted">${when}</span></span>
+                        <li class="between wrap g8 cr-row">
+                            <span class="grow" style="min-width:0">
+                                <strong class="t-label" style="display:block">${label}</strong>
+                                <span class="t-micro muted">${when}</span>
+                            </span>
                             <span class="mono" style="color:${amt.startsWith('+') ? 'var(--correct)' : 'var(--ink-soft)'}">${amt}</span>
                         </li>`).join('')}
                 </ul>
+                <div class="row" style="justify-content:center;margin-top:12px">
+                    <button class="btn btn--ghost btn--sm" type="button">Tải thêm (5 / 18)</button>
+                </div>
             </section>
             <section class="card card--flat pad-x">
                 <h2 class="t-h3">Credit tạm giữ</h2>
@@ -2973,7 +3087,12 @@ span.bubble__audio { padding: 4px 6px; }
         </div>
     </div>
 </main>`),
-  style: `.cr-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; } @media (max-width: 1023px) { .cr-cols { grid-template-columns: 1fr; } }` },
+  style: `
+.cr-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; align-items: start; }
+.cr-row { padding: 10px 0; border-bottom: 2px solid var(--border); }
+.cr-row:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 1023px) { .cr-cols { grid-template-columns: 1fr; } }
+` },
 
 /* =============================================================== 33b · menu */
 /**

@@ -815,10 +815,21 @@ way back into the app. The fix is the split above.
 ## Progress
 
 ### 28 · Leaderboard — `/leaderboard` `[code-verified]`
-- **Layout:** Focus.
-- **Rank humility is structural** (DESIGN-V2.md §9): the user's own standing and percentile come first, then only the top three, then **badges**. There is no paginated list of strangers, and the page says plainly that the leaderboard is off by default and the display name can be changed.
-- **The badge section is the larger investment** on this screen, following the evidence that badges outperform leaderboards.
-- The podium is CSS, ordered second-first-third so the winner is visually tallest, and each step's rank number is in `mono`.
+- **Layout:** Wide (`shell__content--wide`), 2 cột trên desktop (`440px` trái + `1fr` phải, xếp dọc dưới `1024px`). Header title "Bảng xếp hạng", subtitle động theo dữ liệu thật (`XP luyện tập · {{total}} người tham gia`).
+- **Thanh điều khiển trên cùng:** Segmented 3 kỳ hỗ trợ thật từ BE (`WEEKLY` · `MONTHLY` · `ALL_TIME`: `Tuần` | `Tháng` | `Tất cả`, full-width trên mobile) + nút gọn `Kiếm XP` → `/rewards`.
+- **Cột trái — Vị trí của bạn + Podium Top 3:**
+  - **Thẻ Vị trí của bạn** (`myRank` từ `GET /api/leaderboard`, bố cục 2 tầng cân đối):
+    - Tầng trên (Identity): avatar `52px` + khung đang trang bị (`AVATAR_FRAME`), tên + `Top {{pct}}% · {{total}} người` (tính từ `myRank.rank / page.totalElements`), và chip danh hiệu (`TITLE`) gọn bên phải.
+    - Tầng dưới (3 ô chỉ số `.rowbox` chia đều 3 cột, không lồng `.card`): **Hạng** (`#{{rank}}`, `--teal`), **XP** (`★ {{xp}}`, `--attention`), và **Biến động** (`↑ +N` `--correct` / `↓ N` hoặc `—` `--ink-muted`).
+    - Khi `myRank === null` (tài khoản chưa có XP): Lexi (`happy`, `sm`) + `Chưa có hạng` + nút `Kiếm XP` → `/rewards` (tuyệt đối không hiện hạng `0`).
+  - **Podium Top 3** (xếp thứ tự `2 – 1 – 3` bằng CSS để hạng 1 cao nhất ở giữa, kèm icon vương miện/cúp): mỗi vị trí hiển thị `avatarUrl` (fallback chữ cái đầu) + **Khung avatar (`AVATAR_FRAME`)** + tên 1 dòng + **Danh hiệu (`TITLE`)** (lấy từ `POST /api/users/equipped-items/batch`) + XP (`mono`) + bệ hạng (`mono`).
+- **Cột phải — Danh sách xếp hạng (từ hạng 4 trở đi):**
+  - Danh sách `.rowbox` gọn (không lồng `.card` trong `.card`, không lặp chữ `"Hạng N"`): số hạng (kèm dấu `=` khi đồng hạng `tiedWithPrevious`), avatar + khung, tên + danh hiệu, biến động hạng gọn (`↑`/`↓`), và XP (`--attention` `mono`).
+  - Dòng của chính người dùng được highlight bằng viền `--teal` + nền `--teal-soft` + chip `Bạn`.
+  - Phân trang **Tải thêm nối tiếp** (`Tải thêm (shown / total)`) dùng `page` / `totalElements` thật của API.
+- **Độ trung thực & ít text (theo `AGENTS.md` & `DESIGN-V2.md`):**
+  - Bỏ khẳng định *"mặc định tắt / đổi biệt danh trong Cài đặt"* (BE chỉ có tắt thông báo BXH, chưa có tắt BXH hay biệt danh) và bỏ câu *"Bạn đang ở nhóm đầu bảng"* dựa trên `xpToNextRank = 0`.
+  - Giữ đúng 1 dòng cam kết gọn cuối trang: *"Thứ hạng chỉ để tham khảo nhịp học, không khóa phần thưởng."*
 
 ### 29 · Weekly report — `/weekly-report` `[code-verified]`
 - **Layout:** Focus with two columns.
@@ -885,11 +896,17 @@ them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at a
 
 
 ### 32 · Credits — `/credits` `[code-verified]`
-- **Layout:** Focus with two columns.
-- **Anatomy:** balance hero with expiry date → full action-price table (label, internal code in `mono`, cost) → free-boundary notice → transaction history with signed amounts → hold/release explainer.
-- **The action codes are shown** (`IELTS_START`, `WRITING_START`, `AI_CHAT`, `VOCABULARY_TEST_GENERATE`, `AI_EXPLAIN`, …) so the price list is auditable against the backend rather than a hand-written marketing table.
-- **The free boundary is stated as a positive claim** with a check glyph: making tests, the notebook and progress reports cost nothing, and free credits cover the core learning. This is the `PRODUCT.md` commitment rendered as UI.
-- The hold/release explanation is its own card because "credit tạm giữ" is otherwise indistinguishable from "credit mất".
+- **Layout:** Wide (`shell__content--wide`), 2 cột bên dưới Hero (`1.15fr` trái + `0.85fr` phải, xếp dọc `<1024px`). Header title `Ví credit`, subtitle `Credit dùng cho các hành động AI tốn chi phí thật` đẩy lên shell header.
+- **Hero Số dư (`GET /api/credits/balance`):**
+  - Trái: nhãn `Số dư hiện tại`, số dư khả dụng lớn (`mono`, `--teal`) + đơn vị `credit`. Chỉ hiện thêm chip trạng thái thật khi có dữ liệu: `Đang tạm giữ {{count}}` (`chip--amber`, icon khóa) khi `reservedBalance > 0`, và `Ví đang bị tạm khóa` (`chip--wrong`, icon khóa) khi `status === 'FROZEN'`.
+  - Phải: 1 nút primary `Nhận thêm credit` → `/rewards` (bỏ dòng ngày hết hạn giả, nút `Nạp credit` chưa có luồng thanh toán và chữ `Đổi bằng XP` do hệ thống chưa có shop).
+- **Cột trái — Bảng phí theo hành động (`GET /api/credits/costs`):**
+  - Liệt kê đủ 9 mã thật của BE (`IELTS_START`, `WRITING_START`, `WRITING_PRACTICE_START`, `WRITING_PRACTICE_GENERATE`, `SPEAKING_START`, `AI_CHAT`, `VOCABULARY_TEST_GENERATE`, `VOCABULARY_READING_GENERATE`, `AI_EXPLAIN`), mỗi dòng gồm nhãn dễ đọc + mã nội bộ `mono` để đối chiếu trực tiếp với BE.
+  - Phản ánh trung thực 3 mode từ BE: hành động tính phí hiện `chip--teal` kèm icon `Coin` và mức phí dương (`mono`); hành động `cost === 0` đang bật hiện `chip--correct` (`Miễn phí`); hành động `mode === 'DISABLED'` hiện chip `Đang tắt` (tuyệt đối không gắn nhãn miễn phí); hành động `mode === 'OBSERVE'` kèm ghi chú ngắn chưa trừ credit.
+  - Cuối thẻ đặt khung `verdict` xanh (`--correct` / `--correct-soft` + icon `Check`): khẳng định làm đề, sổ tay từ vựng và báo cáo tiến độ **không tốn credit** và credit miễn phí đủ cho phần học cốt lõi.
+- **Cột phải — Lịch sử giao dịch (`GET /api/credits/transactions`) + Credit tạm giữ:**
+  - **Lịch sử giao dịch:** danh sách gọn gồm tên giao dịch dễ đọc (ánh xạ từ `actionCode`, `sourceType` hoặc `transactionType`, không in thô enum kỹ thuật), thời gian và số lượng có dấu (`+N` màu `--correct`, `−N` màu `--ink-soft`, `mono`). Hỗ trợ phân trang nối tiếp `Tải thêm (shown / total)` theo `page`/`totalElements` của API.
+  - **Credit tạm giữ (`card--flat`):** thẻ giải thích riêng vì sao credit tạm giữ sẽ tự động hoàn lại nếu hành động AI thất bại — tránh hiểu nhầm tạm giữ thành mất credit.
 
 ---
 
