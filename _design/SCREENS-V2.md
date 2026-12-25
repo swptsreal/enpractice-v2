@@ -936,10 +936,16 @@ them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at a
 - Level is cosmetic only; nothing about the product is gated behind it.
 
 ### 34 · Notification centre — `/notifications` `[code-verified]`
-- **Layout:** Focus. Filter pills (all / unread / learning / system) then a list.
-- Each row has a tinted icon tile, title, one-line body, relative time, and an unread dot. **Unread state is a dot plus a border colour, not colour alone** — the dot is a shape.
-- The Lexi streak notification is used to deliver the ethics message in-product: "Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng."
-- **Preference switches are on this screen**, in context, plus a link to the full pause control in Settings — rather than forcing a trip to Settings to stop one category.
+- **Layout:** Focus 1 cột (`shell__content--focus`). Header title `Thông báo`, subtitle động đẩy lên shell header (`{{count}} chưa đọc` từ `GET /api/notifications/unread-count`, hoặc `Đã đọc tất cả`). Nút `Đọc tất cả` chỉ hiển thị khi `unreadCount > 0` (không để nút disabled trần).
+- **Thanh điều khiển gọn 1 hàng:**
+  - Trái: 4 pill lọc tối giản vuốt ngang không vỡ hàng trên mobile (`Tất cả` · `Chưa đọc (N)` gọi BE với `isRead=false` · `Học tập` · `Hệ thống`), ánh xạ đủ toàn bộ **30 `NotificationType`** thật của BE (loại mới chưa biết mặc định vào `Hệ thống`, không làm rơi thông báo).
+  - Phải: nút gọn `Cài đặt thông báo` (icon bánh răng) dẫn sang `/settings` — **không bày khối công tắc cài đặt chi tiết trên màn này**.
+- **Thẻ thông báo hướng icon (không lồng button-trong-button):**
+  - **Chưa đọc:** `Card` viền `--teal`, nền `--surface`, có **chấm tròn `--teal`** cạnh tiêu đề (hình khối + viền + nhãn `sr-only`, không phụ thuộc màu).
+  - **Đã đọc:** nền dịu `--surface-alt`, viền `--border`, không chấm tròn.
+  - **Ô icon `44×44` theo ngữ cảnh loại thông báo** (Writing `Pen`, Speaking `Mic`, Từ vựng `BookOpen`, Chuỗi/Mục tiêu `Flame`, Thưởng/XP `Star`/`Gift`, BXH `Trophy`, Credit `Coins`, Báo cáo/Band `BarChart3`, Hệ thống `Shield`), nội dung tối đa 2 dòng + thời gian tương đối. Thông báo chuỗi (`STREAK_WARNING` / `VOCABULARY_REMINDER`) mang thông điệp ngày nghỉ miễn phí.
+  - **Nút hành động rõ nghĩa ngang cấp với vùng bấm mở link:** `✓` (đánh dấu đã đọc, chỉ hiện khi chưa đọc) và `Xóa` — thao tác optimistic, tự hoàn tác nếu lỗi.
+  - **Phân trang nối tiếp:** `Tải thêm (shown / total)` từ `GET /api/notifications?page&size`.
 
 ### 35 · Settings — `/settings` `[code-verified]`
 - **Layout:** Focus with a 240px sticky section nav at ≥1024px, single column below. v1's Settings uses `max-w-[355px]` in one place and `1400px` in another within the same file; v2 uses one container.

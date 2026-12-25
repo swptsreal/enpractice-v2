@@ -330,7 +330,7 @@ export default function CreditsPage() {
                                         <Button
                                             size="sm"
                                             variant="ghost"
-                                            loading={transactions.loadingMore}
+                                            disabled={transactions.loadingMore}
                                             onClick={transactions.loadMore}
                                         >
                                             {t('credits.loadMore', {

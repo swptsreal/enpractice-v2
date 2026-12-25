@@ -3560,63 +3560,99 @@ span.bubble__audio { padding: 4px 6px; }
 ` },
 
 /* ==================================================================== 34 */
-'34-notifications': { file: '34-notifications.html', title: 'Trung tâm thông báo', subtitle: 'Filter + đọc/chưa đọc', group: 'Tài khoản',
-  note: 'Có công tắc tắt nhắc học ngay trong ngữ cảnh', body: wrap('account', `
+'34-notifications': { file: '34-notifications.html', title: 'Trung tâm thông báo', subtitle: 'Focus 1 cột · 4 pill lọc · cài đặt gọn bên phải', group: 'Tài khoản',
+  note: 'Focus 1 cột · thanh filter 1 hàng gồm 4 pill lọc gọn (Tất cả / Chưa đọc / Học tập / Hệ thống) bên trái và nút Cài đặt thông báo dẫn sang /settings bên phải · không bày khối công tắc cài đặt chi tiết trên màn này · icon theo 30 loại BE · Chưa đọc dùng chấm tròn + viền teal, Đã đọc nền dịu · nút thao tác ngang cấp (✓ đọc / xóa) · phân trang Tải thêm',
+  body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Thông báo</h1>
     <p class="t-micro muted">3 chưa đọc</p></div>
-    <button class="btn btn--ghost btn--sm" type="button">${icon('check', 16)} Đánh dấu đã đọc</button>
+    <button class="btn btn--ghost btn--sm" type="button">${icon('check', 16)} Đọc tất cả</button>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--focus" id="main">
-    <div class="pills" style="margin-bottom:16px" role="tablist" aria-label="Lọc thông báo">
-        <a class="pill" href="34-notifications.html" aria-current="page">Tất cả</a>
-        <a class="pill" href="34-notifications.html">Chưa đọc (3)</a>
-        <a class="pill" href="34-notifications.html">Học tập</a>
-        <a class="pill" href="34-notifications.html">Hệ thống</a>
+    <div class="notif-bar">
+        <div class="notif-pills" role="group" aria-label="Lọc thông báo" data-notif-filter>
+            <button class="pill" type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="unread">Chưa đọc (3)</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="learning">Học tập</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="system">Hệ thống</button>
+        </div>
+        <a class="btn btn--ghost btn--sm notif-settings-btn" href="35-settings.html">${icon('settings', 16)} Cài đặt thông báo</a>
     </div>
 
     <ul class="stack g8">
         ${[
-            ['sparkle', 'Nhắc học hôm nay', 'Bạn còn 3 nhiệm vụ trong kế hoạch. 20 phút là đủ.', '5 phút trước', true, 'teal'],
-            ['pen', 'Bài Writing đã chấm xong', 'Writing Task 2 — Public transport đạt band 6.5.', '1 giờ trước', true, 'teal'],
-            ['star', 'Chúc mừng chuỗi 12 ngày!', 'Bạn đang giữ nhịp tốt. Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng.', '3 giờ trước', true, 'amber'],
-            ['trophy', 'Bạn tăng 32 hạng', 'Tuần này bạn ở top 18% bảng xếp hạng.', 'Hôm qua', false, ''],
-            ['shield', 'Chính sách credit đã cập nhật', 'Bảng phí mới áp dụng từ 01/11. Phần học cốt lõi vẫn miễn phí.', '2 ngày trước', false, ''],
-            ['book', '34 từ đến hạn ôn', 'Ôn hết sẽ mất khoảng 9 phút.', '3 ngày trước', false, ''],
-        ].map(([ic, title, body, when, unread, tone]) => `
-            <li class="card ${unread ? 'card--edge' : ''} pad row g16" style="${unread ? 'border-color:var(--teal)' : ''}">
-                <span class="notif__ic notif__ic--${tone || 'plain'}">${icon(ic, 20)}</span>
-                <div class="grow">
-                    <div class="row g8"><strong class="t-label">${title}</strong>
-                        ${unread ? '<span class="badge" style="height:8px;min-width:8px;padding:0"></span>' : ''}</div>
-                    <p class="t-micro soft" style="margin-top:2px">${body}</p>
-                    <span class="t-micro muted">${when}</span>
+            ['flame', 'Nhắc giữ nhịp học hôm nay', 'Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng, không thể mua thêm.', '5 phút trước', true, 'amber', 'learning'],
+            ['pen', 'Bài Writing đã chấm xong', 'Writing Task 2 — Public transport đạt band 6.5.', '1 giờ trước', true, 'teal', 'learning'],
+            ['star', 'Nhận thưởng +120 XP', 'Bạn vừa hoàn thành thử thách tuần và được cộng XP tự động.', '3 giờ trước', true, 'amber', 'learning'],
+            ['trophy', 'Bạn tăng 12 hạng tuần này', 'Hiện tại bạn đang ở Top 18% bảng xếp hạng tuần.', 'Hôm qua', false, '', 'system'],
+            ['coin', 'Cấp +50 credit vào ví', 'Credit miễn phí đã được cộng sẵn cho các hành động AI.', '2 ngày trước', false, '', 'system'],
+            ['book', '34 từ đến hạn ôn', 'Ôn hết sẽ mất khoảng 9 phút trong Sổ tay từ vựng.', '3 ngày trước', false, '', 'learning'],
+        ].map(([ic, title, body, when, unread, tone, cat]) => `
+            <li class="card ${unread ? 'card--edge notif-item--unread' : 'notif-item--read'} notif-item" data-notif-unread="${unread}" data-notif-cat="${cat}">
+                <a class="notif-item__main" href="04-home.html">
+                    <span class="notif__ic notif__ic--${tone || 'plain'}" aria-hidden="true">${icon(ic, 20)}</span>
+                    <span class="grow" style="min-width:0">
+                        <span class="row g8">
+                            ${unread ? '<span class="notif-dot" aria-hidden="true"></span>' : ''}
+                            <strong class="t-label truncate">${title}</strong>
+                        </span>
+                        <span class="t-micro soft notif-body">${body}</span>
+                        <span class="t-micro muted">${when}</span>
+                    </span>
+                </a>
+                <div class="notif-item__actions">
+                    ${unread ? `<button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Đánh dấu đã đọc: ${title}">${icon('check', 16)}</button>` : ''}
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Xóa thông báo: ${title}">${icon('cross', 15)}</button>
                 </div>
-                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Tuỳ chọn">${icon('filter', 16)}</button>
             </li>`).join('')}
     </ul>
 
-    <section class="card card--flat pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Bạn muốn nhận thông báo thế nào?</h2>
-        <div class="stack g8" style="margin-top:10px">
-            ${[['Nhắc học hằng ngày', true], ['Khi bài chấm xong', true], ['Tin từ cộng đồng', false]].map(([t, on]) => `
-                <label class="between" style="min-height:44px">
-                    <span class="t-body">${t}</span>
-                    <button class="switch" type="button" role="switch" aria-checked="${on}" data-toggle><span></span></button>
-                </label>`).join('')}
-        </div>
-        <a class="btn btn--ghost btn--sm" style="margin-top:12px" href="35-settings.html">Tạm dừng tất cả nhắc học</a>
-    </section>
+    <div class="row" style="justify-content:center;margin-top:14px">
+        <button class="btn btn--ghost btn--sm" type="button">Tải thêm (6 / 18)</button>
+    </div>
+
+    <script>
+    (function () {
+        var bar = document.querySelector('[data-notif-filter]');
+        if (!bar) return;
+        var rows = document.querySelectorAll('[data-notif-cat]');
+        bar.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-filter]');
+            if (!btn) return;
+            bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+            var mode = btn.dataset.filter;
+            rows.forEach(function (r) {
+                if (mode === 'all') r.hidden = false;
+                else if (mode === 'unread') r.hidden = r.dataset.notifUnread !== 'true';
+                else r.hidden = r.dataset.notifCat !== mode;
+            });
+        });
+    })();
+    </script>
 </main>`),
   style: `
+.notif-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.notif-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; min-width: 0; flex: 1 1 auto; scrollbar-width: none; }
+.notif-pills::-webkit-scrollbar { display: none; }
+.notif-pills .pill { flex-shrink: 0; }
+.notif-pills .pill[aria-pressed='true'] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.notif-settings-btn { flex-shrink: 0; }
+@media (max-width: 639px) {
+    .notif-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .notif-settings-btn { align-self: flex-end; }
+}
+.notif-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.notif-item--unread { border-color: var(--teal); background: var(--surface); }
+.notif-item--read { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+.notif-item__main { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 0; min-width: 0; color: inherit; }
+.notif-item__actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.notif-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--teal); flex-shrink: 0; }
+.notif-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
 .notif__ic { width: 44px; height: 44px; border-radius: var(--r-control); display: grid; place-items: center; background: var(--surface-alt); color: var(--ink-muted); flex: 0 0 auto; }
+.notif-item--read .notif__ic { background: var(--surface); }
 .notif__ic--teal { background: var(--teal-soft); color: var(--teal); }
 .notif__ic--amber { background: var(--amber-soft); color: var(--attention); }
-.switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); position: relative; cursor: pointer; padding: 0; flex: 0 0 auto; }
-.switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); transition: transform var(--m-fast) var(--ease-out); }
-.switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
-.switch[aria-checked='true'] span { transform: translateX(22px); border-color: var(--teal); }
 ` },
 
 /* ==================================================================== 35 */

@@ -9,7 +9,13 @@ import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives'
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { cn } from '../../lib/cn';
 import { useReviewWords } from '../../features/evaluation/useReviewSession';
-import { gradeAnswer, describeWindow, parseSessionParams, primaryMeaning } from '../../features/evaluation/reviewSession';
+import {
+    clampDuration,
+    gradeAnswer,
+    describeWindow,
+    parseSessionParams,
+    primaryMeaning,
+} from '../../features/evaluation/reviewSession';
 import { speakEnglish } from '../../utils/ttsHelper';
 
 /**
@@ -44,14 +50,15 @@ export default function ReviewSessionPage() {
     const [index, setIndex] = useState(0);
     const [typed, setTyped] = useState('');
     const [answers, setAnswers] = useState([]);
-    const [elapsed, setElapsed] = useState(0);
+    const startedAtMsRef = useRef(null);
     const inputRef = useRef(null);
 
-    /* Elapsed seconds are the session's duration, and the endpoint rejects a duration outside
-       1..10800 — so a tab left open overnight must not produce a 400. */
+    /* Capture the real wall-clock start time on mount so `startedAt` and `durationSeconds`
+       submitted to `POST /reviews` stay consistent with the backend's elapsed-time check. */
     useEffect(() => {
-        const id = setInterval(() => setElapsed((s) => s + 1), 1000);
-        return () => clearInterval(id);
+        if (startedAtMsRef.current == null) {
+            startedAtMsRef.current = Date.now();
+        }
     }, []);
 
     const word = words[index];
@@ -89,11 +96,20 @@ export default function ReviewSessionPage() {
 
     function next() {
         if (isLast) {
+            const endedAtMs = Date.now();
+            const startedAtMs = startedAtMsRef.current ?? endedAtMs;
+            const durationSeconds = clampDuration(Math.round((endedAtMs - startedAtMs) / 1000));
             /* The result is a different screen AND inside the app shell, so the answers travel in
                navigation state rather than in the URL. */
             navigate('/review/result', {
                 replace: true,
-                state: { answers, params, direction, durationSeconds: elapsed },
+                state: {
+                    answers,
+                    params,
+                    direction,
+                    startedAt: new Date(startedAtMs).toISOString(),
+                    durationSeconds,
+                },
             });
             return;
         }
