@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
 <style>
 .chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); overflow-x: hidden; }
-.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
 .chat__log { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .chat__suggest {
     display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
@@ -20,7 +20,7 @@
 .chat__suggest::-webkit-scrollbar { display: none; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
-.msg .bubble { max-width: min(78%, 540px); }
+.msg .bubble { max-width: min(84%, 680px); }
 .chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
 .chat__input .input { border: 0; }
 .chat__input .input:focus { outline: none; }

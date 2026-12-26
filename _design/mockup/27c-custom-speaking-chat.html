@@ -10,11 +10,14 @@
 <style>
 .chat { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
 .exam__bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 15; flex: 0 0 auto; }
-.chat__body { flex: 1; min-height: 0; width: 100%; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px 16px 0; gap: 12px; }
+.chat__body { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px 16px 0; gap: 12px; }
 .chat__log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
-.msg .bubble { max-width: min(78%, 520px); }
+.msg .bubble { max-width: min(84%, 680px); }
+.msg--ai .bubble { padding-right: 40px; }
+.bubble__audio { position: absolute; top: 6px; right: 6px; }
+span.bubble__audio { padding: 4px 6px; }
 .chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
 .chat__input .input { border: 0; box-shadow: none; }
 .chat__input .input:focus { outline: none; }
@@ -54,13 +57,24 @@
              RESUMING CHARGES NOTHING. The conversation was charged once at start (SPEAKING_START);
              sending a turn is free. The line under the composer says exactly that, and the send
              control never carries a price. The old screen priced every send as AI_CHAT, which is
-             neither the action nor the moment the backend uses. -->
+             neither the action nor the moment the backend uses.
+
+             LEXI IS SPOKEN, NOT ONLY PRINTED. Her latest line is read aloud as soon as the
+             conversation is opened (the pending question when resuming) and again whenever a new
+             reply arrives, using the conversation's chosen voiceName. Every AI bubble carries a
+             speaker icon in its top-right corner to replay that line; while a bubble plays, its
+             corner shows the text "Đang phát" instead of the icon. Starting a recording stops the
+             audio first so Lexi's voice is never captured by the microphone. -->
         <div class="chat__log" aria-live="polite">
             <div class="msg msg--ai">
                 <span><img class="lexi lexi--xs " data-mood="explain"
         src="assets/lexi-study-1.webp" width="40" height="48"
         loading="lazy" decoding="async" aria-hidden="true" /></span>
-                <div class="bubble bubble--lexi bubble--left">Chúng ta nói về du lịch bền vững nhé. Theo bạn, du lịch đại chúng gây hại gì cho địa phương?</div>
+                <div class="bubble bubble--lexi bubble--left">Chúng ta nói về du lịch bền vững nhé. Theo bạn, du lịch đại chúng gây hại gì cho địa phương?
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+                </div>
             </div>
             <div class="msg msg--me">
                 <div class="bubble bubble--user bubble--right">I think it can destroy the environment because too many people visit the same place and it makes a lot of rubbish.</div>
@@ -72,6 +86,9 @@
                 <div class="bubble bubble--lexi bubble--left">
                     Ý tốt. Thử dùng <strong>"overtourism"</strong> thay cho "too many people" — tự nhiên hơn trong Writing.
                     <span class="t-micro muted" style="display:block;margin-top:6px">Bạn muốn mình sửa lại cả câu không?</span>
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
                 </div>
             </div>
             <div class="msg msg--me">
@@ -83,7 +100,7 @@
         loading="lazy" decoding="async" aria-hidden="true" /></span>
                 <div class="bubble bubble--lexi bubble--left">
                     <em>"Overtourism can damage the environment, as large numbers of visitors generate substantial waste in the same area."</em>
-                    <span class="t-micro muted" style="display:block;margin-top:6px">Đang nói…</span>
+                    <span class="bubble__audio t-micro muted">Đang phát</span>
                 </div>
             </div>
         </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
     ArrowLeft,
@@ -54,11 +54,17 @@ function speakText(text, { audioUrl = null, rate = 1 } = {}) {
  */
 export default function VocabularyLessonPage({ mode = 'lesson' }) {
     const { lessonId, topicSlug } = useParams();
+    const [searchParams] = useSearchParams();
     const { t } = useTranslation();
     const navigate = useNavigate();
 
     const isQuickPractice = mode === 'quick' || Boolean(topicSlug && !lessonId);
-    const backHref = isQuickPractice ? `/vocabulary/topics/${topicSlug}` : '/path?tab=vocabulary';
+    const fromIeltsPath = searchParams.get('from') === 'ielts-path';
+    const backHref = isQuickPractice
+        ? `/vocabulary/topics/${topicSlug}`
+        : fromIeltsPath
+          ? '/path'
+          : '/path?tab=vocabulary';
 
     const [payload, setPayload] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -305,7 +311,7 @@ export default function VocabularyLessonPage({ mode = 'lesson' }) {
                 .then(unwrapData);
             navigate(`/vocabulary/lessons/${lessonId}/result`, {
                 replace: true,
-                state: { result: res },
+                state: { result: res, fromIeltsPath },
             });
         } catch (err) {
             setSubmitError(err);

@@ -167,6 +167,158 @@ describe('flattenQuestions — the paper transformation', () => {
         expect(passage).toContain('![Urban bee](https://cdn.example/ielts/bee.png)');
         expect(QUESTIONS[0].questionText).toBe('What was **assumed** about cities?');
     });
+
+    it('keeps the original Reading article from passageOrder 1 (sharedContentOnly) for subsequent question-group passages', () => {
+        const cambridgePaper = {
+            id: 't-cam19',
+            title: 'IELTS Academic 19 Reading Test 1',
+            skill: 'READING',
+            sections: [
+                {
+                    id: 's1',
+                    sectionOrder: 1,
+                    title: 'Section 1',
+                    passages: [
+                        {
+                            id: 'p-article',
+                            passageOrder: 1,
+                            title: 'Frozen Food',
+                            content: 'At some point in history, humans discovered that ice preserves food.',
+                            sharedContentOnly: true,
+                            questions: [],
+                        },
+                        {
+                            id: 'p-qgroup',
+                            passageOrder: 2,
+                            title: 'Questions 8-13',
+                            content: 'Do the following statements agree with Reading Passage 1?',
+                            sharedContentOnly: false,
+                            questions: [
+                                {
+                                    id: 'q8',
+                                    questionOrder: 8,
+                                    questionType: 'TRUE_FALSE_NOT_GIVEN',
+                                    questionText: 'Frozen food was invented in 2020.',
+                                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const flat = flattenQuestions(cambridgePaper);
+        expect(flat).toHaveLength(1);
+        expect(flat[0].passageTitle).toBe('Frozen Food');
+        expect(flat[0].passageContent).toContain('humans discovered that ice preserves food');
+        expect(flat[0].questionGroupTitle).toBe('Questions 8-13');
+        expect(flat[0].questionGroupContent).toContain('agree with Reading Passage 1');
+    });
+
+    it('preserves separate standalone General Training Reading articles in the same section', () => {
+        const generalPaper = {
+            id: 't-gt18',
+            title: 'IELTS 18 General Reading Test 1',
+            skill: 'READING',
+            sections: [
+                {
+                    id: 's1',
+                    sectionOrder: 1,
+                    title: 'Section 1',
+                    passages: [
+                        {
+                            id: 'p-dry-cleaner',
+                            passageOrder: 1,
+                            title: 'Lost clothes at dry cleaner',
+                            content: 'A'.repeat(1900),
+                            sharedContentOnly: false,
+                            questions: [
+                                {
+                                    id: 'q1',
+                                    questionOrder: 1,
+                                    questionType: 'TRUE_FALSE_NOT_GIVEN',
+                                    questionText: 'Dry cleaner question',
+                                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                                },
+                            ],
+                        },
+                        {
+                            id: 'p-readers-group',
+                            passageOrder: 2,
+                            title: 'Groups for readers and writers',
+                            content: 'B'.repeat(2100),
+                            sharedContentOnly: false,
+                            questions: [
+                                {
+                                    id: 'q8',
+                                    questionOrder: 8,
+                                    questionType: 'TRUE_FALSE_NOT_GIVEN',
+                                    questionText: 'Readers group question',
+                                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const flat = flattenQuestions(generalPaper);
+        expect(flat).toHaveLength(2);
+        expect(flat[0].passageTitle).toBe('Lost clothes at dry cleaner');
+        expect(flat[0].questionGroupTitle).toBeNull();
+        expect(flat[1].passageTitle).toBe('Groups for readers and writers');
+        expect(flat[1].passageContent).toBe('B'.repeat(2100));
+        expect(flat[1].questionGroupTitle).toBeNull();
+    });
+
+    it('never replaces passageOrder 1 with a later empty passage during a question-type drill', () => {
+        const drillPaper = {
+            id: 't-drill',
+            title: 'IELTS 20 Academy Reading Test 1',
+            skill: 'READING',
+            sections: [
+                {
+                    id: 's3',
+                    sectionOrder: 3,
+                    title: 'Section 3',
+                    passages: [
+                        {
+                            id: 'p-main',
+                            passageOrder: 1,
+                            title: 'How stress affects our judgement',
+                            content: 'Stress affects decisions. '.repeat(220),
+                            sharedContentOnly: false,
+                            questions: [
+                                {
+                                    id: 'q1',
+                                    questionOrder: 1,
+                                    questionType: 'TRUE_FALSE_NOT_GIVEN',
+                                    questionText: 'Stress statement',
+                                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                                },
+                            ],
+                        },
+                        {
+                            id: 'p-later-filtered',
+                            passageOrder: 2,
+                            title: 'List of People',
+                            content: 'A. Dr Smith\nB. Prof Jones',
+                            sharedContentOnly: true,
+                            questions: [],
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const flat = flattenQuestions(drillPaper);
+        expect(flat).toHaveLength(1);
+        expect(flat[0].passageTitle).toBe('How stress affects our judgement');
+        expect(flat[0].passageContent).toContain('Stress affects decisions.');
+        expect(flat[0].questionGroupTitle).toBeNull();
+    });
 });
 
 describe('IeltsTakePage — loaded', () => {
@@ -286,6 +438,61 @@ describe('IeltsTakePage — loaded', () => {
         sessionState = loadedState({ answers: { q1: ['They were hostile'] }, answeredCount: 1 });
         renderTake();
         expect(screen.getByRole('button', { name: /câu 1 .* đã trả lời/i })).toBeInTheDocument();
+    });
+
+    it('renders the original Reading article in the passage pane and question-group instructions in the questions pane', () => {
+        const cambridgePaper = {
+            id: 't-cam19',
+            title: 'IELTS Academic 19 Reading Test 1',
+            skill: 'READING',
+            sections: [
+                {
+                    id: 's1',
+                    sectionOrder: 1,
+                    title: 'Section 1',
+                    passages: [
+                        {
+                            id: 'p-article',
+                            passageOrder: 1,
+                            title: 'How tennis rackets have changed',
+                            content: 'In 2016, the British professional tennis player Andy Murray was ranked number one.',
+                            sharedContentOnly: true,
+                            questions: [],
+                        },
+                        {
+                            id: 'p-group',
+                            passageOrder: 2,
+                            title: 'Questions 1-7',
+                            content: 'Do the following statements agree with the information given in Reading Passage 1?',
+                            sharedContentOnly: false,
+                            questions: [
+                                {
+                                    id: 'q1',
+                                    questionOrder: 1,
+                                    questionType: 'TRUE_FALSE_NOT_GIVEN',
+                                    questionText: 'People had expected Andy Murray to become the world’s top tennis player.',
+                                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        };
+        const flat = flattenQuestions(cambridgePaper);
+        sessionState = loadedState({
+            testDetail: cambridgePaper,
+            questions: flat,
+            totalQuestions: flat.length,
+        });
+        renderTake();
+
+        const passagePane = document.getElementById('pane-passage');
+        const questionsPane = document.getElementById('pane-questions');
+        expect(passagePane.textContent).toContain('How tennis rackets have changed');
+        expect(passagePane.textContent).toContain('Andy Murray was ranked number one');
+        expect(questionsPane.textContent).toContain('Questions 1-7');
+        expect(questionsPane.textContent).toContain('agree with the information given in Reading Passage 1');
     });
 });
 

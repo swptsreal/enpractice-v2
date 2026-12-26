@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { Lexi } from "../../components/mascot/Lexi";
 import { Button } from "../../components/ui/Button";
 import { SkeletonCard } from "../../components/ui/Primitives";
 import { AsyncBoundary } from "../../components/ui/AsyncBoundary";
+import { RecordingTranscriptPopover } from "../../components/speech/RecordingTranscriptPopover";
 import { useAiChat } from "../../features/chat/useAiChat";
 import { ChatLog } from "../../features/chat/ChatLog";
 import { ChatComposerField } from "../../features/chat/ChatVoice";
@@ -32,9 +33,10 @@ import { getCreditCostDisplay } from "../../features/credits/creditPolicy";
  * the answer grows in place where it will end up.
  *
  * THE VOICE PAIR LIVES IN `features/chat/ChatVoice.jsx` and is shared with the floating panel:
- * every Lexi answer can be heard ("Nghe"), and the composer takes speech through its mic — the
- * transcript lands in the input for editing rather than being sent. There is no autoplay here,
- * unlike the conversation screen: an explanation is a page of text, not one question.
+ * every Lexi answer can be heard ("Nghe"), and the composer takes speech through its mic — while
+ * recording, the input becomes a live waveform with a recognition popover, the mic cancels, and
+ * pressing Send sends the recognised transcript. There is no autoplay here, unlike the
+ * conversation screen: an explanation is a page of text, not one question.
  *
  * Message rendering goes through `Markdown`, which does NOT use `rehype-raw` — the
  * content is model output, so raw HTML stays inert.
@@ -61,11 +63,35 @@ function AiChatComposer({
 }) {
     const { t } = useTranslation();
     const [draft, setDraft] = useState("");
+    const [voiceState, setVoiceState] = useState({
+        recording: false,
+        transcript: "",
+        transcribing: false,
+        liveSupported: true,
+    });
+    const composerRef = useRef(null);
+    const handleVoiceStateChange = useCallback((next) => setVoiceState(next), []);
+    const recording = voiceState.recording;
+    const hasRecognized = Boolean(voiceState.transcript.trim());
+    const sendDisabled =
+        sending ||
+        !affordable ||
+        voiceState.transcribing ||
+        (recording
+            ? voiceState.liveSupported && !hasRecognized
+            : !draft.trim());
 
     async function onSubmit(e) {
         e.preventDefault();
-        const content = draft.trim();
-        if (!content || sending || !affordable) return;
+        if (sending || !affordable || voiceState.transcribing) return;
+        let content = draft.trim();
+        if (recording) {
+            const spoken = (await composerRef.current?.stopAndGetTranscript()) || "";
+            content = spoken.trim();
+            if (!content) return;
+        } else if (!content) {
+            return;
+        }
         setDraft("");
         const ok = await onSend(content);
         /* A failed send keeps the text so it is not lost. The optimistic bubble already
@@ -76,37 +102,51 @@ function AiChatComposer({
 
     return (
         <>
-            {/* --- suggestions: single row with horizontal scroll --- */}
-            <div className="flex w-full min-w-0 max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                {SUGGESTIONS.map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        onClick={() => setDraft(t(key))}
-                        disabled={sending}
-                        className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer disabled:opacity-50"
-                    >
-                        {t(key)}
-                    </button>
-                ))}
-            </div>
+            {/* --- suggestions: hidden while recording; the full-width recognition
+                     popover takes this strip's place --- */}
+            {recording ? (
+                <RecordingTranscriptPopover
+                    label={t("aiChat.recognizing")}
+                    ariaLabel={t("aiChat.recognizing")}
+                    text={voiceState.transcript}
+                />
+            ) : (
+                <div className="flex w-full min-w-0 max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                    {SUGGESTIONS.map((key) => (
+                        <button
+                            key={key}
+                            type="button"
+                            onClick={() => setDraft(t(key))}
+                            disabled={sending}
+                            className="inline-flex h-[30px] shrink-0 whitespace-nowrap items-center rounded-[var(--r-chip)] border-2 border-[var(--border-strong)] bg-transparent px-3 text-[0.8125rem] font-bold tracking-[0.01em] text-[var(--ink-soft)] hover:bg-[var(--surface-alt)] cursor-pointer disabled:opacity-50"
+                        >
+                            {t(key)}
+                        </button>
+                    ))}
+                </div>
+            )}
 
             {/* --- 1-line composer (.chat__input): mic, input, send ------------------- */}
-            <form onSubmit={onSubmit} className="chat__input shrink-0">
+            <form
+                onSubmit={onSubmit}
+                className={`chat__input shrink-0 ${recording ? "border-[var(--teal)]" : ""}`}
+            >
                 <ChatComposerField
+                    ref={composerRef}
                     value={draft}
                     onChange={setDraft}
                     maxLength={maxCharacters}
                     placeholder={t("aiChat.composerPlaceholder")}
                     label={t("aiChat.composerLabel")}
                     inputClassName="chat__input-field"
+                    onVoiceStateChange={handleVoiceStateChange}
                 />
 
                 <Button
                     type="submit"
                     variant="primary"
                     size="md"
-                    disabled={!draft.trim() || sending || !affordable}
+                    disabled={sendDisabled}
                 >
                     {sending ? (
                         <Loader2
@@ -196,7 +236,7 @@ export default function AiChatPage() {
     }, [chat.messages]);
 
     return (
-        <div className="mx-auto flex h-[calc(100dvh-var(--shell-header)-var(--shell-tabbar)-24px)] lg:h-[calc(100dvh-var(--shell-header)-60px)] w-full min-w-0 max-w-[780px] flex-col gap-3">
+        <div className="mx-auto flex h-[calc(100dvh-var(--shell-header)-var(--shell-tabbar)-24px)] lg:h-[calc(100dvh-var(--shell-header)-60px)] w-full min-w-0 max-w-[960px] flex-col gap-3">
             {/* --- header: back, Lexi xs, title/subtitle (hidden on mobile) --- */}
             <div className="hidden lg:flex shrink-0 items-center gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_var(--edge)_0_0_var(--border)]">
                 <Lexi mood="idle" size="xs" />

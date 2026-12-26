@@ -2,6 +2,7 @@
 export const PAGE_TITLES = {
     '/home': 'home.title',
     '/path': 'nav.path',
+    '/path/ielts/readiness': 'ieltsPath.readinessTitle',
     '/vocabulary/topics': 'nav.learn',
     '/dictionary': 'nav.dictionary',
     '/vocabulary/check': 'nav.vocabCheck',
@@ -51,6 +52,7 @@ export function pageTitleKey(pathname) {
     if (/^\/vocabulary\/topics\/[^/]+$/.test(pathname)) return 'nav.vocabTopics';
     if (/^\/vocabulary\/lessons\/[^/]+\/result$/.test(pathname)) return 'vocabCurriculum.resultTitle';
     if (/^\/vocabulary\/placement\/result\/[^/]+$/.test(pathname)) return 'vocabCurriculum.placementResultTitle';
+    if (/^\/path\/ielts\/diagnostic\/result\/[^/]+$/.test(pathname)) return 'ieltsPath.diagResultTitle';
     if (/^\/vocabulary\/reading\/[^/]+$/.test(pathname)) return 'vocabCurriculum.vocabTabReading';
     return 'common.appName';
 }

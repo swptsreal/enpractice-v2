@@ -83,6 +83,10 @@ const ReviewSessionPage = lazy(() => import('./pages/evaluation/ReviewSessionPag
 const ReviewResultPage = lazy(() => import('./pages/evaluation/ReviewResultPage'));
 const OnboardingPage = lazy(() => import('./pages/onboarding/OnboardingPage'));
 const LearningPathPage = lazy(() => import('./pages/learning/LearningPathPage'));
+const IeltsStrategyLessonPage = lazy(() => import('./pages/learning/IeltsStrategyLessonPage'));
+const IeltsDiagnosticPage = lazy(() => import('./pages/learning/IeltsDiagnosticPage'));
+const IeltsDiagnosticResultPage = lazy(() => import('./pages/learning/IeltsDiagnosticResultPage'));
+const IeltsReadinessPage = lazy(() => import('./pages/learning/IeltsReadinessPage'));
 
 function RouteFallback() {
     return (
@@ -341,6 +345,22 @@ export default function App() {
                             </RequireAuth>
                         }
                     />
+                    <Route
+                        path="/path/ielts/diagnostic/result/:attemptId"
+                        element={
+                            <RequireAuth>
+                                <IeltsDiagnosticResultPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/path/ielts/readiness"
+                        element={
+                            <RequireAuth>
+                                <IeltsReadinessPage />
+                            </RequireAuth>
+                        }
+                    />
 
                     <Route
                         path="/notifications"
@@ -528,6 +548,22 @@ export default function App() {
                         element={
                             <RequireAuth>
                                 <VocabularyReadingDetailPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/path/ielts/lesson/:lessonId"
+                        element={
+                            <RequireAuth>
+                                <IeltsStrategyLessonPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/path/ielts/diagnostic"
+                        element={
+                            <RequireAuth>
+                                <IeltsDiagnosticPage />
                             </RequireAuth>
                         }
                     />

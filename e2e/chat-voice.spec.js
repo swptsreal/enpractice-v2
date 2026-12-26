@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stubLiveSpeech, stubNoSpeechRecognition } from './helpers/fakeSpeech.js';
 import {
     collectPageProblems,
     expectNoProblems,
@@ -109,58 +110,54 @@ test.describe('the AI coach takes voice and gives voice', () => {
         expectNoProblems(problems);
     });
 
-    test('the composer records, transcribes on the server, and gives the input back', async ({
+    test('the live composer records with a waveform and recognition popover, and cancel restores the draft', async ({
         page,
     }) => {
         const problems = collectPageProblems(page);
         await stubTts(page);
-        await stubStt(page);
+        await stubLiveSpeech(page);
 
         await gotoWithRetry(page, '/ai-chat');
+        const input = page.getByPlaceholder(/Hỏi Lexi/);
+        await input.fill('Draft I already typed');
+        await page.getByRole('button', { name: 'Ghi âm câu hỏi' }).click();
 
-        const mic = page.getByRole('button', { name: 'Ghi âm câu hỏi' });
-        await expect(mic).toBeVisible({ timeout: 20_000 });
-        await mic.click();
-
-        /* ONE recording language across the product: a chip that says "Đang ghi âm", a real
-           timer, a stop control, and no input while the microphone is open. */
-        await expect(page.getByText('Đang ghi âm')).toBeVisible();
-        await expect(page.getByRole('timer')).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Dừng ghi âm' })).toBeVisible();
+        await expect(page.getByText('Đang nhận diện')).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Sóng âm thanh đang ghi âm' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Hủy ghi âm' })).toBeVisible();
         await expect(page.getByPlaceholder(/Hỏi Lexi/)).toHaveCount(0);
-        /* Give MediaRecorder one dataavailable tick; stopping before it fires produces an empty
-           blob and no transcription request at all. */
-        await page.waitForTimeout(800);
+        /* Suggestions are replaced/overlaid by the full-width recognition popover. */
+        await expect(
+            page.getByRole('button', { name: 'Làm sao để cải thiện Matching Headings?' })
+        ).toHaveCount(0);
 
-        await page.getByRole('button', { name: 'Dừng ghi âm' }).click();
+        await page.evaluate(() => window.__emitSpeech('How do I improve my reading score?'));
+        await expect(page.getByText('How do I improve my reading score?')).toBeVisible();
 
-        /* The server transcription is in flight: the composer says so instead of going blank. */
-        await expect(page.getByText('Đang nhận diện…')).toBeVisible();
-
-        /* The transcript lands in the input for editing; nothing is sent automatically. */
-        await expect(page.getByPlaceholder(/Hỏi Lexi/)).toHaveValue(
-            'Làm sao để cải thiện Matching Headings?'
-        );
-        await expect(page.getByRole('button', { name: /Gửi/ })).toBeEnabled();
+        await page.getByRole('button', { name: 'Hủy ghi âm' }).click();
+        await expect(page.getByPlaceholder(/Hỏi Lexi/)).toHaveValue('Draft I already typed');
+        await expect(page.getByRole('button', { name: 'Hủy ghi âm' })).toHaveCount(0);
 
         await expectNoRawKeyOrCrash(page);
         expectNoProblems(problems);
     });
 
-    test('a quota error leaves a short retry chip instead of losing the question', async ({
+    test('a server-STT quota error on send leaves a retry chip and the input', async ({
         page,
     }) => {
         const problems = collectPageProblems(page);
         await stubTts(page);
+        await stubNoSpeechRecognition(page);
         await stubStt(page, { status: 429 });
 
         await gotoWithRetry(page, '/ai-chat');
         await page.getByRole('button', { name: 'Ghi âm câu hỏi' }).click();
-        await expect(page.getByRole('button', { name: 'Dừng ghi âm' })).toBeVisible();
-        /* One dataavailable tick before stopping, or there is no audio to upload and therefore no
-           429 to exercise. */
+        await expect(page.getByRole('button', { name: 'Hủy ghi âm' })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Sóng âm thanh đang ghi âm' })).toBeVisible();
+        /* One dataavailable tick before sending, or there is no audio to upload and therefore
+           no 429 to exercise. */
         await page.waitForTimeout(800);
-        await page.getByRole('button', { name: 'Dừng ghi âm' }).click();
+        await page.getByRole('button', { name: /Gửi/ }).click();
 
         await expect(page.getByText('Hết lượt giọng nói')).toBeVisible();
         await expect(page.getByPlaceholder(/Hỏi Lexi/)).toBeVisible();

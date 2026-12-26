@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { getCurrentLanguage } from '../../i18n';
+import { getNotificationVisual } from './notificationConstants';
 
 /**
  * Relative time for a notification, in the reader's language.
@@ -48,6 +49,15 @@ export function matchesNotificationFilter(item, { status = 'ALL', type = 'ALL' }
         (status === 'READ' && Boolean(item?.isRead));
     const matchesType = type === 'ALL' || item?.type === type;
     return matchesStatus && matchesType;
+}
+
+/** 4-pill inbox filter (`ALL` | `UNREAD` | `LEARNING` | `SYSTEM`) covering all 30 BE types. */
+export function matchesNotificationCategory(item, filter = 'ALL') {
+    if (filter === 'ALL') return true;
+    if (filter === 'UNREAD') return !item?.isRead;
+    if (filter === 'LEARNING') return getNotificationVisual(item).category === 'LEARNING';
+    if (filter === 'SYSTEM') return getNotificationVisual(item).category === 'SYSTEM';
+    return true;
 }
 
 /**

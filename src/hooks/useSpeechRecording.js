@@ -44,13 +44,19 @@ export function useSpeechRecording({
     const [recording, setRecording] = useState(false);
     const [transcript, setTranscript] = useState('');
     const [timer, setTimer] = useState(0);
-    const [sttSupported, setSttSupported] = useState(true);
+    const [sttSupported, setSttSupported] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+    );
+    const [mediaStream, setMediaStream] = useState(null);
 
     const mediaRecorderRef = useRef(null);
     const recognitionRef = useRef(null);
     const timerRef = useRef(null);
     const chunksRef = useRef([]);
     const streamRef = useRef(null);
+    const transcriptRef = useRef('');
     const sttErrorRef = useRef(false); // prevents onend restart-loop after error
 
     // Detect STT support once on mount
@@ -72,6 +78,9 @@ export function useSpeechRecording({
                 audio: true,
             });
             streamRef.current = stream;
+            setMediaStream(stream);
+            transcriptRef.current = '';
+            setTranscript('');
 
             const mimeType = getSupportedMimeType();
             const mediaRecorder = new MediaRecorder(
@@ -117,7 +126,9 @@ export function useSpeechRecording({
                             interim += event.results[i][0].transcript;
                         }
                     }
-                    setTranscript(finalTranscript + interim);
+                    const nextTranscript = finalTranscript + interim;
+                    transcriptRef.current = nextTranscript;
+                    setTranscript(nextTranscript);
                 };
 
                 recognition.onerror = (e) => {
@@ -130,6 +141,10 @@ export function useSpeechRecording({
                     ) {
                         onWarning?.(
                             'Quyền microphone bị từ chối. Vui lòng cấp quyền trong cài đặt trình duyệt.'
+                        );
+                        onError?.(
+                            'Quyền microphone bị từ chối. Vui lòng cấp quyền trong cài đặt trình duyệt.',
+                            'MIC_PERMISSION_DENIED'
                         );
                         recognitionRef.current = null; // stop all retries
                     }
@@ -163,19 +178,22 @@ export function useSpeechRecording({
             timerRef.current = setInterval(() => setTimer((t) => t + 1), 1000);
         } catch (err) {
             console.error('Recording error:', err);
+            setMediaStream(null);
             if (
                 err.name === 'NotAllowedError' ||
                 err.name === 'PermissionDeniedError'
             ) {
                 onError?.(
-                    'Microphone bị từ chối. Hãy cấp quyền microphone trong cài đặt trình duyệt.'
+                    'Microphone bị từ chối. Hãy cấp quyền microphone trong cài đặt trình duyệt.',
+                    'MIC_PERMISSION_DENIED'
                 );
             } else if (err.name === 'NotFoundError') {
-                onError?.('Không tìm thấy microphone trên thiết bị này.');
+                onError?.('Không tìm thấy microphone trên thiết bị này.', 'MIC_NOT_FOUND');
             } else {
                 onError?.(
                     'Không thể truy cập microphone: ' +
-                        (err.message || err.name)
+                        (err.message || err.name),
+                    'MIC_UNAVAILABLE'
                 );
             }
         }
@@ -192,6 +210,7 @@ export function useSpeechRecording({
             streamRef.current.getTracks().forEach((t) => t.stop());
             streamRef.current = null;
         }
+        setMediaStream(null);
         if (recognitionRef.current) {
             recognitionRef.current.onend = null; // prevent restart loop on explicit stop
             recognitionRef.current.stop();
@@ -202,6 +221,7 @@ export function useSpeechRecording({
             timerRef.current = null;
         }
         setRecording(false);
+        return transcriptRef.current;
     };
 
     /**
@@ -211,6 +231,7 @@ export function useSpeechRecording({
     const cancelRecording = () => {
         stopRecording();
         chunksRef.current = [];
+        transcriptRef.current = '';
         setTranscript('');
         setTimer(0);
     };
@@ -221,6 +242,7 @@ export function useSpeechRecording({
         setTranscript,
         timer,
         sttSupported,
+        mediaStream,
         audioChunksRef: chunksRef,
         startRecording,
         stopRecording,

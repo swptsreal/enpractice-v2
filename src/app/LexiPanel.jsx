@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Send, X } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Lexi } from "../components/mascot/Lexi";
+import { RecordingTranscriptPopover } from "../components/speech/RecordingTranscriptPopover";
 import { ChatLog } from "../features/chat/ChatLog";
 import { ChatComposerField } from "../features/chat/ChatVoice";
 import { useAiChat } from "../features/chat/useAiChat";
@@ -57,11 +58,35 @@ function LexiPanelComposer({
 }) {
     const { t } = useTranslation();
     const [draft, setDraft] = useState("");
+    const [voiceState, setVoiceState] = useState({
+        recording: false,
+        transcript: "",
+        transcribing: false,
+        liveSupported: true,
+    });
+    const composerRef = useRef(null);
+    const handleVoiceStateChange = useCallback((next) => setVoiceState(next), []);
+    const recording = voiceState.recording;
+    const hasRecognized = Boolean(voiceState.transcript.trim());
+    const sendDisabled =
+        sending ||
+        !affordable ||
+        voiceState.transcribing ||
+        (recording
+            ? voiceState.liveSupported && !hasRecognized
+            : !draft.trim());
 
     async function onSubmit(event) {
         event.preventDefault();
-        const content = draft.trim();
-        if (!content || sending || !affordable) return;
+        if (sending || !affordable || voiceState.transcribing) return;
+        let content = draft.trim();
+        if (recording) {
+            const spoken = (await composerRef.current?.stopAndGetTranscript()) || "";
+            content = spoken.trim();
+            if (!content) return;
+        } else if (!content) {
+            return;
+        }
         setDraft("");
         const ok = await onSend(content);
         /* A failed send keeps the text: it is the learner's own sentence. The optimistic bubble
@@ -76,8 +101,16 @@ function LexiPanelComposer({
                 onSubmit={onSubmit}
                 className="flex flex-col gap-1.5 border-t-2 border-[var(--border)] pt-3"
             >
+                {recording ? (
+                    <RecordingTranscriptPopover
+                        label={t("aiChat.recognizing")}
+                        ariaLabel={t("aiChat.recognizing")}
+                        text={voiceState.transcript}
+                    />
+                ) : null}
                 <div className="flex items-center gap-2">
                     <ChatComposerField
+                        ref={composerRef}
                         value={draft}
                         onChange={setDraft}
                         maxLength={maxCharacters}
@@ -85,6 +118,7 @@ function LexiPanelComposer({
                         label={t("aiChat.composerLabel")}
                         inputClassName="min-h-11 w-full rounded-[var(--r-control)] border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3.5"
                         inputRef={inputRef}
+                        onVoiceStateChange={handleVoiceStateChange}
                     />
                     <Button
                         type="submit"
@@ -97,7 +131,7 @@ function LexiPanelComposer({
                                   })
                                 : t("aiChat.send")
                         }
-                        disabled={!draft.trim() || sending || !affordable}
+                        disabled={sendDisabled}
                     >
                         {sending ? (
                             <Loader2

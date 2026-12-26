@@ -39,6 +39,9 @@ const STATE_CLASSES = {
     [NODE_STATES.CURRENT]:
         'border-[var(--teal)] bg-[var(--teal)] text-[var(--on-teal)] ' +
         'shadow-[0_var(--edge)_0_0_var(--teal-strong)] active:translate-y-[var(--edge)] active:shadow-none',
+    OPEN:
+        'border-[3px] border-[var(--teal)] bg-[var(--surface)] text-[var(--teal)] ' +
+        'shadow-[0_var(--edge)_0_0_var(--teal-strong)] active:translate-y-[var(--edge)] active:shadow-none',
     [NODE_STATES.LOCKED]:
         /* `ink-muted`, NOT `ink-faint`: the lock is the visual half of the locked state, and
            `ink-faint` on `surface-alt` measures 2.30:1 — below the 3:1 a non-text indicator
@@ -55,12 +58,20 @@ const STATE_CLASSES = {
 const STATE_ICONS = {
     [NODE_STATES.DONE]: Check,
     [NODE_STATES.CURRENT]: Play,
+    OPEN: Play,
     [NODE_STATES.LOCKED]: Lock,
     [NODE_STATES.MILESTONE]: Trophy,
 };
 
-export function PathNode({ state = NODE_STATES.LOCKED, label, disabled = false, onClick }) {
-    const Icon = STATE_ICONS[state] ?? Play;
+export function PathNode({
+    state = NODE_STATES.LOCKED,
+    label,
+    disabled = false,
+    onClick,
+    icon: CustomIcon = null,
+    selected = undefined,
+}) {
+    const Icon = CustomIcon ?? STATE_ICONS[state] ?? Play;
     const isMilestone = state === NODE_STATES.MILESTONE;
     const isCurrent = state === NODE_STATES.CURRENT;
 
@@ -68,6 +79,7 @@ export function PathNode({ state = NODE_STATES.LOCKED, label, disabled = false, 
         <button
             type="button"
             aria-label={label}
+            aria-pressed={selected}
             disabled={disabled}
             onClick={onClick}
             /* `aria-current="step"` is the token for "the step in a process the user is on", and

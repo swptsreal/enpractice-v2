@@ -9,7 +9,14 @@ import { Lexi } from '../../components/mascot/Lexi';
 
 import { createExplainRequestId } from '../../features/vocabulary-explain/vocabularyExplainState';
 import { usePreviousSession, useSaveReviewSession } from '../../features/evaluation/useReviewSession';
-import { buildSessionPayload, formatClock, ratingKey, sessionSearch, summarise } from '../../features/evaluation/reviewSession';
+import {
+    buildSessionPayload,
+    formatClock,
+    ratingKey,
+    resolveSessionTiming,
+    sessionSearch,
+    summarise,
+} from '../../features/evaluation/reviewSession';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 
 /**
@@ -62,6 +69,7 @@ export default function ReviewResultPage() {
     const answers = state?.answers ?? null;
     const params = state?.params ?? null;
     const direction = state?.direction ?? 'EN_TO_VI';
+    const startedAt = state?.startedAt ?? null;
     const durationSeconds = state?.durationSeconds ?? 0;
 
     const summary = useMemo(() => summarise(answers ?? []), [answers]);
@@ -85,15 +93,16 @@ export default function ReviewResultPage() {
         if (sent.current) return;
         sent.current = true;
 
-        /* The id and the start time are built INSIDE the effect, not during render: both are impure,
-           and a render-time id would differ on every re-render. `createExplainRequestId` is reused
-           rather than re-written — it already produces an RFC 4122 v4 UUID with a tested
-           insecure-context fallback, which is what the server's `sessionId: UUID` requires. */
+        /* The id and fallback start time are built INSIDE the effect, not during render.
+           `resolveSessionTiming` guarantees `startedAt` precedes `now` by at least
+           `durationSeconds` so `ReviewService.createSession` never rejects a valid session
+           with "Invalid review duration". */
+        const timing = resolveSessionTiming({ startedAt, durationSeconds });
         save(
             buildSessionPayload({
                 sessionId: createExplainRequestId(),
-                startedAt: new Date().toISOString(),
-                durationSeconds,
+                startedAt: timing.startedAt,
+                durationSeconds: timing.durationSeconds,
                 params,
                 direction,
                 answers,

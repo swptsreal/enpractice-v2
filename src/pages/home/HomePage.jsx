@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play, ArrowRight, Headphones, PenLine, Mic, Check, RefreshCw, BookMarked } from 'lucide-react';
+import { Play, ArrowRight, Headphones, PenLine, Mic, Check, RefreshCw, BookMarked, Target, Coins } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
@@ -9,7 +9,8 @@ import { Stat, ProgressBar, Chip, SkeletonCard } from '../../components/ui/Primi
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { unwrapData } from '../../api/envelope';
-import { dashboardApi, creditApi } from '../../api';
+import { dashboardApi, creditApi, ieltsPathApi } from '../../api';
+import { formatBandRangeDash } from '../../features/learning/useIeltsPath';
 
 /**
  * Home.
@@ -88,17 +89,30 @@ export default function HomePage() {
     const { t } = useTranslation();
 
     const continueLearning = useAsyncResource(() => dashboardApi.getContinueLearning());
+    const ieltsNextStep = useAsyncResource(() =>
+        typeof ieltsPathApi?.getNextStep === 'function' ? ieltsPathApi.getNextStep() : Promise.resolve(null)
+    );
     const plan = useAsyncResource(() => dashboardApi.getDailyLearningPlan());
     const snapshot = useAsyncResource(() => dashboardApi.getProgressSnapshot());
     const credits = useAsyncResource(() => creditApi.getBalance());
 
-    /* The primary action must point somewhere that exists. `resumeUrl` arrives
-     * from the backend as a path (e.g. /ielts?mode=quick&...). The take route in
-     * this app is /ielts/take, so a backend URL naming a screen v2 has not built
-     * yet must not become a dead link. */
+    /* The primary action must point somewhere that exists. When the IELTS Path API returns
+     * an active next step, sync Home's primary CTA directly to that step (04-home mockup).
+     * Otherwise fall back cleanly to continue-learning. */
     const derived = readStats(snapshot.data, continueLearning.data, credits.data);
+    const nextPath = unwrapData(ieltsNextStep.data);
+    const pathNode = nextPath?.node ?? null;
     const resume = derived.nextResumeUrl;
-    const resumeTo = resume?.startsWith('/dictionary') ? '/dictionary' : '/ielts/take';
+    const resumeTo = pathNode?.actionUrl
+        ? pathNode.actionUrl
+        : resume?.startsWith('/dictionary')
+          ? '/dictionary'
+          : '/ielts/take';
+
+    const heroTitle = pathNode?.title ?? derived.nextTitle;
+    const heroMinutes = pathNode?.estimatedMinutes ?? derived.nextMinutes;
+    const heroLoading = continueLearning.loading && ieltsNextStep.loading;
+    const heroError = !pathNode && continueLearning.error;
 
     const planItems = readPlan(plan.data);
     const doneCount = planItems.filter((task) => task?.completed || task?.done).length;
@@ -106,6 +120,7 @@ export default function HomePage() {
 
     const reloadAll = useCallback(() => {
         continueLearning.reload();
+        ieltsNextStep.reload();
         plan.reload();
         snapshot.reload();
         credits.reload();
@@ -127,10 +142,10 @@ export default function HomePage() {
                     </p>
 
                     <AsyncBoundary
-                        loading={continueLearning.loading}
-                        error={continueLearning.error}
-                        isEmpty={!continueLearning.loading && !continueLearning.error && !derived.nextTitle}
-                        onRetry={continueLearning.reload}
+                        loading={heroLoading}
+                        error={heroError}
+                        isEmpty={!heroLoading && !heroError && !heroTitle}
+                        onRetry={reloadAll}
                         skeleton={
                             <div className="mt-3.5">
                                 <SkeletonCard lines={2} />
@@ -144,25 +159,57 @@ export default function HomePage() {
                             </ButtonLink>
                         }
                     >
-                        <h2 className="t-h2 mt-3.5">{derived.nextTitle}</h2>
-                        {derived.nextDescription ? (
-                            <p className="t-body muted">{derived.nextDescription}</p>
+                        {pathNode ? (
+                            <div className="mt-3.5 flex flex-wrap justify-center gap-2 md:justify-start">
+                                <Chip tone="teal" icon={Target}>
+                                    {`${nextPath.trackTitle} ${formatBandRangeDash(
+                                        nextPath.targetBandMin,
+                                        nextPath.targetBandMax
+                                    )}`.trim()}
+                                </Chip>
+                                <Chip tone="amber">
+                                    {t('ieltsPath.homeStageChip', { stage: nextPath.stageOrder ?? 1, total: 4 })}
+                                </Chip>
+                                {pathNode.freeInPath ? (
+                                    <Chip tone="correct">{t('ieltsPath.freeShort')}</Chip>
+                                ) : (
+                                    <Chip tone="amber" icon={Coins}>
+                                        {t('ieltsPath.aiGradedChip')}
+                                    </Chip>
+                                )}
+                            </div>
                         ) : null}
-                        {derived.nextTestTitle ? (
-                            <p className="t-micro muted mt-1">{derived.nextTestTitle}</p>
-                        ) : null}
+                        <h2 className="t-h2 mt-3">{heroTitle}</h2>
+                        {pathNode ? (
+                            <p className="t-body muted">
+                                {t('ieltsPath.homeNextStepMeta', {
+                                    minutes: heroMinutes ?? 8,
+                                    xp: pathNode.xpReward ?? 25,
+                                })}
+                            </p>
+                        ) : (
+                            <>
+                                {derived.nextDescription ? (
+                                    <p className="t-body muted">{derived.nextDescription}</p>
+                                ) : null}
+                                {derived.nextTestTitle ? (
+                                    <p className="t-micro muted mt-1">{derived.nextTestTitle}</p>
+                                ) : null}
+                            </>
+                        )}
                         <div className="mt-4 flex flex-wrap justify-center gap-3 md:justify-start">
                             <ButtonLink to={resumeTo} size="lg" variant="primary">
                                 <Play size={18} aria-hidden="true" />
-                                {t('home.start')}
-                                {derived.nextMinutes ? (
+                                {pathNode ? t('ieltsPath.homeContinueCta') : t('home.start')}
+                                {!pathNode && heroMinutes ? (
                                     <span className="t-micro opacity-80">
-                                        · {t('home.minutes', { count: derived.nextMinutes })}
+                                        · {t('home.minutes', { count: heroMinutes })}
                                     </span>
                                 ) : null}
                             </ButtonLink>
                             <ButtonLink to="/path" size="lg" variant="ghost">
-                                {t('home.seePlan')}
+                                {pathNode ? t('ieltsPath.homeSeePathCta') : t('home.seePlan')}
+                                {pathNode ? <ArrowRight size={16} aria-hidden="true" /> : null}
                             </ButtonLink>
                         </div>
                     </AsyncBoundary>

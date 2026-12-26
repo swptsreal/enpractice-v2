@@ -49,9 +49,33 @@
   },
   {
     "f": "06-path",
-    "t": "Lộ trình học",
+    "t": "Lộ trình IELTS",
     "g": "Học hằng ngày",
-    "n": "Cổng Multi-Path · node pulse 1.6s (tắt khi reduced-motion) · sẵn sàng mở rộng lộ trình mới"
+    "n": "Bố cục 2 panel trên desktop ≥1024px (container wide, ~62% Path trái + 340px Aside sticky phải); dưới 1024px gộp Panel Phải vào 1 thanh tóm tắt + nút mở sheet để thấy ngay Chặng & Node đầu tiên · thiết kế hướng icon, tối giản chữ thừa · Action Card mở inline ngay dưới Node ở Panel Trái · thanh Chặng nằm ngang đầu Panel Trái (cuộn ngang mượt cho Marathon 8–10 chặng) · Exam Sprint tích hợp thành 1 RowBox bật/tắt ngay trong card Tổng quan ở Panel Phải · Diagnostic & Progression dùng chung 1 slot ngữ cảnh cuối Panel Phải để không chồng banner · 0 card lồng card"
+  },
+  {
+    "f": "06g-ielts-strategy-lesson",
+    "t": "Chiến thuật IELTS · Micro-Lesson",
+    "g": "Học hằng ngày",
+    "n": "Layout Take không shell · 3 bước siêu gọn (Quy tắc cốt lõi → Ví dụ & Bẫy thường gặp → Quick Check tức thì) · hoàn thành tự động mở/chuyển sang bài Drill kế tiếp, 0 credit, +15 XP"
+  },
+  {
+    "f": "06h-ielts-diagnostic",
+    "t": "Đánh giá đầu vào IELTS",
+    "g": "Học hằng ngày",
+    "n": "Layout Take không shell · 0 credit · Phần cốt lõi gồm Mini Reading (5 câu) + Mini Listening (5 câu), bước 3 Writing/Speaking hoàn toàn tùy chọn với nút \"Bỏ qua & xem kết quả ngay\" rõ ràng"
+  },
+  {
+    "f": "06i-ielts-diagnostic-result",
+    "t": "Kết quả đánh giá đầu vào IELTS",
+    "g": "Học hằng ngày",
+    "n": "Hiển thị kết quả đo trung thực từ Mini Reading & Listening (không bịa band nếu chưa đo W/S) · phân tích dạng câu hỏi mạnh/yếu · CTA kích hoạt Track gợi ý"
+  },
+  {
+    "f": "06j-ielts-readiness",
+    "t": "Độ sẵn sàng thi & Tiến bộ IELTS",
+    "g": "Học hằng ngày",
+    "n": "Báo cáo tiến bộ trung thực (Phase C) · kỹ năng chưa có bài chấm hiển thị \"Chưa đo\" thay vì bịa band 0.0 · so sánh độ chính xác Trước (Diagnostic) / Sau (hiện tại) theo dạng bài · danh sách mốc Capstone & Full Mock của Track đang học"
   },
   {
     "f": "06b-vocabulary-path",
@@ -261,13 +285,19 @@
     "f": "27-custom-speaking",
     "t": "Hội thoại tự chọn — chủ đề & cấu hình",
     "g": "IELTS",
-    "n": "Template điền sẵn cấu hình; credit chỉ trừ ở nút bắt đầu"
+    "n": "Template điền sẵn cấu hình; credit chỉ hiện trên nút bắt đầu dạng icon credit + số 1; các thiết lập gom vào select, switch chấm điểm nằm bên cạnh; card Lexi nằm dưới Lưu thành template và chứa câu giới thiệu đã chuyển xuống"
   },
   {
     "f": "27c-custom-speaking-chat",
     "t": "Hội thoại tự chọn — đang nói",
     "g": "IELTS",
-    "n": "Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu"
+    "n": "Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu; câu của Lexi được đọc thành tiếng và tự động phát câu gần nhất khi mở màn"
+  },
+  {
+    "f": "27c-custom-speaking-recording",
+    "t": "Hội thoại tự chọn — đang ghi âm",
+    "g": "IELTS",
+    "n": "Trạng thái ghi âm: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy"
   },
   {
     "f": "27d-custom-speaking-history",
@@ -285,7 +315,7 @@
     "f": "28-leaderboard",
     "t": "Bảng xếp hạng",
     "g": "Tiến độ",
-    "n": "Không phơi 50 người lạ · mặc định tắt, dùng biệt danh"
+    "n": "Wide 2 cột (trái: vị trí của bạn + Podium Top 3; phải: danh sách từ hạng 4 có Tải thêm & highlight dòng của bạn). Hiển thị avatar thật + Khung avatar (AVATAR_FRAME) + Danh hiệu (TITLE) từ POST /users/equipped-items/batch. Xử lý trung thực đồng hạng (tie) và chưa xếp hạng (myRank = null). Bỏ câu giả \"mặc định tắt / biệt danh\" vì BE chưa có setting này — xem SCREENS-V2 §28."
   },
   {
     "f": "29-weekly-report",
@@ -297,19 +327,19 @@
     "f": "30-challenges",
     "t": "Thử thách tuần",
     "g": "Tiến độ",
-    "n": "Không tạo áp lực xã hội · không có đồng hồ đếm ngược đỏ"
+    "n": "Layout 2 cột wide · hướng icon/action ít text · đồng bộ ruleType từ BE (icon + CTA dẫn thẳng đúng kỹ năng) · không đếm ngược đỏ · bỏ huy hiệu và nút Tắt thử thách không có API BE · nhấn bất kỳ thử thách để mở popup chi tiết"
   },
   {
     "f": "31-rewards",
-    "t": "Phần thưởng & nhiệm vụ",
+    "t": "Phần thưởng",
     "g": "Tiến độ",
-    "n": "Hai tab: Nhiệm vụ · Vật phẩm. Tab Đổi thưởng CẦN backend mua/đổi (chưa có endpoint nào) — xem SCREENS-V2 §31."
+    "n": "Ba tab: Phần thưởng (điểm danh 7 ngày, trục mốc XP ngang có điều hướng 2 bên + căn giữa mục tiêu + popup chi tiết phần thưởng, lịch sử XP gọn) · Nhiệm vụ (lưới 3 cột, lọc trạng thái/loại, thưởng credit + preview vật phẩm, trao tự động) · Vật phẩm (lưới 4 cột, tìm kiếm, lọc loại/trạng thái, sắp xếp, tải thêm nối tiếp, modal nhận/dùng vật phẩm). Tab Đổi thưởng vẫn chưa có API mua/đổi ở backend — xem SCREENS-V2 §31."
   },
   {
     "f": "32-credits",
     "t": "Ví credit",
     "g": "Tiến độ",
-    "n": "Bảng phí công khai · nói rõ cái gì miễn phí"
+    "n": "Bảng phí công khai kèm mã hành động thật từ BE · nói rõ cái gì miễn phí · chỉ hiển thị dữ liệu BE hỗ trợ"
   },
   {
     "f": "33b-account-menu",
@@ -327,13 +357,13 @@
     "f": "34-notifications",
     "t": "Trung tâm thông báo",
     "g": "Tài khoản",
-    "n": "Có công tắc tắt nhắc học ngay trong ngữ cảnh"
+    "n": "Focus 1 cột · thanh filter 1 hàng gồm 4 pill lọc gọn (Tất cả / Chưa đọc / Học tập / Hệ thống) bên trái và nút Cài đặt thông báo dẫn sang /settings bên phải · không bày khối công tắc cài đặt chi tiết trên màn này · icon theo 30 loại BE · Chưa đọc dùng chấm tròn + viền teal, Đã đọc nền dịu · nút thao tác ngang cấp (✓ đọc / xóa) · phân trang Tải thêm"
   },
   {
     "f": "35-settings",
     "t": "Cài đặt",
     "g": "Tài khoản",
-    "n": "Hai công tắc gamification nằm ở nhóm đầu tiên, một chạm"
+    "n": "5 tab gọn 100% gắn API và hành vi thật: Hồ sơ (?tab=profile), Mục tiêu học (?tab=learning), Thông báo (?tab=notifications — Tạm dừng + Push/Email + 11 loại chia 3 nhóm mở sẵn), Giao diện & Ngôn ngữ (?tab=appearance — Ngôn ngữ sync BE, Màu, Cỡ chữ CSS thật), Bảo mật (?tab=security — Email, Đổi mật khẩu, Đăng xuất tất cả thiết bị). Bỏ card Dữ liệu, Ngày nghỉ tự động và Tắt theo dõi chuỗi."
   },
   {
     "f": "36b-lexi-panel",
@@ -346,5 +376,11 @@
     "t": "AI Coach",
     "g": "Tài khoản",
     "n": "Bỏ nút Nghe lớn; dưới mỗi câu trả lời hoàn chỉnh của Lexi là cụm nút icon gọn không viền: Sao chép (đổi dấu tick khi đã copy), Nghe (chỉ hiện khi nội dung thuần < 10.000 ký tự, bấm lại để dừng), và Thử lại (gửi lại câu gần nhất của user; ẩn trên lời chào mở đầu). Ô nhập có mic để hỏi bằng giọng nói."
+  },
+  {
+    "f": "36-ai-chat-recording",
+    "t": "AI Coach — đang ghi âm",
+    "g": "Tài khoản",
+    "n": "Cùng logic với 27c: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy, Gửi gửi luôn text đã nhận diện"
   }
 ]

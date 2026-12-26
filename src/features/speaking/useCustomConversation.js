@@ -252,6 +252,7 @@ export function useConversationSession(conversationId) {
                               status: data.status ?? current.status,
                               userTurnCount: data.userTurnCount ?? current.userTurnCount,
                               maxUserTurns: data.maxUserTurns ?? current.maxUserTurns,
+                              voiceName: data.voiceName ?? current.voiceName,
                           }
                         : current
                 );

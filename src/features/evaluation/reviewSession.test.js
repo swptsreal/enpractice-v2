@@ -13,6 +13,7 @@ import {
     presetFor,
     primaryMeaning,
     ratingKey,
+    resolveSessionTiming,
     sessionSearch,
     summarise,
     toIsoWeekLabel,
@@ -194,6 +195,39 @@ describe('the session summary', () => {
         expect(clampDuration(0)).toBe(1);
         expect(clampDuration(10801)).toBe(10800);
         expect(clampDuration(312.9)).toBe(312);
+    });
+
+    it('ensures startedAt precedes submission by at least durationSeconds (regression for Invalid review duration)', () => {
+        const nowMs = Date.parse('2026-12-25T10:13:34.000Z');
+
+        /* Real session: started 66s before submit -> kept verbatim */
+        expect(
+            resolveSessionTiming({
+                startedAt: '2026-12-25T10:12:28.000Z',
+                durationSeconds: 66,
+                nowMs,
+            })
+        ).toEqual({
+            startedAt: '2026-12-25T10:12:28.000Z',
+            durationSeconds: 66,
+        });
+
+        /* Missing or submit-time startedAt paired with durationSeconds=66 -> backdated by 66s */
+        expect(
+            resolveSessionTiming({
+                startedAt: '2026-12-25T10:13:34.000Z',
+                durationSeconds: 66,
+                nowMs,
+            })
+        ).toEqual({
+            startedAt: '2026-12-25T10:12:28.000Z',
+            durationSeconds: 66,
+        });
+
+        expect(resolveSessionTiming({ startedAt: null, durationSeconds: 66, nowMs })).toEqual({
+            startedAt: '2026-12-25T10:12:28.000Z',
+            durationSeconds: 66,
+        });
     });
 });
 

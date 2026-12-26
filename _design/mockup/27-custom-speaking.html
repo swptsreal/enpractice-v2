@@ -10,9 +10,8 @@
 <style>
 fieldset { border: 0; padding: 0; margin: 0; }
 .setup-wrap { max-width: 1120px; margin-inline: auto; }
-.setup-info { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 12px; }
-.setup-info svg { flex: 0 0 auto; margin-top: 2px; }
 .setup-grid { display: grid; gap: 16px; margin-top: 0; align-items: start; }
+.setup-lexi { display: flex; align-items: center; gap: 12px; }
 .setup-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .setup-form fieldset, .setup-form .card, .setup-form .save { margin: 0; }
 .pick { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -25,6 +24,22 @@ fieldset { border: 0; padding: 0; margin: 0; }
     .pick { position: sticky; top: 12px; }
     .pick__list { max-height: calc(100vh - 240px); overflow-y: auto; padding-right: 4px; }
 }
+.setup-settings { display: flex; flex-direction: column; gap: 14px; }
+.setup-settings__row { display: flex; flex-direction: column; gap: 14px; }
+.setup-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; flex: 1; }
+.select { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.select__trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 2px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); font-weight: 700; cursor: pointer; }
+.setup-grade { display: flex; align-items: flex-start; gap: 12px; padding-top: 14px; border-top: 2px solid var(--border); }
+@media (min-width: 1024px) {
+    .setup-settings__row { flex-direction: row; align-items: flex-start; gap: 20px; }
+    .setup-grade { width: 250px; flex: 0 0 auto; padding-top: 0; padding-left: 20px; border-top: 0; border-left: 2px solid var(--border); }
+}
+@media (max-width: 639px) {
+    .setup-selects { grid-template-columns: minmax(0, 1fr); }
+}
+.setup-start { display: flex; justify-content: flex-end; margin-top: 16px; }
+.setup-start__btn { width: auto; min-width: 220px; gap: 20px; justify-content: space-between; padding-inline: 20px; font-variant-numeric: tabular-nums; }
+.setup-start__cost { display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; font-weight: 800; opacity: .9; }
 .switch { position: relative; width: 52px; height: 30px; flex: 0 0 auto; padding: 0; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); cursor: pointer; }
 .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); }
 .switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
@@ -32,6 +47,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .save { border: 2px solid var(--border); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
 .save > summary { padding: 12px 14px; font-weight: 800; color: var(--ink-soft); cursor: pointer; }
 .save__body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; border-top: 2px solid var(--border); }
+.save__row { display: flex; align-items: flex-end; gap: 8px; }
+.save__field { flex: 1; min-width: 0; }
+.save__row .btn { flex: 0 0 auto; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -80,6 +98,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
             <a class="nav__item" href="28-leaderboard.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg><span>Bảng xếp hạng</span></a>
+            <a class="nav__item" href="30-challenges.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg><span>Thử thách tuần</span></a>
             <a class="nav__item" href="31-rewards.html"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg><span>Phần thưởng</span></a>
@@ -116,12 +137,6 @@ fieldset { border: 0; padding: 0; margin: 0; }
 </header>
 <main class="shell__content shell__content--wide" id="main">
   <div class="setup-wrap">
-    <p class="t-micro muted setup-info">
-        <svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01"/></svg> Chọn chủ đề, phong cách và người đối thoại. Lexi sẽ nhập vai theo đúng những lựa chọn này, và sửa lại câu của bạn trong lúc trò chuyện.
-    </p>
-
     <div class="setup-grid">
         <!-- ============================================================ form -->
         <form class="setup-form" onsubmit="return false">
@@ -136,99 +151,96 @@ fieldset { border: 0; padding: 0; margin: 0; }
                 </label>
             </div>
 
-            
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">Phong cách nói</legend>
-                    <div class="row g8 wrap">
+            <!-- THE FOUR SETTINGS ARE SELECTS, with the grading switch beside them on desktop.
+                 The start button lives inside this settings card, below the row, with a smaller
+                 auto width; its credit cost sits on the right side of the button. -->
+            <div class="card card--edge pad setup-settings">
+                <div class="setup-settings__row">
+                    <div class="setup-selects">
                         
-                            <button class="pill" type="button" aria-pressed="true">Thân mật</button>
-                            <button class="pill" type="button" aria-pressed="false">Chuyên nghiệp</button>
-                            <button class="pill" type="button" aria-pressed="false">Khích lệ</button>
-                            <button class="pill" type="button" aria-pressed="false">Thử thách</button>
-                            <button class="pill" type="button" aria-pressed="false">Vui vẻ</button>
-                            <button class="pill" type="button" aria-pressed="false">Tán tỉnh</button>
-                            <button class="pill" type="button" aria-pressed="false">Sâu sắc</button>
-                            <button class="pill" type="button" aria-pressed="false">Tranh luận</button>
-                            <button class="pill" type="button" aria-pressed="false">Đường phố</button>
-                            <button class="pill" type="button" aria-pressed="false">Thẳng thắn</button>
-                    </div>
-                </fieldset>
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">Tính cách người đối thoại</legend>
-                    <div class="row g8 wrap">
-                        
-                            <button class="pill" type="button" aria-pressed="true">Thân thiện</button>
-                            <button class="pill" type="button" aria-pressed="false">Hài hước</button>
-                            <button class="pill" type="button" aria-pressed="false">Kiên nhẫn</button>
-                            <button class="pill" type="button" aria-pressed="false">Thẳng thắn</button>
-                            <button class="pill" type="button" aria-pressed="false">Tự tin</button>
-                            <button class="pill" type="button" aria-pressed="false">Tò mò</button>
-                            <button class="pill" type="button" aria-pressed="false">Đồng cảm</button>
-                            <button class="pill" type="button" aria-pressed="false">Mạnh dạn</button>
-                            <button class="pill" type="button" aria-pressed="false">Tán tỉnh</button>
-                            <button class="pill" type="button" aria-pressed="false">Gai góc</button>
-                            <button class="pill" type="button" aria-pressed="false">Nổi loạn</button>
-                    </div>
-                </fieldset>
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">Lĩnh vực am hiểu</legend>
-                    <div class="row g8 wrap">
-                        
-                            <button class="pill" type="button" aria-pressed="false">Chung</button>
-                            <button class="pill" type="button" aria-pressed="false">Kinh doanh</button>
-                            <button class="pill" type="button" aria-pressed="false">Công nghệ</button>
-                            <button class="pill" type="button" aria-pressed="true">Giáo dục</button>
-                            <button class="pill" type="button" aria-pressed="false">Du lịch</button>
-                            <button class="pill" type="button" aria-pressed="false">Các mối quan hệ</button>
-                            <button class="pill" type="button" aria-pressed="false">Giải trí</button>
-                            <button class="pill" type="button" aria-pressed="false">Trò chơi</button>
-                            <button class="pill" type="button" aria-pressed="false">Thể hình</button>
-                            <button class="pill" type="button" aria-pressed="false">Tâm lý</button>
-                            <button class="pill" type="button" aria-pressed="false">Mạng xã hội</button>
-                    </div>
-                </fieldset>
-
-            <div class="card card--edge pad">
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">Giọng đọc</legend>
-                    <div class="row g8 wrap">
-                        
-                            <button class="pill" type="button" aria-pressed="false">Nam trầm</button>
-                            <button class="pill" type="button" aria-pressed="false">Nam trẻ</button>
-                            <button class="pill" type="button" aria-pressed="true">Nữ trẻ</button>
-                            <button class="pill" type="button" aria-pressed="false">Nữ trung</button>
-                            <button class="pill" type="button" aria-pressed="false">Nữ trung 2</button>
-                            <button class="pill" type="button" aria-pressed="false">Nữ tự nhiên</button>
-                            <button class="pill" type="button" aria-pressed="false">Nữ siêu tự nhiên</button>
-                    </div>
-                </fieldset>
-
-                <div class="row g12" style="margin-top:14px">
-                    <button class="switch" type="button" role="switch" aria-checked="true" data-toggle aria-label="Chấm điểm hội thoại này"><span></span></button>
-                    <span class="grow">
-                        <span class="t-label" style="display:block">Chấm điểm hội thoại này</span>
-                        <span class="t-micro muted">Bật để nhận điểm và nhận xét sau khi kết thúc. Tắt thì đây là buổi luyện nói không chấm — không tốn thêm gì.</span>
-                    </span>
-                </div>
-            </div>
-
-            <!-- THE CHARGE IS ON THIS BUTTON, and nowhere else on the screen. SPEAKING_START is
-                 taken once for the conversation; submitting turns is free. -->
-            <div class="card card--edge pad">
-                <div class="row g8 wrap">
-                    <span class="chip chip--teal"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            <div class="select">
+                                <span class="t-label">Phong cách nói</span>
+                                <button class="select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                    <span>Thân mật</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 12 credit</span>
-                    <span class="t-micro muted">Mỗi hội thoại trừ 1 credit khi bắt đầu.</span>
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
+                            <div class="select">
+                                <span class="t-label">Tính cách người đối thoại</span>
+                                <button class="select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                    <span>Thân thiện</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
+                            <div class="select">
+                                <span class="t-label">Lĩnh vực am hiểu</span>
+                                <button class="select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                    <span>Giáo dục</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
+                            <div class="select">
+                                <span class="t-label">Giọng đọc</span>
+                                <button class="select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                    <span>Nữ trẻ</span><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                            </div>
+                    </div>
+
+                    <div class="setup-grade">
+                        <button class="switch" type="button" role="switch" aria-checked="true" data-toggle aria-label="Chấm điểm hội thoại này"><span></span></button>
+                        <span class="grow">
+                            <span class="t-label" style="display:block">Chấm điểm hội thoại này</span>
+                            <span class="t-micro muted">Bật để nhận điểm và nhận xét sau khi kết thúc. </span>
+                        </span>
+                    </div>
                 </div>
-                <a class="btn btn--primary btn--lg btn--block" style="margin-top:12px" href="27c-custom-speaking-chat.html">Bắt đầu hội thoại · 1 credit</a>
+
+                <div class="setup-start">
+                    <a class="btn btn--primary btn--lg setup-start__btn" href="27c-custom-speaking-chat.html" aria-label="Bắt đầu hội thoại · 1 credit" title="Bắt đầu hội thoại · 1 credit">
+                        <span class="row g8"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg> Bắt đầu hội thoại</span>
+                        <span class="setup-start__cost"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14 9.2c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.7 1-2.7 2 0 1.2 1.3 1.6 2.7 1.9 1.6.3 2.9.7 2.9 2 0 1.1-1.1 2-2.9 2-1.3 0-2.3-.6-2.8-1.5"/><path d="M12 6.4v11.2"/></svg> 1</span>
+                    </a>
+                </div>
             </div>
 
-            <!-- Saving is a disclosure because it is a second action. Its open state is specified
-                 in SCREENS-V2.md rather than drawn here: the name field and the "Đã lưu" state. -->
-            <details class="save">
+            <!-- Saving is a disclosure because it is a second action. Shown open here to specify
+                 the row: the name input stretches to fill the remaining width with the Save button
+                 beside it on the right. -->
+            <details class="save" open>
                 <summary>Lưu thành template</summary>
+                <div class="save__body">
+                    <div class="save__row">
+                        <label class="save__field stack g4">
+                            <span class="t-label">Tên template</span>
+                            <input class="input" placeholder="Ví dụ: Phỏng vấn ở công ty công nghệ" />
+                        </label>
+                        <button class="btn btn--primary" type="button"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Lưu</button>
+                    </div>
+                </div>
             </details>
+
+            <!-- THE INTRO MOVED BELOW THE SAVE DISCLOSURE INTO A LEXI CARD. The top info line is
+                 gone; the same sentence now sits in this card at the bottom of the form column. -->
+            <div class="card card--flat pad setup-lexi">
+                <span><img class="lexi lexi--md " data-mood="explain"
+        src="assets/lexi-study-1.webp" width="88" height="106"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></span>
+                <p class="t-body soft grow" style="margin:0">
+                    Chọn chủ đề, phong cách và người đối thoại. Lexi sẽ nhập vai theo đúng những lựa chọn này, và sửa lại câu của bạn trong lúc trò chuyện.
+                </p>
+            </div>
         </form>
 
         <!-- ========================================================= template list -->

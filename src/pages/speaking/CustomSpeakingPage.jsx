@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Check, Coins, Info, Loader2, Plus, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, Coins, Loader2, Plus, Sparkles } from 'lucide-react';
+import { Lexi } from '../../components/mascot/Lexi';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Chip, Field, SkeletonCard, inputClass } from '../../components/ui/Primitives';
+import { Select } from '../../components/ui/Select';
+import { Field, SkeletonCard, inputClass } from '../../components/ui/Primitives';
 import { cn } from '../../lib/cn';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { useCredit } from '../../contexts/CreditContextCore';
@@ -31,10 +33,10 @@ import {
 /**
  * Custom speaking — `/custom-speaking` (screen 27).
  *
- * THE TEMPLATES SIT BESIDE THE FORM, and the form is unchanged. A template is a stored
- * configuration of the same six fields the API requires; "Dùng" fills those fields and does
- * nothing else. It never starts a conversation and it cannot spend credit — the charge stays on
- * the form's start button, which is also the only place the price is stated.
+ * THE TEMPLATES SIT BESIDE THE FORM. A template is a stored configuration of the same six fields
+ * the API requires; "Dùng" fills those fields and does nothing else. It never starts a
+ * conversation and it cannot spend credit — the charge stays on the start button inside the
+ * settings card, whose visible content is the label plus the small credit amount.
  *
  * THE LIST IS VERTICAL AND EACH ROW HAS ONE ACTION. An applied row reads "Đang dùng" instead of
  * "Dùng"; an own template carries one extra icon (delete) because the row's verb must stay
@@ -209,11 +211,6 @@ export default function CustomSpeakingPage() {
 
     return (
         <div className="flex w-full flex-col gap-4">
-            <p className="t-micro muted flex items-start gap-2">
-                <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{t('customSpeaking.setupBody')}</span>
-            </p>
-
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
                 <div ref={pickerRef} className="order-1 min-w-0 lg:order-2">
                     <CustomSpeakingTemplatePicker
@@ -254,120 +251,111 @@ export default function CustomSpeakingPage() {
                         </Field>
                     </Card>
 
-                    {ENUMS.map(({ key, values, labelKey }) => (
-                        <fieldset key={key} className="border-0 p-0">
-                            <legend className="t-label mb-2">{t(labelKey)}</legend>
-                            <div className="flex flex-wrap gap-1.5">
-                                {values.map((value) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        aria-pressed={config[key] === value}
-                                        onClick={() => updateConfig({ [key]: value })}
-                                        className={cn(
-                                            'min-h-9 rounded-[var(--r-chip)] px-3 text-xs font-bold',
-                                            config[key] === value
-                                                ? 'bg-[var(--teal)] text-[var(--on-teal)]'
-                                                : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
-                                        )}
-                                    >
-                                        {t(optionLabelKey(key, value))}
-                                    </button>
-                                ))}
-                            </div>
-                        </fieldset>
-                    ))}
-
                     <Card level="edge" padding="xl" className="flex flex-col gap-4">
-                        <fieldset className="border-0 p-0">
-                            <legend className="t-label mb-2">{t('customSpeaking.voiceLabel')}</legend>
-                            <div className="flex flex-wrap gap-1.5">
-                                {VOICES.map((voice) => (
-                                    <button
-                                        key={voice.id}
-                                        type="button"
-                                        aria-pressed={config.voiceName === voice.id}
-                                        onClick={() => updateConfig({ voiceName: voice.id })}
-                                        className={cn(
-                                            'min-h-9 rounded-[var(--r-chip)] px-3 text-xs font-bold',
-                                            config.voiceName === voice.id
-                                                ? 'bg-[var(--teal)] text-[var(--on-teal)]'
-                                                : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
-                                        )}
-                                    >
-                                        {t(voice.labelKey)}
-                                    </button>
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
+                            <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
+                                {ENUMS.map(({ key, values, labelKey }) => (
+                                    <Select
+                                        key={key}
+                                        block
+                                        label={t(labelKey)}
+                                        value={config[key]}
+                                        onChange={(value) => updateConfig({ [key]: value })}
+                                        options={values.map((value) => ({
+                                            value,
+                                            label: t(optionLabelKey(key, value)),
+                                        }))}
+                                    />
                                 ))}
-                            </div>
-                        </fieldset>
-
-                        <div className="flex items-start gap-3">
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={config.gradingEnabled}
-                                aria-label={t('customSpeaking.gradingLabel')}
-                                onClick={() => updateConfig({ gradingEnabled: !config.gradingEnabled })}
-                                className={cn(
-                                    'relative mt-0.5 h-7 w-12 shrink-0 rounded-full border-2',
-                                    config.gradingEnabled
-                                        ? 'border-[var(--teal)] bg-[var(--teal)]'
-                                        : 'border-[var(--border-strong)] bg-[var(--surface-alt)]'
-                                )}
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className={cn(
-                                        'absolute top-[3px] size-4 rounded-full bg-[var(--surface)]',
-                                        config.gradingEnabled ? 'left-[26px]' : 'left-[3px]'
-                                    )}
+                                <Select
+                                    block
+                                    label={t('customSpeaking.voiceLabel')}
+                                    value={config.voiceName}
+                                    onChange={(value) => updateConfig({ voiceName: value })}
+                                    options={VOICES.map((voice) => ({
+                                        value: voice.id,
+                                        label: t(voice.labelKey),
+                                    }))}
                                 />
-                            </button>
-                            <span className="min-w-0 flex-1">
-                                <span className="t-label block">{t('customSpeaking.gradingLabel')}</span>
-                                <span className="t-micro muted">{t('customSpeaking.gradingHint')}</span>
-                            </span>
-                        </div>
-                    </Card>
+                            </div>
 
-                    {/* The charge happens here. The balance chip is beside the price so the learner
-                        does not have to leave the screen to know whether they can press. */}
-                    <Card level="edge" padding="xl" className="flex flex-col gap-3">
+                            <div className="flex items-start gap-3 border-t-2 border-[var(--border)] pt-4 lg:w-64 lg:shrink-0 lg:border-t-0 lg:border-l-2 lg:border-[var(--border)] lg:pt-0 lg:pl-5">
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={config.gradingEnabled}
+                                    aria-label={t('customSpeaking.gradingLabel')}
+                                    onClick={() => updateConfig({ gradingEnabled: !config.gradingEnabled })}
+                                    className={cn(
+                                        'relative mt-0.5 h-7 w-12 shrink-0 rounded-full border-2',
+                                        config.gradingEnabled
+                                            ? 'border-[var(--teal)] bg-[var(--teal)]'
+                                            : 'border-[var(--border-strong)] bg-[var(--surface-alt)]'
+                                    )}
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className={cn(
+                                            'absolute top-[3px] size-4 rounded-full bg-[var(--surface)]',
+                                            config.gradingEnabled ? 'left-[26px]' : 'left-[3px]'
+                                        )}
+                                    />
+                                </button>
+                                <span className="min-w-0 flex-1">
+                                    <span className="t-label block">{t('customSpeaking.gradingLabel')}</span>
+                                    <span className="t-micro muted">{t('customSpeaking.gradingHint')}</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* The charge happens here, inside the settings card: the visible content is
+                            the action label on the left and the small credit cost on the right; the
+                            accessible name states the full action + price. */}
                         {!affordable ? (
                             <p role="alert" className="t-micro flex items-start gap-2 text-[var(--wrong)]">
                                 <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
                                 {t('customSpeaking.insufficientStart')}
                             </p>
-                        ) : (
-                            <div className="flex flex-wrap items-center gap-3">
-                                <span className="t-micro flex items-center gap-1.5">
-                                    <Coins size={16} aria-hidden="true" className="text-[var(--amber)]" />
-                                    {cost
-                                        ? t('customSpeaking.costAtStart', { amount })
-                                        : t('customSpeaking.freeStartLine')}
-                                </span>
-                                {balanceKnown ? (
-                                    <Chip tone={affordable ? 'teal' : 'wrong'}>
-                                        {t('aiChat.balance', { count: balance })}
-                                    </Chip>
-                                ) : null}
-                            </div>
-                        )}
-
-                        <Button type="submit" variant="primary" size="lg" disabled={!canStart}>
-                            {starter.starting ? (
-                                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                            ) : (
-                                <Sparkles size={18} aria-hidden="true" />
-                            )}
-                            {cost ? t('customSpeaking.startWithCost', { amount }) : t('customSpeaking.start')}
-                        </Button>
-
-                        {startError ? (
-                            <p role="alert" className="t-micro text-[var(--wrong)]">
-                                {startError}
-                            </p>
                         ) : null}
+                        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+                            {startError ? (
+                                <p role="alert" className="t-micro text-[var(--wrong)]">
+                                    {startError}
+                                </p>
+                            ) : null}
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                size="lg"
+                                disabled={!canStart}
+                                aria-label={
+                                    cost
+                                        ? t('customSpeaking.startWithCost', { amount })
+                                        : t('customSpeaking.start')
+                                }
+                                title={
+                                    cost
+                                        ? t('customSpeaking.startWithCost', { amount })
+                                        : t('customSpeaking.start')
+                                }
+                                className="w-auto justify-between gap-5 px-5 tabular-nums"
+                            >
+                                <span className="inline-flex items-center gap-2">
+                                    {starter.starting ? (
+                                        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                                    ) : (
+                                        <Sparkles size={18} aria-hidden="true" />
+                                    )}
+                                    {t('customSpeaking.start')}
+                                </span>
+                                {cost ? (
+                                    <span className="inline-flex items-center gap-1 text-sm font-bold opacity-90">
+                                        <Coins size={14} aria-hidden="true" />
+                                        {amount}
+                                    </span>
+                                ) : null}
+                            </Button>
+                        </div>
                     </Card>
 
                     {/* Saving is a second action, collapsed so the primary path stays one button. */}
@@ -376,45 +364,50 @@ export default function CustomSpeakingPage() {
                             {t('customSpeaking.saveTitle')}
                         </summary>
                         <div className="flex flex-col gap-3 border-t-2 border-[var(--border)] p-4">
-                            <Field id="template-name" label={t('customSpeaking.saveNameLabel')}>
-                                {(fieldProps) => (
-                                    <input
-                                        {...fieldProps}
-                                        className={inputClass}
-                                        value={saveName}
-                                        onChange={(event) => {
-                                            setSaveName(event.target.value);
-                                            setSaveError(null);
-                                            setSaved(false);
-                                        }}
-                                        placeholder={t('customSpeaking.saveNamePlaceholder')}
-                                        maxLength={255}
-                                    />
-                                )}
-                            </Field>
+                            <div className="flex items-end gap-2">
+                                <Field
+                                    id="template-name"
+                                    label={t('customSpeaking.saveNameLabel')}
+                                    className="min-w-0 flex-1"
+                                >
+                                    {(fieldProps) => (
+                                        <input
+                                            {...fieldProps}
+                                            className={cn(inputClass, 'w-full')}
+                                            value={saveName}
+                                            onChange={(event) => {
+                                                setSaveName(event.target.value);
+                                                setSaveError(null);
+                                                setSaved(false);
+                                            }}
+                                            placeholder={t('customSpeaking.saveNamePlaceholder')}
+                                            maxLength={255}
+                                        />
+                                    )}
+                                </Field>
 
-                            <div className="flex flex-wrap items-center gap-3">
-                                {saved ? (
-                                    <>
-                                        <Button size="sm" disabled>
-                                            <Check size={16} aria-hidden="true" />
-                                            {t('customSpeaking.saved')}
+                                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                                    {saved ? (
+                                        <>
+                                            <Button size="sm" disabled>
+                                                <Check size={16} aria-hidden="true" />
+                                                {t('customSpeaking.saved')}
+                                            </Button>
+                                            <Button size="sm" variant="ghost" onClick={viewMine}>
+                                                {t('customSpeaking.saveViewMine')}
+                                            </Button>
+                                        </>
+                                    ) : (
+                                        <Button size="md" onClick={onSave} disabled={saving}>
+                                            {saving ? (
+                                                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                                            ) : (
+                                                <Plus size={16} aria-hidden="true" />
+                                            )}
+                                            {t('customSpeaking.saveAction')}
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={viewMine}>
-                                            {t('customSpeaking.saveViewMine')}
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <Button size="sm" onClick={onSave} disabled={saving}>
-                                        {saving ? (
-                                            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                                        ) : (
-                                            <Plus size={16} aria-hidden="true" />
-                                        )}
-                                        {t('customSpeaking.saveAction')}
-                                    </Button>
-                                )}
-                                <p className="t-micro muted">{t('customSpeaking.saveNote')}</p>
+                                    )}
+                                </div>
                             </div>
 
                             {saveError ? (
@@ -424,6 +417,13 @@ export default function CustomSpeakingPage() {
                             ) : null}
                         </div>
                     </details>
+
+                    {/* The intro sits below the save disclosure in a flat gray Lexi card, matching
+                        the Lexi intro card on /vocabulary/check. */}
+                    <Card level="flat" padding="xl" className="flex items-center gap-4">
+                        <Lexi mood="explain" size="md" />
+                        <p className="t-body soft">{t('customSpeaking.setupBody')}</p>
+                    </Card>
                 </form>
             </div>
         </div>

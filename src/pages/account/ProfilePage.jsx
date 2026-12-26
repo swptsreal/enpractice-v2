@@ -137,7 +137,7 @@ export default function ProfilePage() {
                         </div>
                     </div>
 
-                    <ButtonLink to="/settings" variant="ghost" size="sm" className="self-start sm:self-center">
+                    <ButtonLink to="/settings?tab=profile" variant="ghost" size="sm" className="self-start sm:self-center">
                         <Pencil size={16} aria-hidden="true" />
                         {t('profile.editProfile')}
                     </ButtonLink>
@@ -191,7 +191,7 @@ export default function ProfilePage() {
                             ) : (
                                 <div className="flex flex-col gap-2">
                                     <p className="t-body soft">{t('profile.noGoalBody')}</p>
-                                    <ButtonLink to="/settings" size="sm" variant="secondary" className="self-start">
+                                    <ButtonLink to="/settings?tab=learning" size="sm" variant="secondary" className="self-start">
                                         {t('profile.setGoal')}
                                     </ButtonLink>
                                 </div>
@@ -230,7 +230,7 @@ export default function ProfilePage() {
                             ) : null}
 
                             {goalsSet ? (
-                                <ButtonLink to="/settings" variant="ghost" size="sm" block>
+                                <ButtonLink to="/settings?tab=learning" variant="ghost" size="sm" block>
                                     {t('profile.changeGoal')}
                                 </ButtonLink>
                             ) : null}

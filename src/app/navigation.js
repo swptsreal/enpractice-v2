@@ -5,6 +5,7 @@ import {
     ChartLine,
     UserRound,
     Trophy,
+    Flame,
     Gift,
     Coins,
     Sparkles,
@@ -74,6 +75,7 @@ export const SECONDARY_NAV = [
     { to: '/vocabulary/check', labelKey: 'nav.vocabCheck', icon: Search },
     { to: '/custom-speaking', labelKey: 'nav.customSpeaking', icon: MessagesSquare },
     { to: '/leaderboard', labelKey: 'nav.leaderboard', icon: Trophy },
+    { to: '/challenges', labelKey: 'nav.challenges', icon: Flame },
     { to: '/rewards', labelKey: 'nav.rewards', icon: Gift },
     { to: '/credits', labelKey: 'nav.credits', icon: Coins },
 ];

@@ -1,124 +1,217 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { notificationApi } from '../../api';
 import { unwrapData, readPage } from '../../api/envelope';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { mergeNotificationItem, countUnread, matchesNotificationFilter } from './notificationFormatters';
+import {
+    mergeNotificationItem,
+    countUnread,
+    matchesNotificationCategory,
+} from './notificationFormatters';
 import { NOTIFICATION_PAGE_SIZE } from './notificationConstants';
 
+function readUnreadNumber(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, raw);
+    const val = raw?.unreadCount ?? raw?.count;
+    return typeof val === 'number' && Number.isFinite(val) ? Math.max(0, val) : 0;
+}
+
 /**
- * The notification centre: list, unread count, and the read/delete mutations.
+ * Append-style paginated notification inbox feed (`GET /notifications?page&size&isRead`).
  *
- * Contract CONFIRMED against the backend DTO and the ported api module:
- *
- *   GET   /notifications?page&size  -> PageResponse<NotificationResponse>
- *         item { id, type, title, body, priority, isRead, actionUrl, referenceType,
- *                referenceId, metadata, createdAt, readAt }
- *   GET   /notifications/unread-count
- *   PATCH /notifications/{id}/read
- *   PATCH /notifications/read-all
- *   DELETE /notifications/{id}
- *
- * THREE DECISIONS THAT SHAPED THIS HOOK rather than the screen:
- *
- *  1. **The list is NOT polled.** A notification centre that refetches on a timer spends
- *     a request every few seconds to learn nothing. The realtime socket is what should
- *     push; until it is mounted, the list refetches on mount, on filter change and when
- *     the user acts. `mergeNotificationItem` exists so a pushed item cannot duplicate a
- *     row a refetch already delivered.
- *  2. **Read and delete are OPTIMISTIC and revert on failure.** Tapping a notification
- *     must feel instant, and a failed write must never leave the UI claiming it worked.
- *  3. **`isRead` is the field, not `read`.** v1's `matchesNotificationFilter` reads
- *     `item.read`, which the backend never sends — so that filter matched "unread" for
- *     every notification and "read" for none. The v2 helper uses `isRead`.
+ * - Supports the 4-pill filter (`ALL` | `UNREAD` | `LEARNING` | `SYSTEM`); `UNREAD` passes
+ *   `isRead: false` directly to the server so unread items beyond page 0 still surface.
+ * - Read and delete mutations are optimistic and revert cleanly on failure.
+ * - Tracks both the server's total unread count and optimistic deltas so the header
+ *   subtitle and "Chưa đọc (N)" pill stay accurate across pagination.
  */
+export function useNotifications({ size = NOTIFICATION_PAGE_SIZE, filter = 'ALL' } = {}) {
+    const [rawItems, setRawItems] = useState([]);
+    const [page, setPage] = useState(0);
+    const [totalElements, setTotalElements] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const [serverUnreadCount, setServerUnreadCount] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [error, setError] = useState(null);
+    const [reloadTick, setReloadTick] = useState(0);
 
-export function useNotifications({ page = 0, size = NOTIFICATION_PAGE_SIZE, status = 'ALL', type = 'ALL' } = {}) {
-    const key = `notifications|${page}|${size}`;
-
-    const loader = useCallback(
-        () => notificationApi.getNotifications({ page, size }).then(readPage),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [key]
-    );
-
-    const { data, loading, error, reload } = useAsyncData(loader, key);
-
-    /* A local overlay holds optimistic changes until the next successful refetch, and
-       holds pushed items so a realtime notification appears without a refetch. */
     const [overrides, setOverrides] = useState({});
     const [pushed, setPushed] = useState([]);
     const [busyId, setBusyId] = useState(null);
     const [actionError, setActionError] = useState(null);
+    const seqRef = useRef(0);
 
-    const items = useMemo(() => {
-        const merged = (data?.items ?? []).map((item) =>
+    const isReadParam = filter === 'UNREAD' ? false : undefined;
+
+    useEffect(() => {
+        const seq = ++seqRef.current;
+        let cancelled = false;
+
+        const listPromise = notificationApi
+            .getNotifications(isReadParam === false ? { page: 0, size, isRead: false } : { page: 0, size })
+            .then(readPage);
+        const unreadPromise = notificationApi
+            .getUnreadCount()
+            .then(unwrapData)
+            .then(readUnreadNumber)
+            .catch(() => null);
+
+        Promise.all([listPromise, unreadPromise])
+            .then(([pageData, unreadVal]) => {
+                if (cancelled || seq !== seqRef.current) return;
+                const nextItems = pageData.items ?? [];
+                setRawItems(nextItems);
+                setPage(pageData.page ?? 0);
+                setTotalElements(pageData.totalElements ?? nextItems.length);
+                setTotalPages(pageData.totalPages ?? (nextItems.length > 0 ? 1 : 0));
+                if (unreadVal !== null) setServerUnreadCount(unreadVal);
+                setOverrides({});
+                setError(null);
+            })
+            .catch((err) => {
+                if (cancelled || seq !== seqRef.current) return;
+                setError(err);
+            })
+            .finally(() => {
+                if (!cancelled && seq === seqRef.current) {
+                    setLoading(false);
+                    setLoadingMore(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isReadParam, reloadTick, size]);
+
+    const mergedItems = useMemo(() => {
+        const applied = rawItems.map((item) =>
             overrides[item.id] ? { ...item, ...overrides[item.id] } : item
         );
-        /* A pushed item replaces a row with the same id rather than appearing twice. */
         const withPushed = pushed.reduce(
             (acc, item) => mergeNotificationItem(acc, item, Math.max(acc.length, size)),
-            merged
+            applied
         );
-        return withPushed.filter((item) => matchesNotificationFilter(item, { status, type }));
-    }, [data?.items, overrides, pushed, size, status, type]);
+        return withPushed.filter((item) => !item.__hidden);
+    }, [overrides, pushed, rawItems, size]);
 
-    const markRead = useCallback(async (id) => {
-        setBusyId(id);
-        setActionError(null);
-        setOverrides((current) => ({ ...current, [id]: { isRead: true } }));
-        try {
-            await notificationApi.markAsRead(id);
-            return true;
-        } catch (err) {
-            /* Revert: never leave the UI claiming a write that failed. */
-            setOverrides((current) => {
-                const next = { ...current };
-                delete next[id];
-                return next;
-            });
-            setActionError(err);
-            return false;
-        } finally {
-            setBusyId(null);
-        }
+    const items = useMemo(
+        () => mergedItems.filter((item) => matchesNotificationCategory(item, filter)),
+        [filter, mergedItems]
+    );
+
+    const visibleUnreadCount = useMemo(() => countUnread(mergedItems), [mergedItems]);
+    const unreadCount = Math.max(serverUnreadCount ?? 0, visibleUnreadCount);
+
+    const reload = useCallback(() => {
+        setLoading(true);
+        setError(null);
+        setReloadTick((n) => n + 1);
     }, []);
+
+    const loadMore = useCallback(async () => {
+        if (loading || loadingMore) return;
+        const seq = ++seqRef.current;
+        const nextPage = page + 1;
+        setLoadingMore(true);
+        setError(null);
+        try {
+            const params =
+                isReadParam === false
+                    ? { page: nextPage, size, isRead: false }
+                    : { page: nextPage, size };
+            const res = await notificationApi.getNotifications(params).then(readPage);
+            if (seq !== seqRef.current) return;
+            const nextItems = res.items ?? [];
+            setRawItems((prev) => {
+                const seen = new Set(prev.map((entry) => entry.id));
+                return [...prev, ...nextItems.filter((entry) => !seen.has(entry.id))];
+            });
+            setPage(res.page ?? nextPage);
+            setTotalElements(res.totalElements ?? nextItems.length);
+            setTotalPages(res.totalPages ?? (nextItems.length > 0 ? 1 : 0));
+        } catch (err) {
+            if (seq !== seqRef.current) return;
+            setError(err);
+        } finally {
+            if (seq === seqRef.current) {
+                setLoadingMore(false);
+            }
+        }
+    }, [isReadParam, loading, loadingMore, page, size]);
+
+    const markRead = useCallback(
+        async (id) => {
+            const target = mergedItems.find((item) => item.id === id);
+            const wasUnread = Boolean(target && !target.isRead);
+            setBusyId(id);
+            setActionError(null);
+            setOverrides((current) => ({ ...current, [id]: { isRead: true } }));
+            if (wasUnread) {
+                setServerUnreadCount((c) => (c != null ? Math.max(0, c - 1) : c));
+            }
+            try {
+                await notificationApi.markAsRead(id);
+                return true;
+            } catch (err) {
+                setOverrides((current) => {
+                    const next = { ...current };
+                    delete next[id];
+                    return next;
+                });
+                if (wasUnread) {
+                    setServerUnreadCount((c) => (c != null ? c + 1 : c));
+                }
+                setActionError(err);
+                return false;
+            } finally {
+                setBusyId(null);
+            }
+        },
+        [mergedItems]
+    );
 
     const markAllRead = useCallback(async () => {
         setBusyId('__all__');
         setActionError(null);
         const snapshot = overrides;
+        const prevUnread = serverUnreadCount;
         const optimistic = {};
-        for (const item of data?.items ?? []) optimistic[item.id] = { isRead: true };
+        for (const item of rawItems) optimistic[item.id] = { isRead: true };
         setOverrides(optimistic);
+        setServerUnreadCount(0);
         try {
             await notificationApi.markAllAsRead();
-            /* Refetch so the server's `readAt` timestamps replace the optimistic flags. */
-            reload();
+            setReloadTick((n) => n + 1);
             return true;
         } catch (err) {
             setOverrides(snapshot);
+            setServerUnreadCount(prevUnread);
             setActionError(err);
             return false;
         } finally {
             setBusyId(null);
         }
-    }, [data?.items, overrides, reload]);
+    }, [overrides, rawItems, serverUnreadCount]);
 
     const remove = useCallback(
         async (id) => {
+            const target = mergedItems.find((item) => item.id === id);
+            const wasUnread = Boolean(target && !target.isRead);
             setBusyId(id);
             setActionError(null);
 
-            /* Remember WHERE it came from, so a failed delete puts it back in the right
-               list. Restoring a pushed item into `overrides` would leave it invisible. */
             const fromPush = pushed.find((item) => item.id === id) ?? null;
 
             setOverrides((current) => ({ ...current, [id]: { __hidden: true } }));
             setPushed((current) => current.filter((item) => item.id !== id));
+            if (wasUnread) {
+                setServerUnreadCount((c) => (c != null ? Math.max(0, c - 1) : c));
+            }
 
             try {
                 await notificationApi.deleteNotification(id);
-                reload();
+                setTotalElements((n) => Math.max(0, n - 1));
                 return true;
             } catch (err) {
                 setOverrides((current) => {
@@ -127,49 +220,53 @@ export function useNotifications({ page = 0, size = NOTIFICATION_PAGE_SIZE, stat
                     return next;
                 });
                 if (fromPush) setPushed((current) => mergeNotificationItem(current, fromPush));
+                if (wasUnread) {
+                    setServerUnreadCount((c) => (c != null ? c + 1 : c));
+                }
                 setActionError(err);
                 return false;
             } finally {
                 setBusyId(null);
             }
         },
-        [data?.items, pushed, reload]
+        [mergedItems, pushed]
     );
 
+    const hasMore = rawItems.length < totalElements && page + 1 < Math.max(totalPages, 1);
+
     return {
-        items: items.filter((item) => !item.__hidden),
-        totalElements: data?.totalElements ?? 0,
-        unreadCount: countUnread(items),
+        items,
+        loadedCount: rawItems.length,
+        totalElements,
+        unreadCount,
         loading,
+        loadingMore,
+        hasMore,
         error,
         busyId,
         actionError,
         markRead,
         markAllRead,
         remove,
-        /** For the realtime path: insert without a refetch. */
-        push: (item) => setPushed((current) => mergeNotificationItem(current, item)),
+        loadMore,
+        push: (item) => {
+            setPushed((current) => mergeNotificationItem(current, item));
+            if (item && !item.isRead) {
+                setServerUnreadCount((c) => (c != null ? c + 1 : 1));
+            }
+        },
         reload,
     };
 }
 
 /**
- * The unread badge count.
- *
- * Fetched separately from the list because a header needs it on every screen while the
- * list is needed on one.
- *
- * THE FIELD IS `unreadCount`, NOT A BARE NUMBER — verified against the running backend:
- * `GET /notifications/unread-count` answers `{ success, message, data: { unreadCount: 0 } }`.
- * The ported version read `data?.count`, which never exists, so the badge silently read 0
- * forever and every unread notification was invisible. `count` is still accepted as a
- * fallback in case a proxy or an older backend flattens it, but the real field comes first.
+ * The unread badge count for the shell bell.
  */
 export function useUnreadCount() {
     const loader = useCallback(() => notificationApi.getUnreadCount().then(unwrapData), []);
     const { data, loading, error, reload } = useAsyncData(loader, 'notifications-unread-count');
     return {
-        count: typeof data === 'number' ? data : (data?.unreadCount ?? data?.count ?? 0),
+        count: readUnreadNumber(data),
         loading,
         error,
         reload,

@@ -28,6 +28,7 @@ export function useServerSpeechRecording({ onError } = {}) {
     const [transcribing, setTranscribing] = useState(false);
     const [transcript, setTranscript] = useState('');
     const [timer, setTimer] = useState(0);
+    const [mediaStream, setMediaStream] = useState(null);
     const [sttSupported] = useState(
         () =>
             typeof navigator !== 'undefined' &&
@@ -53,6 +54,7 @@ export function useServerSpeechRecording({ onError } = {}) {
             streamRef.current.getTracks().forEach((track) => track.stop());
             streamRef.current = null;
         }
+        setMediaStream(null);
     }, []);
 
     const startRecording = useCallback(async () => {
@@ -69,6 +71,7 @@ export function useServerSpeechRecording({ onError } = {}) {
                 audio: true,
             });
             streamRef.current = stream;
+            setMediaStream(stream);
             chunksRef.current = [];
 
             const mimeType = getSupportedMimeType();
@@ -201,6 +204,7 @@ export function useServerSpeechRecording({ onError } = {}) {
         setTranscript,
         timer,
         sttSupported,
+        mediaStream,
         startRecording,
         stopRecording,
         cancelRecording,

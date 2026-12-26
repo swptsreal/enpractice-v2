@@ -23,6 +23,7 @@ const rail = (active) => `
             <a class="nav__item" href="07-vocabulary-check.html">${icon('search', 18)}<span>Tra từ &amp; hỏi AI</span></a>
             <a class="nav__item" href="27-custom-speaking.html">${icon('chat', 18)}<span>Hội thoại tự chọn</span></a>
             <a class="nav__item" href="28-leaderboard.html">${icon('trophy', 18)}<span>Bảng xếp hạng</span></a>
+            <a class="nav__item" href="30-challenges.html">${icon('flame', 18)}<span>Thử thách tuần</span></a>
             <a class="nav__item" href="31-rewards.html">${icon('gift', 18)}<span>Phần thưởng</span></a>
             <a class="nav__item" href="32-credits.html">${icon('coin', 18)}<span>Ví credit</span></a>
         </div>
@@ -1283,7 +1284,7 @@ On the one hand, supporters of road building point out that…</textarea>
 
 /* ==================================================================== 27 */
 '27-custom-speaking': { file: '27-custom-speaking.html', title: 'Hội thoại tự chọn — chủ đề & cấu hình', subtitle: 'Template bên cạnh · form tự cấu hình', group: 'IELTS',
-  note: 'Template điền sẵn cấu hình; credit chỉ trừ ở nút bắt đầu', body: wrap('practice', `
+  note: 'Template điền sẵn cấu hình; credit chỉ hiện trên nút bắt đầu dạng icon credit + số 1; các thiết lập gom vào select, switch chấm điểm nằm bên cạnh; card Lexi nằm dưới Lưu thành template và chứa câu giới thiệu đã chuyển xuống', body: wrap('practice', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Hội thoại tự chọn</h1>
     <p class="t-micro muted">Chủ đề có sẵn hoặc tự cấu hình</p></div>
@@ -1291,10 +1292,6 @@ On the one hand, supporters of road building point out that…</textarea>
 </header>
 <main class="shell__content shell__content--wide" id="main">
   <div class="setup-wrap">
-    <p class="t-micro muted setup-info">
-        ${icon('info', 14)} Chọn chủ đề, phong cách và người đối thoại. Lexi sẽ nhập vai theo đúng những lựa chọn này, và sửa lại câu của bạn trong lúc trò chuyện.
-    </p>
-
     <div class="setup-grid">
         <!-- ============================================================ form -->
         <form class="setup-form" onsubmit="return false">
@@ -1309,52 +1306,67 @@ On the one hand, supporters of road building point out that…</textarea>
                 </label>
             </div>
 
-            ${[
-                ['Phong cách nói', ['Thân mật', 'Chuyên nghiệp', 'Khích lệ', 'Thử thách', 'Vui vẻ', 'Tán tỉnh', 'Sâu sắc', 'Tranh luận', 'Đường phố', 'Thẳng thắn'], 'Thân mật'],
-                ['Tính cách người đối thoại', ['Thân thiện', 'Hài hước', 'Kiên nhẫn', 'Thẳng thắn', 'Tự tin', 'Tò mò', 'Đồng cảm', 'Mạnh dạn', 'Tán tỉnh', 'Gai góc', 'Nổi loạn'], 'Thân thiện'],
-                ['Lĩnh vực am hiểu', ['Chung', 'Kinh doanh', 'Công nghệ', 'Giáo dục', 'Du lịch', 'Các mối quan hệ', 'Giải trí', 'Trò chơi', 'Thể hình', 'Tâm lý', 'Mạng xã hội'], 'Giáo dục'],
-            ].map(([label, values, active]) => `
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">${label}</legend>
-                    <div class="row g8 wrap">
-                        ${values.map((value) => `
-                            <button class="pill" type="button" aria-pressed="${value === active}">${value}</button>`).join('')}
+            <!-- THE FOUR SETTINGS ARE SELECTS, with the grading switch beside them on desktop.
+                 The start button lives inside this settings card, below the row, with a smaller
+                 auto width; its credit cost sits on the right side of the button. -->
+            <div class="card card--edge pad setup-settings">
+                <div class="setup-settings__row">
+                    <div class="setup-selects">
+                        ${[
+                            ['Phong cách nói', 'Thân mật'],
+                            ['Tính cách người đối thoại', 'Thân thiện'],
+                            ['Lĩnh vực am hiểu', 'Giáo dục'],
+                            ['Giọng đọc', 'Nữ trẻ'],
+                        ].map(([label, value]) => `
+                            <div class="select">
+                                <span class="t-label">${label}</span>
+                                <button class="select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                    <span>${value}</span>${icon('chevronDown', 16)}
+                                </button>
+                            </div>`).join('')}
                     </div>
-                </fieldset>`).join('')}
 
-            <div class="card card--edge pad">
-                <fieldset>
-                    <legend class="t-label" style="margin-bottom:8px">Giọng đọc</legend>
-                    <div class="row g8 wrap">
-                        ${['Nam trầm', 'Nam trẻ', 'Nữ trẻ', 'Nữ trung', 'Nữ trung 2', 'Nữ tự nhiên', 'Nữ siêu tự nhiên'].map((voice, i) => `
-                            <button class="pill" type="button" aria-pressed="${i === 2}">${voice}</button>`).join('')}
+                    <div class="setup-grade">
+                        <button class="switch" type="button" role="switch" aria-checked="true" data-toggle aria-label="Chấm điểm hội thoại này"><span></span></button>
+                        <span class="grow">
+                            <span class="t-label" style="display:block">Chấm điểm hội thoại này</span>
+                            <span class="t-micro muted">Bật để nhận điểm và nhận xét sau khi kết thúc. </span>
+                        </span>
                     </div>
-                </fieldset>
+                </div>
 
-                <div class="row g12" style="margin-top:14px">
-                    <button class="switch" type="button" role="switch" aria-checked="true" data-toggle aria-label="Chấm điểm hội thoại này"><span></span></button>
-                    <span class="grow">
-                        <span class="t-label" style="display:block">Chấm điểm hội thoại này</span>
-                        <span class="t-micro muted">Bật để nhận điểm và nhận xét sau khi kết thúc. Tắt thì đây là buổi luyện nói không chấm — không tốn thêm gì.</span>
-                    </span>
+                <div class="setup-start">
+                    <a class="btn btn--primary btn--lg setup-start__btn" href="27c-custom-speaking-chat.html" aria-label="Bắt đầu hội thoại · 1 credit" title="Bắt đầu hội thoại · 1 credit">
+                        <span class="row g8">${icon('sparkle', 18)} Bắt đầu hội thoại</span>
+                        <span class="setup-start__cost">${icon('coin', 14)} 1</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- THE CHARGE IS ON THIS BUTTON, and nowhere else on the screen. SPEAKING_START is
-                 taken once for the conversation; submitting turns is free. -->
-            <div class="card card--edge pad">
-                <div class="row g8 wrap">
-                    <span class="chip chip--teal">${icon('coin', 14)} 12 credit</span>
-                    <span class="t-micro muted">Mỗi hội thoại trừ 1 credit khi bắt đầu.</span>
-                </div>
-                <a class="btn btn--primary btn--lg btn--block" style="margin-top:12px" href="27c-custom-speaking-chat.html">Bắt đầu hội thoại · 1 credit</a>
-            </div>
-
-            <!-- Saving is a disclosure because it is a second action. Its open state is specified
-                 in SCREENS-V2.md rather than drawn here: the name field and the "Đã lưu" state. -->
-            <details class="save">
+            <!-- Saving is a disclosure because it is a second action. Shown open here to specify
+                 the row: the name input stretches to fill the remaining width with the Save button
+                 beside it on the right. -->
+            <details class="save" open>
                 <summary>Lưu thành template</summary>
+                <div class="save__body">
+                    <div class="save__row">
+                        <label class="save__field stack g4">
+                            <span class="t-label">Tên template</span>
+                            <input class="input" placeholder="Ví dụ: Phỏng vấn ở công ty công nghệ" />
+                        </label>
+                        <button class="btn btn--primary" type="button">${icon('plus', 16)} Lưu</button>
+                    </div>
+                </div>
             </details>
+
+            <!-- THE INTRO MOVED BELOW THE SAVE DISCLOSURE INTO A LEXI CARD. The top info line is
+                 gone; the same sentence now sits in this card at the bottom of the form column. -->
+            <div class="card card--flat pad setup-lexi">
+                <span data-lexi="explain" data-size="md" data-label="Lexi"></span>
+                <p class="t-body soft grow" style="margin:0">
+                    Chọn chủ đề, phong cách và người đối thoại. Lexi sẽ nhập vai theo đúng những lựa chọn này, và sửa lại câu của bạn trong lúc trò chuyện.
+                </p>
+            </div>
         </form>
 
         <!-- ========================================================= template list -->
@@ -1436,9 +1448,8 @@ On the one hand, supporters of road building point out that…</textarea>
   style: `
 fieldset { border: 0; padding: 0; margin: 0; }
 .setup-wrap { max-width: 1120px; margin-inline: auto; }
-.setup-info { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 12px; }
-.setup-info svg { flex: 0 0 auto; margin-top: 2px; }
 .setup-grid { display: grid; gap: 16px; margin-top: 0; align-items: start; }
+.setup-lexi { display: flex; align-items: center; gap: 12px; }
 .setup-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .setup-form fieldset, .setup-form .card, .setup-form .save { margin: 0; }
 .pick { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -1451,6 +1462,22 @@ fieldset { border: 0; padding: 0; margin: 0; }
     .pick { position: sticky; top: 12px; }
     .pick__list { max-height: calc(100vh - 240px); overflow-y: auto; padding-right: 4px; }
 }
+.setup-settings { display: flex; flex-direction: column; gap: 14px; }
+.setup-settings__row { display: flex; flex-direction: column; gap: 14px; }
+.setup-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; flex: 1; }
+.select { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.select__trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 2px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); font-weight: 700; cursor: pointer; }
+.setup-grade { display: flex; align-items: flex-start; gap: 12px; padding-top: 14px; border-top: 2px solid var(--border); }
+@media (min-width: 1024px) {
+    .setup-settings__row { flex-direction: row; align-items: flex-start; gap: 20px; }
+    .setup-grade { width: 250px; flex: 0 0 auto; padding-top: 0; padding-left: 20px; border-top: 0; border-left: 2px solid var(--border); }
+}
+@media (max-width: 639px) {
+    .setup-selects { grid-template-columns: minmax(0, 1fr); }
+}
+.setup-start { display: flex; justify-content: flex-end; margin-top: 16px; }
+.setup-start__btn { width: auto; min-width: 220px; gap: 20px; justify-content: space-between; padding-inline: 20px; font-variant-numeric: tabular-nums; }
+.setup-start__cost { display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; font-weight: 800; opacity: .9; }
 .switch { position: relative; width: 52px; height: 30px; flex: 0 0 auto; padding: 0; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); cursor: pointer; }
 .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); }
 .switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
@@ -1458,11 +1485,14 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .save { border: 2px solid var(--border); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
 .save > summary { padding: 12px 14px; font-weight: 800; color: var(--ink-soft); cursor: pointer; }
 .save__body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; border-top: 2px solid var(--border); }
+.save__row { display: flex; align-items: flex-end; gap: 8px; }
+.save__field { flex: 1; min-width: 0; }
+.save__row .btn { flex: 0 0 auto; white-space: nowrap; }
 ` },
 
 /* =================================================================== 27c */
 '27c-custom-speaking-chat': { file: '27c-custom-speaking-chat.html', title: 'Hội thoại tự chọn — đang nói', subtitle: 'Chat · một khung nhìn', group: 'IELTS',
-  note: 'Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu', shell: true, body: `
+  note: 'Tải lại trang vẫn còn hội thoại: log dựng lại từ các lượt đã lưu; câu của Lexi được đọc thành tiếng và tự động phát câu gần nhất khi mở màn', shell: true, body: `
 <div class="chat">
     <header class="exam__bar">
         <a class="btn btn--ghost btn--icon btn--sm" href="27-custom-speaking.html" aria-label="Thoát hội thoại">${icon('arrowLeft', 18)}</a>
@@ -1481,11 +1511,20 @@ fieldset { border: 0; padding: 0; margin: 0; }
              RESUMING CHARGES NOTHING. The conversation was charged once at start (SPEAKING_START);
              sending a turn is free. The line under the composer says exactly that, and the send
              control never carries a price. The old screen priced every send as AI_CHAT, which is
-             neither the action nor the moment the backend uses. -->
+             neither the action nor the moment the backend uses.
+
+             LEXI IS SPOKEN, NOT ONLY PRINTED. Her latest line is read aloud as soon as the
+             conversation is opened (the pending question when resuming) and again whenever a new
+             reply arrives, using the conversation's chosen voiceName. Every AI bubble carries a
+             speaker icon in its top-right corner to replay that line; while a bubble plays, its
+             corner shows the text "Đang phát" instead of the icon. Starting a recording stops the
+             audio first so Lexi's voice is never captured by the microphone. -->
         <div class="chat__log" aria-live="polite">
             <div class="msg msg--ai">
                 <span data-lexi="explain" data-size="xs"></span>
-                <div class="bubble bubble--lexi bubble--left">Chúng ta nói về du lịch bền vững nhé. Theo bạn, du lịch đại chúng gây hại gì cho địa phương?</div>
+                <div class="bubble bubble--lexi bubble--left">Chúng ta nói về du lịch bền vững nhé. Theo bạn, du lịch đại chúng gây hại gì cho địa phương?
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại">${icon('volume', 14)}</button>
+                </div>
             </div>
             <div class="msg msg--me">
                 <div class="bubble bubble--user bubble--right">I think it can destroy the environment because too many people visit the same place and it makes a lot of rubbish.</div>
@@ -1495,6 +1534,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
                 <div class="bubble bubble--lexi bubble--left">
                     Ý tốt. Thử dùng <strong>"overtourism"</strong> thay cho "too many people" — tự nhiên hơn trong Writing.
                     <span class="t-micro muted" style="display:block;margin-top:6px">Bạn muốn mình sửa lại cả câu không?</span>
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại">${icon('volume', 14)}</button>
                 </div>
             </div>
             <div class="msg msg--me">
@@ -1504,7 +1544,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
                 <span data-lexi="explain" data-size="xs"></span>
                 <div class="bubble bubble--lexi bubble--left">
                     <em>"Overtourism can damage the environment, as large numbers of visitors generate substantial waste in the same area."</em>
-                    <span class="t-micro muted" style="display:block;margin-top:6px">Đang nói…</span>
+                    <span class="bubble__audio t-micro muted">Đang phát</span>
                 </div>
             </div>
         </div>
@@ -1529,16 +1569,118 @@ fieldset { border: 0; padding: 0; margin: 0; }
   style: `
 .chat { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
 .exam__bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 15; flex: 0 0 auto; }
-.chat__body { flex: 1; min-height: 0; width: 100%; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px 16px 0; gap: 12px; }
+.chat__body { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px 16px 0; gap: 12px; }
 .chat__log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
-.msg .bubble { max-width: min(78%, 520px); }
+.msg .bubble { max-width: min(84%, 680px); }
+.msg--ai .bubble { padding-right: 40px; }
+.bubble__audio { position: absolute; top: 6px; right: 6px; }
+span.bubble__audio { padding: 4px 6px; }
 .chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
 .chat__input .input { border: 0; box-shadow: none; }
 .chat__input .input:focus { outline: none; }
 .chat__input .btn { flex: 0 0 auto; white-space: nowrap; }
 .chat__input label { min-width: 0; }
+.chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto; }
+@media (max-width: 639px) {
+    .exam__bar { gap: 8px; padding: 8px 10px; }
+    .finish-label { display: none; }
+}
+` },
+
+/* =================================================================== 27c recording */
+'27c-custom-speaking-recording': { file: '27c-custom-speaking-recording.html', title: 'Hội thoại tự chọn — đang ghi âm', subtitle: 'Ghi âm · nhận diện trực tiếp', group: 'IELTS',
+  note: 'Trạng thái ghi âm: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy', shell: true, body: `
+<div class="chat">
+    <header class="exam__bar">
+        <a class="btn btn--ghost btn--icon btn--sm" href="27-custom-speaking.html" aria-label="Thoát hội thoại">${icon('arrowLeft', 18)}</a>
+        <div class="grow" style="min-width:0"><span class="t-label truncate" style="display:block">Hội thoại AI</span>
+        <span class="t-micro muted">Chủ đề: Du lịch bền vững · lượt 4</span></div>
+        <span class="chip chip--teal hide-lg">${icon('coin', 14)} 12 credit</span>
+        <button class="btn btn--ghost btn--sm" type="button" aria-label="Kết thúc hội thoại">${icon('flag', 16)} <span class="finish-label">Kết thúc</span></button>
+    </header>
+
+    <div class="chat__body" id="main">
+        <!-- RECORDING STATE (27c). While the learner speaks, the composer is a live input:
+             - the text field is replaced by a waveform driven by the microphone's real frequency
+               data (Web Audio AnalyserNode), so bars move with the learner's voice;
+             - a full-width read-only popover (same width as the composer) overlays the suggestion
+               strip and shows the live recognised text (final words + current interim words),
+               auto-scrolling to the newest words; suggestions are hidden while recording;
+             - the mic control becomes the cancel control: pressing it again aborts recording and
+               discards the transcript, restoring any typed draft that was in the composer before;
+             - pressing "Gửi" stops recognition and sends the recognised transcript in one action
+               (nothing is edited inside the composer during recording). -->
+        <div class="chat__log" aria-live="polite">
+            <div class="msg msg--ai">
+                <span data-lexi="explain" data-size="xs"></span>
+                <div class="bubble bubble--lexi bubble--left">Chúng ta nói về du lịch bền vững nhé. Theo bạn, du lịch đại chúng gây hại gì cho địa phương?
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại">${icon('volume', 14)}</button>
+                </div>
+            </div>
+            <div class="msg msg--me">
+                <div class="bubble bubble--user bubble--right">I think it can destroy the environment because too many people visit the same place and it makes a lot of rubbish.</div>
+            </div>
+            <div class="msg msg--ai">
+                <span data-lexi="thinking" data-size="xs"></span>
+                <div class="bubble bubble--lexi bubble--left">
+                    Ý tốt. Thử dùng <strong>"overtourism"</strong> thay cho "too many people" — tự nhiên hơn trong Writing.
+                    <span class="t-micro muted" style="display:block;margin-top:6px">Bạn muốn mình sửa lại cả câu không?</span>
+                    <button class="msg-act bubble__audio" type="button" aria-label="Nghe lại câu của Lexi" title="Nghe lại">${icon('volume', 14)}</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="rec-pop" role="status" aria-live="polite" aria-label="Text đang được nhận diện">
+            <span class="t-micro muted rec-pop__label"><span class="rec-dot" aria-hidden="true"></span> Đang nhận diện</span>
+            <p class="t-body rec-pop__text">I think we should protect the old town because it brings a lot of…</p>
+        </div>
+
+        <form class="chat__input chat__input--recording" onsubmit="return false">
+            <button class="btn btn--icon rec-cancel" type="button" aria-label="Hủy ghi âm" title="Hủy ghi âm">${icon('micOff', 20)}</button>
+            <div class="chat__wave" role="img" aria-label="Sóng âm thanh đang ghi âm">
+                ${Array.from({ length: 24 }, (_, i) => {
+                    const h = [26, 54, 82, 44, 68, 92, 36, 62, 74, 48, 86, 58][i % 12];
+                    return `<span style="height:${h}%"></span>`;
+                }).join('')}
+            </div>
+            <button class="btn btn--primary" type="submit">${icon('arrowRight', 18)} Gửi</button>
+        </form>
+        <p class="t-micro muted" style="text-align:center;padding-bottom:8px">Hội thoại đã trừ 1 credit khi bắt đầu · còn 12 credit</p>
+    </div>
+    <div class="chat__bar only-mobile"></div>
+</div>`,
+  style: `
+.chat { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
+.exam__bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 15; flex: 0 0 auto; }
+.chat__body { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px 16px 0; gap: 12px; }
+.chat__log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.msg { display: flex; gap: 10px; align-items: flex-end; }
+.msg--me { justify-content: flex-end; }
+.msg .bubble { max-width: min(84%, 680px); }
+.msg--ai .bubble { padding-right: 40px; }
+.bubble__audio { position: absolute; top: 6px; right: 6px; }
+.chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
+.chat__input .btn { flex: 0 0 auto; white-space: nowrap; }
+.chat__input--recording { border-color: var(--teal); }
+.rec-cancel { background: var(--wrong); color: var(--on-teal); border-color: var(--wrong); }
+.rec-cancel:hover { background: var(--wrong); color: var(--on-teal); }
+.chat__wave { flex: 1; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; gap: 3px; padding-inline: 6px; }
+.chat__wave span { width: 3px; min-height: 4px; border-radius: 999px; background: var(--teal); }
+.rec-pop { width: 100%; max-width: 100%; padding: 8px 12px 10px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 4px 0 0 var(--border); }
+.rec-pop__label { display: flex; align-items: center; gap: 6px; }
+.rec-pop__text { margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rec-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--wrong); }
+@media (prefers-reduced-motion: no-preference) {
+    .chat__wave span { animation: recwave 1.1s ease-in-out infinite; }
+    .chat__wave span:nth-child(3n) { animation-delay: .1s; }
+    .chat__wave span:nth-child(4n) { animation-delay: .2s; }
+    .chat__wave span:nth-child(5n) { animation-delay: .3s; }
+    .rec-dot { animation: recdot 1.2s ease-in-out infinite; }
+}
+@keyframes recwave { 0%,100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
+@keyframes recdot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto; }
 @media (max-width: 639px) {
     .exam__bar { gap: 8px; padding: 8px 10px; }
@@ -1722,83 +1864,180 @@ fieldset { border: 0; padding: 0; margin: 0; }
 ` },
 
 /* ==================================================================== 28 */
-'28-leaderboard': { file: '28-leaderboard.html', title: 'Bảng xếp hạng', subtitle: 'Podium + hạng của bạn', group: 'Tiến độ',
-  note: 'Không phơi 50 người lạ · mặc định tắt, dùng biệt danh', body: wrap('progress', `
+'28-leaderboard': { file: '28-leaderboard.html', title: 'Bảng xếp hạng', subtitle: 'Wide 2 cột · Podium Top 3 có khung/danh hiệu + danh sách hạng 4+', group: 'Tiến độ',
+  note: 'Wide 2 cột (trái: vị trí của bạn + Podium Top 3; phải: danh sách từ hạng 4 có Tải thêm & highlight dòng của bạn). Hiển thị avatar thật + Khung avatar (AVATAR_FRAME) + Danh hiệu (TITLE) từ POST /users/equipped-items/batch. Xử lý trung thực đồng hạng (tie) và chưa xếp hạng (myRank = null). Bỏ câu giả "mặc định tắt / biệt danh" vì BE chưa có setting này — xem SCREENS-V2 §28.',
+  body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Bảng xếp hạng</h1>
-    <p class="t-micro muted">Tuần 13–19/10 · 1,204 người tham gia</p></div>
-    <div class="segmented" role="group" aria-label="Khoảng thời gian">
-        <button aria-pressed="true">Tuần</button><button aria-pressed="false">Tháng</button>
-    </div>
+    <p class="t-micro muted">XP luyện tập · 84 người tham gia</p></div>
     ${accountHeader()}
 </header>
-<main class="shell__content shell__content--focus" id="main">
-    <!-- Your own standing first: the only comparison that motivates -->
-    <section class="card card--hero pad-x">
-        <div class="between wrap g16">
-            <div class="row g16">
-                <span class="rank">214</span>
-                <div>
-                    <strong class="t-h3" style="display:block">Minh (bạn)</strong>
-                    <span class="t-micro muted">Top 18% tuần này · hạng 214 / 1,204</span>
-                </div>
-            </div>
-            <div class="row g8"><span class="chip chip--amber">${icon('star', 14)} 2,480 XP</span>
-                <span class="chip chip--correct">${icon('chart', 14)} ↑ 32 hạng</span></div>
-        </div>
-        <div class="row g12" style="margin-top:14px">
-            <span class="t-micro muted" style="flex:0 0 auto">Bạn</span>${bar(82)}
-            <span class="t-micro muted" style="flex:0 0 auto">Top 10%</span>
-        </div>
-    </section>
+<main class="shell__content shell__content--wide" id="main">
+    <!--
+        API CONTRACT (verified against en-practice-be):
+          - GET /api/leaderboard?period=WEEKLY|MONTHLY|ALL_TIME&page&size
+              -> { myRank: { rank, xp, rankChange, rankChangeDirection } | null,
+                   topUsers: [{ rank, userId, displayName, avatarUrl, xp, rankChange, rankChangeDirection }],
+                   page: { page, totalPages, totalElements } }
+          - POST /api/users/equipped-items/batch { userIds[] }
+              -> [{ userId, items: [{ itemType, item: { name, assetUrl, ... } }] }]
+              Used to render AVATAR_FRAME (frame ring/overlay) and TITLE (compact badge).
 
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <div class="between"><h2 class="t-h3">Ba người dẫn đầu</h2><span class="t-micro muted">Biệt danh công khai</span></div>
-        <ol class="podium" style="margin-top:16px">
-            ${[['2', 'linh.reads', '3,120'], ['1', 'bao.ielts', '3,840'], ['3', 'thaovy', '2,960']].map(([r, n, xp]) => `
-                <li class="podium__i podium__i--${r}">
-                    <span class="podium__av">${n.charAt(0).toUpperCase()}</span>
-                    <strong class="t-label">${n}</strong>
-                    <span class="t-micro muted">${xp} XP</span>
-                    <span class="podium__base mono">${r}</span>
-                </li>`).join('')}
-        </ol>
-    </section>
-
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Huy hiệu tuần này</h2>
-        <p class="t-micro muted">Huy hiệu được chứng minh là có tác dụng thúc đẩy hơn thứ hạng.</p>
-        <div class="grid g-auto" style="margin-top:12px">
-            ${[
-                ['flame', 'Chuỗi 7 ngày', 'done'],
-                ['star', '10,000 XP', 'done'],
-                ['headphones', 'Nghe 60 phút', '' ],
-                ['pen', 'Viết 5 bài', ''],
-            ].map(([ic, t, done]) => `
-                <div class="rowbox rowbox--center" style="${done ? '' : 'opacity:.62'}">
-                    <span style="color:${done ? 'var(--amber)' : 'var(--ink-faint)'}">${icon(ic, 22)}</span>
-                    <span class="grow t-micro">${t}</span>
-                    ${done ? `<span style="color:var(--correct)">${icon('check', 16)}</span>` : icon('lock', 16)}
-                </div>`).join('')}
+        UNDRAWN STATES SPECIFIED HERE (matching SCREENS-V2 §28):
+          - Unranked (myRank = null): the standing hero renders Lexi (happy, sm) + "Chưa có hạng" +
+            a single "Kiếm XP" link to /rewards — never rank 0.
+          - Tie (two entries sharing the same rank): both keep the same rank number and carry an "="
+            tie badge ("Đồng hạng") rather than breaking ties arbitrarily.
+          - No invented claims: BE does not fill xpToNextRank or support a leaderboard opt-out/pseudonym
+            setting, so those sentences are deliberately absent.
+    -->
+    <div class="between wrap g12" style="margin-bottom:16px">
+        <div class="lb-seg" role="group" aria-label="Khoảng thời gian" data-group>
+            <button type="button" aria-pressed="true" data-select>Tuần</button>
+            <button type="button" aria-pressed="false" data-select>Tháng</button>
+            <button type="button" aria-pressed="false" data-select>Tất cả</button>
         </div>
-    </section>
-
-    <div class="card card--flat pad row g12" style="margin-top:16px">
-        <span style="color:var(--ink-muted)">${icon('shield', 20)}</span>
-        <p class="t-micro soft grow">Bảng xếp hạng mặc định tắt. Bạn có thể tắt hoàn toàn hoặc đổi biệt danh bất kỳ lúc nào trong Cài đặt.</p>
-        <a class="btn btn--ghost btn--sm" href="35-settings.html">Cài đặt</a>
+        <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 16)} Kiếm XP</a>
     </div>
+
+    <div class="lb-grid">
+        <!-- LEFT COLUMN: Your standing + Top 3 Podium -->
+        <div class="stack g16">
+            <section class="card card--hero card--edge pad-l stack g16">
+                <div class="between g12">
+                    <div class="row g12" style="min-width:0">
+                        <span class="lb-av lb-av--lg lb-av--framed" aria-hidden="true">M</span>
+                        <div class="stack g4" style="min-width:0">
+                            <strong class="t-h3 truncate">Minh</strong>
+                            <span class="t-micro muted">Top 15% · 84 người</span>
+                        </div>
+                    </div>
+                    <span class="lb-title-tag" style="flex-shrink:0">${icon('sparkle', 12)} Kiên trì</span>
+                </div>
+
+                <div class="lb-metrics">
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--teal)">#12</span>
+                        <span class="t-micro muted">Hạng</span>
+                    </div>
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--attention)">${icon('star', 15)} 1,240</span>
+                        <span class="t-micro muted">XP</span>
+                    </div>
+                    <div class="rowbox lb-metric">
+                        <span class="lb-metric__val t-mono" style="color:var(--correct)">${icon('arrowUp', 15)} +3</span>
+                        <span class="t-micro muted">Biến động</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-l stack g16">
+                <div class="between g8">
+                    <h2 class="t-h2">Top 3</h2>
+                    <span class="chip">Tuần này</span>
+                </div>
+                <ol class="podium">
+                    ${[
+                        { rank: 2, name: 'linh.reads', title: 'Chăm chỉ', xp: '3,120', framed: true },
+                        { rank: 1, name: 'bao.ielts', title: 'Bậc thầy', xp: '3,840', framed: true },
+                        { rank: 3, name: 'thaovy', title: '', xp: '2,960', framed: false },
+                    ].map((p) => `
+                        <li class="podium__i podium__i--${p.rank}">
+                            ${p.rank === 1 ? `<span class="podium__crown" aria-hidden="true">${icon('trophy', 20)}</span>` : ''}
+                            <span class="podium__av ${p.framed ? 'lb-av--framed' : ''}" aria-hidden="true">${p.name.charAt(0).toUpperCase()}</span>
+                            <strong class="t-label truncate" style="max-width:100%">${p.name}</strong>
+                            ${p.title ? `<span class="lb-title-tag truncate">${p.title}</span>` : `<span class="lb-title-spacer" aria-hidden="true"></span>`}
+                            <span class="t-micro t-mono" style="color:${p.rank === 1 ? 'var(--attention)' : 'var(--ink-soft)'}">${p.xp} XP</span>
+                            <span class="podium__base t-mono">${p.rank}</span>
+                        </li>`).join('')}
+                </ol>
+            </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Rank 4+ list with avatar, equipped frame/title, tie support, highlight self, Load more -->
+        <section class="card card--edge pad-l stack g12">
+            <div class="between g8">
+                <h2 class="t-h2">Xếp hạng</h2>
+                <span class="chip t-mono">84</span>
+            </div>
+
+            <ul class="stack g8">
+                ${[
+                    { rank: 4, tie: false, name: 'nam.reading', title: 'Vững nhịp', delta: 2, xp: '2,410', framed: true, me: false },
+                    { rank: 5, tie: false, name: 'hanh.vn', title: '', delta: 0, xp: '2,180', framed: false, me: false },
+                    { rank: 5, tie: true, name: 'khang.ielts', title: 'Khởi đầu', delta: 1, xp: '2,180', framed: false, me: false },
+                    { rank: 7, tie: false, name: 'thao.speak', title: '', delta: -1, xp: '1,890', framed: false, me: false },
+                    { rank: 8, tie: false, name: 'duy.write', title: '', delta: 4, xp: '1,650', framed: true, me: false },
+                    { rank: 12, tie: false, name: 'Minh', title: 'Kiên trì', delta: 3, xp: '1,240', framed: true, me: true },
+                ].map((r) => `
+                    <li class="rowbox rowbox--center lb-row ${r.me ? 'lb-row--me' : ''} ${r.tie ? 'lb-row--tie' : ''}">
+                        <span class="lb-pos t-mono">
+                            ${r.rank}${r.tie ? `<span class="lb-tie-mark" title="Đồng hạng">=</span>` : ''}
+                        </span>
+                        <span class="lb-av ${r.framed ? 'lb-av--framed' : ''}" aria-hidden="true">${r.name.charAt(0).toUpperCase()}</span>
+                        <div class="grow" style="min-width:0">
+                            <div class="row wrap g6">
+                                <strong class="t-label truncate">${r.name}</strong>
+                                ${r.me ? `<span class="chip chip--teal" style="height:22px;padding:0 8px;font-size:.75rem">Bạn</span>` : ''}
+                                ${r.title ? `<span class="lb-title-tag">${r.title}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="row g8" style="flex-shrink:0">
+                            ${r.delta > 0
+                                ? `<span class="lb-delta lb-delta--up t-mono">${icon('arrowUp', 12)}+${r.delta}</span>`
+                                : r.delta < 0
+                                    ? `<span class="lb-delta t-mono">${icon('arrowDown', 12)}${r.delta}</span>`
+                                    : ''}
+                            <span class="t-mono" style="color:var(--attention)">${r.xp} XP</span>
+                        </div>
+                    </li>`).join('')}
+            </ul>
+
+            <div class="row" style="justify-content:center;padding-top:4px">
+                <button class="btn btn--ghost btn--sm" type="button">Tải thêm (9 / 84)</button>
+            </div>
+        </section>
+    </div>
+
+    <p class="t-micro muted" style="text-align:center;margin-top:16px">
+        Thứ hạng chỉ để tham khảo nhịp học, không khóa phần thưởng.
+    </p>
 </main>`),
   style: `
-.rank { width: 62px; height: 62px; display: grid; place-items: center; border-radius: var(--r-chip); background: var(--teal-soft); color: var(--teal); font-family: var(--font-mono); font-size: 1.375rem; font-weight: 700; }
-.podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; list-style: none; padding: 0; }
-.podium__i { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; max-width: 160px; }
-.podium__av { width: 52px; height: 52px; border-radius: 999px; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font-weight: 800; font-size: 1.125rem; }
-.podium__base { display: grid; place-items: center; width: 100%; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--surface-alt); color: var(--ink-muted); font-weight: 700; }
-.podium__i--1 .podium__av { width: 64px; height: 64px; background: var(--amber); color: var(--on-amber); }
+.lb-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-control); background: var(--surface-alt); }
+.lb-seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-muted); font-size: .875rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lb-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+@media (max-width: 639px) { .lb-seg { display: flex; width: 100%; } .lb-seg button { flex: 1 1 0; } }
+
+.lb-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .lb-grid { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); } }
+
+.lb-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lb-metric { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; text-align: center; }
+.lb-metric__val { display: inline-flex; align-items: center; gap: 4px; font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
+.lb-av { width: 40px; height: 40px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); display: inline-grid; place-items: center; font-weight: 800; font-size: .9375rem; flex-shrink: 0; }
+.lb-av--lg { width: 52px; height: 52px; font-size: 1.125rem; }
+.lb-av--framed { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--amber-edge); }
+.lb-title-tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: var(--r-chip); background: var(--amber-soft); color: var(--attention); font-size: .75rem; font-weight: 700; max-width: 100%; }
+.lb-title-spacer { height: 22px; display: block; }
+
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; list-style: none; padding: 4px 0 0; }
+.podium__i { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; max-width: 140px; text-align: center; }
+.podium__crown { color: var(--attention); }
+.podium__av { width: 52px; height: 52px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font-weight: 800; font-size: 1.125rem; }
+.podium__base { display: grid; place-items: center; width: 100%; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--surface-alt); color: var(--ink-muted); font-size: 1.125rem; font-weight: 800; margin-top: 4px; }
+.podium__i--1 .podium__av { width: 64px; height: 64px; background: var(--amber); color: var(--on-amber); font-size: 1.375rem; }
 .podium__i--1 .podium__base { height: 76px; background: var(--amber-soft); color: var(--attention); }
 .podium__i--2 .podium__base { height: 56px; }
-.podium__i--3 .podium__base { height: 40px; }
+.podium__i--3 .podium__base { height: 42px; }
+
+.lb-row { padding: 10px 12px; gap: 10px; border: 2px solid transparent; }
+.lb-row--me { background: var(--teal-soft); border-color: var(--teal); }
+.lb-row--tie { border-left: 4px solid var(--amber-edge); }
+.lb-pos { width: 34px; text-align: center; color: var(--ink-muted); font-weight: 800; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.lb-tie-mark { color: var(--attention); font-size: .75rem; }
+.lb-delta { display: inline-flex; align-items: center; gap: 2px; font-size: .75rem; color: var(--ink-muted); }
+.lb-delta--up { color: var(--correct); }
 ` },
 
 /* ==================================================================== 29 */
@@ -1885,155 +2124,1142 @@ fieldset { border: 0; padding: 0; margin: 0; }
 ` },
 
 /* ==================================================================== 30 */
-'30-challenges': { file: '30-challenges.html', title: 'Thử thách tuần', subtitle: 'Mục tiêu cộng đồng', group: 'Tiến độ',
-  note: 'Không tạo áp lực xã hội · không có đồng hồ đếm ngược đỏ', body: wrap('progress', `
+'30-challenges': { file: '30-challenges.html', title: 'Thử thách tuần', subtitle: 'Tổng quan · tiêu điểm · danh sách thử thách', group: 'Tiến độ',
+  note: 'Layout 2 cột wide · hướng icon/action ít text · đồng bộ ruleType từ BE (icon + CTA dẫn thẳng đúng kỹ năng) · không đếm ngược đỏ · bỏ huy hiệu và nút Tắt thử thách không có API BE · nhấn bất kỳ thử thách để mở popup chi tiết',
+  style: `
+    .wc-layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1023px) { .wc-layout { grid-template-columns: 1fr; } }
+
+    .wc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wc-metric { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 8px; text-align: center; }
+
+    .wc-focus-ic { width: 48px; height: 48px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+
+    .wc-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: var(--surface-alt); border: 2px solid var(--border); border-radius: var(--r-control); gap: 2px; }
+    .wc-seg button { min-height: 36px; padding: 0 12px; border: 0; border-radius: calc(var(--r-control) - 4px); background: transparent; color: var(--ink-muted); font-weight: 700; font-size: .8125rem; cursor: pointer; white-space: nowrap; }
+    .wc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+    @media (max-width: 639px) { .wc-seg { display: grid; width: 100%; } }
+
+    .wc-list { display: flex; flex-direction: column; gap: 10px; }
+    .wc-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+    .wc-row--done { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+    .wc-row__main { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; background: transparent; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+    .wc-row__ic { width: 44px; height: 44px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-row--idle .wc-row__ic { background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-row--done .wc-row__ic { background: var(--correct-soft); color: var(--correct); }
+    .wc-row__body { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
+    .wc-row__prog { display: flex; align-items: center; gap: 8px; }
+    .wc-row__track { flex: 1 1 auto; max-width: 220px; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-row--done .wc-row__track { background: var(--surface); }
+    .wc-row__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); }
+    .wc-row--done .wc-row__fill { background: var(--correct); }
+    .wc-row__tail { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    @media (max-width: 639px) {
+        .wc-row { flex-direction: column; align-items: stretch; gap: 10px; }
+        .wc-row__tail { justify-content: space-between; padding-top: 8px; border-top: 2px solid var(--border); }
+        .wc-row__track { max-width: none; }
+    }
+
+    .wc-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+    .wc-modal-backdrop[hidden] { display: none; }
+    .wc-modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-hero); padding: 20px; box-shadow: 0 6px 0 -2px var(--border), 0 18px 36px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+    .wc-modal__head { display: flex; align-items: flex-start; gap: 14px; }
+    .wc-modal__hero-ic { width: 56px; height: 56px; border-radius: var(--r-card); border: 2px solid var(--teal); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .wc-modal__hero-ic--idle { border-color: var(--border-strong); background: var(--surface-alt); color: var(--ink-muted); }
+    .wc-modal__hero-ic--done { border-color: var(--correct); background: var(--correct-soft); color: var(--correct); }
+    .wc-modal__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .wc-modal__stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 12px 10px; text-align: center; }
+    .wc-modal__bar { height: 10px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .wc-modal__bar-fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); transition: width var(--m-base) var(--ease-out); }
+    .wc-modal__bar-fill--done { background: var(--correct); }
+  `,
+  body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Thử thách tuần</h1>
-    <p class="t-micro muted">Kết thúc Chủ nhật 19/10 · không bắt buộc</p></div>
+    <p class="t-micro muted">19/10 – 25/10 · không bắt buộc</p></div>
     ${accountHeader()}
 </header>
-<main class="shell__content shell__content--focus" id="main">
-    <section class="card card--hero pad-x">
-        <div class="between wrap g16">
-            <div>
-                <span class="chip chip--amber">Đang diễn ra</span>
-                <h2 class="t-h2" style="margin-top:10px">Hoàn thành 5 bài Listening trong tuần</h2>
-                <p class="t-body soft">3 / 5 bài · còn 3 ngày</p>
+<main class="shell__content shell__content--wide" id="main">
+    <!--
+        Backed by GET /api/user/challenges/weekly/current:
+        { weekStart, weekEnd, challenges[{ definitionId, code, title, description, ruleType,
+          currentValue, targetValue, progressPercent, remainingValue, rewardXp, status,
+          completed, completedAt, rewardGrantedAt }] }.
+        - Rewards are XP-only (auto-granted; no claim button, no badges).
+        - ruleType maps each challenge to its icon and direct practice route:
+            LEARNING_COMPLETIONS -> /home, VOCAB_REVIEWS -> /review,
+            SPEAKING_DAYS -> /speaking, STREAK_GOAL -> /home.
+        - No opt-out switch (BE has no disable-challenges preference).
+    -->
+    <div class="wc-layout">
+        <!-- LEFT: Weekly overview + nearest active spotlight -->
+        <div class="stack g16">
+            <section class="card card--hero pad-x stack g16">
+                <div class="between g12">
+                    <div class="row g12" style="min-width:0">
+                        <span data-lexi="excited" data-size="sm" data-label="Lexi"></span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-micro muted" style="display:block">Tiến độ tuần này</span>
+                            <strong class="t-h3 truncate" style="display:block">1 / 4 thử thách</strong>
+                        </div>
+                    </div>
+                    <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 15)} Phần thưởng</a>
+                </div>
+                <div class="wc-metrics">
+                    <div class="rowbox wc-metric">
+                        <span class="mono" style="font-size:1.125rem;font-weight:800;color:var(--teal)">1 / 4</span>
+                        <span class="t-micro muted">Hoàn thành</span>
+                    </div>
+                    <div class="rowbox wc-metric">
+                        <span class="row g4 mono" style="font-size:1.125rem;font-weight:800;color:var(--attention)">${icon('star', 15)} 120 / 620</span>
+                        <span class="t-micro muted">XP tuần này</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x stack g12">
+                <div class="between wrap g8">
+                    <span class="chip chip--teal">${icon('flame', 14)} Gần đạt nhất</span>
+                    <span class="chip chip--amber mono">${icon('star', 14)} +200 XP</span>
+                </div>
+                <div class="row g12">
+                    <span class="wc-focus-ic" aria-hidden="true">${icon('mic', 22)}</span>
+                    <div class="grow" style="min-width:0">
+                        <h2 class="t-h3">Luyện Speaking 3 ngày trong tuần</h2>
+                        <span class="t-micro muted mono">2 / 3 · 67%</span>
+                    </div>
+                </div>
+                <div>${bar(67)}</div>
+                <div class="row g8">
+                    <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking ${icon('arrowRight', 15)}</a>
+                    <button class="btn btn--ghost btn--sm" type="button" data-wc-open="wc-speaking">Chi tiết</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT: Filterable Quest Row list -->
+        <div class="stack g12">
+            <div class="between wrap g12">
+                <h2 class="t-h2">Danh sách thử thách</h2>
+                <div class="wc-seg" role="group" aria-label="Lọc trạng thái thử thách" data-wc-filter>
+                    <button type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+                    <button type="button" aria-pressed="false" data-filter="active">Đang làm</button>
+                    <button type="button" aria-pressed="false" data-filter="done">Đã xong</button>
+                </div>
             </div>
-            <div data-lexi="excited" data-size="md" data-label="Lexi"></div>
-        </div>
-        <div style="margin-top:16px">${bar(60, 'amber')}</div>
-        <div class="row g8" style="margin-top:10px">
-            <span class="chip">+300 XP</span><span class="chip">Huy hiệu Tai Thính</span>
-        </div>
-        <a class="btn btn--primary btn--block" style="margin-top:16px" href="16-ielts-list.html">Làm bài Listening tiếp theo</a>
-    </section>
 
-    <section class="card card--edge pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Thử thách khác</h2>
-        <ul class="stack g12" style="margin-top:12px">
-            ${[
-                ['Viết 2 bài Writing', '0 / 2', 0, '+400 XP'],
-                ['Ôn 100 từ trong sổ tay', '34 / 100', 34, '+250 XP'],
-                ['Học 6 ngày trong tuần', '5 / 6', 83, '+350 XP'],
-            ].map(([t, p, pct, xp]) => `
-                <li class="rowbox rowbox--wrap">
-                    <span class="grow"><strong class="t-label" style="display:block">${t}</strong>
-                        <span class="t-micro muted">${p}</span>
-                        <div style="margin-top:8px;max-width:280px">${bar(pct)}</div></span>
-                    <span class="chip chip--amber">${xp}</span>
-                </li>`).join('')}
-        </ul>
-    </section>
+            <div class="wc-list" id="wc-list">
+                ${[
+                    {
+                        id: 'wc-speaking',
+                        rule: 'SPEAKING_DAYS',
+                        ic: 'mic',
+                        title: 'Luyện Speaking 3 ngày trong tuần',
+                        frac: '2 / 3',
+                        pct: 67,
+                        xp: '+200 XP',
+                        state: 'in_progress',
+                        href: '24-speaking-list.html',
+                    },
+                    {
+                        id: 'wc-vocab',
+                        rule: 'VOCAB_REVIEWS',
+                        ic: 'book',
+                        title: 'Ôn 50 lượt từ vựng trong tuần',
+                        frac: '18 / 50',
+                        pct: 36,
+                        xp: '+150 XP',
+                        state: 'in_progress',
+                        href: '15-review.html',
+                    },
+                    {
+                        id: 'wc-streak',
+                        rule: 'STREAK_GOAL',
+                        ic: 'flame',
+                        title: 'Đạt mục tiêu học hằng ngày 5 ngày',
+                        frac: '0 / 5',
+                        pct: 0,
+                        xp: '+150 XP',
+                        state: 'not_started',
+                        href: '04-home.html',
+                    },
+                    {
+                        id: 'wc-learn',
+                        rule: 'LEARNING_COMPLETIONS',
+                        ic: 'check',
+                        title: 'Hoàn thành bài học 3 ngày khác nhau',
+                        frac: '3 / 3',
+                        pct: 100,
+                        xp: '+120 XP',
+                        state: 'rewarded',
+                        href: '04-home.html',
+                    },
+                ].map((c) => {
+                    const isDone = c.state === 'rewarded';
+                    const isIdle = c.state === 'not_started';
+                    return `
+                    <article class="card card--edge wc-row ${isDone ? 'wc-row--done' : isIdle ? 'wc-row--idle' : ''}" data-wc-state="${isDone ? 'done' : 'active'}">
+                        <button type="button" class="wc-row__main" data-wc-open="${c.id}" aria-haspopup="dialog">
+                            <span class="wc-row__ic" aria-hidden="true">${icon(c.ic, 20)}</span>
+                            <span class="wc-row__body">
+                                <span class="t-h3 truncate" style="color:${isDone ? 'var(--ink-muted)' : 'var(--ink)'}">${c.title}</span>
+                                <span class="wc-row__prog">
+                                    <span class="wc-row__track"><span class="wc-row__fill" style="width:${c.pct}%"></span></span>
+                                    <span class="t-micro mono muted">${c.frac}</span>
+                                </span>
+                            </span>
+                        </button>
+                        <div class="wc-row__tail">
+                            ${isDone
+                                ? `<span class="chip chip--correct mono">${icon('check', 13)} ${c.xp}</span>`
+                                : `<span class="chip chip--amber mono">${icon('star', 13)} ${c.xp}</span>
+                                   <a class="btn btn--primary btn--sm" href="${c.href}">Làm ${icon('arrowRight', 15)}</a>`}
+                        </div>
+                    </article>`;
+                }).join('')}
+            </div>
 
-    <div class="card card--flat pad row g12" style="margin-top:16px">
-        <span style="color:var(--ink-muted)">${icon('shield', 20)}</span>
-        <p class="t-micro soft grow">Thử thách không ảnh hưởng đến band hay lộ trình. Bỏ qua cũng không mất gì.</p>
-        <a class="btn btn--ghost btn--sm" href="35-settings.html">Tắt thử thách</a>
+            <p class="t-micro muted" style="text-align:center;margin-top:4px">
+                Thử thách tuần chỉ giúp giữ nhịp học và nhận thêm XP — không ảnh hưởng band hay lộ trình.
+            </p>
+        </div>
     </div>
+
+    <!-- Challenge Detail Modal — icon-first 2-metric layout (interactive preview on click of any challenge row) -->
+    <div id="wc-modal" class="wc-modal-backdrop" hidden>
+        <div class="wc-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="wc-m-title">
+            <div class="wc-modal__head">
+                <span class="wc-modal__hero-ic" id="wc-m-ic" aria-hidden="true">${icon('mic', 26)}</span>
+                <div class="grow stack g6" style="min-width:0">
+                    <div class="row wrap g6">
+                        <span class="chip" id="wc-m-rule" style="height:24px;padding:0 10px;font-size:.75rem">Speaking</span>
+                        <span class="chip chip--teal" id="wc-m-status" style="height:24px;padding:0 10px;font-size:.75rem">Đang làm</span>
+                    </div>
+                    <h2 class="t-h3" id="wc-m-title">Luyện Speaking 3 ngày trong tuần</h2>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-wc-close aria-label="Đóng">
+                    ${icon('cross', 18)}
+                </button>
+            </div>
+
+            <p class="t-body soft" id="wc-m-desc">Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.</p>
+
+            <div class="wc-modal__stats">
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Tiến độ</span>
+                    <span class="mono" id="wc-m-frac" style="font-size:1.25rem;font-weight:800;color:var(--teal)">2 / 3</span>
+                    <span class="t-micro muted" id="wc-m-remain">Còn 1 nữa · 67%</span>
+                </div>
+                <div class="rowbox wc-modal__stat">
+                    <span class="t-micro muted">Phần thưởng</span>
+                    <span class="row g4 mono" id="wc-m-xp" style="font-size:1.25rem;font-weight:800;color:var(--attention)">${icon('star', 16)} +200 XP</span>
+                    <span class="t-micro muted" id="wc-m-reward-sub">Tự động cộng</span>
+                </div>
+            </div>
+
+            <div class="wc-modal__bar" aria-hidden="true">
+                <span class="wc-modal__bar-fill" id="wc-m-bar" style="width:67%"></span>
+            </div>
+
+            <div class="row g8" id="wc-m-actions">
+                <a class="btn btn--primary btn--sm grow" href="24-speaking-list.html">Luyện Speaking ${icon('arrowRight', 15)}</a>
+                <button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var modal = document.getElementById('wc-modal');
+        var filterBar = document.querySelector('[data-wc-filter]');
+        var rows = document.querySelectorAll('[data-wc-state]');
+        if (filterBar) {
+            filterBar.addEventListener('click', function (e) {
+                var btn = e.target.closest('button[data-filter]');
+                if (!btn) return;
+                filterBar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+                var mode = btn.dataset.filter;
+                rows.forEach(function (r) { r.hidden = mode !== 'all' && r.dataset.wcState !== mode; });
+            });
+        }
+        var ICONS = {
+            mic: ${JSON.stringify(icon('mic', 26))},
+            book: ${JSON.stringify(icon('book', 26))},
+            flame: ${JSON.stringify(icon('flame', 26))},
+            check: ${JSON.stringify(icon('check', 26))},
+            star: ${JSON.stringify(icon('star', 16))},
+            checkSm: ${JSON.stringify(icon('check', 16))},
+            arrow: ${JSON.stringify(icon('arrowRight', 15))}
+        };
+        var ITEMS = {
+            'wc-speaking': { title: 'Luyện Speaking 3 ngày trong tuần', ic: 'mic', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Speaking', xp: '+200 XP', rewardSub: 'Tự động cộng', desc: 'Hoàn thành ít nhất 1 lượt luyện Speaking hoặc hội thoại AI trong 3 ngày khác nhau của tuần này.', frac: '2 / 3', remain: 'Còn 1 nữa · 67%', pct: 67, cta: 'Luyện Speaking', href: '24-speaking-list.html', done: false },
+            'wc-vocab': { title: 'Ôn 50 lượt từ vựng trong tuần', ic: 'book', icMod: '', status: 'Đang làm', statusCls: 'chip chip--teal', rule: 'Ôn từ vựng', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Ôn tập tổng cộng 50 lượt từ trong Sổ tay hoặc phiên ôn tập trong tuần.', frac: '18 / 50', remain: 'Còn 32 nữa · 36%', pct: 36, cta: 'Ôn từ vựng', href: '15-review.html', done: false },
+            'wc-streak': { title: 'Đạt mục tiêu học hằng ngày 5 ngày', ic: 'flame', icMod: 'wc-modal__hero-ic--idle', status: 'Chưa bắt đầu', statusCls: 'chip', rule: 'Mục tiêu ngày', xp: '+150 XP', rewardSub: 'Tự động cộng', desc: 'Đạt đủ số phút học mục tiêu mỗi ngày trong 5 ngày của tuần này.', frac: '0 / 5', remain: 'Còn 5 nữa · 0%', pct: 0, cta: 'Học bài hôm nay', href: '04-home.html', done: false },
+            'wc-learn': { title: 'Hoàn thành bài học 3 ngày khác nhau', ic: 'check', icMod: 'wc-modal__hero-ic--done', status: 'Đã cộng XP', statusCls: 'chip chip--correct', rule: 'Bài học', xp: '+120 XP', rewardSub: 'Đã cộng 21/10', desc: 'Hoàn thành ít nhất 1 hoạt động học tập mỗi ngày trong 3 ngày khác nhau của tuần.', frac: '3 / 3', remain: 'Hoàn thành 21/10', pct: 100, cta: '', href: '', done: true }
+        };
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-wc-open]');
+            if (trigger && modal) {
+                var info = ITEMS[trigger.dataset.wcOpen];
+                if (!info) return;
+                var icEl = document.getElementById('wc-m-ic');
+                icEl.innerHTML = ICONS[info.ic];
+                icEl.className = 'wc-modal__hero-ic ' + info.icMod;
+                document.getElementById('wc-m-title').textContent = info.title;
+                var st = document.getElementById('wc-m-status');
+                st.textContent = info.status; st.className = info.statusCls;
+                document.getElementById('wc-m-rule').textContent = info.rule;
+                document.getElementById('wc-m-desc').textContent = info.desc;
+                var fracEl = document.getElementById('wc-m-frac');
+                fracEl.textContent = info.frac;
+                fracEl.style.color = info.done ? 'var(--correct)' : 'var(--teal)';
+                document.getElementById('wc-m-remain').textContent = info.remain;
+                var xpEl = document.getElementById('wc-m-xp');
+                xpEl.innerHTML = (info.done ? ICONS.checkSm : ICONS.star) + ' ' + info.xp;
+                xpEl.style.color = info.done ? 'var(--correct)' : 'var(--attention)';
+                document.getElementById('wc-m-reward-sub').textContent = info.rewardSub;
+                var barEl = document.getElementById('wc-m-bar');
+                barEl.style.width = info.pct + '%';
+                barEl.className = 'wc-modal__bar-fill' + (info.done ? ' wc-modal__bar-fill--done' : '');
+                document.getElementById('wc-m-actions').innerHTML = info.done
+                    ? '<a class="btn btn--primary btn--sm grow" href="31-rewards.html">Xem Phần thưởng ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>'
+                    : '<a class="btn btn--primary btn--sm grow" href="' + info.href + '">' + info.cta + ' ' + ICONS.arrow + '</a><button class="btn btn--ghost btn--sm" type="button" data-wc-close>Đóng</button>';
+                modal.hidden = false;
+                return;
+            }
+            if (modal && !modal.hidden && (e.target === modal || e.target.closest('[data-wc-close]'))) {
+                modal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+        });
+    })();
+    </script>
 </main>`),
 },
 
 /* ==================================================================== 31 */
-'31-rewards': { file: '31-rewards.html', title: 'Phần thưởng & nhiệm vụ', subtitle: 'Hai tab · nhiệm vụ và vật phẩm đã mở', group: 'Tiến độ',
-  note: 'Hai tab: Nhiệm vụ · Vật phẩm. Tab Đổi thưởng CẦN backend mua/đổi (chưa có endpoint nào) — xem SCREENS-V2 §31.', body: wrap('progress', `
+'31-rewards': { file: '31-rewards.html', title: 'Phần thưởng', subtitle: 'Ba tab · phần thưởng, nhiệm vụ và kho vật phẩm', group: 'Tiến độ',
+  note: 'Ba tab: Phần thưởng (điểm danh 7 ngày, trục mốc XP ngang có điều hướng 2 bên + căn giữa mục tiêu + popup chi tiết phần thưởng, lịch sử XP gọn) · Nhiệm vụ (lưới 3 cột, lọc trạng thái/loại, thưởng credit + preview vật phẩm, trao tự động) · Vật phẩm (lưới 4 cột, tìm kiếm, lọc loại/trạng thái, sắp xếp, tải thêm nối tiếp, modal nhận/dùng vật phẩm). Tab Đổi thưởng vẫn chưa có API mua/đổi ở backend — xem SCREENS-V2 §31.',
+  style: `
+    /* Mobile-safe 7-column single-row Check-in strip (never wraps 4+3) */
+    .rw-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .rw-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: var(--r-control); background: var(--surface-alt); border: 2px solid transparent; text-align: center; min-width: 0; }
+    .rw-day--today { background: var(--amber-soft); border-color: var(--amber-edge); }
+    .rw-day--done { background: var(--correct-soft); border-color: transparent; }
+    .rw-day__ic { width: 28px; height: 28px; border-radius: var(--r-chip); display: inline-grid; place-items: center; background: var(--surface); color: var(--ink-muted); }
+    .rw-day--done .rw-day__ic { background: var(--correct); color: var(--on-teal); }
+    .rw-day--today .rw-day__ic { background: var(--amber); color: var(--on-amber); }
+    .rw-day__xp { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; color: var(--ink); line-height: 1; }
+    .rw-day--done .rw-day__xp { color: var(--correct); }
+    .rw-day--today .rw-day__xp { color: var(--attention); }
+    @media (max-width: 639px) {
+        .rw-week { gap: 4px; }
+        .rw-day { gap: 4px; padding: 8px 2px; border-radius: var(--r-sm); }
+        .rw-day__ic { width: 24px; height: 24px; }
+        .rw-day__xp { font-size: .75rem; }
+    }
+
+    /* Horizontal XP Milestone Track — icon-first, minimal text */
+    .rw-ms-stage { position: relative; display: flex; align-items: center; gap: 10px; }
+    .rw-ms-nav { flex-shrink: 0; min-width: 44px; min-height: 44px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; box-shadow: 0 var(--edge) 0 0 var(--border); transition: transform var(--m-press) var(--ease-out), box-shadow var(--m-press) var(--ease-out); }
+    .rw-ms-nav:active { transform: translateY(var(--edge)); box-shadow: none; }
+    .rw-ms-nav:hover { background: var(--surface-alt); }
+    @media (max-width: 639px) { .rw-ms-nav { display: none; } }
+
+    .rw-ms-viewport { flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 4px 10px; }
+    .rw-ms-viewport::-webkit-scrollbar { display: none; }
+    .rw-ms-track { display: flex; align-items: stretch; gap: 0; min-width: max-content; padding-inline: 24px; }
+    @media (max-width: 639px) { .rw-ms-track { padding-inline: 12px; } }
+
+    .rw-ms-slot { display: flex; flex-direction: column; align-items: center; width: 172px; flex-shrink: 0; scroll-snap-align: center; position: relative; padding-inline: 8px; }
+    .rw-ms-slot--focus { width: 196px; }
+
+    /* Connector rail across the top of nodes */
+    .rw-ms-rail { width: 100%; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; height: 28px; }
+    .rw-ms-rail::before, .rw-ms-rail::after { content: ''; position: absolute; top: 50%; height: 4px; width: 50%; transform: translateY(-50%); background: var(--border); z-index: 0; }
+    .rw-ms-rail::before { left: -8px; width: calc(50% + 8px); }
+    .rw-ms-rail::after { right: -8px; width: calc(50% + 8px); }
+    .rw-ms-slot:first-child .rw-ms-rail::before { display: none; }
+    .rw-ms-slot:last-child .rw-ms-rail::after { display: none; }
+    .rw-ms-slot--done .rw-ms-rail::before, .rw-ms-slot--done .rw-ms-rail::after { background: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-rail::before { background: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-rail::after { background: var(--amber); }
+    .rw-ms-slot--active .rw-ms-rail::before { background: var(--teal); }
+
+    /* Icon-only status dot on the rail */
+    .rw-ms-dot { position: relative; z-index: 1; width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--r-chip); border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink-muted); }
+    .rw-ms-slot--done .rw-ms-dot { background: var(--surface-alt); border-color: var(--teal); color: var(--teal); }
+    .rw-ms-slot--claimable .rw-ms-dot { background: var(--amber); border-color: var(--amber-edge); color: var(--on-amber); }
+    .rw-ms-slot--active .rw-ms-dot { background: var(--teal); border-color: var(--teal-strong); color: var(--on-teal); }
+
+    /* Compact icon-first node button (never nested .card) */
+    .rw-ms-node { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px 14px; border-radius: var(--r-card); border: 2px solid var(--border-strong); background: var(--surface); box-shadow: 0 var(--edge) 0 0 var(--border); text-align: center; cursor: pointer; transition: transform var(--m-press) var(--ease-out), box-shadow var(--m-press) var(--ease-out), border-color var(--m-fast) var(--ease-out); }
+    .rw-ms-node:hover { border-color: var(--teal); }
+    .rw-ms-node:active { transform: translateY(var(--edge)); box-shadow: none; }
+
+    /* Claimed = calm grey surface with full contrast */
+    .rw-ms-node--claimed { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+    .rw-ms-node--claimed .rw-ms-icon { background: var(--surface); color: var(--ink-muted); opacity: .72; }
+    /* Claimable = amber emphasis (dark ink on amber-soft) */
+    .rw-ms-node--claimable { background: var(--amber-soft); border-color: var(--amber-edge); box-shadow: 0 var(--edge) 0 0 var(--amber-edge); }
+    .rw-ms-node--claimable .rw-ms-icon { background: var(--surface); color: var(--attention); }
+    /* Current in-progress target = teal emphasis */
+    .rw-ms-node--active { border-color: var(--teal); box-shadow: 0 var(--edge) 0 0 var(--teal-strong); }
+
+    /* Icon cluster representing the milestone rewards */
+    .rw-ms-icons { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; }
+    .rw-ms-icon { width: 44px; height: 44px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-ms-icon--solo { width: 52px; height: 52px; border-radius: var(--r-card); }
+    .rw-ms-more { height: 28px; padding: 0 8px; border-radius: var(--r-chip); background: var(--surface); border: 2px solid var(--border); font-family: var(--font-mono); font-size: .75rem; font-weight: 700; color: var(--ink-soft); display: inline-flex; align-items: center; }
+
+    .rw-ms-xp { font-family: var(--font-mono); font-size: .9375rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .rw-ms-node--claimed .rw-ms-xp { color: var(--ink-muted); }
+
+    .rw-ms-prog { width: 100%; display: flex; align-items: center; gap: 6px; }
+    .rw-ms-prog__track { flex: 1 1 auto; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .rw-ms-prog__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--teal); }
+    .rw-ms-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: var(--r-chip); font-size: .75rem; font-weight: 800; }
+    .rw-ms-badge--amber { background: var(--amber); color: var(--on-amber); }
+    .rw-ms-badge--muted { color: var(--ink-muted); padding: 0; }
+
+    /* Detail popup overlay (no backdrop-filter, Level-3 opaque surface) */
+    .rw-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(12 22 27 / .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .rw-modal { width: 100%; max-width: 460px; border-radius: var(--r-card); border: 2px solid var(--border-strong); background: var(--surface); padding: 24px; box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px rgb(20 35 43 / .38); }
+
+    /* Compact filter primitives: segmented status + 1-row horizontal pill rail + 50/50 mobile selects */
+    .rw-seg-mini { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-control); background: var(--surface-alt); }
+    .rw-seg-mini button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-muted); font-size: .875rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .rw-seg-mini button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+    @media (max-width: 639px) {
+        .rw-seg-mini { display: flex; width: 100%; }
+        .rw-seg-mini button { flex: 1 1 0; }
+    }
+
+    .rw-pill-rail { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .rw-pill-rail::-webkit-scrollbar { display: none; }
+    .rw-pill-rail .pill { flex-shrink: 0; white-space: nowrap; }
+
+    .rw-inv-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rw-inv-selects { display: flex; gap: 8px; flex-shrink: 0; }
+    @media (max-width: 639px) {
+        .rw-inv-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+        .rw-inv-selects .rw-select { width: 100%; justify-content: space-between; }
+    }
+
+    .rw-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rw-search { flex: 1 1 220px; min-width: 0; position: relative; }
+    .rw-search input { width: 100%; min-height: 44px; padding: 0 14px 0 38px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); font-size: .9375rem; }
+    .rw-search__ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
+    .rw-select { min-height: 44px; padding: 0 14px; border-radius: var(--r-control); border: 2px solid var(--border-strong); background: var(--surface); font-size: .875rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+    .rw-art { width: 72px; height: 72px; border-radius: var(--r-card); background: var(--surface-alt); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-art--sm { width: 42px; height: 42px; border-radius: var(--r-sm); }
+    .rw-reward-slot { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--surface); color: var(--teal); border: 2px solid var(--border); flex-shrink: 0; }
+    .rw-reward-qty { position: absolute; right: -6px; bottom: -6px; height: 20px; padding: 0 6px; border-radius: var(--r-chip); background: var(--teal); color: var(--on-teal); font-family: var(--font-mono); font-size: .6875rem; font-weight: 800; display: inline-flex; align-items: center; }
+    .rw-inv-hit { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 0; border: 0; background: transparent; cursor: pointer; text-align: center; }
+    .rw-inv-hit:hover .rw-art { filter: brightness(.97); }
+    .rw-ms-head-btn { width: 100%; display: flex; align-items: flex-start; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+
+    /* Tab 2 · Quest Row layout (horizontal scan: icon -> goal/progress -> rewards -> action) */
+    .rw-quest-list { display: flex; flex-direction: column; gap: 10px; }
+    .rw-quest { display: flex; align-items: center; gap: 16px; padding: 14px 18px; transition: border-color var(--m-fast) var(--ease-out); }
+    .rw-quest:hover { border-color: var(--teal); }
+    .rw-quest--done { background: var(--surface-alt); box-shadow: 0 2px 0 0 var(--border); }
+    .rw-quest--done:hover { border-color: var(--border-strong); }
+    .rw-quest__main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 14px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+    .rw-quest__icon { width: 48px; height: 48px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .rw-quest--done .rw-quest__icon { background: var(--correct-soft); color: var(--correct); }
+    .rw-quest__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .rw-quest__prog { display: flex; align-items: center; gap: 8px; max-width: 280px; }
+    .rw-quest__track { flex: 1 1 auto; height: 6px; border-radius: var(--r-chip); background: var(--surface-alt); overflow: hidden; }
+    .rw-quest--done .rw-quest__track { background: var(--surface); }
+    .rw-quest__fill { display: block; height: 100%; border-radius: var(--r-chip); background: var(--amber); }
+    .rw-quest--done .rw-quest__fill { background: var(--teal); }
+    .rw-quest__tail { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .rw-quest__rewards { display: flex; align-items: center; gap: 8px; }
+    .rw-quest--done .rw-reward-slot { opacity: .72; }
+    @media (max-width: 767px) {
+        .rw-quest { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+        .rw-quest__prog { max-width: none; }
+        .rw-quest__tail { justify-content: space-between; width: 100%; }
+    }
+  `,
+  body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Phần thưởng</h1>
-    <p class="t-micro muted">Nhiệm vụ và vật phẩm bạn đã mở</p></div>
-    <div class="row g8"><span class="chip chip--amber">${icon('coin', 14)} 240</span>
-        <span class="chip chip--teal">${icon('star', 14)} 2,480 XP</span></div>
+    <p class="t-micro muted">Điểm danh, mốc XP, nhiệm vụ và vật phẩm của bạn</p></div>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main" data-tabs="rw">
-    <div class="segmented" role="tablist" aria-label="Mục" style="margin-bottom:16px">
-        <button role="tab" id="rw-mission-tab" aria-controls="rw-mission" aria-selected="true" data-tab="rw-mission">Nhiệm vụ</button>
+    <!-- Summary strip above tabs: totals come from GET /xp/history and CreditProvider (GET /credits/balance). -->
+    <section class="card card--hero card--edge pad-l row wrap g16" style="margin-bottom:16px">
+        <span data-lexi="celebrate" data-size="sm"></span>
+        <div class="grow" style="min-width:180px">
+            <span class="t-micro muted">Tổng XP</span>
+            <div class="row wrap baseline g12">
+                <span class="t-display t-mono" style="color:var(--attention)">2,480</span>
+                <span class="t-micro muted">Tuần này 180 XP</span>
+            </div>
+        </div>
+        <div class="row wrap g8">
+            <a class="btn btn--ghost btn--sm" href="32-credits.html">${icon('coin', 16)} 240 credit</a>
+            <a class="btn btn--ghost btn--sm" href="28-leaderboard.html">${icon('trophy', 16)} Bảng xếp hạng</a>
+        </div>
+    </section>
+
+    <div class="segmented" role="tablist" aria-label="Mục" style="margin-bottom:20px">
+        <button role="tab" id="rw-rewards-tab" aria-controls="rw-rewards" aria-selected="true" data-tab="rw-rewards">Phần thưởng</button>
+        <button role="tab" id="rw-mission-tab" aria-controls="rw-mission" aria-selected="false" data-tab="rw-mission">Nhiệm vụ</button>
         <button role="tab" id="rw-inv-tab" aria-controls="rw-inv" aria-selected="false" data-tab="rw-inv">Vật phẩm</button>
     </div>
 
     <!--
-        WHAT THIS TAB MAY AND MAY NOT SHOW — measured against the backend, not assumed.
-
-        UserRewardMissionResponse.rewardDefinitions is a SEALED interface: its only members are
-        CREDIT {amount, expiryDays} and INVENTORY_ITEM {itemCode, quantity}. There is no XP reward,
-        so xpValueOf in useGamification always returns null and the "+50 XP" chip this mockup used to
-        draw had NO SOURCE. Only CREDIT entries can be summed, and a mission with no credit reward
-        gets NO chip rather than a "0 credit" chip.
-
-        RewardMissionStatus is LOCKED or CLAIMED and there is no claim route: the backend grants the
-        reward when the trigger fires (claimedAt is set by the server). So the "Đã nhận" button that
-        used to sit on a finished mission was a control that could only do nothing.
-
-        NOTE FOR WHOEVER EDITS THIS FILE: this comment lives INSIDE a template literal, so a
-        backtick anywhere in the prose ends the string. Use plain quotes.
+        TAB 1 · PHẦN THƯỞNG (rw-rewards)
+        Three real API sources, zero invented fields:
+          1. GET /user/check-in/status + POST /user/check-in/today
+          2. GET /user/xp-milestones + POST /user/xp-milestones/{code}/claim
+             HORIZONTAL MILESTONE TRACK (decided with product owner):
+               - Nodes laid out horizontally in ascending requiredTotalXp order with left/right
+                 scroll buttons (desktop) and swipe snap-center (mobile).
+               - Center focus priority: first CLAIMABLE (eligible && !claimed) node; otherwise
+                 the nearest IN-PROGRESS (!eligible && !claimed) node; otherwise the last node.
+               - Claimed nodes render in calm grey (--surface-alt + check glyph + "Đã nhận").
+               - In-progress target node carries a compact progress bar (currentXp / requiredTotalXp).
+               - Each node is icon-first and minimal-text: 1 large icon (52px) or 2 icons (44px)
+                 plus a "+N" pill when more items exist, the XP threshold, and one compact
+                 state/progress cue (full names and descriptions live in the detail popup).
+               - Clicking ANY node opens the Milestone Detail popup showing full XP progress,
+                 complete reward list with descriptions, and the single valid CTA ("Nhận phần thưởng"
+                 for claimable -> transitions in-place to "Trang bị ngay" / "Xem kho vật phẩm";
+                 "Xem trong kho" for claimed; calm close for in-progress / locked).
+          3. GET /xp/history?page=0&size=8 (XpHistoryEntry: id, source, description, xp, earnedAt)
     -->
-    <div data-panel="rw-mission" role="tabpanel" aria-labelledby="rw-mission-tab">
-        <h2 class="t-h2" style="margin-bottom:12px">Nhiệm vụ đang mở</h2>
-        <div class="grid g-3">
-            ${[
-                ['Học 3 ngày liên tiếp', '3 / 3', 100, 'done', '+2 credit'],
-                ['Hoàn thành 5 bài Reading', '3 / 5', 60, '', '+5 credit'],
-                ['Đạt 80% bài test từ vựng', '0 / 1', 0, '', ''],
-                ['Nói 10 phút trong tuần', '6 / 10', 60, '', '+3 credit'],
-                ['Ôn hết từ đến hạn', '12 / 34', 35, '', ''],
-                ['Viết 1 bài Task 2', '1 / 1', 100, 'done', '+10 credit'],
-            ].map(([t, p, pct, state, credit]) => `
-                <article class="card card--edge pad-x">
-                    <div class="between">${credit ? `<span class="chip chip--amber">${icon('coin', 14)} ${credit}</span>` : '<span></span>'}
-                        ${state === 'done' ? `<span class="chip chip--correct">${icon('check', 14)} Xong</span>` : ''}</div>
-                    <h3 class="t-h3" style="margin-top:12px">${t}</h3>
-                    <p class="t-micro muted">${p}</p>
-                    <div style="margin-top:10px">${bar(pct, state === 'done' ? '' : 'amber')}</div>
-                    ${state === 'done'
-                        ? `<p class="t-micro muted" style="margin-top:12px">Phần thưởng được cộng tự động</p>`
-                        : `<a class="btn btn--primary btn--sm btn--block" style="margin-top:12px" href="04-home.html">Làm ngay</a>`}
-                </article>`).join('')}
-        </div>
+    <div id="rw-rewards" data-panel="rw-rewards" role="tabpanel" aria-labelledby="rw-rewards-tab" class="stack g24">
+        <section class="card card--edge pad-l stack g16">
+            <div class="between wrap g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2">Điểm danh</h2>
+                    <span class="chip">${icon('flame', 14)} 3 ngày</span>
+                </div>
+                <button class="btn btn--reward btn--sm" type="button">${icon('sparkle', 15)} Điểm danh +20 XP</button>
+            </div>
+            <div class="rw-week" role="list" aria-label="Điểm danh 7 ngày trong tuần">
+                ${[
+                    ['T2', '+10', 'done', 'Thứ 2 · Đã nhận +10 XP'],
+                    ['T3', '+15', 'done', 'Thứ 3 · Đã nhận +15 XP'],
+                    ['T4', '+15', 'done', 'Thứ 4 · Đã nhận +15 XP'],
+                    ['T5', '+20', 'today', 'Hôm nay · Nhận +20 XP'],
+                    ['T6', '+20', 'pending', 'Thứ 6 · Sắp tới +20 XP'],
+                    ['T7', '+25', 'pending', 'Thứ 7 · Sắp tới +25 XP'],
+                    ['CN', '+30', 'pending', 'Chủ nhật · Sắp tới +30 XP'],
+                ].map(([d, xp, st, aria]) => `
+                    <div role="listitem" aria-label="${aria}" class="rw-day ${st === 'today' ? 'rw-day--today' : st === 'done' ? 'rw-day--done' : ''}">
+                        <span class="t-micro muted">${d}</span>
+                        <span class="rw-day__ic" aria-hidden="true">
+                            ${icon(st === 'done' ? 'check' : st === 'today' ? 'sparkle' : 'clock', 14)}
+                        </span>
+                        <span class="rw-day__xp">${xp}</span>
+                    </div>`).join('')}
+            </div>
+        </section>
+
+        <section class="card card--edge pad-l stack g16">
+            <div class="between wrap g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2">Mốc thưởng XP</h2>
+                    <span class="chip">2 / 5</span>
+                </div>
+                <button class="btn btn--ghost btn--sm" type="button" id="rw-ms-center-btn">${icon('target', 15)} Về mục tiêu</button>
+            </div>
+
+            <div class="rw-ms-stage">
+                <button class="rw-ms-nav" type="button" id="rw-ms-prev" aria-label="Xem mốc XP trước">
+                    ${icon('arrowLeft', 18)}
+                </button>
+
+                <div class="rw-ms-viewport" id="rw-ms-viewport" tabindex="0" aria-label="Danh sách mốc thưởng XP theo chiều ngang">
+                    <ol class="rw-ms-track">
+                        ${[
+                            {
+                                id: 'ms-500',
+                                xp: '500 XP',
+                                state: 'claimed',
+                                iconName: 'check',
+                                focus: false,
+                                pct: 100,
+                                aria: 'Mốc 500 XP · Đã nhận · 1 phần thưởng',
+                                icons: ['star'],
+                                extraCount: 0,
+                            },
+                            {
+                                id: 'ms-1000',
+                                xp: '1,000 XP',
+                                state: 'claimed',
+                                iconName: 'check',
+                                focus: false,
+                                pct: 100,
+                                aria: 'Mốc 1,000 XP · Đã nhận · 1 phần thưởng',
+                                icons: ['shield'],
+                                extraCount: 0,
+                            },
+                            {
+                                id: 'ms-2000',
+                                xp: '2,000 XP',
+                                state: 'claimable',
+                                iconName: 'sparkle',
+                                focus: true,
+                                pct: 100,
+                                aria: 'Mốc 2,000 XP · Có thể nhận · 3 phần thưởng',
+                                icons: ['sparkle', 'star'],
+                                extraCount: 1,
+                            },
+                            {
+                                id: 'ms-5000',
+                                xp: '5,000 XP',
+                                state: 'active',
+                                iconName: 'target',
+                                focus: false,
+                                pct: 50,
+                                aria: 'Mốc 5,000 XP · Đang thực hiện 50% · 2 phần thưởng',
+                                icons: ['shield', 'sparkle'],
+                                extraCount: 0,
+                            },
+                            {
+                                id: 'ms-10000',
+                                xp: '10,000 XP',
+                                state: 'locked',
+                                iconName: 'lock',
+                                focus: false,
+                                pct: 25,
+                                aria: 'Mốc 10,000 XP · Đang khóa · 1 phần thưởng',
+                                icons: ['trophy'],
+                                extraCount: 0,
+                            },
+                        ].map((m) => `
+                            <li class="rw-ms-slot ${m.state === 'claimed' ? 'rw-ms-slot--done' : m.state === 'claimable' ? 'rw-ms-slot--claimable' : m.state === 'active' ? 'rw-ms-slot--active' : ''} ${m.focus ? 'rw-ms-slot--focus' : ''}" ${m.focus ? 'data-ms-focus="true"' : ''}>
+                                <div class="rw-ms-rail">
+                                    <span class="rw-ms-dot" aria-hidden="true">${icon(m.iconName, 14)}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="rw-ms-node ${m.state === 'claimed' ? 'rw-ms-node--claimed' : m.state === 'claimable' ? 'rw-ms-node--claimable' : m.state === 'active' ? 'rw-ms-node--active' : ''}"
+                                    data-ms-open="${m.id}"
+                                    aria-haspopup="dialog"
+                                    aria-label="${m.aria}"
+                                >
+                                    <div class="rw-ms-icons">
+                                        ${m.icons.map((ic) => `<span class="rw-ms-icon ${m.icons.length === 1 && m.extraCount === 0 ? 'rw-ms-icon--solo' : ''}">${icon(ic, m.icons.length === 1 && m.extraCount === 0 ? 24 : 20)}</span>`).join('')}
+                                        ${m.extraCount > 0 ? `<span class="rw-ms-more">+${m.extraCount}</span>` : ''}
+                                    </div>
+
+                                    <span class="rw-ms-xp">${m.xp}</span>
+
+                                    ${m.state === 'claimable'
+                                        ? `<span class="rw-ms-badge rw-ms-badge--amber">${icon('sparkle', 12)} Nhận</span>`
+                                        : m.state === 'active'
+                                            ? `<div class="rw-ms-prog"><span class="rw-ms-prog__track"><span class="rw-ms-prog__fill" style="width:${m.pct}%"></span></span><span class="t-micro t-mono muted">${m.pct}%</span></div>`
+                                            : m.state === 'claimed'
+                                                ? `<span class="rw-ms-badge rw-ms-badge--muted">${icon('check', 13)} Đã nhận</span>`
+                                                : `<span class="rw-ms-badge rw-ms-badge--muted">${icon('lock', 13)}</span>`}
+                                </button>
+                            </li>`).join('')}
+                    </ol>
+                </div>
+
+                <button class="rw-ms-nav" type="button" id="rw-ms-next" aria-label="Xem mốc XP tiếp theo">
+                    ${icon('arrowRight', 18)}
+                </button>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-l stack g12">
+            <div class="between wrap g8">
+                <h2 class="t-h2">Lịch sử XP gần đây</h2>
+                <button class="btn btn--ghost btn--sm" type="button">Xem thêm</button>
+            </div>
+            <ul class="stack g8">
+                ${[
+                    ['Hoàn thành bài IELTS Reading', '22/10/2026', '+40 XP'],
+                    ['Điểm danh hằng ngày', '21/10/2026', '+15 XP'],
+                    ['Ôn tập 20 từ vựng', '20/10/2026', '+25 XP'],
+                ].map(([desc, date, delta]) => `
+                    <li class="rowbox rowbox--between">
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">${desc}</span>
+                            <span class="t-micro muted">${date}</span>
+                        </div>
+                        <span class="t-mono" style="color:var(--attention)">${delta}</span>
+                    </li>`).join('')}
+            </ul>
+        </section>
+
+        <p class="t-micro muted row g8" style="justify-content:center">
+            ${icon('lock', 15)} XP và phần thưởng chỉ đến từ việc học thật, không thể mua.
+        </p>
     </div>
 
     <!--
-        INVENTORY. The fields below are the ones UserInventoryItemResponse actually returns:
-        item.type, item.usageType, item.name, item.description, item.assetUrl, item.rarity,
-        grantSource, grantedAt, equipped, used.
-
-        The filter row is buildable rather than decorative, because inventoryItemType, used and name
-        are real query parameters — and it is needed: the list is paginated, and the screen used to
-        show the first 8 rows with no way to reach the rest.
-
-        A LOCKED CARD IS GONE. The item catalogue is admin-only (/api/admin/inventory/items), so a
-        user's inventory contains only what they own and there is no data behind "Chưa mở".
+        MILESTONE DETAIL POPUP (previewed interactively when clicking any node above).
+        Shows XP threshold, status chip, full XP progress bar, complete rewardItems list with
+        descriptions, and the state-appropriate action ("Nhận phần thưởng" / "Xem trong kho" / "Đóng").
     -->
-    <div data-panel="rw-inv" hidden role="tabpanel" aria-labelledby="rw-inv-tab">
-        <div class="between wrap g12" style="margin-bottom:12px">
-            <h2 class="t-h2">Vật phẩm của bạn · 12</h2>
-            <div class="pills" role="group" aria-label="Lọc vật phẩm">
-                <button class="pill" type="button" aria-pressed="true">Tất cả</button>
-                <button class="pill" type="button" aria-pressed="false">Huy hiệu</button>
-                <button class="pill" type="button" aria-pressed="false">Khung avatar</button>
-                <button class="pill" type="button" aria-pressed="false">Thẻ thưởng</button>
+    <div id="rw-ms-modal" class="rw-modal-backdrop" hidden>
+        <div class="rw-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="rw-ms-modal-title">
+            <div class="between g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h2" id="rw-ms-modal-title">Mốc 2,000 XP</h2>
+                    <span class="chip chip--amber" id="rw-ms-modal-badge">Có thể nhận</span>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-dismiss="rw-ms-modal" aria-label="Đóng">
+                    ${icon('cross', 18)}
+                </button>
+            </div>
+
+            <div class="stack g4">
+                <div class="between t-micro muted">
+                    <span id="rw-ms-modal-progress-text">2,480 / 2,000 XP</span>
+                    <span class="t-mono" id="rw-ms-modal-pct">100%</span>
+                </div>
+                <div class="bar bar--amber"><span id="rw-ms-modal-bar" style="width:100%"></span></div>
+                <p class="t-micro muted" id="rw-ms-modal-note">Đủ điều kiện nhận phần thưởng mốc này</p>
+            </div>
+
+            <div class="stack g8">
+                <h3 class="t-h3">Phần thưởng trong mốc</h3>
+                <ul class="stack g8" id="rw-ms-modal-items">
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm">${icon('sparkle', 20)}</span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Danh hiệu: Kiên trì</span>
+                            <span class="t-micro muted" style="display:block">Danh hiệu · Hiếm</span>
+                            <span class="t-micro soft">Hiển thị cạnh tên của bạn trên trang cá nhân và bảng xếp hạng.</span>
+                        </div>
+                    </li>
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm">${icon('star', 20)}</span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Huy hiệu: Bền bỉ</span>
+                            <span class="t-micro muted" style="display:block">Huy hiệu · Hiếm</span>
+                            <span class="t-micro soft">Dấu ấn hoàn thành chặng 2,000 XP học thật.</span>
+                        </div>
+                    </li>
+                    <li class="rowbox rowbox--center">
+                        <span class="rw-art rw-art--sm">${icon('gift', 20)}</span>
+                        <div class="grow" style="min-width:0">
+                            <span class="t-label" style="display:block">Nền hồ sơ: Bình minh</span>
+                            <span class="t-micro muted" style="display:block">Nền · Hiếm</span>
+                            <span class="t-micro soft">Nền trang trí nhẹ nhàng cho hồ sơ cá nhân.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="row g8" id="rw-ms-modal-actions">
+                <button class="btn btn--reward btn--sm grow" type="button" data-dismiss="rw-ms-modal">Nhận phần thưởng</button>
+                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>
             </div>
         </div>
-        <div class="grid g-4">
+    </div>
+
+    <script>
+    (function () {
+        var viewport = document.getElementById('rw-ms-viewport');
+        var prevBtn = document.getElementById('rw-ms-prev');
+        var nextBtn = document.getElementById('rw-ms-next');
+        var centerBtn = document.getElementById('rw-ms-center-btn');
+        var modal = document.getElementById('rw-ms-modal');
+        if (!viewport) return;
+
+        function centerFocus(behavior) {
+            var focusEl = viewport.querySelector('[data-ms-focus="true"]');
+            if (!focusEl) return;
+            var left = focusEl.offsetLeft - (viewport.clientWidth - focusEl.clientWidth) / 2;
+            viewport.scrollTo({ left: Math.max(0, left), behavior: behavior || 'auto' });
+        }
+        window.addEventListener('load', function () { centerFocus('auto'); });
+        setTimeout(function () { centerFocus('auto'); }, 60);
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { viewport.scrollBy({ left: -190, behavior: 'smooth' }); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { viewport.scrollBy({ left: 190, behavior: 'smooth' }); });
+        if (centerBtn) centerBtn.addEventListener('click', function () { centerFocus('smooth'); });
+
+        var DATA = {
+            'ms-500': {
+                title: 'Mốc 500 XP', badge: 'Đã nhận', badgeClass: 'chip chip--correct', pct: 100,
+                progress: '2,480 / 500 XP', note: 'Bạn đã nhận phần thưởng mốc này và có thể trang bị trong kho vật phẩm.',
+                cta: 'inventory',
+                items: [['Huy hiệu: Khởi đầu', 'Huy hiệu · Thường', 'Mở khóa khi đạt 500 XP tích lũy đầu tiên.']]
+            },
+            'ms-1000': {
+                title: 'Mốc 1,000 XP', badge: 'Đã nhận', badgeClass: 'chip chip--correct', pct: 100,
+                progress: '2,480 / 1,000 XP', note: 'Bạn đã nhận phần thưởng mốc này và có thể trang bị trong kho vật phẩm.',
+                cta: 'inventory',
+                items: [['Khung avatar: Đồng', 'Khung avatar · Thường', 'Khung viền đồng dành cho người học đạt 1,000 XP.']]
+            },
+            'ms-2000': {
+                title: 'Mốc 2,000 XP', badge: 'Có thể nhận', badgeClass: 'chip chip--amber', pct: 100,
+                progress: '2,480 / 2,000 XP', note: 'Đủ điều kiện nhận phần thưởng mốc này.',
+                cta: 'claim',
+                items: [
+                    ['Danh hiệu: Kiên trì', 'Danh hiệu · Hiếm', 'Hiển thị cạnh tên của bạn trên trang cá nhân và bảng xếp hạng.'],
+                    ['Huy hiệu: Bền bỉ', 'Huy hiệu · Hiếm', 'Dấu ấn hoàn thành chặng 2,000 XP học thật.'],
+                    ['Nền hồ sơ: Bình minh', 'Nền · Hiếm', 'Nền trang trí nhẹ nhàng cho hồ sơ cá nhân.']
+                ]
+            },
+            'ms-5000': {
+                title: 'Mốc 5,000 XP', badge: 'Đang thực hiện', badgeClass: 'chip chip--teal', pct: 50,
+                progress: '2,480 / 5,000 XP', note: 'Còn 2,520 XP nữa để mở mốc này. Hoàn thành bài học hoặc điểm danh để tích thêm XP.',
+                cta: 'close',
+                items: [
+                    ['Khung avatar: Bạc', 'Khung avatar · Sử thi', 'Khung viền ánh bạc dành cho mốc 5,000 XP.'],
+                    ['Danh hiệu: Vững nhịp', 'Danh hiệu · Hiếm', 'Danh hiệu cho người giữ nhịp luyện tập đều đặn.']
+                ]
+            },
+            'ms-10000': {
+                title: 'Mốc 10,000 XP', badge: 'Đang khóa', badgeClass: 'chip', pct: 25,
+                progress: '2,480 / 10,000 XP', note: 'Còn 7,520 XP nữa để mở mốc này.',
+                cta: 'close',
+                items: [['Khung avatar: Vàng', 'Khung avatar · Huyền thoại', 'Khung viền vàng cho chặng 10,000 XP.']]
+            }
+        };
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-ms-open]');
+            if (btn && modal) {
+                var info = DATA[btn.dataset.msOpen];
+                if (!info) return;
+                document.getElementById('rw-ms-modal-title').textContent = info.title;
+                var badgeEl = document.getElementById('rw-ms-modal-badge');
+                badgeEl.textContent = info.badge;
+                badgeEl.className = info.badgeClass;
+                document.getElementById('rw-ms-modal-progress-text').textContent = info.progress;
+                document.getElementById('rw-ms-modal-pct').textContent = info.pct + '%';
+                document.getElementById('rw-ms-modal-bar').style.width = info.pct + '%';
+                document.getElementById('rw-ms-modal-note').textContent = info.note;
+
+                var list = document.getElementById('rw-ms-modal-items');
+                list.innerHTML = info.items.map(function (it) {
+                    return '<li class="rowbox rowbox--center"><div class="grow" style="min-width:0">' +
+                        '<span class="t-label" style="display:block">' + it[0] + '</span>' +
+                        '<span class="t-micro muted" style="display:block">' + it[1] + '</span>' +
+                        '<span class="t-micro soft">' + it[2] + '</span></div></li>';
+                }).join('');
+
+                var actions = document.getElementById('rw-ms-modal-actions');
+                if (info.cta === 'claim') {
+                    actions.innerHTML = '<button class="btn btn--reward btn--sm grow" type="button" data-dismiss="rw-ms-modal">Nhận phần thưởng</button>' +
+                        '<button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                } else if (info.cta === 'inventory') {
+                    actions.innerHTML = '<button class="btn btn--primary btn--sm grow" type="button" data-dismiss="rw-ms-modal" data-tab="rw-inv">Xem trong kho</button>' +
+                        '<button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                } else {
+                    actions.innerHTML = '<button class="btn btn--ghost btn--sm btn--block" type="button" data-dismiss="rw-ms-modal">Đóng</button>';
+                }
+                modal.hidden = false;
+                return;
+            }
+            if (modal && !modal.hidden && e.target === modal) {
+                modal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true;
+        });
+    })();
+    </script>
+
+    <!--
+        TAB 2 · NHIỆM VỤ (rw-mission) — Option A: Horizontal Quest Row layout (approved for mockup review).
+        Backed by GET /user/reward-missions?trigger&status.
+        Single compact filter bar on top (status + trigger pills).
+        Each mission is a horizontal scan row:
+          [48px trigger/done icon] -> [title + thin progress bar or band chip] -> [direct reward visuals] -> [compact action button].
+        Claimed missions calm down to --surface-alt with a green check icon tile so active quests pop.
+        Clicking a row body or reward slot opens the Mission Detail popup with full repeat policy,
+        credit expiry days, item descriptions, and claimed date.
+    -->
+    <div id="rw-mission" data-panel="rw-mission" hidden role="tabpanel" aria-labelledby="rw-mission-tab" class="stack g16">
+        <div class="between wrap g12">
+            <div class="row wrap g12" style="flex:1 1 auto;min-width:0">
+                <h2 class="t-h2">Nhiệm vụ</h2>
+                <div class="rw-seg-mini" role="group" aria-label="Lọc trạng thái nhiệm vụ" data-group>
+                    <button type="button" aria-pressed="true" data-select>Tất cả</button>
+                    <button type="button" aria-pressed="false" data-select>Đang làm</button>
+                    <button type="button" aria-pressed="false" data-select>Đã nhận</button>
+                </div>
+            </div>
+            <div class="rw-pill-rail" role="group" aria-label="Lọc loại nhiệm vụ" data-group>
+                <button class="pill" type="button" aria-pressed="true" data-select>Mọi loại</button>
+                <button class="pill" type="button" aria-pressed="false" data-select>${icon('clock', 15)} Ngày</button>
+                <button class="pill" type="button" aria-pressed="false" data-select>${icon('trophy', 15)} Tuần</button>
+                <button class="pill" type="button" aria-pressed="false" data-select>${icon('target', 15)} IELTS</button>
+            </div>
+        </div>
+
+        <div class="rw-quest-list">
             ${[
-                ['Khung avatar: Lá', 'Khung avatar · Đã trang bị', 'shield', true],
-                ['Hiệu ứng tên: Sóng', 'Hiệu ứng · Đã mở', 'sparkle', false],
-                ['Lexi: Khăn quàng', 'Trang trí · Đã dùng', 'star', false],
-                ['Thẻ cộng 5 credit', 'Thẻ thưởng · Đã dùng', 'coin', false],
-            ].map(([t, s, ic, equipped]) => `
-                <article class="card card--edge pad-x" style="text-align:center">
-                    <span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--surface-alt);color:var(--teal)">${icon(ic, 28)}</span>
-                    <h3 class="t-h3" style="margin-top:12px">${t}</h3>
-                    <p class="t-micro muted">${s}</p>
-                    ${equipped
-                        ? `<button class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" type="button">Bỏ trang bị</button>`
-                        : `<button class="btn btn--primary btn--sm btn--block" style="margin-top:12px" type="button">Trang bị</button>`}
+                {
+                    id: 'q-daily',
+                    iconName: 'clock',
+                    name: 'Hoàn thành kế hoạch học hôm nay',
+                    frac: '2/3',
+                    pct: 67,
+                    cond: '',
+                    credit: '+45',
+                    itemIc: 'gift',
+                    qty: '×1',
+                    state: 'locked',
+                    href: '04-home.html',
+                },
+                {
+                    id: 'q-ielts',
+                    iconName: 'target',
+                    name: 'Đạt band mục tiêu IELTS Reading',
+                    frac: '',
+                    pct: 0,
+                    cond: 'Reading ≥ 6.5',
+                    credit: '+20',
+                    itemIc: 'star',
+                    qty: '×1',
+                    state: 'locked',
+                    href: '16-ielts-list.html',
+                },
+                {
+                    id: 'q-weekly-open',
+                    iconName: 'trophy',
+                    name: 'Hoàn thành 3 thử thách tuần',
+                    frac: '1/3',
+                    pct: 33,
+                    cond: '',
+                    credit: '+30',
+                    itemIc: '',
+                    qty: '',
+                    state: 'locked',
+                    href: '30-challenges.html',
+                },
+                {
+                    id: 'q-weekly-done',
+                    iconName: 'check',
+                    name: 'Hoàn thành thử thách tuần đầu tiên',
+                    frac: '1/1',
+                    pct: 100,
+                    cond: '',
+                    credit: '',
+                    itemIc: 'coin',
+                    qty: '×1',
+                    state: 'claimed',
+                    href: '',
+                },
+            ].map((q) => `
+                <article class="card card--edge rw-quest ${q.state === 'claimed' ? 'rw-quest--done' : ''}">
+                    <button type="button" class="rw-quest__main" data-quest-open="${q.id}" aria-haspopup="dialog">
+                        <span class="rw-quest__icon" aria-hidden="true">${icon(q.iconName, 22)}</span>
+                        <span class="rw-quest__body">
+                            <span class="t-h3 truncate" style="color:${q.state === 'claimed' ? 'var(--ink-muted)' : 'var(--ink)'}">${q.name}</span>
+                            ${q.frac
+                                ? `<span class="rw-quest__prog"><span class="rw-quest__track"><span class="rw-quest__fill" style="width:${q.pct}%"></span></span><span class="t-micro t-mono muted">${q.frac}</span></span>`
+                                : q.cond
+                                    ? `<span><span class="chip chip--teal" style="height:24px;padding:0 10px;font-size:.75rem">${icon('target', 13)} ${q.cond}</span></span>`
+                                    : ''}
+                        </span>
+                    </button>
+
+                    <div class="rw-quest__tail">
+                        <div class="rw-quest__rewards">
+                            ${q.credit ? `<span class="chip chip--amber t-mono">${icon('coin', 14)} ${q.credit}</span>` : ''}
+                            ${q.itemIc ? `<button type="button" class="rw-reward-slot" data-quest-open="${q.id}" aria-haspopup="dialog" aria-label="Xem phần thưởng nhiệm vụ ${q.name}">${icon(q.itemIc, 20)}<span class="rw-reward-qty">${q.qty}</span></button>` : ''}
+                        </div>
+
+                        ${q.state === 'claimed'
+                            ? q.itemIc
+                                ? `<button class="btn btn--ghost btn--sm" type="button" data-tab="rw-inv">Xem kho ${icon('arrowRight', 15)}</button>`
+                                : `<span class="chip chip--correct">${icon('check', 14)} Đã nhận</span>`
+                            : `<a class="btn btn--primary btn--sm" href="${q.href}">Làm ${icon('arrowRight', 15)}</a>`}
+                    </div>
                 </article>`).join('')}
         </div>
-        <div class="row" style="justify-content:center;margin-top:16px">
-            <button class="btn btn--ghost" type="button">Tải thêm</button>
+
+        <p class="t-micro muted" style="text-align:center">Phần thưởng tự động cộng khi hoàn thành.</p>
+    </div>
+
+    <!-- Mission detail popup preview (interactive on click of any Quest Row) -->
+    <div id="rw-quest-modal" class="rw-modal-backdrop" hidden>
+        <div class="rw-modal stack g16" role="dialog" aria-modal="true" aria-labelledby="rw-q-title">
+            <div class="between g12">
+                <div class="row wrap g8">
+                    <h2 class="t-h3" id="rw-q-title">Hoàn thành kế hoạch học hôm nay</h2>
+                    <span class="chip" id="rw-q-badge">Đang làm</span>
+                </div>
+                <button class="btn btn--ghost btn--sm btn--icon" type="button" data-dismiss="rw-quest-modal" aria-label="Đóng">
+                    ${icon('cross', 18)}
+                </button>
+            </div>
+            <div class="row wrap g8" id="rw-q-tags">
+                <span class="chip chip--teal">Hằng ngày</span>
+                <span class="t-micro muted">Mỗi ngày</span>
+            </div>
+            <p class="t-micro muted" id="rw-q-meta">Tiến độ: 2/3 nhiệm vụ hôm nay (67%)</p>
+            <ul class="stack g8" id="rw-q-rewards">
+                <li class="rowbox rowbox--center">
+                    <span class="rw-art rw-art--sm" style="background:var(--amber-soft);color:var(--attention)">${icon('coin', 18)}</span>
+                    <div class="grow"><span class="t-label" style="display:block">+45 credit</span><span class="t-micro muted">HSD 30 ngày</span></div>
+                </li>
+                <li class="rowbox rowbox--center">
+                    <span class="rw-art rw-art--sm">${icon('gift', 18)}</span>
+                    <div class="grow"><span class="t-label" style="display:block">Thẻ thưởng ngày ×1</span><span class="t-micro muted">Thẻ thưởng dùng trong kho vật phẩm</span></div>
+                </li>
+            </ul>
+            <p class="t-micro muted" id="rw-q-note">Phần thưởng tự động cộng khi hoàn thành.</p>
+            <div class="row g8" id="rw-q-actions">
+                <a class="btn btn--primary btn--sm grow" href="04-home.html">Làm ngay</a>
+                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>
+            </div>
         </div>
-        <!-- The one product statement the removed shop tab carried, kept because it is a commitment
-             rather than a feature: a purchasable streak repair turns encouragement into debt. -->
-        <p class="t-micro muted" style="text-align:center;margin-top:12px">
+    </div>
+
+    <script>
+    (function () {
+        var qModal = document.getElementById('rw-quest-modal');
+        if (!qModal) return;
+        var QUESTS = {
+            'q-daily': {
+                title: 'Hoàn thành kế hoạch học hôm nay', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'Hằng ngày', repeat: 'Mỗi ngày', meta: 'Tiến độ: 2/3 nhiệm vụ hôm nay (67%)',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '04-home.html', claimed: false,
+                rewards: [['+45 credit', 'HSD 30 ngày'], ['Thẻ thưởng ngày ×1', 'Thẻ thưởng mở trong kho vật phẩm']]
+            },
+            'q-ielts': {
+                title: 'Đạt band mục tiêu IELTS Reading', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'IELTS', repeat: 'Một lần', meta: 'Điều kiện: Reading · Band ≥ 6.5',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '16-ielts-list.html', claimed: false,
+                rewards: [['+20 credit', 'HSD 30 ngày'], ['Huy hiệu Reading ×1', 'Trang bị hiển thị trên hồ sơ cá nhân']]
+            },
+            'q-weekly-open': {
+                title: 'Hoàn thành 3 thử thách tuần', badge: 'Đang làm', badgeClass: 'chip',
+                trigger: 'Hằng tuần', repeat: 'Mỗi tuần', meta: 'Tiến độ: 1/3 thử thách tuần (33%)',
+                note: 'Phần thưởng tự động cộng khi hoàn thành.', href: '30-challenges.html', claimed: false,
+                rewards: [['+30 credit', 'HSD 30 ngày']]
+            },
+            'q-weekly-done': {
+                title: 'Hoàn thành thử thách tuần đầu tiên', badge: 'Đã nhận', badgeClass: 'chip chip--correct',
+                trigger: 'Hằng tuần', repeat: 'Mỗi tuần', meta: 'Tiến độ: 1/1 thử thách tuần (100%)',
+                note: 'Đã nhận 21/10/2026', href: '', claimed: true,
+                rewards: [['Gói 10 credit ×1', 'Sử dụng trong kho vật phẩm để cộng 10 credit vào ví']]
+            }
+        };
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-quest-open]');
+            if (btn) {
+                var info = QUESTS[btn.dataset.questOpen];
+                if (!info) return;
+                document.getElementById('rw-q-title').textContent = info.title;
+                var b = document.getElementById('rw-q-badge');
+                b.textContent = info.badge;
+                b.className = info.badgeClass;
+                document.getElementById('rw-q-tags').innerHTML = '<span class="chip chip--teal">' + info.trigger + '</span><span class="t-micro muted">' + info.repeat + '</span>';
+                document.getElementById('rw-q-meta').textContent = info.meta;
+                document.getElementById('rw-q-note').textContent = info.note;
+                document.getElementById('rw-q-rewards').innerHTML = info.rewards.map(function (r) {
+                    return '<li class="rowbox rowbox--center"><div class="grow"><span class="t-label" style="display:block">' + r[0] + '</span><span class="t-micro muted">' + r[1] + '</span></div></li>';
+                }).join('');
+                document.getElementById('rw-q-actions').innerHTML = info.claimed
+                    ? '<button class="btn btn--primary btn--sm grow" type="button" data-dismiss="rw-quest-modal" data-tab="rw-inv">Xem trong kho</button><button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>'
+                    : '<a class="btn btn--primary btn--sm grow" href="' + info.href + '">Làm ngay</a><button class="btn btn--ghost btn--sm" type="button" data-dismiss="rw-quest-modal">Đóng</button>';
+                qModal.hidden = false;
+                return;
+            }
+            if (!qModal.hidden && e.target === qModal) qModal.hidden = true;
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !qModal.hidden) qModal.hidden = true;
+        });
+    })();
+    </script>
+
+    <!--
+        TAB 3 · VẬT PHẨM (rw-inv) — icon / artwork / action first, minimal text.
+        Backed by GET /user/inventory?inventoryItemType&used&name&page&size&sort.
+        Tile face shows only: corner status/credit badge, large centered artwork (72px), 1-line
+        name, 1-word type label, and 1 action button ("Trang bị" / "Gỡ trang bị" / "Dùng ngay").
+        Tapping the artwork/title opens the Item Detail popup with description, rarity, grant date,
+        grant source, credit expiry, and redemption instructions (metadata.useEffect).
+    -->
+    <div id="rw-inv" data-panel="rw-inv" hidden role="tabpanel" aria-labelledby="rw-inv-tab" class="stack g16">
+        <div class="between wrap g12">
+            <div class="row g8">
+                <h2 class="t-h2">Kho vật phẩm</h2>
+                <span class="chip t-mono">12</span>
+            </div>
+        </div>
+
+        <div class="rw-inv-controls">
+            <div class="rw-search">
+                <span class="rw-search__ic">${icon('search', 16)}</span>
+                <label class="sr-only" for="rw-inv-search">Tìm vật phẩm theo tên</label>
+                <input id="rw-inv-search" type="search" placeholder="Tìm vật phẩm..." />
+            </div>
+            <div class="rw-inv-selects">
+                <button class="rw-select" type="button" aria-label="Lọc trạng thái sử dụng">
+                    <span>Trạng thái: Tất cả</span>${icon('chevronDown', 16)}
+                </button>
+                <button class="rw-select" type="button" aria-label="Sắp xếp vật phẩm">
+                    <span>Mới nhất</span>${icon('chevronDown', 16)}
+                </button>
+            </div>
+        </div>
+
+        <div class="rw-pill-rail" role="group" aria-label="Lọc loại vật phẩm" data-group>
+            <button class="pill" type="button" aria-pressed="true" data-select>Tất cả</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Khung avatar</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Danh hiệu</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Huy hiệu</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Thẻ credit</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Thẻ thưởng</button>
+            <button class="pill" type="button" aria-pressed="false" data-select>Khác</button>
+        </div>
+
+        <div class="grid g-4">
+            ${[
+                ['Khung avatar: Đồng', 'Khung avatar', 'shield', 'equippable', true, false, ''],
+                ['Danh hiệu: Kiên trì', 'Danh hiệu', 'sparkle', 'equippable', false, false, ''],
+                ['Gói 10 credit', 'Thẻ credit', 'coin', 'consumable', false, false, '+10'],
+                ['Thẻ thưởng 50K', 'Thẻ thưởng', 'gift', 'consumable', false, true, ''],
+            ].map(([name, typeLabel, ic, usage, equipped, used, creditBadge]) => `
+                <article class="card card--edge pad stack g12" style="align-items:center;text-align:center">
+                    <div class="between g8" style="width:100%;min-height:24px">
+                        <span class="t-micro muted">${typeLabel}</span>
+                        ${equipped
+                            ? `<span class="chip chip--teal" style="height:24px;padding:0 8px">${icon('check', 13)}</span>`
+                            : creditBadge
+                                ? `<span class="chip chip--amber t-mono" style="height:24px;padding:0 8px">${icon('coin', 13)} ${creditBadge}</span>`
+                                : used
+                                    ? `<span class="chip" style="height:24px;padding:0 8px">${icon('check', 13)}</span>`
+                                    : ''}
+                    </div>
+                    <button type="button" class="rw-inv-hit" aria-haspopup="dialog" aria-label="Xem chi tiết ${name}">
+                        <span class="rw-art" style="${used ? 'opacity:.65' : ''}">${icon(ic, 32)}</span>
+                        <span class="t-label truncate" style="max-width:100%;color:var(--ink)">${name}</span>
+                    </button>
+                    <div class="grow"></div>
+                    <div style="width:100%">
+                        ${usage === 'consumable'
+                            ? used
+                                ? `<button class="btn btn--ghost btn--sm btn--block" type="button">Hướng dẫn</button>`
+                                : `<button class="btn btn--reward btn--sm btn--block" type="button">Dùng ngay</button>`
+                            : equipped
+                                ? `<button class="btn btn--ghost btn--sm btn--block" type="button">Gỡ trang bị</button>`
+                                : `<button class="btn btn--primary btn--sm btn--block" type="button">Trang bị</button>`}
+                    </div>
+                </article>`).join('')}
+        </div>
+
+        <div class="row" style="justify-content:center">
+            <button class="btn btn--ghost btn--sm" type="button">Tải thêm (4 / 12)</button>
+        </div>
+
+        <!-- Product commitment kept from DESIGN-V2 §9 -->
+        <p class="t-micro muted" style="text-align:center">
             v2 không bán streak freeze. Ngày nghỉ được tặng tự động, không mua được.
         </p>
     </div>
@@ -2042,23 +3268,30 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ==================================================================== 32 */
 '32-credits': { file: '32-credits.html', title: 'Ví credit', subtitle: 'Số dư · bảng phí · lịch sử', group: 'Tiến độ',
-  note: 'Bảng phí công khai · nói rõ cái gì miễn phí', body: wrap('progress', `
+  note: 'Bảng phí công khai kèm mã hành động thật từ BE · nói rõ cái gì miễn phí · chỉ hiển thị dữ liệu BE hỗ trợ', body: wrap('progress', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Ví credit</h1>
     <p class="t-micro muted">Credit dùng cho các hành động AI tốn chi phí thật</p></div>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
+    <!-- Balance comes from GET /api/credits/balance ({ availableBalance, reservedBalance, status }).
+         Expiry date and top-up CTA are intentionally omitted because BE does not expose expiring lots
+         or a purchase flow yet. When reservedBalance > 0 or status === 'FROZEN', real status chips
+         appear beside the balance. -->
     <section class="card card--hero pad-x">
         <div class="between wrap g16">
             <div>
                 <span class="t-micro muted">Số dư hiện tại</span>
-                <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">240</span>
-                    <span class="t-body muted">credit</span></div>
-                <p class="t-micro muted" style="margin-top:6px">8 credit hết hạn vào 31/10/2026</p>
+                <div class="row g12 baseline wrap">
+                    <span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">240</span>
+                    <span class="t-body muted">credit</span>
+                    <span class="chip chip--amber">${icon('lock', 14)} Đang tạm giữ 2</span>
+                </div>
             </div>
-            <div class="row g8"><a class="btn btn--primary" href="32-credits.html">Nạp credit</a>
-                <a class="btn btn--ghost" href="31-rewards.html">Đổi bằng XP</a></div>
+            <div class="row g8">
+                <a class="btn btn--primary" href="31-rewards.html">${icon('gift', 16)} Nhận thêm credit</a>
+            </div>
         </div>
     </section>
 
@@ -2070,15 +3303,19 @@ fieldset { border: 0; padding: 0; margin: 0; }
                     ['Làm đề IELTS (Listening + Reading)', 1, 'IELTS_START'],
                     ['Chấm Writing Task 1 &amp; 2', 1, 'WRITING_START'],
                     ['Chấm Writing Practice', 1, 'WRITING_PRACTICE_START'],
+                    ['Tạo đề Writing Practice bằng AI', 1, 'WRITING_PRACTICE_GENERATE'],
+                    ['Luyện Speaking với AI', 1, 'SPEAKING_START'],
                     ['Hỏi AI Coach (mỗi tin nhắn)', 1, 'AI_CHAT'],
                     ['Tạo bài test từ vựng bằng AI', 2, 'VOCABULARY_TEST_GENERATE'],
+                    ['Tạo bài đọc từ vựng bằng AI', 1, 'VOCABULARY_READING_GENERATE'],
                     ['Giải thích từ bằng AI', 1, 'AI_EXPLAIN'],
-                    ['Hội thoại Speaking với AI (mỗi lượt)', 1, 'SPEAKING_CONVERSATION'],
                 ].map(([label, cost, code]) => `
-                    <li class="between wrap g8" style="padding:12px 0;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">${label}</strong>
-                            <span class="t-micro muted mono">${code}</span></span>
-                        <span class="chip chip--teal">${icon('coin', 14)} ${cost}</span>
+                    <li class="between wrap g8 cr-row">
+                        <span class="grow" style="min-width:0">
+                            <strong class="t-label" style="display:block">${label}</strong>
+                            <span class="t-micro muted mono">${code}</span>
+                        </span>
+                        <span class="chip chip--teal mono">${icon('coin', 14)} ${cost}</span>
                     </li>`).join('')}
             </ul>
             <div class="verdict" style="margin-top:14px;border-color:var(--correct);background:var(--correct-soft);box-shadow:0 4px 0 0 var(--correct)">
@@ -2090,19 +3327,25 @@ fieldset { border: 0; padding: 0; margin: 0; }
         <div class="stack g16">
             <section class="card card--edge pad-x">
                 <h2 class="t-h3">Lịch sử giao dịch</h2>
-                <ul class="stack g8" style="margin-top:10px">
+                <ul class="stack" style="margin-top:10px">
                     ${[
-                        ['−1', 'Chấm Writing Task 2', '13/10 15:04'],
-                        ['+50', 'Hoàn credit (chấm lỗi)', '13/10 15:06'],
-                        ['−1', 'Giải thích từ "mitigate"', '13/10 14:20'],
-                        ['−1', 'Làm đề Cambridge 19 Test 1', '13/10 13:40'],
-                        ['+100', 'Thưởng chuỗi 7 ngày', '06/10 09:12'],
+                        ['−1', 'Chấm Writing Task 1 &amp; 2', '13/10 15:04'],
+                        ['+1', 'Hoàn credit tạm giữ', '13/10 15:06'],
+                        ['−1', 'Giải thích từ bằng AI', '13/10 14:20'],
+                        ['−1', 'Làm đề IELTS (Listening + Reading)', '13/10 13:40'],
+                        ['+50', 'Thưởng nhiệm vụ', '06/10 09:12'],
                     ].map(([amt, label, when]) => `
-                        <li class="between wrap g8" style="padding:8px 0;border-bottom:2px solid var(--border)">
-                            <span><strong class="t-label" style="display:block">${label}</strong><span class="t-micro muted">${when}</span></span>
+                        <li class="between wrap g8 cr-row">
+                            <span class="grow" style="min-width:0">
+                                <strong class="t-label" style="display:block">${label}</strong>
+                                <span class="t-micro muted">${when}</span>
+                            </span>
                             <span class="mono" style="color:${amt.startsWith('+') ? 'var(--correct)' : 'var(--ink-soft)'}">${amt}</span>
                         </li>`).join('')}
                 </ul>
+                <div class="row" style="justify-content:center;margin-top:12px">
+                    <button class="btn btn--ghost btn--sm" type="button">Tải thêm (5 / 18)</button>
+                </div>
             </section>
             <section class="card card--flat pad-x">
                 <h2 class="t-h3">Credit tạm giữ</h2>
@@ -2111,7 +3354,12 @@ fieldset { border: 0; padding: 0; margin: 0; }
         </div>
     </div>
 </main>`),
-  style: `.cr-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; } @media (max-width: 1023px) { .cr-cols { grid-template-columns: 1fr; } }` },
+  style: `
+.cr-cols { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; align-items: start; }
+.cr-row { padding: 10px 0; border-bottom: 2px solid var(--border); }
+.cr-row:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 1023px) { .cr-cols { grid-template-columns: 1fr; } }
+` },
 
 /* =============================================================== 33b · menu */
 /**
@@ -2312,205 +3560,518 @@ fieldset { border: 0; padding: 0; margin: 0; }
 ` },
 
 /* ==================================================================== 34 */
-'34-notifications': { file: '34-notifications.html', title: 'Trung tâm thông báo', subtitle: 'Filter + đọc/chưa đọc', group: 'Tài khoản',
-  note: 'Có công tắc tắt nhắc học ngay trong ngữ cảnh', body: wrap('account', `
+'34-notifications': { file: '34-notifications.html', title: 'Trung tâm thông báo', subtitle: 'Focus 1 cột · 4 pill lọc · cài đặt gọn bên phải', group: 'Tài khoản',
+  note: 'Focus 1 cột · thanh filter 1 hàng gồm 4 pill lọc gọn (Tất cả / Chưa đọc / Học tập / Hệ thống) bên trái và nút Cài đặt thông báo dẫn sang /settings bên phải · không bày khối công tắc cài đặt chi tiết trên màn này · icon theo 30 loại BE · Chưa đọc dùng chấm tròn + viền teal, Đã đọc nền dịu · nút thao tác ngang cấp (✓ đọc / xóa) · phân trang Tải thêm',
+  body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Thông báo</h1>
     <p class="t-micro muted">3 chưa đọc</p></div>
-    <button class="btn btn--ghost btn--sm" type="button">${icon('check', 16)} Đánh dấu đã đọc</button>
+    <button class="btn btn--ghost btn--sm" type="button">${icon('check', 16)} Đọc tất cả</button>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--focus" id="main">
-    <div class="pills" style="margin-bottom:16px" role="tablist" aria-label="Lọc thông báo">
-        <a class="pill" href="34-notifications.html" aria-current="page">Tất cả</a>
-        <a class="pill" href="34-notifications.html">Chưa đọc (3)</a>
-        <a class="pill" href="34-notifications.html">Học tập</a>
-        <a class="pill" href="34-notifications.html">Hệ thống</a>
+    <div class="notif-bar">
+        <div class="notif-pills" role="group" aria-label="Lọc thông báo" data-notif-filter>
+            <button class="pill" type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="unread">Chưa đọc (3)</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="learning">Học tập</button>
+            <button class="pill" type="button" aria-pressed="false" data-filter="system">Hệ thống</button>
+        </div>
+        <a class="btn btn--ghost btn--sm notif-settings-btn" href="35-settings.html">${icon('settings', 16)} Cài đặt thông báo</a>
     </div>
 
     <ul class="stack g8">
         ${[
-            ['sparkle', 'Nhắc học hôm nay', 'Bạn còn 3 nhiệm vụ trong kế hoạch. 20 phút là đủ.', '5 phút trước', true, 'teal'],
-            ['pen', 'Bài Writing đã chấm xong', 'Writing Task 2 — Public transport đạt band 6.5.', '1 giờ trước', true, 'teal'],
-            ['star', 'Chúc mừng chuỗi 12 ngày!', 'Bạn đang giữ nhịp tốt. Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng.', '3 giờ trước', true, 'amber'],
-            ['trophy', 'Bạn tăng 32 hạng', 'Tuần này bạn ở top 18% bảng xếp hạng.', 'Hôm qua', false, ''],
-            ['shield', 'Chính sách credit đã cập nhật', 'Bảng phí mới áp dụng từ 01/11. Phần học cốt lõi vẫn miễn phí.', '2 ngày trước', false, ''],
-            ['book', '34 từ đến hạn ôn', 'Ôn hết sẽ mất khoảng 9 phút.', '3 ngày trước', false, ''],
-        ].map(([ic, title, body, when, unread, tone]) => `
-            <li class="card ${unread ? 'card--edge' : ''} pad row g16" style="${unread ? 'border-color:var(--teal)' : ''}">
-                <span class="notif__ic notif__ic--${tone || 'plain'}">${icon(ic, 20)}</span>
-                <div class="grow">
-                    <div class="row g8"><strong class="t-label">${title}</strong>
-                        ${unread ? '<span class="badge" style="height:8px;min-width:8px;padding:0"></span>' : ''}</div>
-                    <p class="t-micro soft" style="margin-top:2px">${body}</p>
-                    <span class="t-micro muted">${when}</span>
+            ['flame', 'Nhắc giữ nhịp học hôm nay', 'Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng, không thể mua thêm.', '5 phút trước', true, 'amber', 'learning'],
+            ['pen', 'Bài Writing đã chấm xong', 'Writing Task 2 — Public transport đạt band 6.5.', '1 giờ trước', true, 'teal', 'learning'],
+            ['star', 'Nhận thưởng +120 XP', 'Bạn vừa hoàn thành thử thách tuần và được cộng XP tự động.', '3 giờ trước', true, 'amber', 'learning'],
+            ['trophy', 'Bạn tăng 12 hạng tuần này', 'Hiện tại bạn đang ở Top 18% bảng xếp hạng tuần.', 'Hôm qua', false, '', 'system'],
+            ['coin', 'Cấp +50 credit vào ví', 'Credit miễn phí đã được cộng sẵn cho các hành động AI.', '2 ngày trước', false, '', 'system'],
+            ['book', '34 từ đến hạn ôn', 'Ôn hết sẽ mất khoảng 9 phút trong Sổ tay từ vựng.', '3 ngày trước', false, '', 'learning'],
+        ].map(([ic, title, body, when, unread, tone, cat]) => `
+            <li class="card ${unread ? 'card--edge notif-item--unread' : 'notif-item--read'} notif-item" data-notif-unread="${unread}" data-notif-cat="${cat}">
+                <a class="notif-item__main" href="04-home.html">
+                    <span class="notif__ic notif__ic--${tone || 'plain'}" aria-hidden="true">${icon(ic, 20)}</span>
+                    <span class="grow" style="min-width:0">
+                        <span class="row g8">
+                            ${unread ? '<span class="notif-dot" aria-hidden="true"></span>' : ''}
+                            <strong class="t-label truncate">${title}</strong>
+                        </span>
+                        <span class="t-micro soft notif-body">${body}</span>
+                        <span class="t-micro muted">${when}</span>
+                    </span>
+                </a>
+                <div class="notif-item__actions">
+                    ${unread ? `<button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Đánh dấu đã đọc: ${title}">${icon('check', 16)}</button>` : ''}
+                    <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Xóa thông báo: ${title}">${icon('cross', 15)}</button>
                 </div>
-                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Tuỳ chọn">${icon('filter', 16)}</button>
             </li>`).join('')}
     </ul>
 
-    <section class="card card--flat pad-x" style="margin-top:16px">
-        <h2 class="t-h3">Bạn muốn nhận thông báo thế nào?</h2>
-        <div class="stack g8" style="margin-top:10px">
-            ${[['Nhắc học hằng ngày', true], ['Khi bài chấm xong', true], ['Tin từ cộng đồng', false]].map(([t, on]) => `
-                <label class="between" style="min-height:44px">
-                    <span class="t-body">${t}</span>
-                    <button class="switch" type="button" role="switch" aria-checked="${on}" data-toggle><span></span></button>
-                </label>`).join('')}
-        </div>
-        <a class="btn btn--ghost btn--sm" style="margin-top:12px" href="35-settings.html">Tạm dừng tất cả nhắc học</a>
-    </section>
+    <div class="row" style="justify-content:center;margin-top:14px">
+        <button class="btn btn--ghost btn--sm" type="button">Tải thêm (6 / 18)</button>
+    </div>
+
+    <script>
+    (function () {
+        var bar = document.querySelector('[data-notif-filter]');
+        if (!bar) return;
+        var rows = document.querySelectorAll('[data-notif-cat]');
+        bar.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-filter]');
+            if (!btn) return;
+            bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+            var mode = btn.dataset.filter;
+            rows.forEach(function (r) {
+                if (mode === 'all') r.hidden = false;
+                else if (mode === 'unread') r.hidden = r.dataset.notifUnread !== 'true';
+                else r.hidden = r.dataset.notifCat !== mode;
+            });
+        });
+    })();
+    </script>
 </main>`),
   style: `
+.notif-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.notif-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; min-width: 0; flex: 1 1 auto; scrollbar-width: none; }
+.notif-pills::-webkit-scrollbar { display: none; }
+.notif-pills .pill { flex-shrink: 0; }
+.notif-pills .pill[aria-pressed='true'] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.notif-settings-btn { flex-shrink: 0; }
+@media (max-width: 639px) {
+    .notif-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .notif-settings-btn { align-self: flex-end; }
+}
+.notif-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.notif-item--unread { border-color: var(--teal); background: var(--surface); }
+.notif-item--read { background: var(--surface-alt); border-color: var(--border); box-shadow: 0 2px 0 0 var(--border); }
+.notif-item__main { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 0; min-width: 0; color: inherit; }
+.notif-item__actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.notif-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--teal); flex-shrink: 0; }
+.notif-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
 .notif__ic { width: 44px; height: 44px; border-radius: var(--r-control); display: grid; place-items: center; background: var(--surface-alt); color: var(--ink-muted); flex: 0 0 auto; }
+.notif-item--read .notif__ic { background: var(--surface); }
 .notif__ic--teal { background: var(--teal-soft); color: var(--teal); }
 .notif__ic--amber { background: var(--amber-soft); color: var(--attention); }
-.switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); position: relative; cursor: pointer; padding: 0; flex: 0 0 auto; }
-.switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); transition: transform var(--m-fast) var(--ease-out); }
-.switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
-.switch[aria-checked='true'] span { transform: translateX(22px); border-color: var(--teal); }
 ` },
 
 /* ==================================================================== 35 */
-'35-settings': { file: '35-settings.html', title: 'Cài đặt', subtitle: 'Học tập · thông báo · giao diện', group: 'Tài khoản',
-  note: 'Hai công tắc gamification nằm ở nhóm đầu tiên, một chạm', body: wrap('account', `
+'35-settings': { file: '35-settings.html', title: 'Cài đặt', subtitle: 'Hồ sơ · mục tiêu · thông báo · giao diện · bảo mật', group: 'Tài khoản',
+  note: '5 tab gọn 100% gắn API và hành vi thật: Hồ sơ (?tab=profile), Mục tiêu học (?tab=learning), Thông báo (?tab=notifications — Tạm dừng + Push/Email + 11 loại chia 3 nhóm mở sẵn), Giao diện & Ngôn ngữ (?tab=appearance — Ngôn ngữ sync BE, Màu, Cỡ chữ CSS thật), Bảo mật (?tab=security — Email, Đổi mật khẩu, Đăng xuất tất cả thiết bị). Bỏ card Dữ liệu, Ngày nghỉ tự động và Tắt theo dõi chuỗi.', body: wrap('account', `
 <header class="shell__header">
     <div class="grow" style="min-width:0"><h1 class="t-h1 truncate">Cài đặt</h1>
-    <p class="t-micro muted">Mọi thay đổi được lưu tự động</p></div>
+    <p class="t-micro muted">Hồ sơ · mục tiêu · thông báo · giao diện · bảo mật</p></div>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <div class="set-cols">
-        <nav class="card card--edge pad-sm hide-lg" aria-label="Mục cài đặt" style="position:sticky;top:80px">
-            <div class="nav">
-                ${[['Học tập', true], ['Nhắc học &amp; chuỗi', false], ['Thông báo', false], ['Giao diện', false], ['Bảo mật', false], ['Tài khoản', false], ['Dữ liệu', false]].map(([t, on]) => `
-                    <a class="nav__item" href="#${t.replace(/[^a-z]/gi, '')}" ${on ? 'aria-current="page"' : ''}>${t}</a>`).join('')}
+    <div class="set-shell">
+        <div class="set-cols">
+            <!-- Sidebar tab trên desktop (>=1024px), thanh pill ngang cuộn mượt trên mobile -->
+            <div class="set-nav" role="tablist" aria-label="Mục cài đặt" data-tabs="set">
+                <button class="set-tab" type="button" role="tab" id="tab-set-profile" aria-controls="panel-set-profile" aria-selected="true" data-tab="set-profile">
+                    ${icon('user', 18)}<span>Hồ sơ</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-learning" aria-controls="panel-set-learning" aria-selected="false" data-tab="set-learning">
+                    ${icon('target', 18)}<span>Mục tiêu học</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-notifications" aria-controls="panel-set-notifications" aria-selected="false" data-tab="set-notifications">
+                    ${icon('bell', 18)}<span>Thông báo</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-appearance" aria-controls="panel-set-appearance" aria-selected="false" data-tab="set-appearance">
+                    ${icon('sun', 18)}<span>Giao diện</span>
+                </button>
+                <button class="set-tab" type="button" role="tab" id="tab-set-security" aria-controls="panel-set-security" aria-selected="false" data-tab="set-security">
+                    ${icon('shield', 18)}<span>Bảo mật</span>
+                </button>
             </div>
-        </nav>
 
-        <div class="stack g16">
-            <!-- The gamification controls sit FIRST, both one tap, no submenu -->
-            <section class="card card--edge pad-x" id="Nhchc">
-                <h2 class="t-h3">Nhắc học &amp; chuỗi</h2>
-                <p class="t-micro muted" style="margin-top:4px">Hai công tắc này tắt hẳn tính năng, không chỉ ẩn thông báo.</p>
-                <div class="stack" style="margin-top:12px">
-                    <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Tạm dừng tất cả nhắc học</strong>
-                            <span class="t-micro muted">Chuỗi vẫn được giữ, giao diện sẽ không nhắc bạn nữa</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                    <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Tắt theo dõi chuỗi ngày</strong>
-                            <span class="t-micro muted">Số ngày sẽ hiển thị như một tính năng đang tắt, không phải như một món nợ</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                    <div class="between" style="min-height:56px">
-                        <span><strong class="t-label" style="display:block">Ngày nghỉ tự động</strong>
-                            <span class="t-micro muted">2 ngày mỗi tháng, áp dụng tự động và không thể mua thêm</span></span>
-                        <span class="chip chip--correct">${icon('check', 14)} 2 / 2 còn lại</span>
+            <div class="set-panels">
+                <!-- ================= 1. HỒ SƠ (?tab=profile) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-profile" aria-labelledby="tab-set-profile" data-panel="set-profile">
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('user', 20)}</span>
+                        <h2 class="t-h3">Hồ sơ cá nhân</h2>
                     </div>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Hctp">
-                <h2 class="t-h3">Học tập</h2>
-                <div class="stack" style="margin-top:12px">
-                    <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Band mục tiêu</strong>
-                            <span class="t-micro muted">Dùng để chọn độ khó bài gợi ý</span></span>
-                        <div class="segmented"><button aria-pressed="false">5.5</button><button aria-pressed="true">6.5</button><button aria-pressed="false">7.5</button></div>
+                    <div class="rowbox set-avatar-row">
+                        <span class="set-avatar" aria-hidden="true">M</span>
+                        <div class="grow" style="min-width:0">
+                            <strong class="t-label" style="display:block">Ảnh đại diện</strong>
+                            <span class="t-micro muted">JPG, PNG hoặc WebP · tối đa 5 MB</span>
+                        </div>
+                        <button class="btn btn--secondary btn--sm" type="button">${icon('pen', 15)} Đổi ảnh</button>
                     </div>
-                    <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Thời gian học mỗi ngày</strong>
-                            <span class="t-micro muted">Kế hoạch ngày sẽ gói trong khoảng này</span></span>
-                        <div class="segmented"><button aria-pressed="false">10 phút</button><button aria-pressed="true">20 phút</button><button aria-pressed="false">40 phút</button></div>
+
+                    <div class="stack g16" style="margin-top:16px">
+                        <label class="field">
+                            <span class="field__label">Tên hiển thị</span>
+                            <input class="input" type="text" value="Minh Anh" maxlength="100" />
+                        </label>
+
+                        <label class="field">
+                            <span class="between">
+                                <span class="field__label">Giới thiệu ngắn</span>
+                                <span class="t-micro muted t-mono">38 / 500</span>
+                            </span>
+                            <textarea class="textarea set-bio" maxlength="500" placeholder="Đôi dòng về mục tiêu học tiếng Anh của bạn…">Ôn IELTS 6.5 để nộp hồ sơ cuối năm.</textarea>
+                        </label>
                     </div>
-                    <label class="between" style="min-height:56px">
-                        <span><strong class="t-label" style="display:block">Tự động phát âm thanh</strong>
-                            <span class="t-micro muted">Mặc định tắt cho người dùng mới</span></span>
-                        <button class="switch" type="button" role="switch" aria-checked="false" data-toggle><span></span></button>
-                    </label>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Thngbo">
-                <h2 class="t-h3">Thông báo</h2>
-                <div class="stack" style="margin-top:12px">
-                    ${[['Nhắc học hằng ngày', true, '20:00'], ['Khi bài Writing chấm xong', true, ''], ['Bảng xếp hạng &amp; thử thách', false, ''], ['Tin hệ thống', true, '']].map(([t, on, time]) => `
-                        <label class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                            <span><strong class="t-label" style="display:block">${t}</strong>${time ? `<span class="t-micro muted">Lúc ${time}</span>` : ''}</span>
-                            <button class="switch" type="button" role="switch" aria-checked="${on}" data-toggle><span></span></button>
-                        </label>`).join('')}
-                </div>
-            </section>
+                    <div class="set-foot">
+                        <button class="btn btn--primary btn--sm" type="button">${icon('check', 16)} Lưu hồ sơ</button>
+                    </div>
+                </section>
 
-            <section class="card card--edge pad-x" id="Giaodin">
-                <h2 class="t-h3">Giao diện</h2>
-                <div class="between wrap g8" style="min-height:56px;border-bottom:2px solid var(--border);margin-top:12px">
-                    <span><strong class="t-label" style="display:block">Chế độ màu</strong>
-                        <span class="t-micro muted">v2 có một giao diện duy nhất, chỉ đổi sáng/tối</span></span>
-                    <div class="segmented"><button aria-pressed="false">Sáng</button><button aria-pressed="false">Tối</button><button aria-pressed="true">Theo hệ thống</button></div>
-                </div>
-                <div class="between wrap g8" style="min-height:56px">
-                    <span><strong class="t-label" style="display:block">Cỡ chữ</strong>
-                        <span class="t-micro muted">Ảnh hưởng cả phần bài đọc</span></span>
-                    <div class="segmented"><button aria-pressed="true">Vừa</button><button aria-pressed="false">Lớn</button><button aria-pressed="false">Rất lớn</button></div>
-                </div>
-                <div class="verdict" style="margin-top:14px;border-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--surface));box-shadow:0 4px 0 0 var(--info)">
-                    <span style="color:var(--info)">${icon('shield', 20)}</span>
-                    <span class="t-micro">Bản v2 bỏ 9 theme profile của v1 để có một ngôn ngữ thiết kế thống nhất. Sáng/tối vẫn theo hệ điều hành.</span>
-                </div>
-            </section>
+                <!-- ================= 2. MỤC TIÊU HỌC (?tab=learning) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-learning" aria-labelledby="tab-set-learning" data-panel="set-learning" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('target', 20)}</span>
+                        <h2 class="t-h3">Mục tiêu học</h2>
+                    </div>
 
-            <section class="card card--edge pad-x" id="Bomt">
-                <h2 class="t-h3">Bảo mật</h2>
-                <p class="t-micro muted" style="margin-top:4px">Email xác thực là đường duy nhất để lấy lại mật khẩu.</p>
-                <div class="stack" style="margin-top:12px">
-                    <div class="between" style="min-height:56px;border-bottom:2px solid var(--border)">
-                        <span><strong class="t-label" style="display:block">Email</strong>
-                            <span class="t-micro muted">mi***@example.com</span></span>
+                    <div class="stack g16">
+                        <div class="stack g8">
+                            <span class="t-label">Band IELTS mục tiêu</span>
+                            <div class="set-pills" data-group>
+                                ${['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5'].map((b) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${b === '6.5'}">${b}</button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="stack g8">
+                            <span class="t-label">Thời gian học mỗi ngày</span>
+                            <div class="set-pills" data-group>
+                                ${[['10', '10 phút'], ['20', '20 phút'], ['30', '30 phút'], ['45', '45 phút'], ['60', '60 phút']].map(([v, lbl]) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${v === '30'}">${lbl}</button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="stack g8">
+                            <span class="t-label">Kỹ năng ưu tiên</span>
+                            <div class="set-pills" data-group>
+                                ${[['LISTENING', 'Listening', 'headphones'], ['READING', 'Reading', 'book'], ['WRITING', 'Writing', 'pen'], ['SPEAKING', 'Speaking', 'mic']].map(([v, lbl, ic]) => `
+                                    <button class="set-choice" type="button" data-select aria-pressed="${v === 'READING'}">${icon(ic, 15)}<span>${lbl}</span></button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="grid g-2">
+                            <label class="field">
+                                <span class="field__label">Từ mới mỗi tuần</span>
+                                <input class="input t-mono" type="number" min="1" max="10000" value="50" />
+                            </label>
+                            <label class="field">
+                                <span class="field__label">Ngày thi dự kiến</span>
+                                <input class="input" type="date" value="2027-03-15" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="set-foot">
+                        <button class="btn btn--primary btn--sm" type="button">${icon('check', 16)} Lưu mục tiêu</button>
+                    </div>
+
+                    <div class="rowbox between wrap g12" style="margin-top:16px">
+                        <span class="row g12">
+                            <span class="set-ic-soft">${icon('sparkle', 17)}</span>
+                            <span>
+                                <strong class="t-label" style="display:block">Khảo sát đầu vào</strong>
+                                <span class="t-micro muted">Thiết lập lại nhanh trong 4 bước</span>
+                            </span>
+                        </span>
+                        <a class="btn btn--ghost btn--sm" href="03-onboarding.html">Làm lại ${icon('arrowRight', 15)}</a>
+                    </div>
+                </section>
+
+                <!-- ================= 3. THÔNG BÁO (?tab=notifications) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-notifications" aria-labelledby="tab-set-notifications" data-panel="set-notifications" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('bell', 20)}</span>
+                        <h2 class="t-h3">Thông báo</h2>
+                    </div>
+
+                    <!-- Tạm dừng tất cả -->
+                    <div class="rowbox between g12">
+                        <span class="row g12 grow" style="min-width:0">
+                            <span class="set-ic-soft set-ic-soft--amber">${icon('pause', 17)}</span>
+                            <span style="min-width:0">
+                                <strong class="t-label" style="display:block">Tạm dừng tất cả thông báo</strong>
+                                <span class="t-micro muted">Tắt toàn bộ, bật lại để khôi phục cấu hình cũ</span>
+                            </span>
+                        </span>
+                        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Tạm dừng tất cả thông báo" data-toggle><span></span></button>
+                    </div>
+
+                    <!-- 2 kênh nhận thật từ BE: allowPush, allowEmail -->
+                    <div class="set-group">
+                        <span class="set-group__label">Kênh nhận</span>
+                        <div class="grid g-2">
+                            <div class="rowbox between g12">
+                                <span class="row g8"><span class="set-ic-inline">${icon('bell', 16)}</span><strong class="t-label">Thông báo đẩy</strong></span>
+                                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Thông báo đẩy" data-toggle><span></span></button>
+                            </div>
+                            <div class="rowbox between g12">
+                                <span class="row g8"><span class="set-ic-inline">${icon('mail', 16)}</span><strong class="t-label">Email</strong></span>
+                                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Email" data-toggle><span></span></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11 loại thông báo thật của BE, chia 3 nhóm mở sẵn, 2 cột trên desktop -->
+                    <div class="set-group">
+                        <span class="set-group__label">Học tập &amp; ôn luyện</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Nhắc ôn từ vựng', true],
+                                ['Báo khi chấm bài xong', true],
+                                ['Nhắc tiến độ học', true],
+                                ['Nhắc quay lại học', false],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="set-group">
+                        <span class="set-group__label">Tiến độ &amp; thi đua</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Báo cáo tuần', true],
+                                ['Thay đổi band ước tính', true],
+                                ['Thông báo thưởng XP', true],
+                                ['Bảng xếp hạng &amp; thử thách', false],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="set-group">
+                        <span class="set-group__label">Khám phá &amp; hệ thống</span>
+                        <div class="grid g-2 set-notif-grid">
+                            ${[
+                                ['Gợi ý cá nhân hoá', true],
+                                ['Nội dung mới', false],
+                                ['Thông báo hệ thống', true],
+                            ].map(([lbl, on]) => `
+                                <div class="set-sw-item">
+                                    <span class="t-body">${lbl}</span>
+                                    <button class="switch" type="button" role="switch" aria-checked="${on}" aria-label="${lbl}" data-toggle><span></span></button>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= 4. GIAO DIỆN & NGÔN NGỮ (?tab=appearance) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-appearance" aria-labelledby="tab-set-appearance" data-panel="set-appearance" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('sun', 20)}</span>
+                        <h2 class="t-h3">Giao diện &amp; Ngôn ngữ</h2>
+                    </div>
+
+                    <div class="stack">
+                        <div class="set-row">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('globe', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Ngôn ngữ</strong>
+                                    <span class="t-micro muted">Đồng bộ theo tài khoản</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="true">Tiếng Việt</button>
+                                <button type="button" data-select aria-pressed="false">English</button>
+                            </div>
+                        </div>
+
+                        <div class="set-row">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('sun', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Chế độ màu</strong>
+                                    <span class="t-micro muted">Lưu trên thiết bị này</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="false">Sáng</button>
+                                <button type="button" data-select aria-pressed="false">Tối</button>
+                                <button type="button" data-select aria-pressed="true">Hệ thống</button>
+                            </div>
+                        </div>
+
+                        <div class="set-row set-row--last">
+                            <span class="row g12">
+                                <span class="set-ic-soft">${icon('type', 17)}</span>
+                                <span>
+                                    <strong class="t-label" style="display:block">Cỡ chữ</strong>
+                                    <span class="t-micro muted">Áp dụng cả bài đọc · lưu trên thiết bị này</span>
+                                </span>
+                            </span>
+                            <div class="segmented" data-group>
+                                <button type="button" data-select aria-pressed="true">Vừa</button>
+                                <button type="button" data-select aria-pressed="false">Lớn</button>
+                                <button type="button" data-select aria-pressed="false">Rất lớn</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= 5. BẢO MẬT (?tab=security) ================= -->
+                <section class="card card--edge pad-x" role="tabpanel" id="panel-set-security" aria-labelledby="tab-set-security" data-panel="set-security" hidden>
+                    <div class="set-head">
+                        <span class="set-head__ic">${icon('shield', 20)}</span>
+                        <h2 class="t-h3">Bảo mật</h2>
+                    </div>
+
+                    <div class="rowbox between wrap g12">
+                        <span class="row g12">
+                            <span class="set-ic-soft">${icon('mail', 17)}</span>
+                            <span>
+                                <strong class="t-label" style="display:block">Email tài khoản</strong>
+                                <span class="t-micro muted">mi***@example.com</span>
+                            </span>
+                        </span>
                         <span class="chip chip--correct">${icon('check', 14)} Đã xác thực</span>
                     </div>
-                    <div class="stack g12" style="margin-top:12px">
+
+                    <div class="stack g12" style="margin-top:20px">
+                        <strong class="t-label">Đổi mật khẩu</strong>
                         <label class="field">
                             <span class="field__label">Mật khẩu hiện tại</span>
                             <input class="input" type="password" autocomplete="current-password" />
                         </label>
-                        <label class="field">
-                            <span class="field__label">Mật khẩu mới</span>
-                            <input class="input" type="password" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" />
-                        </label>
-                        <label class="field">
-                            <span class="field__label">Nhập lại mật khẩu mới</span>
-                            <input class="input" type="password" autocomplete="new-password" />
-                        </label>
-                        <div class="row g8 wrap">
+                        <div class="grid g-2">
+                            <label class="field">
+                                <span class="field__label">Mật khẩu mới</span>
+                                <input class="input" type="password" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" />
+                            </label>
+                            <label class="field">
+                                <span class="field__label">Nhập lại mật khẩu mới</span>
+                                <input class="input" type="password" autocomplete="new-password" />
+                            </label>
+                        </div>
+                        <div class="row g12 wrap">
                             <button class="btn btn--primary btn--sm" type="button">${icon('lock', 16)} Đổi mật khẩu</button>
                             <span class="t-micro muted">Các thiết bị khác sẽ được đăng xuất.</span>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <section class="card card--edge pad-x" id="Dliu">
-                <h2 class="t-h3">Dữ liệu</h2>
-                <div class="row g8 wrap" style="margin-top:12px">
-                    <button class="btn btn--ghost btn--sm" type="button">Xuất dữ liệu học tập</button>
-                    <button class="btn btn--ghost btn--sm" type="button">Xoá lịch sử chat AI</button>
-                    <button class="btn btn--danger btn--sm" type="button">Xoá tài khoản</button>
-                </div>
-            </section>
+                    <div class="set-danger-block">
+                        <div class="between wrap g12">
+                            <span class="row g12 grow" style="min-width:0">
+                                <span class="set-ic-soft set-ic-soft--wrong">${icon('logout', 17)}</span>
+                                <span style="min-width:0">
+                                    <strong class="t-label" style="display:block">Đăng xuất khỏi tất cả thiết bị</strong>
+                                    <span class="t-micro muted">Thu hồi toàn bộ phiên đang mở trên trình duyệt và điện thoại</span>
+                                </span>
+                            </span>
+                            <button class="btn btn--danger btn--sm" type="button" data-reveal="set-logout-all-confirm">${icon('logout', 15)} Đăng xuất tất cả</button>
+                        </div>
+                        <div class="rowbox between wrap g12" id="set-logout-all-confirm" style="margin-top:12px" hidden>
+                            <span class="t-micro soft">Xác nhận đăng xuất trên mọi thiết bị kể cả máy này?</span>
+                            <div class="row g8">
+                                <button class="btn btn--ghost btn--sm" type="button" data-dismiss="set-logout-all-confirm">Huỷ</button>
+                                <button class="btn btn--danger btn--sm" type="button" data-dismiss="set-logout-all-confirm">Xác nhận</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>`),
   style: `
-.set-cols { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
-@media (max-width: 1023px) { .set-cols { grid-template-columns: 1fr; } }
-.pad-sm { padding: 10px; }
+.set-shell { max-width: 960px; margin-inline: auto; }
+.set-cols { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.set-nav {
+    position: sticky; top: 80px;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 8px; border-radius: var(--r-card);
+    background: var(--surface); border: 2px solid var(--border);
+    box-shadow: 0 var(--edge) 0 0 var(--border);
+}
+.set-tab {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 44px; padding: 0 12px;
+    border: 2px solid transparent; border-radius: var(--r-control);
+    background: transparent; color: var(--ink-soft);
+    font-size: .875rem; font-weight: 700; text-align: left; cursor: pointer;
+    transition: background var(--m-fast) var(--ease-out), color var(--m-fast) var(--ease-out);
+}
+.set-tab:hover { background: var(--surface-alt); color: var(--ink); }
+.set-tab[aria-selected='true'] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+.set-panels { min-width: 0; }
+.set-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.set-head__ic {
+    width: 36px; height: 36px; border-radius: var(--r-sm);
+    display: grid; place-items: center; flex: 0 0 auto;
+    background: var(--teal-soft); color: var(--teal);
+}
+.set-ic-soft {
+    width: 36px; height: 36px; border-radius: var(--r-sm);
+    display: grid; place-items: center; flex: 0 0 auto;
+    background: var(--surface); color: var(--teal);
+}
+.set-row .set-ic-soft { background: var(--teal-soft); }
+.set-ic-soft--amber { background: var(--amber-soft); color: var(--attention); }
+.set-ic-soft--wrong { background: var(--wrong-soft); color: var(--wrong); }
+.set-ic-inline { color: var(--teal); display: inline-grid; place-items: center; }
+.set-avatar-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.set-avatar {
+    width: 56px; height: 56px; border-radius: var(--r-chip); flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--teal); color: var(--on-teal);
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
+}
+.set-bio { min-height: 88px; }
+.set-foot { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--border); }
+.set-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-choice {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px;
+    border: 2px solid var(--border-strong); border-radius: var(--r-control);
+    background: var(--surface); color: var(--ink-soft);
+    font-size: .875rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 0 0 var(--border);
+}
+.set-choice[aria-pressed='true'] {
+    border-color: var(--teal); background: var(--teal-soft); color: var(--teal);
+    box-shadow: 0 2px 0 0 var(--teal);
+}
+.set-group { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--border); }
+.set-group__label {
+    display: block; margin-bottom: 10px;
+    font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-muted);
+}
+.set-notif-grid { gap: 10px 16px; }
+.set-sw-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 44px; padding: 8px 12px;
+    border-radius: var(--r-control); background: var(--surface-alt);
+}
+.set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; border-bottom: 2px solid var(--border);
+}
+.set-row--last { border-bottom: 0; padding-bottom: 0; }
+.set-danger-block { margin-top: 20px; padding-top: 18px; border-top: 2px solid var(--border); }
 .switch { width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--surface-alt); position: relative; cursor: pointer; padding: 0; flex: 0 0 auto; }
 .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border-strong); transition: transform var(--m-fast) var(--ease-out); }
 .switch[aria-checked='true'] { background: var(--teal); border-color: var(--teal); }
 .switch[aria-checked='true'] span { transform: translateX(22px); border-color: var(--teal); }
+@media (max-width: 1023px) {
+    .set-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .set-nav {
+        position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none;
+        padding: 6px; gap: 6px;
+    }
+    .set-nav::-webkit-scrollbar { display: none; }
+    .set-tab { width: auto; flex: 0 0 auto; white-space: nowrap; }
+}
 ` },
 
 /* ========================================================= 36b · panel ==== */
@@ -2652,7 +4213,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 </div>`,
   style: `
 .chat { min-height: 100vh; display: flex; flex-direction: column; background: var(--canvas); overflow-x: hidden; }
-.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 780px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+.chat__body { flex: 1; width: 100%; min-width: 0; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
 .chat__log { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .chat__suggest {
     display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
@@ -2663,10 +4224,122 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .chat__suggest::-webkit-scrollbar { display: none; }
 .msg { display: flex; gap: 10px; align-items: flex-end; }
 .msg--me { justify-content: flex-end; }
-.msg .bubble { max-width: min(78%, 540px); }
+.msg .bubble { max-width: min(84%, 680px); }
 .chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
 .chat__input .input { border: 0; }
 .chat__input .input:focus { outline: none; }
+.chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1023px) { .chat .exam__bar { display: none !important; } }
+@media (min-width: 1024px) { .chat .exam__bar.only-lg { display: flex !important; } }
+` },
+
+/* =================================================================== 36 recording */
+'36-ai-chat-recording': { file: '36-ai-chat-recording.html', title: 'AI Coach — đang ghi âm', subtitle: 'Ghi âm · nhận diện trực tiếp', group: 'Tài khoản',
+  note: 'Cùng logic với 27c: popup nhỏ phía trên hiển thị text đang nhận diện, ô input thành sóng âm theo tần số giọng nói, bấm mic lần nữa để hủy, Gửi gửi luôn text đã nhận diện', shell: true, body: `
+<div class="chat">
+    <header class="exam__bar only-lg">
+        <a class="btn btn--ghost btn--icon btn--sm" href="04-home.html" aria-label="Quay lại">${icon('arrowLeft', 18)}</a>
+        <span data-lexi="idle" data-size="xs"></span>
+        <div class="grow" style="min-width:0"><span class="t-label truncate" style="display:block">Lexi - AI Coach</span>
+        <span class="t-micro muted">Biết tiến độ và điểm yếu của bạn</span></div>
+        <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Lịch sử">${icon('clock', 18)}</button>
+    </header>
+
+    <div class="chat__body" id="main">
+        <!-- RECORDING STATE (36), same composer logic as 27c:
+             the input field is replaced by a live waveform driven by the microphone's real
+             frequency data; a full-width read-only popover overlaying the suggestion strip above
+             the composer shows the live recognised text while speaking; the mic control becomes the cancel control and
+             pressing it again aborts recording, discards the text and restores the previous
+             draft; pressing "Gửi" stops recognition and sends the recognised text in one action.
+             This component is shared with the floating LexiPanel (36b), so the panel inherits
+             the same recording state. -->
+        <div class="chat__log" aria-live="polite">
+            <div class="msg msg--ai">
+                <span data-lexi="idle" data-size="xs"></span>
+                <div class="bubble bubble--lexi bubble--left">Chào Minh! Tuần này bạn mạnh Listening, yếu Matching Headings. Bạn muốn luyện dạng đó hay hỏi gì khác?
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe">${icon('headphones', 14)}</button>
+                    </div>
+                </div>
+            </div>
+            <div class="msg msg--me">
+                <div class="bubble bubble--user bubble--right">Giải thích cho mình cách làm dạng Matching Headings nhanh hơn.</div>
+            </div>
+            <div class="msg msg--ai">
+                <span data-lexi="explain" data-size="xs"></span>
+                <div class="bubble bubble--lexi bubble--left">
+                    <strong>Ba bước:</strong>
+                    <ol style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+                        <li>Đọc câu chủ đề - thường là câu đầu và câu cuối đoạn.</li>
+                        <li>Gạch chân danh từ chính, bỏ qua từ nối.</li>
+                        <li>So với tiêu đề: đúng khi <em>nghĩa</em> khớp, không phải khi <em>từ</em> trùng.</li>
+                    </ol>
+                    <div class="msg-actions" role="group" aria-label="Thao tác với câu trả lời">
+                        <button class="msg-act" type="button" aria-label="Sao chép" title="Sao chép">${icon('copy', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Nghe" title="Nghe">${icon('headphones', 14)}</button>
+                        <button class="msg-act" type="button" aria-label="Thử lại" title="Thử lại">${icon('refresh', 14)}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestion chips are hidden while recording: the full-width recognition popover
+             sits in their place directly above the composer, so no extra vertical space is
+             taken from the chat log. -->
+        <div class="rec-pop" role="status" aria-live="polite" aria-label="Text đang được nhận diện">
+            <span class="t-micro muted rec-pop__label"><span class="rec-dot" aria-hidden="true"></span> Đang nhận diện</span>
+            <p class="t-body rec-pop__text">Mình muốn luyện thêm dạng Matching Headings vì tuần trước mình hay chọn theo…</p>
+        </div>
+
+        <form class="chat__input chat__input--recording" onsubmit="return false">
+            <button class="btn btn--icon rec-cancel" type="button" aria-label="Hủy ghi âm" title="Hủy ghi âm">${icon('micOff', 20)}</button>
+            <div class="chat__wave" role="img" aria-label="Sóng âm thanh đang ghi âm">
+                ${Array.from({ length: 24 }, (_, i) => {
+                    const h = [26, 54, 82, 44, 68, 92, 36, 62, 74, 48, 86, 58][i % 12];
+                    return `<span style="height:${h}%"></span>`;
+                }).join('')}
+            </div>
+            <button class="btn btn--primary" type="submit">${icon('arrowRight', 18)} Gửi · 1 credit</button>
+        </form>
+    </div>
+    <div class="chat__bar only-mobile"></div>
+</div>`,
+  style: `
+.chat { height: 100dvh; display: flex; flex-direction: column; background: var(--canvas); overflow-x: hidden; }
+.chat__body { flex: 1; min-height: 0; width: 100%; min-width: 0; max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
+.chat__log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.chat__suggest {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+    width: 100%; min-width: 0; max-width: 100%;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 2px 0;
+}
+.chat__suggest::-webkit-scrollbar { display: none; }
+.msg { display: flex; gap: 10px; align-items: flex-end; }
+.msg--me { justify-content: flex-end; }
+.msg .bubble { max-width: min(84%, 680px); }
+.chat__input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); padding: 8px; box-shadow: 0 4px 0 0 var(--border); }
+.chat__input .btn { flex: 0 0 auto; white-space: nowrap; }
+.chat__input--recording { border-color: var(--teal); }
+.rec-cancel { background: var(--wrong); color: var(--on-teal); border-color: var(--wrong); }
+.rec-cancel:hover { background: var(--wrong); color: var(--on-teal); }
+.chat__wave { flex: 1; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; gap: 3px; padding-inline: 6px; }
+.chat__wave span { width: 3px; min-height: 4px; border-radius: 999px; background: var(--teal); }
+.rec-pop { width: 100%; max-width: 100%; padding: 8px 12px 10px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 4px 0 0 var(--border); }
+.rec-pop__label { display: flex; align-items: center; gap: 6px; }
+.rec-pop__text { margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rec-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--wrong); }
+@media (prefers-reduced-motion: no-preference) {
+    .chat__wave span { animation: recwave 1.1s ease-in-out infinite; }
+    .chat__wave span:nth-child(3n) { animation-delay: .1s; }
+    .chat__wave span:nth-child(4n) { animation-delay: .2s; }
+    .chat__wave span:nth-child(5n) { animation-delay: .3s; }
+    .rec-dot { animation: recdot 1.2s ease-in-out infinite; }
+}
+@keyframes recwave { 0%,100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
+@keyframes recdot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 1023px) { .chat .exam__bar { display: none !important; } }
 @media (min-width: 1024px) { .chat .exam__bar.only-lg { display: flex !important; } }

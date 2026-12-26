@@ -272,7 +272,6 @@ export default function VocabularyCheckPage() {
             ) : null}
 
             <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-3.5 pt-5 pb-10">
-                <p className="t-micro muted">{t('vocabCheck.subtitle')}</p>
                 {/* Why this screen has no shell around it, said in words rather than
                     left for the visitor to interpret as a broken page. Only true for a visitor —
                     a signed-in learner IS inside the shell, so the sentence would contradict what
@@ -362,16 +361,6 @@ export default function VocabularyCheckPage() {
                                     {t('common.cancel')}
                                 </Button>
                             ) : null}
-
-                            <span id="cost-note" className="t-micro muted flex items-center gap-1.5">
-                                <Coins size={14} aria-hidden="true" />
-                                {insufficient
-                                    ? t('vocabCheck.insufficient', {
-                                          need: Number(costEntry?.cost ?? 0),
-                                          have: balanceKnown ? balance : '—',
-                                      })
-                                    : t('vocabCheck.freeNote')}
-                            </span>
                         </div>
 
                         {!isConnected ? (

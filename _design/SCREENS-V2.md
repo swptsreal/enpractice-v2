@@ -164,9 +164,8 @@ data:
 
 ### 04 · Home — `/home` `[code-verified]`
 - **This is the biggest structural change in v2.** v1 is a 12-column bento of six widgets (`TodayLearningPanel`, `ProgressOverview`, `QuickPracticePanel`, `RecentActivityPanel`, `LeaderboardWidget`, `WeakSkillsWidget`, `StreakHeatmap`, `DailyTasksPanel`, `RecommendedPracticeWidget`, `SmartReminderBanner`) — a dashboard that asks the user to choose. v2 asks one question and answers it.
-- **Anatomy, in order:** (1) Lexi greeting with the single specific reason to practise today, (2) one primary CTA, (3) four stat tiles, (4) today's plan with progress, (5) weak skills, (6) study heatmap, (7) recommendations.
-- **The greeting names a real weakness from real data** ("Hôm qua bạn sai 3 câu dạng True/False/Not Given") — not praise, not a generic "Welcome back".
-- **Streak renders calm.** The heatmap labels the remaining grace days instead of using the streak as pressure. See DESIGN-V2.md §9.
+- **Primary CTA synced from active IELTS Path ([IELTS-PATH-PRD.md](IELTS-PATH-PRD.md)):** The top Lexi hero card pulls the active Track's **"Gợi ý tiếp theo"** step (`Track chip` · `Chặng N/M` · `Miễn phí`/credit chip · step title + duration + XP) with two direct buttons: **Học tiếp ngay** (deep-links straight into the next Strategy Lesson / Drill / Task) and **Xem toàn bộ lộ trình** (`/path`).
+- **Anatomy, in order:** (1) Lexi hero synced to the next IELTS Path step, (2) four stat tiles, (3) today's plan with progress, (4) weak skills, (5) study heatmap, (6) recommendations.
 - **Below 1024px:** single column, stats collapse to 2x2, the bottom tab bar appears.
 
 ### 05 · Daily plan sheet — global `[code-verified]`
@@ -175,12 +174,36 @@ data:
 - **"Để mai làm" is a first-class action**, equal in size to the primary — the easy way out from DESIGN-V2.md §9, at the exact moment a user feels behind.
 - **The background behind the sheet is shown dimmed and skeletonised** so the sheet is judged in its real context, not in isolation.
 
-### 06 · Learning path — `/path` (Multi-Path) `[code-verified]`
-- **Multi-Path hub.** `/path` hosts a top Path Switcher (`.pills`) so learners can move between **Lộ trình IELTS** (`06`) and **Lộ trình Từ vựng** (`06b`), with room to plug in future paths (e.g. Grammar, Writing) without expanding the sidebar rail.
-- **Anatomy (IELTS tab):** Path Switcher → unit header with progress → vertical node chain → unit-end milestone → compact horizontal next-unit card (`pad`, 40px Lexi `xs` on the left, title + unlock hint + topic chips inline).
-- **Node states:** `done` (teal-soft + check), `current` (teal + play + a 1.6s pulse ring), `milestone` (amber + trophy + 96px), `locked` (`surface-alt` + lock, `disabled`).
-- **The pulse is the only perpetual animation in the product** and it stops entirely under `prefers-reduced-motion`.
-- **Nodes alternate left/right** down the column and the label collapses under 480px, leaving a centred chain of big tap targets.
+### 06 · Learning path — `/path` (Multi-Path · Hybrid IELTS Path — 2-Panel Icon-First) `[code-verified]`
+- **Multi-Path hub (IELTS 2-panel only; Vocabulary tab `06b` unchanged for now).** Slim top bar hosts the Multi-Path switcher (`.pills`) on the left and the collapsible 3-column Track Picker (`IELTS Core 5.5–6.5 ▾`) on the right grouping **Tổng hợp 4 kỹ năng**, **Chuyên sâu kỹ năng**, and **Chặng dài hạn · Marathon** with concise icon/chip rows (no multi-line prose subtitles). Full PRD & data contract in [IELTS-PATH-PRD.md](IELTS-PATH-PRD.md).
+- **2-Panel Desktop Split (`≥1024px`, `wide` container, `minmax(0, 1fr) 340px`, icon-first):**
+  - **Left Panel (Path — primary work surface):** Horizontal Stage bar at the top (4-column grid when ≤4 stages, smooth horizontal scroll `.istages--long` for 8–10 Marathon stages) → 1-line compact Stage header (title + count chip; locked stages show `≥75% + Checkpoint` chip + back-to-active button, no paragraph explanation) → alternating vertical Path nodes with ultra-compact icon/mono metadata (`3p`, `20p · [coin] 1`, `✓` — credit coin icon appears **only when paid** and is hidden completely when free; buttons never display credit cost) and the **inline Action Card directly beneath the tapped node**.
+  - **Right Panel (`340px` sticky aside, `top: 84px`, max 3 compact sibling cards, zero nested cards):**
+    1. **Tổng quan & Nhịp học:** Band chip + XP chip, Track name + progress readout (`7/24 · 29%`) + bar, 2 icon-first pacing `.rowbox` tiles (`30p/ngày · ~4 tuần`, `18 ngày · tới kỳ thi`), integrated **Chế độ Nước rút** `.rowbox` toggle (when `daysUntilExam <= 21`, replacing the separate top banner), and 2 quick icon buttons (`Độ sẵn sàng` → `06j`, `Mục tiêu` → `35`).
+    2. **Ưu tiên sửa lỗi (conditional):** Compact `.rowbox` items (`Reading · TFNG · 42% · 6p` + icon arrow action) + compact skill-icon weak criteria chips (`[Pen] TR 5.0/6.5`, `[Mic] GRA 4.5/6.5` so two chips sit comfortably side-by-side in 340px).
+    3. **1 single contextual slot:** Either Quick Diagnostic (`Đo đầu vào · ~10p · Đo ngay →`) when not taken yet, OR Track-Completed Progression (`Chuyển sang Marathon →`) when 100% done — never stacking multiple banners.
+- **Mobile / Tablet (`<1024px`):** The Right Panel collapses behind a **1-line top summary bar** (`5.5→6.5 · 29% · 🚩 18d` + button `Tổng quan & Củng cố` opening the Right Panel sheet), keeping the Stage bar and first lesson node immediately visible above the fold.
+- **Flexible within active Stage, gated across Stages & Vocab Bridge:** Every node inside the active Stage is pressable; next Stage unlocks at `≥ 75%` (or `≥ 70%` for Marathon) + Checkpoint; Vocabulary nodes auto-sync `DONE` two-way with `06b`/`06c`.
+
+### 06g · IELTS Strategy Micro-Lesson — `/path/ielts/lesson/:lessonId` `[code-verified]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome), sticky top progress bar (`0 credit`) + sticky bottom action footer.
+- **3-step interactive sequence (2–3 minutes, zero walls of text):** (1) **Quy tắc cốt lõi** (3 numbered `.rowbox` rules) → (2) **Ví dụ & Bẫy thường gặp** (short passage excerpt + statement + side-by-side wrong trap vs right reasoning) → (3) **Kiểm tra hiểu nhanh** (1–2 quick-check items with immediate Verdict bar + Lexi `approve`). Completing awards XP idempotently and links straight to the next Drill node in the Stage.
+
+### 06h · IELTS Quick Diagnostic — `/path/ielts/diagnostic` `[code-verified]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome), `0 credit`.
+- **2-tier flow (~10 minutes):** Core **Mini Reading (5 questions)** + **Mini Listening (5 questions)** (instant auto-scoring, zero AI cost), followed by an explicitly optional **Step 3 (Writing / Speaking)** with a first-class **"Bỏ qua & xem kết quả ngay"** CTA so learners in quiet/noisy environments are never blocked.
+
+### 06i · IELTS Diagnostic Result — `/path/ielts/diagnostic/result/:attemptId` `[code-verified]`
+- **Layout:** Focus, inside the app shell (`back` → `/path`).
+- **Anatomy:** Lexi `celebrate` hero with honest starting band range derived strictly from completed sections (never fabricated) + R/L accuracy chips → **Phân tích theo dạng câu hỏi** (`.rowbox` accuracy bars with strong/priority chips) → **Recommended Track card** (`IELTS Core 5.5 → 6.5`, etc.) with primary **"Bắt đầu Track gợi ý"** CTA and secondary **"Xem các Track khác"**.
+
+### 06j · IELTS Exam Readiness & Progress — `/path/ielts/readiness` `[code-verified]`
+- **Layout:** Focus, inside the app shell (`back` → `/path`).
+- **Anatomy:**
+  1. **Hero card:** Lexi `approve` (`lg`), target band chip, conditional exam countdown chip, Track completion headline (`N% hoàn thành Track`), and 3 concise chips (`completed / total bài`, `checkpointsPassed / totalCheckpoints`, `dailyGoalMinutes`).
+  2. **Hồ sơ 4 kỹ năng (đo thực tế):** 2×2 `.rowbox` grid (Reading, Listening, Writing, Speaking). Honest measurements only: skills with graded attempts display their real measured band (`Band X.X`) and status chip (`Đạt mục tiêu` / `Gần đạt mục tiêu` / `Cần cải thiện`); skills with no graded attempt display `"Chưa đo"` and `"Chưa có bài chấm"` (never fabricated `0.0`) with a direct link to practise that skill.
+  3. **So sánh Trước / Sau theo dạng bài:** `.rowbox` rows comparing initial Diagnostic accuracy (baseline) against live current accuracy per question type with a progress bar and signed delta chip (`+32%`, `-5%`, or `Mới đo`). When no Diagnostic baseline or practice data exists yet, displays a calm honest empty state with a `0 credit` CTA to Quick Diagnostic (`06h`).
+  4. **Mốc Capstone & Thi thử trong Track:** `.rowbox` checklist of every Stage Checkpoint, Capstone Assignment, and Full Mock milestone in the active Track with status chip (`Đã đạt` / `Sẵn sàng` / `Khoá`), credit/score meta, and direct CTA.
 
 ### 06b · Vocabulary path — `/path?tab=vocabulary` `[new]`
 - **Layout:** Focus, inside the app shell. Shares the Multi-Path switcher and alternating 2-sided node style (`.path`, `.path__row` / `.path__row--right`, `.path__node--*`) with `06`. Full data contract in [VOCABULARY-SYSTEM.md](VOCABULARY-SYSTEM.md).
@@ -658,16 +681,20 @@ way back into the app. The fix is the split above.
   that speech recognition can err, with repeated words highlighted in the transcript itself.
 
 ### 27 · Custom speaking — `/custom-speaking` `[code-verified]`
-- **Layout:** two columns at ≥1024px — the **form on the left**, the **template list on the right**
+- **Layout:** two columns at ≥1024px - the **form on the left**, the **template list on the right**
   (sticky, its own scrollport). Below 1024px the list comes first, with its height capped at 46vh and
   its own scroll, so the form is one short scroll away and fifteen templates cannot push it off the
-  page. The form itself is unchanged: topic → the three enum fieldsets → voice + grading → cost →
-  "Lưu thành template".
-- **There is no hero.** The screen opens with **one muted info line** — an info glyph followed by
-  "Chọn chủ đề, phong cách và người đối thoại…" — instead of the Lexi hero card. The hero was a
-  ~200px block above a screen whose task is the form and the list, and it pushed both down on a
-  phone. The shell header still carries the page title and the "Chủ đề có sẵn hoặc tự cấu hình"
-  subtitle.
+  page. The form is: topic → one settings card with four selects, the grading switch beside them,
+  and the start button inside the card → "Lưu thành template" → a **Lexi card** at the bottom.
+- **The opening info line moved into a Lexi card below the save disclosure.** The screen no longer
+  opens with a muted info line above the grid; the same sentence ("Chọn chủ đề, phong cách và người
+  đối thoại. Lexi sẽ nhập vai theo đúng những lựa chọn này, và sửa lại câu của bạn trong lúc trò
+  chuyện.") now lives in a compact card at the bottom of the form column, directly under "Lưu thành
+  template": Lexi (`explain`) on the left, the sentence on the right. It uses the **flat gray
+  surface (`surface-alt`, `Card level="flat"`) with no border/shadow — the same treatment as the
+  Lexi intro card on `/vocabulary/check`** — instead of the white edge card. It adds no new copy and
+  does not push the form/list down from the top of the screen. The shell header still carries the
+  page title and the "Chủ đề có sẵn hoặc tự cấu hình" subtitle.
 - **A template is a stored configuration, not a topic string.** It carries all six fields the start
   endpoint requires plus a group (`IELTS` / `DAILY` / `BASIC`) and a level (`A2` / `B1` / `B2`).
   System templates are seeded with the app; a learner's own saved configurations are the same table
@@ -688,20 +715,30 @@ way back into the app. The fix is the split above.
   own) and does not change the URL; `?filter=mine` is accepted so "Xem trong Của tôi" can land on
   the learner's shelf.
 - **Every enum value the API accepts is drawn**, including the adult-adjacent styles and
-  personalities (`FLIRTY`, `UNFILTERED`, `EDGY`, `REBELLIOUS`). Curating the list would silently
-  narrow what a learner can choose while the API still accepts it; the labels are neutral and the
-  choice is theirs.
-- **The price is on the start button**, because `POST /custom-speaking-conversations/start` is the
-  request that charges: `SPEAKING_START`, once per conversation. "Bắt đầu hội thoại · 1 credit" sits
-  beside the balance chip. Turns submit free. The old screen claimed `AI_CHAT` per turn, which was
-  the wrong action and the wrong moment. When the cost table answers `DISABLED`, the button carries
-  no price and the line says the conversation is free; insufficient balance disables it and the
-  reason is written next to it.
+  personalities (`FLIRTY`, `UNFILTERED`, `EDGY`, `REBELLIOUS`). They live in four `Select` controls
+  (Phong cách nói, Tính cách người đối thoại, Lĩnh vực am hiểu, Giọng đọc); curating the option list
+  would silently narrow what a learner can choose while the API still accepts it, so the labels are
+  neutral and every option stays available.
+- **The grading switch sits beside the selects.** On desktop the four selects form a two-column grid
+  on the left of the settings card and the "Chấm điểm hội thoại này" switch is the side column; on
+  narrower screens the switch stacks below them with a top divider.
+- **The start button lives inside the settings card, below the select/switch row, with a smaller
+  auto width (not full panel width) and a top margin**, because
+  `POST /custom-speaking-conversations/start` is the request that charges: `SPEAKING_START`, once per
+  conversation. It is right-aligned, carries the label "Bắt đầu hội thoại" with the sparkle glyph on
+  the left and the small credit cost (icon + numeric amount, `1` for the configured cost) on the
+  right. Its `aria-label`/`title` still state "Bắt đầu hội thoại · 1 credit". The separate cost card,
+  balance chip and "Mỗi hội thoại trừ…"/"Hội thoại này miễn phí." line are removed — turns submit free,
+  and the old screen claimed `AI_CHAT` per turn, which was the wrong action and the wrong moment.
+  Insufficient balance disables it and writes the reason above it inside the card; when the cost
+  table answers `DISABLED`, the button shows the label without a price.
 - **Saving is a second action, collapsed on purpose.** The disclosure asks only for a name, because
   every other field is already on the screen; it creates a `USER` template that appears under
-  "Của tôi" (the list reloads). After saving, the button reads "Đã lưu" and is disabled — that label
-  is its reason — and "Xem trong Của tôi" selects the filter and scrolls the list into view. A
-  failed save says so in place; a missing topic or name is refused with the reason.
+  "Của tôi" (the list reloads). In the open frame the name input stretches to fill the remaining
+  width and the **"Lưu" button sits beside it on the right**, bottom-aligned with the input. After
+  saving, the controls become "Đã lưu" (disabled — that label is its reason) and "Xem trong Của tôi"
+  (selects the filter and scrolls the list into view). A failed save says so in place below the row;
+  a missing topic or name is refused with the reason.
 - **`?templateId=` still prefills the form**, so old "Chỉnh lại" links and bookmarks land on the same
   screen with that configuration in use. `/custom-speaking/custom` is a redirect to `/custom-speaking`.
 - **States:** the list has its own loading skeleton, empty state (different copy for "Của tôi") and
@@ -714,7 +751,10 @@ way back into the app. The fix is the split above.
 ### 27c · Custom speaking conversation — `/custom-speaking/conversation/:conversationId` `[code-verified]`
 - **Layout:** full-bleed chat, exactly one viewport tall, no rail, no tab bar, no floating Lexi —
   the same shape as 24b. The log is the scrollport and the answer panel is docked, so a long
-  conversation cannot push the composer off screen.
+  conversation cannot push the composer off screen. On desktop the chat column is widened to
+  960px (bubbles up to 680px) and the composer uses the same width, so long text — including the
+  live recognition text while recording — wraps less and stays shorter vertically; mobile keeps
+  the full-width column.
 - **The route is the conversation's own, which is what makes a reload survivable.** `GET
   /custom-speaking-conversations/{id}` returns `turns[]`; each row holds the partner's line and the
   learner's transcript, so the log is rebuilt from the server. The **pending question** is the last
@@ -726,10 +766,33 @@ way back into the app. The fix is the split above.
 - **The bar:** exit → 27, the conversation's title, `Chủ đề: … · lượt N`, the balance chip on
   desktop, and "Kết thúc". On a phone the finish control is icon-only with an `aria-label`, because
   the title and the exit already fill the bar at 390px.
+- **Lexi is spoken, not only printed.** Her latest line is read aloud as soon as the conversation
+  opens (the pending question when resuming) and whenever a new reply arrives, using the
+  conversation's `voiceName`. Every AI bubble carries a speaker icon in its top-right corner to
+  replay that line; while a bubble plays, its corner shows the text "Đang phát" instead of the icon.
+  Starting a recording stops the audio first, so Lexi's voice is never captured by the microphone.
+  Playback failure is non-fatal: the line stays on screen and its speaker control is the fallback.
 - **Lexi's turns do real work:** a correction, the improved sentence, the next question. The
   correction is an italic rewrite, not a red mark — this is practice, not an exam. The in-flight
   state is a waiting bubble with a skeleton and the send control disabled for the same window; an
   empty transcript is refused rather than sent.
+- **Recording is a live composer state (mockup `27c-custom-speaking-recording`).** When the
+  learner taps the mic, Lexi's audio stops and the composer changes shape:
+  - The text input is replaced by a waveform driven by the microphone's real frequency data
+    (Web Audio `AnalyserNode`), so the bars move with the learner's voice; it respects
+    `prefers-reduced-motion` and carries an accessible recording label.
+  - A read-only popover, **exactly as wide as the composer**, sits directly above the composer in
+    the suggestion strip's place: the suggestion chips are hidden/overlaid while recording
+    because the learner has no reason to pick one mid-answer, so the popover adds no vertical
+    chrome. It shows the live recognised text (final words plus the current interim words),
+    auto-scrolling to the newest words, capped to two lines so long text does not stretch the
+    layout vertically; it shows a "Đang nhận diện" state before any words arrive.
+  - The mic control becomes the cancel control: pressing it again aborts recording immediately,
+    discards the recognised text, closes the popover and restores the composer (including any
+    typed draft that was there before recording started).
+  - There is no stop-then-edit phase: pressing **Gửi** stops recognition and sends the
+    recognised transcript in one action; it is disabled while there is no recognised text. The
+    normal text composer remains available whenever the learner is not recording.
 - **Finishing posts `/finish` and goes to 27e.** So does the last allowed turn: the backend
   completes the conversation when `userTurnCount` reaches `maxUserTurns` (50 in the live response,
   not the 10 its env var suggests), so the UI reads that number and navigates instead of offering
@@ -775,10 +838,21 @@ way back into the app. The fix is the split above.
 ## Progress
 
 ### 28 · Leaderboard — `/leaderboard` `[code-verified]`
-- **Layout:** Focus.
-- **Rank humility is structural** (DESIGN-V2.md §9): the user's own standing and percentile come first, then only the top three, then **badges**. There is no paginated list of strangers, and the page says plainly that the leaderboard is off by default and the display name can be changed.
-- **The badge section is the larger investment** on this screen, following the evidence that badges outperform leaderboards.
-- The podium is CSS, ordered second-first-third so the winner is visually tallest, and each step's rank number is in `mono`.
+- **Layout:** Wide (`shell__content--wide`), 2 cột trên desktop (`440px` trái + `1fr` phải, xếp dọc dưới `1024px`). Header title "Bảng xếp hạng", subtitle động theo dữ liệu thật (`XP luyện tập · {{total}} người tham gia`).
+- **Thanh điều khiển trên cùng:** Segmented 3 kỳ hỗ trợ thật từ BE (`WEEKLY` · `MONTHLY` · `ALL_TIME`: `Tuần` | `Tháng` | `Tất cả`, full-width trên mobile) + nút gọn `Kiếm XP` → `/rewards`.
+- **Cột trái — Vị trí của bạn + Podium Top 3:**
+  - **Thẻ Vị trí của bạn** (`myRank` từ `GET /api/leaderboard`, bố cục 2 tầng cân đối):
+    - Tầng trên (Identity): avatar `52px` + khung đang trang bị (`AVATAR_FRAME`), tên + `Top {{pct}}% · {{total}} người` (tính từ `myRank.rank / page.totalElements`), và chip danh hiệu (`TITLE`) gọn bên phải.
+    - Tầng dưới (3 ô chỉ số `.rowbox` chia đều 3 cột, không lồng `.card`): **Hạng** (`#{{rank}}`, `--teal`), **XP** (`★ {{xp}}`, `--attention`), và **Biến động** (`↑ +N` `--correct` / `↓ N` hoặc `—` `--ink-muted`).
+    - Khi `myRank === null` (tài khoản chưa có XP): Lexi (`happy`, `sm`) + `Chưa có hạng` + nút `Kiếm XP` → `/rewards` (tuyệt đối không hiện hạng `0`).
+  - **Podium Top 3** (xếp thứ tự `2 – 1 – 3` bằng CSS để hạng 1 cao nhất ở giữa, kèm icon vương miện/cúp): mỗi vị trí hiển thị `avatarUrl` (fallback chữ cái đầu) + **Khung avatar (`AVATAR_FRAME`)** + tên 1 dòng + **Danh hiệu (`TITLE`)** (lấy từ `POST /api/users/equipped-items/batch`) + XP (`mono`) + bệ hạng (`mono`).
+- **Cột phải — Danh sách xếp hạng (từ hạng 4 trở đi):**
+  - Danh sách `.rowbox` gọn (không lồng `.card` trong `.card`, không lặp chữ `"Hạng N"`): số hạng (kèm dấu `=` khi đồng hạng `tiedWithPrevious`), avatar + khung, tên + danh hiệu, biến động hạng gọn (`↑`/`↓`), và XP (`--attention` `mono`).
+  - Dòng của chính người dùng được highlight bằng viền `--teal` + nền `--teal-soft` + chip `Bạn`.
+  - Phân trang **Tải thêm nối tiếp** (`Tải thêm (shown / total)`) dùng `page` / `totalElements` thật của API.
+- **Độ trung thực & ít text (theo `AGENTS.md` & `DESIGN-V2.md`):**
+  - Bỏ khẳng định *"mặc định tắt / đổi biệt danh trong Cài đặt"* (BE chỉ có tắt thông báo BXH, chưa có tắt BXH hay biệt danh) và bỏ câu *"Bạn đang ở nhóm đầu bảng"* dựa trên `xpToNextRank = 0`.
+  - Giữ đúng 1 dòng cam kết gọn cuối trang: *"Thứ hạng chỉ để tham khảo nhịp học, không khóa phần thưởng."*
 
 ### 29 · Weekly report — `/weekly-report` `[code-verified]`
 - **Layout:** Focus with two columns.
@@ -788,15 +862,46 @@ way back into the app. The fix is the split above.
 - Goals next week are checkboxes that feed back into the daily plan.
 
 ### 30 · Weekly challenges — `/challenges` `[code-verified]`
-- **Layout:** Focus.
-- **The countdown is calm:** "Kết thúc Chủ nhật 19/10 · không bắt buộc" in muted ink. No red timer, no urgency theatre, no "2 ngày còn lại!" pressure.
-- One active challenge as a hero with progress and reward, then a list of others, then an explicit opt-out row: "Thử thách không ảnh hưởng đến band hay lộ trình. Bỏ qua cũng không mất gì." with "Tắt thử thách".
+- **Điều hướng:** Xuất hiện trực tiếp trong nhóm `Khác` trên Sidebar desktop và `MoreSheet` mobile (`Thử thách tuần`, icon `Flame`, cạnh `Bảng xếp hạng` và `Phần thưởng`).
+- **Layout:** Wide (`shell__content--wide`), 2 cột trên desktop (`minmax(0,380px)` trái + `1fr` phải, xếp dọc `<1024px`). Header title `Thử thách tuần`, subtitle đẩy lên shell header dạng bình tĩnh `{{from}} – {{to}} · không bắt buộc` (không có đồng hồ đếm ngược đỏ hay cảnh báo mất thưởng).
+- **Dữ liệu thật (`GET /api/user/challenges/weekly/current`):** `weekStart`, `weekEnd`, `challenges[]` gồm `definitionId`, `code`, `title`, `description`, `ruleType` (`LEARNING_COMPLETIONS` · `VOCAB_REVIEWS` · `SPEAKING_DAYS` · `STREAK_GOAL`), `currentValue`, `targetValue`, `progressPercent`, `remainingValue`, `rewardXp`, `status` (`NOT_STARTED` · `IN_PROGRESS` · `COMPLETED` · `REWARDED`), `completed`, `completedAt`, `rewardGrantedAt`.
+- **Cột trái — Tổng quan tuần + Tiêu điểm gần đạt nhất:**
+  - **Thẻ Tổng quan tuần (2 tầng gọn):** tầng trên gồm Lexi (`excited`, chuyển `celebrate` khi xong toàn bộ) + `Tiến độ tuần này` (`done / total thử thách`) + nút gọn `Phần thưởng` → `/rewards`; tầng dưới là 2 ô `.rowbox` chia đôi (**Hoàn thành** `done / total`, `--teal` và **XP tuần này** `★ earned / total`, `--attention`).
+  - **Thẻ Tiêu điểm (`Gần đạt nhất`, ẩn khi đã hoàn thành hết):** ưu tiên thử thách chưa xong có `progressPercent` cao nhất, hiển thị icon theo `ruleType`, `+rewardXp XP`, thanh tiến độ `8px`, nút hành động dẫn thẳng đúng kỹ năng (`SPEAKING_DAYS` → `/speaking`, `VOCAB_REVIEWS` → `/review`, `LEARNING_COMPLETIONS`/`STREAK_GOAL` → `/home`) và nút `Chi tiết`.
+- **Cột phải — Danh sách thử thách tuần (Quest Row hướng icon, ít text):**
+  - Thanh tiêu đề `Danh sách thử thách` + segmented lọc nhanh `Tất cả` | `Đang làm` | `Đã xong`.
+  - Mỗi thử thách là 1 **Quest Row** độc lập (không lồng `.card` trong `.card`): ô icon `44×44` theo `ruleType` (chuyển sang `✓` `--correct-soft` và nền hàng `--surface-alt` dịu khi `COMPLETED`/`REWARDED`), tiêu đề 1 dòng, thanh progress mảnh `6px` + `current / target`, chip `+rewardXp XP` (đổi thành chip xanh `✓ +XP` khi đã cộng) và nút `Làm →` (khi chưa xong).
+  - **Popup Chi tiết thử thách:** nhấn vào bất kỳ thử thách nào mở dialog Level-3 (không `backdrop-filter`) theo bố cục hướng icon & 2 ô chỉ số: đầu popup gồm ô icon `56×56` đổi sắc thái theo trạng thái (`--teal` đang làm / `--ink-muted` chưa bắt đầu / `✓ --correct` đã xong) + chip loại & trạng thái + tiêu đề; đoạn `description` ngắn từ BE; cặp 2 ô `.rowbox` (**Tiến độ** `current / target` + còn lại/ngày hoàn thành, và **Phần thưởng** `★ +rewardXp XP` + `Tự động cộng` / ngày cộng); thanh tiến độ `10px`; và nút hành động chính dẫn thẳng đúng kỹ năng (hoặc `Xem Phần thưởng` khi đã xong).
+- **Độ trung thực:** Bỏ huy hiệu thưởng (`Huy hiệu Tai Thính`) và nút `Tắt thử thách` (BE chỉ thưởng XP tự động và chưa có cờ tắt thử thách). Giữ 1 dòng cam kết bình tĩnh cuối danh sách: *"Thử thách tuần chỉ giúp giữ nhịp học và nhận thêm XP — không ảnh hưởng band hay lộ trình."*
 
 ### 31 · Rewards — `/rewards` `[code-verified]`
-- **v1's version of this page is a single 1,604-line file.** v2 splits it into **two tabs — Nhiệm vụ / Vật phẩm** — each with its own layout, so the page never renders both concerns at once.
-- **Missions:** a card grid, each with the credit reward, progress, and a done/granted state.
-- **Inventory:** a four-column grid of item tiles — art, name, type, state, and the one action the item
-  has (equip / unequip / use), with the API's own filters above it and "Tải thêm" paging below.
+- **Layout:** Wide (`shell__content--wide`). Header title "Phần thưởng", subtitle "Điểm danh, mốc XP, nhiệm vụ và vật phẩm của bạn".
+- **Summary strip above tabs:** compact hero card with Lexi (`celebrate`, `sm`), `Tổng XP` (mono, amber/attention), `Tuần này N XP`, and two ghost links (`Ví credit` showing available credit balance → `/credits`, `Bảng xếp hạng` → `/leaderboard`).
+- **v1's version of this page is a single 1,604-line file.** v2 splits it into **three tabs — Phần thưởng · Nhiệm vụ · Vật phẩm** — each with its own layout and request boundary, so the page never stacks all concerns into one vertical column:
+  - **Phần thưởng (`rw-rewards`, default):**
+    - **Điểm danh** (`GET /user/check-in/status`, `POST /user/check-in/today`): header gọn 1 hàng (`Điểm danh` + chip chuỗi `[🔥 N ngày]` + nút `Điểm danh +{{todayXp}} XP`, đổi thành chip `✓ Đã điểm danh` sau khi nhận); dải **7 cột cố định trên 1 hàng duy nhất ở cả mobile lẫn desktop** (không gãy 4+3), mỗi ô tối giản gồm thứ (`T2`–`CN`), chấm icon tròn (`✓` / `★` / `clock`), và `+{{xpReward}}` (đủ `aria-label` chi tiết cho screen reader).
+    - **Mốc thưởng XP** (`GET /user/xp-milestones`, `POST /user/xp-milestones/{code}/claim`): **trục mốc ngang tối giản, ưu tiên icon (Icon-first Horizontal Milestone Track)** sắp xếp tăng dần theo `requiredTotalXp`, có nút điều hướng trái/phải (`44×44px`) trên desktop, vuốt ngang `scroll-snap: center` trên mobile, tiêu đề gọn (`Mốc thưởng XP` + chip `claimed / total`) và nút **Về mục tiêu**.
+      - **Quy tắc căn giữa mặc định:** ưu tiên căn giữa mốc **Có thể nhận** (`eligible && !claimed`) đầu tiên; nếu không có thì căn giữa mốc **Đang thực hiện** (mốc chưa đủ XP gần nhất); nếu tất cả đã nhận thì căn giữa mốc cuối cùng.
+      - **Mặt node gọn, ít chữ** (dùng button `.rw-ms-node`, không lồng `.card` trong `.card`): chấm trạng thái chỉ gồm icon trên đường nối ngang; thân node tập trung vào **cụm icon/ảnh phần thưởng** (1 ảnh `52×52` nếu 1 món, 2 ảnh `44×44` + badge `+N` nếu nhiều món), dòng **XP yêu cầu** (`mono`) và đúng 1 chỉ báo gọn theo 4 trạng thái:
+        - **Đã nhận (`claimed`):** nền xám dịu (`--surface-alt`), icon giảm độ nổi, nhãn `✓ Đã nhận`.
+        - **Có thể nhận (`claimable`):** nền `--amber-soft`, viền `--amber-edge`, chip gọn `★ Nhận`.
+        - **Đang thực hiện (`active` — mục tiêu chưa đạt gần nhất):** viền `--teal` + press-edge `--teal-strong`, **thanh progress nhỏ `6px`** + `%`.
+        - **Đang khóa (`locked`):** nền `--surface`, icon khóa `🔒` (không chữ thừa).
+      - **Popup chi tiết phần thưởng:** toàn bộ thông tin chữ chi tiết chuyển vào dialog Level-3 (không `backdrop-filter`) khi nhấn vào **bất kỳ node nào**: hiển thị mức XP, chip trạng thái, thanh tiến độ đầy đủ (`totalXp / requiredTotalXp XP`), danh sách đầy đủ mọi `rewardItems[]` kèm tên, loại, độ hiếm, mô tả và nút hành động duy nhất theo trạng thái (`Nhận phần thưởng` → chuyển tại chỗ sang `Trang bị ngay` / `Xem kho vật phẩm`; `Xem trong kho` với mốc `claimed`; `Đóng` với mốc chưa đủ XP).
+    - **Lịch sử XP gần đây** (`GET /xp/history`): compact card listing recent `XpHistoryEntry` rows (`description`, `earnedAt`, `+xp XP`) with a "Xem thêm" / "Thu gọn" toggle, plus the commitment note "XP và phần thưởng chỉ đến từ việc học thật, không thể mua."
+  - **Nhiệm vụ (`rw-mission`):** (`GET /user/reward-missions?trigger&status`) — **bố cục Thanh nhiệm vụ ngang (Quest Row), hướng icon / ảnh / action, ít text**:
+    - Thanh tiêu đề + bộ lọc phân cấp rõ 2 kiểu điều khiển (không trùng nhãn `"Tất cả"`): tiêu đề `Nhiệm vụ` + **Segmented trạng thái** (`Tất cả` | `Đang làm` | `Đã nhận`, full-width trên mobile) bên trái; **1 hàng pill loại vuốt ngang không xuống dòng** (`Mọi loại` · `Ngày` · `Tuần` · `IELTS`) bên phải.
+    - Danh sách **Quest Row 1 cột rộng** quét từ trái sang phải (trên mobile xếp gọn 2 tầng: mục tiêu ở trên, thưởng + nút ở dưới):
+      - Trái: ô icon `48×48` theo trigger (`--teal-soft` khi đang làm; chuyển sang `✓` `--correct-soft` và nền hàng `--surface-alt` dịu mắt khi đã nhận) + tiêu đề gọn + thanh tiến độ mảnh `6px` kèm phân số `current/target` (hoặc chip band gọn `Reading ≥ 6.5`).
+      - Phải: cụm phần thưởng trực tiếp không lồng hộp xám (`[Coin] +N` cho `CREDIT`, ô ảnh `44×44` có badge `×quantity` cho `INVENTORY_ITEM`) + 1 nút hành động gọn (`Làm →` khi `LOCKED`, `Xem kho →` khi `CLAIMED` có vật phẩm, hoặc chip `✓ Đã nhận`).
+    - Nhấn vào thân hàng hoặc ô phần thưởng mở **Popup chi tiết nhiệm vụ** hiển thị đầy đủ chu kỳ lặp, tiến độ/điều kiện, tên & mô tả từng vật phẩm, hạn dùng credit, ngày nhận và giải thích trao tự động.
+  - **Vật phẩm (`rw-inv`):** (`GET /user/inventory?inventoryItemType&used&name&page&size&sort`) — **hướng ảnh / icon / action, ít text**:
+    - Tiêu đề gọn `Kho vật phẩm` + chip số lượng `total`; thanh công cụ rút gọn còn 2 tầng gọn (desktop) / 3 hàng mảnh (mobile, không có ô đứng lẻ):
+      - Hàng điều khiển: ô tìm kiếm theo `name` + cặp `Select` chia đôi 50/50 trên mobile (`Trạng thái: Tất cả / Chưa dùng / Đã dùng` và `Sắp xếp: Mới nhất / Tên A–Z`).
+      - Hàng loại vật phẩm: **1 hàng pill vuốt ngang không xuống dòng** (`Tất cả` · `Khung avatar` · `Danh hiệu` · `Huy hiệu` · `Thẻ credit` · `Thẻ thưởng` · `Khác`).
+    - Lưới 4 cột tile vật phẩm tối giản: góc trên chỉ hiện nhãn loại ngắn + badge icon trạng thái (`✓` teal khi đang trang bị, `+N` amber cho `CREDIT_PACK`, `✓` xám khi đã dùng); trọng tâm là **artwork `72×72`** + tên 1 dòng; đáy tile là đúng **1 nút hành động** (`Trang bị` / `Gỡ trang bị` cho `EQUIPPABLE`, `Dùng ngay` cho `CONSUMABLE` chưa dùng, `Hướng dẫn` cho `CONSUMABLE` đã dùng có `useEffect`, hoặc `✓ Đã dùng` không disabled trần).
+    - Nhấn vào artwork/tên vật phẩm mở **Popup chi tiết vật phẩm** xem mô tả đầy đủ, độ hiếm, ngày nhận, nguồn nhận (`Mốc XP` / `Nhiệm vụ` / `Hệ thống`), chi tiết `CREDIT_PACK` và nút hành động.
+    - Nút phân trang nối tiếp gộp gọn `Tải thêm (shown / total)` và dòng cam kết cuối trang *"v2 không bán streak freeze. Ngày nghỉ được tặng tự động, không mua được."* (`DESIGN-V2.md` §9).
 
 **THREE THINGS THE FIRST DRAFT DREW THAT THE BACKEND CANNOT SUPPORT — measured, then removed from the
 mockup rather than left as a screen the app could never build.**
@@ -804,29 +909,35 @@ mockup rather than left as a screen the app could never build.**
 | Drawn | Reality | Resolution |
 |---|---|---|
 | A per-mission **"Đã nhận"** claim button | `RewardMissionStatus` is only `LOCKED`/`CLAIMED`, `/user/reward-missions` is GET-only, and the server stamps `claimedAt` itself | removed; a finished mission says the reward is automatic. XP MILESTONES keep their claim button — `/user/xp-milestones/{code}/claim` is real |
-| A per-mission **"+50 XP"** chip | `rewardDefinitions` is a sealed interface whose only members are `CREDIT` and `INVENTORY_ITEM`, so `xpValueOf` returns null every time | removed; the chip shows CREDIT only, and a mission with no credit reward gets NO chip rather than "0 credit" |
+| A per-mission **"+50 XP"** chip | `rewardDefinitions` is a sealed interface whose only members are `CREDIT` and `INVENTORY_ITEM`, so `xpValueOf` returns null every time | removed; the card renders `CREDIT` and `INVENTORY_ITEM` rewards directly from `rewardDefinitions` and `rewardItems` |
 | An inventory card reading **"Chưa mở"** | the item catalogue is admin-only (`/api/admin/inventory/items`, `@PreAuthorize("hasRole('ADMIN')")`), so a learner's inventory contains only what they own | removed; there is no data behind a locked tile |
 
-**The third tab, "Đổi thưởng", is designed but BLOCKED — it is not in the mockup.** No controller in
+**The shop tab, "Đổi thưởng", remains BLOCKED — it is not in the mockup.** No controller in
 `en-practice-be` maps to a purchase, redeem or spend route, and `src/api` has no such call, so the
 prices the first draft quoted (120/150/300 …) had no source. The one statement that tab carried is a
 product commitment rather than a feature — *"v2 không bán streak freeze. Ngày nghỉ được tặng tự
-động"* (`DESIGN-V2.md` §9) — and it moved to the inventory tab's footer. Implementing the shop needs a
+động"* (`DESIGN-V2.md` §9) — and it sits in the inventory tab's footer. Implementing the shop needs a
 backend contract first: what is for sale, at what price, and what a purchase debits.
 
 **Inventory: what the tiles are built from** (`UserInventoryItemResponse`) — `item.type`,
 `item.usageType` (`EQUIPPABLE` / `CONSUMABLE`, which decides whether the action is *equip* or *use*),
-`item.name`, `item.description`, `item.assetUrl`, `grantedAt`, `equipped`, `used`. All nine
-`InventoryItemType` values have a label; six of them had none, so a `TITLE` or `BACKGROUND` row used
-to render with no type at all.
+`item.name`, `item.description`, `item.assetUrl`, `item.rarity`, `item.metadata`, `grantSource`,
+`grantedAt`, `equipped`, `used`, `usedAt`. All nine `InventoryItemType` values have a label; six of
+them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at all.
 
 
 ### 32 · Credits — `/credits` `[code-verified]`
-- **Layout:** Focus with two columns.
-- **Anatomy:** balance hero with expiry date → full action-price table (label, internal code in `mono`, cost) → free-boundary notice → transaction history with signed amounts → hold/release explainer.
-- **The action codes are shown** (`IELTS_START`, `WRITING_START`, `AI_CHAT`, `VOCABULARY_TEST_GENERATE`, `AI_EXPLAIN`, …) so the price list is auditable against the backend rather than a hand-written marketing table.
-- **The free boundary is stated as a positive claim** with a check glyph: making tests, the notebook and progress reports cost nothing, and free credits cover the core learning. This is the `PRODUCT.md` commitment rendered as UI.
-- The hold/release explanation is its own card because "credit tạm giữ" is otherwise indistinguishable from "credit mất".
+- **Layout:** Wide (`shell__content--wide`), 2 cột bên dưới Hero (`1.15fr` trái + `0.85fr` phải, xếp dọc `<1024px`). Header title `Ví credit`, subtitle `Credit dùng cho các hành động AI tốn chi phí thật` đẩy lên shell header.
+- **Hero Số dư (`GET /api/credits/balance`):**
+  - Trái: nhãn `Số dư hiện tại`, số dư khả dụng lớn (`mono`, `--teal`) + đơn vị `credit`. Chỉ hiện thêm chip trạng thái thật khi có dữ liệu: `Đang tạm giữ {{count}}` (`chip--amber`, icon khóa) khi `reservedBalance > 0`, và `Ví đang bị tạm khóa` (`chip--wrong`, icon khóa) khi `status === 'FROZEN'`.
+  - Phải: 1 nút primary `Nhận thêm credit` → `/rewards` (bỏ dòng ngày hết hạn giả, nút `Nạp credit` chưa có luồng thanh toán và chữ `Đổi bằng XP` do hệ thống chưa có shop).
+- **Cột trái — Bảng phí theo hành động (`GET /api/credits/costs`):**
+  - Liệt kê đủ 9 mã thật của BE (`IELTS_START`, `WRITING_START`, `WRITING_PRACTICE_START`, `WRITING_PRACTICE_GENERATE`, `SPEAKING_START`, `AI_CHAT`, `VOCABULARY_TEST_GENERATE`, `VOCABULARY_READING_GENERATE`, `AI_EXPLAIN`), mỗi dòng gồm nhãn dễ đọc + mã nội bộ `mono` để đối chiếu trực tiếp với BE.
+  - Phản ánh trung thực 3 mode từ BE: hành động tính phí hiện `chip--teal` kèm icon `Coin` và mức phí dương (`mono`); hành động `cost === 0` đang bật hiện `chip--correct` (`Miễn phí`); hành động `mode === 'DISABLED'` hiện chip `Đang tắt` (tuyệt đối không gắn nhãn miễn phí); hành động `mode === 'OBSERVE'` kèm ghi chú ngắn chưa trừ credit.
+  - Cuối thẻ đặt khung `verdict` xanh (`--correct` / `--correct-soft` + icon `Check`): khẳng định làm đề, sổ tay từ vựng và báo cáo tiến độ **không tốn credit** và credit miễn phí đủ cho phần học cốt lõi.
+- **Cột phải — Lịch sử giao dịch (`GET /api/credits/transactions`) + Credit tạm giữ:**
+  - **Lịch sử giao dịch:** danh sách gọn gồm tên giao dịch dễ đọc (ánh xạ từ `actionCode`, `sourceType` hoặc `transactionType`, không in thô enum kỹ thuật), thời gian và số lượng có dấu (`+N` màu `--correct`, `−N` màu `--ink-soft`, `mono`). Hỗ trợ phân trang nối tiếp `Tải thêm (shown / total)` theo `page`/`totalElements` của API.
+  - **Credit tạm giữ (`card--flat`):** thẻ giải thích riêng vì sao credit tạm giữ sẽ tự động hoàn lại nếu hành động AI thất bại — tránh hiểu nhầm tạm giữ thành mất credit.
 
 ---
 
@@ -848,35 +959,48 @@ to render with no type at all.
 - Level is cosmetic only; nothing about the product is gated behind it.
 
 ### 34 · Notification centre — `/notifications` `[code-verified]`
-- **Layout:** Focus. Filter pills (all / unread / learning / system) then a list.
-- Each row has a tinted icon tile, title, one-line body, relative time, and an unread dot. **Unread state is a dot plus a border colour, not colour alone** — the dot is a shape.
-- The Lexi streak notification is used to deliver the ethics message in-product: "Nghỉ một ngày cũng không sao — v2 tặng 2 ngày nghỉ mỗi tháng."
-- **Preference switches are on this screen**, in context, plus a link to the full pause control in Settings — rather than forcing a trip to Settings to stop one category.
+- **Layout:** Focus 1 cột (`shell__content--focus`). Header title `Thông báo`, subtitle động đẩy lên shell header (`{{count}} chưa đọc` từ `GET /api/notifications/unread-count`, hoặc `Đã đọc tất cả`). Nút `Đọc tất cả` chỉ hiển thị khi `unreadCount > 0` (không để nút disabled trần).
+- **Thanh điều khiển gọn 1 hàng:**
+  - Trái: 4 pill lọc tối giản vuốt ngang không vỡ hàng trên mobile (`Tất cả` · `Chưa đọc (N)` gọi BE với `isRead=false` · `Học tập` · `Hệ thống`), ánh xạ đủ toàn bộ **30 `NotificationType`** thật của BE (loại mới chưa biết mặc định vào `Hệ thống`, không làm rơi thông báo).
+  - Phải: nút gọn `Cài đặt thông báo` (icon bánh răng) dẫn sang `/settings` — **không bày khối công tắc cài đặt chi tiết trên màn này**.
+- **Thẻ thông báo hướng icon (không lồng button-trong-button):**
+  - **Chưa đọc:** `Card` viền `--teal`, nền `--surface`, có **chấm tròn `--teal`** cạnh tiêu đề (hình khối + viền + nhãn `sr-only`, không phụ thuộc màu).
+  - **Đã đọc:** nền dịu `--surface-alt`, viền `--border`, không chấm tròn.
+  - **Ô icon `44×44` theo ngữ cảnh loại thông báo** (Writing `Pen`, Speaking `Mic`, Từ vựng `BookOpen`, Chuỗi/Mục tiêu `Flame`, Thưởng/XP `Star`/`Gift`, BXH `Trophy`, Credit `Coins`, Báo cáo/Band `BarChart3`, Hệ thống `Shield`), nội dung tối đa 2 dòng + thời gian tương đối. Thông báo chuỗi (`STREAK_WARNING` / `VOCABULARY_REMINDER`) mang thông điệp ngày nghỉ miễn phí.
+  - **Nút hành động rõ nghĩa ngang cấp với vùng bấm mở link:** `✓` (đánh dấu đã đọc, chỉ hiện khi chưa đọc) và `Xóa` — thao tác optimistic, tự hoàn tác nếu lỗi.
+  - **Phân trang nối tiếp:** `Tải thêm (shown / total)` từ `GET /api/notifications?page&size`.
 
 ### 35 · Settings — `/settings` `[code-verified]`
-- **Layout:** Focus with a 240px sticky section nav at ≥1024px, single column below. v1's Settings uses `max-w-[355px]` in one place and `1400px` in another within the same file; v2 uses one container.
-- **Section order is a product decision:** "Nhắc học & chuỗi" comes **first**, above learning preferences and theme. It contains, with no submenu:
-  - **Tạm dừng tất cả nhắc học** — one switch.
-  - **Tắt theo dõi chuỗi ngày** — one switch, and the helper text states the behaviour: the day count will render as a switched-off feature, not as an unpaid debt.
-  - **Ngày nghỉ tự động** — 2 per month, applied automatically, "không thể mua thêm".
-- **Theme control says what v2 did:** light / dark / system only, with an info panel explaining that the nine v1 theme profiles are gone in favour of one interface. Users who liked `mono` deserve to be told rather than to discover it.
-- **Text size** (Vừa / Lớn / Rất lớn) is a real setting that affects reading passages, not just chrome.
-- **Bảo mật** sits between Appearance and Data, because it is account state rather than a preference: the verified address (with a `Đã xác thực` chip, or a resend action when it is not), then the change-password form — current, new, repeat. The helper on the submit row states the consequence ("Các thiết bị khác sẽ được đăng xuất") instead of a success toast inventing it afterwards.
-- Data section: export, delete AI chat history, delete account — with the destructive action in the danger variant and separated.
+- **Layout:** Container tối đa `960px` gồm 2 cột trên desktop (`220px` sidebar tab bên trái + 1 panel bên phải), gập thành thanh tab ngang vuốt mượt ở trên cùng dưới `1024px`. Chỉ hiển thị **1 tab đang chọn** tại một thời điểm, đồng bộ URL qua `?tab=profile|learning|notifications|appearance|security` (hỗ trợ cả `#hash` để tương thích link cũ).
+- **Deep-link từ các màn khác:**
+  - `/profile`: *Sửa hồ sơ* → `/settings?tab=profile`; *Đặt / Đổi mục tiêu* → `/settings?tab=learning`.
+  - `/notifications` và `/challenges`: *Cài đặt thông báo* → `/settings?tab=notifications`.
+- **5 Tab (100% gắn API và hành vi thật — lược bỏ card Dữ liệu chưa có API, Ngày nghỉ tự động, Tắt theo dõi chuỗi, note kể về v1 và 2 link thừa cuối trang):**
+  1. **Hồ sơ (`?tab=profile`):** đổi ảnh đại diện (`POST /api/files/avatar`, cập nhật `avatarUrl`), `displayName` (1–100 ký tự), `bio` (tối đa 500 ký tự) → lưu bằng nút **Lưu hồ sơ** (`PUT /api/user/profile`).
+  2. **Mục tiêu học (`?tab=learning`):** `targetIeltsBand` (`5.0`–`8.5`, bước `0.5`), `dailyGoalMinutes` (`10 / 20 / 30 / 45 / 60` phút), `preferredSkill` (`LISTENING / READING / WRITING / SPEAKING`), `weeklyWordGoal`, `targetExamDate` → lưu bằng nút **Lưu mục tiêu** (`PUT /api/user/profile`, BE tự làm mới lộ trình học). Kèm hàng gọn mở lại `/onboarding`.
+  3. **Thông báo (`?tab=notifications`):** công tắc **Tạm dừng tất cả thông báo** (tắt/khôi phục 13 cờ, lưu snapshot local để hoàn tác) + 2 kênh nhận thật (`allowPush`, `allowEmail`) + 11 loại thông báo của `GET/PUT /api/notification-preferences` chia 3 nhóm mở sẵn (*Học tập & ôn luyện*, *Tiến độ & thi đua*, *Khám phá & hệ thống*), xếp 2 cột trên desktop, lưu ngay từng công tắc (partial update).
+  4. **Giao diện & Ngôn ngữ (`?tab=appearance`):** **Ngôn ngữ** (`Tiếng Việt` / `English`, đổi `i18n` tức thì + đồng bộ `preferredLanguage` lên `PUT /api/user/profile`), **Chế độ màu** (`Sáng` / `Tối` / `Hệ thống`, local), **Cỡ chữ** (`Vừa` / `Lớn` / `Rất lớn`, local kèm CSS thật theo `html[data-text-size]` áp dụng cả bài đọc).
+  5. **Bảo mật (`?tab=security`):** trạng thái email (chip `Đã xác thực` hoặc link gửi lại `/verify-email`), form **Đổi mật khẩu** (`POST /api/auth/change-password`, giữ câu hệ quả *"Các thiết bị khác sẽ được đăng xuất"* ngay cạnh nút), và hành động **Đăng xuất khỏi tất cả thiết bị** (`POST /api/auth/logout-all`, có hàng xác nhận inline trước khi thực hiện).
 
 ### 36 · AI coach — `/ai-chat` `[code-verified]`
-- **Layout:** Chat, 780px max, kéo dài toàn bộ chiều dọc (`flex-1 min-h-0`). Chat log giãn trọn chiều dọc, cụm gợi ý xếp trên 1 hàng ngang cuộn mượt (`.chat__suggest`), composer ghim sát đáy.
+- **Layout:** Chat, 960px max on desktop (bubbles up to 680px), kéo dài toàn bộ chiều dọc (`flex-1 min-h-0`) để text hiển thị trải ngang hơn, ít bị kéo dài theo chiều dọc; mobile giữ full-width. Chat log giãn trọn chiều dọc, cụm gợi ý xếp trên 1 hàng ngang cuộn mượt (`.chat__suggest`), composer ghim sát đáy cùng width với khung chat.
 - **Anatomy:** Header trang (ẩn khi ở mobile `<1024px`, chỉ hiển thị trên desktop `≥1024px` với nút quay lại, Lexi, dòng context; badge credit không hiển thị ở header trang mà chuyển về header chung cạnh notification) → log → suggestion outline chips (`.chat__suggest`) → sleek 1-row composer (`.chat__input`) with the cost on the send button.
 - **Compact icon action bar under every finished Lexi answer (Copy · Listen · Retry).** Replaces the bulky bordered "Nghe" button with a tight, borderless icon-only row (`msg-actions`, 28×28px compact icon buttons with 14px icons, hover surface tint, and `title` + `aria-label`):
   1. **Sao chép** (`Copy` → temporary `Check` in `var(--correct)` for ~2s + `aria-live` announcement): copies the answer content.
   2. **Nghe** (`Headphones` → active teal `Square` stop control while playing, so clicking again stops playback immediately): shown **only** when stripped plain text is `< 10,000` characters (matching the backend `/api/tts/stream` cap; answers `≥ 10,000` characters omit the icon). **There is NO autoplay here** — unlike screen 24b, a coach answer waits for a tap. Markdown is stripped to plain text before TTS.
   3. **Thử lại** (`RefreshCw`): re-sends the **nearest preceding / latest user message** so the learner can regenerate an answer without retyping. Omitted on Lexi's opening greeting (no user prompt yet); disabled with explanatory `title`/`aria-label` while sending or when credits are insufficient.
-- **The composer takes speech as well as typing (mic).** A question in a second language is exactly the friction the coach exists to remove, so the composer carries a mic: while recording, the input is replaced by a red "Đang ghi âm" chip and a `mono` timer, the mic becomes a stop control, and send is disabled — the same recording language as screens 24b/25. **The transcript lands in the input for editing** rather than being sent: speech recognition errs, and a question sent to a paid coach should not be a transcript nobody checked. Starting a recording stops any answer that is playing, so Lexi's voice is not captured in the learner's question. **Transcription runs on the server**: the mic is shown whenever the browser can record (`getUserMedia`), so Safari and Firefox get the same control; after the learner stops, the mic becomes a "Đang nhận diện…" chip until the transcript arrives, and a failed or over-quota request shows a short retry chip. The input still does the whole job when voice is unavailable.
+- **The composer takes speech as well as typing (mic), with the same live recording state as 27c (mockup `36-ai-chat-recording`).** Starting a recording stops any answer that is playing, so Lexi's voice is not captured in the learner's question. While recording:
+  - The text input is replaced by a waveform driven by the microphone's real frequency data (Web Audio `AnalyserNode`), so the bars move with the learner's voice; it respects `prefers-reduced-motion` and carries an accessible recording label.
+  - A read-only popover, **exactly as wide as the composer**, sits directly above the composer in the suggestion strip's place: suggestions are hidden/overlaid while recording because the learner has no reason to pick one mid-question, so the popover adds no vertical chrome. It shows the live recognised text (final words plus current interim words), auto-scrolling to the newest words, capped to two lines so long text does not stretch the layout vertically, with a "Đang nhận diện" state before any words arrive.
+  - The mic control becomes the cancel control: pressing it again aborts recording immediately, discards the recognised text, closes the popover and restores the composer, including any typed draft that was there before recording started.
+  - Pressing **Gửi** stops recognition and sends the recognised transcript in one action, keeping the existing cost on the send button; it is disabled while there is no recognised text. There is no stop-then-edit phase, and the normal text composer remains available whenever the learner is not recording.
+  - Live interim text uses the browser Web Speech API (as on 27c). Where the browser cannot recognise speech live but can record, the existing server-STT fallback remains for the final transcript; a failed or over-quota server transcription still shows the short error/retry chip. The input still does the whole job when voice is unavailable.
+  - The mic/composer component is shared with the floating LexiPanel (36b), so the panel inherits the same recording state.
 - **Bubbles:** Lexi bubble is white (`var(--surface)`) with left tail (`.bubble--left`), display font; learner bubble is system teal (`var(--teal-soft)`, border `var(--teal)`) with right tail (`.bubble--right`).
 - **Lexi's first message carries real data** ("Tuần này bạn mạnh Listening, yếu Matching Headings") so the coach demonstrates that it knows the user before asking for a question.
 - Answers can use structured content (an ordered list for the three-step method) and end with the specific reason it applies to this user ("Bạn hay chọn theo từ trùng — đó là lý do 3 câu sai lần trước").
 - The waiting state (before the first streamed token arrives) shows three bouncing teal dots (`.typing-dots`) inside Lexi's bubble alongside `sr-only` "Lexi đang trả lời", replacing empty percentage-width skeleton bars that collapsed to 0px inside a shrink-to-fit bubble.
-- **Panel nổi (36b · LexiPanel):** mở từ nút 56px, dialog không modal, giữ nguyên màn đang xem. Cụm gợi ý xếp trên 1 hàng ngang có scroll (`.no-scrollbar`), chip outline, composer gọn ở đáy. Nút nổi và panel bị ẩn hoàn toàn khi người học đang ở chính màn `/ai-chat`. **Panel carries the same voice pair as the page** — the listen control on Lexi's answers and the mic in its composer, including the "Đang nhận diện…" and quota-error states — because it renders the same conversation, and an affordance that exists in one of the two would be a difference nobody could explain.
+- **Panel nổi (36b · LexiPanel):** mở từ nút 56px, dialog không modal, giữ nguyên màn đang xem. Cụm gợi ý xếp trên 1 hàng ngang có scroll (`.no-scrollbar`), chip outline, composer gọn ở đáy. Nút nổi và panel bị ẩn hoàn toàn khi người học đang ở chính màn `/ai-chat`. **Panel carries the same voice pair as the page** — the listen control on Lexi's answers and the mic in its composer, including the same live recording state (`36-ai-chat-recording`: waveform, recognition popover, cancel control) and quota-error states — because it renders the same conversation, and an affordance that exists in one of the two would be a difference nobody could explain.
 
 ---
 

@@ -18,6 +18,7 @@ const P = {
     book:      '<path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/>',
     target:    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
     mic:       '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/>',
+    micOff:    '<path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v2a3 3 0 0 0 5.12 2.12"/><path d="M17 16.95A7 7 0 0 1 5 12v-2"/><path d="M12 19v3.5"/><path d="M2 2l20 20"/>',
     pen:       '<path d="M4 20l3.5-.8L20 6.7a2 2 0 0 0-2.8-2.8L4.8 16.5z"/><path d="M15.5 5.5 18.5 8.5"/>',
     chart:     '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
     trophy:    '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/>',
@@ -34,6 +35,8 @@ const P = {
     menu:      '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
     play:      '<path d="M7 4.5 19 12 7 19.5z"/>',
     headphones:'<path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
+    volume:    '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    chevronDown:'<path d="m6 9 6 6 6-6"/>',
     arrowRight:'<path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/>',
     arrowLeft: '<path d="M19.5 12h-15"/><path d="M10.5 6l-6 6 6 6"/>',
     arrowUp:   '<path d="M12 19.5v-15"/><path d="M6 10.5l6-6 6 6"/>',
@@ -56,6 +59,11 @@ const P = {
     info:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01"/>',
     copy:      '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
     trash:     '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
+    mail:      '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+    globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/>',
+    sun:       '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M2.5 12h2M19.5 12h2M4.5 19.5l1.4-1.4M18.1 5.9l1.4-1.4"/>',
+    type:      '<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+    logout:    '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
 };
 
 export function icon(name, size = 20, cls = '') {
@@ -105,6 +113,7 @@ const SECONDARY = [
     { label: 'Tra từ & hỏi AI',   icon: 'search', href: '07-vocabulary-check.html' },
     { label: 'Hội thoại tự chọn', icon: 'chat',   href: '27-custom-speaking.html' },
     { label: 'Bảng xếp hạng',     icon: 'trophy', href: '28-leaderboard.html' },
+    { label: 'Thử thách tuần',    icon: 'flame',  href: '30-challenges.html' },
     { label: 'Phần thưởng',       icon: 'gift',   href: '31-rewards.html' },
     { label: 'Ví credit',         icon: 'coin',   href: '32-credits.html' },
 ];

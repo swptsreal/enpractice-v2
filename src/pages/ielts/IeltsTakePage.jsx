@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { X, Clock, BookOpen, Target, Headphones } from 'lucide-react';import { Button } from '../../components/ui/Button';
+import { X, Clock, BookOpen, Target, Headphones } from 'lucide-react';
+import { Button } from '../../components/ui/Button';
+import { RowBox } from '../../components/ui/Card';
 import { AnswerTile } from '../../components/ui/AnswerTile';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Markdown } from '../../components/ui/Markdown';
@@ -89,6 +91,9 @@ export default function IeltsTakePage() {
        to — could not start at all, because the session only opened when a testId was present. */
     const scopeId = params.get('scopeId');
     const questionType = params.get('questionType');
+    const skill = params.get('skill');
+    const pathNodeId = params.get('pathNodeId');
+    const remedial = params.get('remedial') === 'true';
 
     const {
         questions,
@@ -103,7 +108,17 @@ export default function IeltsTakePage() {
         answeredCount,
         submit,
         submitting,
-    } = useIeltsSession({ testId, attemptId: resumeAttemptId, attemptMode, scopeType, scopeId, questionType });
+    } = useIeltsSession({
+        testId,
+        attemptId: resumeAttemptId,
+        attemptMode,
+        scopeType,
+        scopeId,
+        questionType,
+        skill,
+        pathNodeId,
+        remedial,
+    });
 
     const [pane, setPane] = useState('passage');
     const [current, setCurrent] = useState(0);
@@ -309,6 +324,20 @@ export default function IeltsTakePage() {
                             )}
                         >
                             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                            {question?.questionGroupTitle || question?.questionGroupContent ? (
+                                <RowBox className="mb-4 flex-col items-stretch gap-1.5">
+                                    {question.questionGroupTitle ? (
+                                        <strong className="t-label block">{question.questionGroupTitle}</strong>
+                                    ) : null}
+                                    {question.questionGroupContent ? (
+                                        <Markdown
+                                            className="t-micro soft"
+                                            content={question.questionGroupContent}
+                                            components={EXAM_CONTENT_COMPONENTS}
+                                        />
+                                    ) : null}
+                                </RowBox>
+                            ) : null}
                             <fieldset>
                                 <legend className="t-label mb-2 flex items-center gap-2">
                                     <span

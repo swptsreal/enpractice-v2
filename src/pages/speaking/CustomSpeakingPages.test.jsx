@@ -22,6 +22,14 @@ const getCustomSpeakingTemplates = vi.fn();
 const getCustomSpeakingTemplate = vi.fn();
 const createCustomSpeakingTemplate = vi.fn();
 const deleteCustomSpeakingTemplate = vi.fn();
+const speakWithVoice = vi.fn().mockResolvedValue(undefined);
+const stopSpeaking = vi.fn();
+
+vi.mock('../../utils/ttsHelper', () => ({
+    speak: (...a) => speakWithVoice(...a),
+    speakWithVoice: (...a) => speakWithVoice(...a),
+    stopSpeaking: (...a) => stopSpeaking(...a),
+}));
 
 vi.mock('../../api', () => ({
     ApiError: class ApiError extends Error {},
@@ -60,20 +68,78 @@ vi.mock('../../hooks/useCreditAction', () => ({
     }),
 }));
 
-vi.mock('../../hooks/useSpeechRecording', () => ({
-    useSpeechRecording: () => ({
-        recording: false,
-        transcript: '',
-        setTranscript: vi.fn(),
-        timer: 12,
-        sttSupported: true,
-        audioChunksRef: { current: [] },
-        startRecording: vi.fn(),
-        stopRecording: vi.fn(),
-    }),
-}));
+let speechState = {
+    recording: false,
+    transcript: '',
+    timer: 12,
+    sttSupported: true,
+    mediaStream: null,
+};
+const speechSubscribers = new Set();
+const startRecordingMock = vi.fn();
+const stopRecordingMock = vi.fn();
+const cancelRecordingMock = vi.fn();
+
+vi.mock('../../hooks/useSpeechRecording', async () => {
+    const { useEffect, useState } = await import('react');
+    return {
+        __speech: {
+            set(next) {
+                speechState = { ...speechState, ...next };
+                for (const notify of speechSubscribers) notify();
+            },
+            reset() {
+                speechState = {
+                    recording: false,
+                    transcript: '',
+                    timer: 12,
+                    sttSupported: true,
+                    mediaStream: null,
+                };
+                for (const notify of speechSubscribers) notify();
+            },
+        },
+        useSpeechRecording: () => {
+            const [, force] = useState(0);
+            useEffect(() => {
+                const notify = () => force((n) => n + 1);
+                speechSubscribers.add(notify);
+                return () => speechSubscribers.delete(notify);
+            }, []);
+            return {
+                recording: speechState.recording,
+                transcript: speechState.transcript,
+                setTranscript: (value) => {
+                    speechState = { ...speechState, transcript: value };
+                },
+                timer: speechState.timer,
+                sttSupported: speechState.sttSupported,
+                mediaStream: speechState.mediaStream,
+                audioChunksRef: { current: [] },
+                startRecording: () => {
+                    startRecordingMock();
+                    speechState = { ...speechState, recording: true, transcript: '', timer: 0 };
+                    force((n) => n + 1);
+                },
+                stopRecording: () => {
+                    const text = speechState.transcript;
+                    stopRecordingMock();
+                    speechState = { ...speechState, recording: false };
+                    force((n) => n + 1);
+                    return text;
+                },
+                cancelRecording: () => {
+                    cancelRecordingMock();
+                    speechState = { ...speechState, recording: false, transcript: '', timer: 0 };
+                    force((n) => n + 1);
+                },
+            };
+        },
+    };
+});
 
 const { i18nReady } = await import('../../i18n');
+const { __speech } = await import('../../hooks/useSpeechRecording');
 const { default: CustomSpeakingPage } = await import('./CustomSpeakingPage');
 const { default: CustomSpeakingConversationPage } = await import('./CustomSpeakingConversationPage');
 const { default: CustomSpeakingHistoryPage } = await import('./CustomSpeakingHistoryPage');
@@ -85,6 +151,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    __speech.reset();
+    speakWithVoice.mockResolvedValue(undefined);
     getCustomConversations.mockResolvedValue(envelope(page([], 0)));
     getCustomSpeakingTemplates.mockResolvedValue(envelope([]));
 });
@@ -134,6 +202,7 @@ const conversation = (over = {}) => ({
     id: 'c1',
     title: 'Trips That Stay With You',
     topic: 'Travel',
+    voiceName: 'US_NEURAL_F',
     status: 'IN_PROGRESS',
     gradingEnabled: true,
     maxUserTurns: 50,
@@ -209,14 +278,34 @@ const OWN_TEMPLATE = template({
 });
 
 describe('CustomSpeakingPage — form beside the template list', () => {
-    it('draws the templates and states the price on the start action', async () => {
+    it('draws the templates and shows only the credit icon + amount on the start action', async () => {
         getCustomSpeakingTemplates.mockResolvedValue(envelope([OWN_TEMPLATE, template()]));
         renderPage();
 
         expect(await screen.findByText('Nơi bạn lớn lên')).toBeInTheDocument();
-        expect(screen.getByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).toBeInTheDocument();
-        expect(screen.getByText('Còn 12 credit')).toBeInTheDocument();
+        const start = screen.getByRole('button', { name: /Bắt đầu hội thoại · 1 credit/ });
+        expect(start).toHaveTextContent('Bắt đầu hội thoại');
+        expect(start).toHaveTextContent('1');
+        expect(start).not.toHaveClass('w-full');
+        expect(start).toHaveClass('w-auto');
+        expect(start.parentElement).toHaveClass('mt-4');
+        /* The old cost card (balance chip + cost sentence) is gone; the price lives only on
+           the start button. */
+        expect(screen.queryByText('Mỗi hội thoại trừ 1 credit khi bắt đầu.')).not.toBeInTheDocument();
+        expect(screen.queryByText('Hội thoại này miễn phí.')).not.toBeInTheDocument();
+        expect(screen.queryByText('Còn 12 credit')).not.toBeInTheDocument();
         expect(screen.queryByText(/Mỗi lượt/)).not.toBeInTheDocument();
+    });
+
+    it('places the intro in a flat gray Lexi card below the save template disclosure', async () => {
+        getCustomSpeakingTemplates.mockResolvedValue(envelope([template()]));
+        renderPage();
+
+        const intro = await screen.findByText(/Chọn chủ đề, phong cách và người đối thoại/);
+        const saveSummary = screen.getByText('Lưu thành template');
+        expect(saveSummary.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(intro.parentElement).toHaveClass('bg-[var(--surface-alt)]');
+        expect(intro.parentElement).not.toHaveClass('border-[var(--border)]');
     });
 
     it('"Dùng" fills all six fields and does NOT start or charge anything', async () => {
@@ -230,10 +319,12 @@ describe('CustomSpeakingPage — form beside the template list', () => {
         await user.click(useButtons[0]);
 
         expect(screen.getByPlaceholderText(/du lịch bụi/)).toHaveValue(ielts.topic);
-        expect(screen.getByRole('button', { name: 'Thân mật' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Thân thiện' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Giáo dục' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Nữ trẻ' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('combobox', { name: 'Phong cách nói' })).toHaveTextContent('Thân mật');
+        expect(screen.getByRole('combobox', { name: 'Tính cách người đối thoại' })).toHaveTextContent(
+            'Thân thiện'
+        );
+        expect(screen.getByRole('combobox', { name: 'Lĩnh vực am hiểu' })).toHaveTextContent('Giáo dục');
+        expect(screen.getByRole('combobox', { name: 'Giọng đọc' })).toHaveTextContent('Nữ trẻ');
         /* The row now says which configuration is in the form, and still one control. */
         expect(screen.getByRole('button', { name: 'Đang dùng' })).toBeDisabled();
         expect(startCustomConversation).not.toHaveBeenCalled();
@@ -266,19 +357,31 @@ describe('CustomSpeakingPage — form beside the template list', () => {
         expect(await screen.findByRole('button', { name: /Bắt đầu hội thoại · 1 credit/ })).toBeDisabled();
     });
 
-    it('exposes the enums as the backend defines them, including the edgier ones', async () => {
+    it('puts the four settings in selects and exposes every enum value the backend accepts', async () => {
+        const user = userEvent.setup();
         renderPage();
-        expect((await screen.findAllByRole('button', { name: 'Thẳng thắn' })).length).toBe(2);
-        expect(screen.getAllByRole('button', { name: 'Tán tỉnh' }).length).toBe(2);
-        expect(screen.getByRole('button', { name: 'Nổi loạn' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Gai góc' })).toBeInTheDocument();
+
+        const style = await screen.findByRole('combobox', { name: 'Phong cách nói' });
+        await user.click(style);
+        expect(screen.getByRole('option', { name: 'Thẳng thắn' })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'Tán tỉnh' })).toBeInTheDocument();
+        await user.click(screen.getByRole('option', { name: 'Chuyên nghiệp' }));
+        expect(style).toHaveTextContent('Chuyên nghiệp');
+
+        await user.click(screen.getByRole('combobox', { name: 'Tính cách người đối thoại' }));
+        expect(screen.getByRole('option', { name: 'Nổi loạn' })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'Gai góc' })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+
+        expect(screen.getByRole('combobox', { name: 'Lĩnh vực am hiểu' })).toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Giọng đọc' })).toBeInTheDocument();
     });
 
     it('lets grading be turned off, and says what that means', async () => {
         renderPage();
         const toggle = await screen.findByRole('switch', { name: /Chấm điểm hội thoại này/ });
         expect(toggle).toHaveAttribute('aria-checked', 'true');
-        expect(screen.getByText(/không tốn thêm gì/)).toBeInTheDocument();
+        expect(screen.getByText(/Bật để nhận điểm/)).toBeInTheDocument();
     });
 
     it('prefills from ?templateId= and marks that row as in use', async () => {
@@ -303,8 +406,13 @@ describe('CustomSpeakingPage — form beside the template list', () => {
         expect(createCustomSpeakingTemplate).not.toHaveBeenCalled();
         expect(screen.getByText('Đặt tên cho template trước khi lưu.')).toBeInTheDocument();
 
-        await user.type(screen.getByLabelText('Tên template'), 'Chuyến đi của tôi');
-        await user.click(screen.getByRole('button', { name: 'Lưu' }));
+        const saveInput = screen.getByLabelText('Tên template');
+        expect(saveInput).toHaveClass('w-full');
+        expect(saveInput.closest('div')).toHaveClass('flex-1');
+        const saveButton = screen.getByRole('button', { name: 'Lưu' });
+        expect(saveButton.parentElement).toHaveClass('shrink-0');
+        await user.type(saveInput, 'Chuyến đi của tôi');
+        await user.click(saveButton);
 
         await waitFor(() => expect(createCustomSpeakingTemplate).toHaveBeenCalled());
         expect(createCustomSpeakingTemplate.mock.calls[0][0]).toMatchObject({
@@ -388,6 +496,128 @@ describe('CustomSpeakingConversationPage — the chat', () => {
         renderChat();
 
         expect(await screen.findByText(/còn 50 lượt/)).toBeInTheDocument();
+    });
+
+    it('auto-plays the latest AI line when the conversation opens, with its chosen voice', async () => {
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        renderChat();
+
+        await waitFor(() =>
+            expect(speakWithVoice).toHaveBeenCalledWith('What made it stay with you?', {
+                voiceName: 'US_NEURAL_F',
+            })
+        );
+        expect(speakWithVoice).toHaveBeenCalledTimes(1);
+    });
+
+    it('auto-plays the new AI reply after a turn is sent', async () => {
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        submitCustomConversationTurn.mockResolvedValue(
+            envelope(
+                step({
+                    turnNumber: 3,
+                    aiMessage: 'That sounds like my kind of trip.',
+                    voiceName: 'US_NEURAL_F',
+                    userTurnCount: 2,
+                })
+            )
+        );
+        const user = userEvent.setup();
+        renderChat();
+
+        await screen.findByText('What made it stay with you?');
+        await user.type(screen.getByPlaceholderText(/Trả lời Lexi/), 'I love coastal towns.');
+        await user.click(screen.getByRole('button', { name: /Gửi/ }));
+
+        await waitFor(() =>
+            expect(speakWithVoice).toHaveBeenCalledWith('That sounds like my kind of trip.', {
+                voiceName: 'US_NEURAL_F',
+            })
+        );
+        expect(speakWithVoice).toHaveBeenCalledTimes(2);
+    });
+
+    it('replays an AI bubble from its corner speaker icon and shows "Đang phát" while it plays', async () => {
+        let resolveFirst;
+        speakWithVoice.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    resolveFirst = resolve;
+                })
+        );
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        const user = userEvent.setup();
+        renderChat();
+
+        await waitFor(() => expect(speakWithVoice).toHaveBeenCalledTimes(1));
+        expect(await screen.findByText('Đang phát')).toBeInTheDocument();
+        resolveFirst();
+        await waitFor(() => expect(screen.queryByText('Đang phát')).not.toBeInTheDocument());
+
+        const speakers = screen.getAllByRole('button', { name: 'Nghe lại câu của Lexi' });
+        expect(speakers).toHaveLength(2);
+        await user.click(speakers[0]);
+
+        await waitFor(() => expect(speakWithVoice).toHaveBeenCalledTimes(2));
+        expect(speakWithVoice).toHaveBeenLastCalledWith('What is the one trip you still think about?', {
+            voiceName: 'US_NEURAL_F',
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Nói' }));
+        expect(stopSpeaking).toHaveBeenCalled();
+    });
+
+    it('shows the live recording composer and sends the recognised transcript on Gửi', async () => {
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        submitCustomConversationTurn.mockResolvedValue(
+            envelope(step({ turnNumber: 3, aiMessage: 'Nice answer.', userTurnCount: 2 }))
+        );
+        const user = userEvent.setup();
+        renderChat();
+
+        await screen.findByText('What made it stay with you?');
+        await user.click(screen.getByRole('button', { name: 'Nói' }));
+        expect(startRecordingMock).toHaveBeenCalled();
+
+        /* Suggestions disappear, the popover sits above the composer, and the input becomes a
+           real-time waveform. */
+        expect(
+            screen.queryByRole('button', { name: 'Cho tôi một câu hỏi khó hơn' })
+        ).not.toBeInTheDocument();
+        expect(screen.getByText('Đang nhận diện')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Sóng âm thanh đang ghi âm' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Hủy ghi âm' })).toBeInTheDocument();
+        expect(screen.queryByPlaceholderText(/Trả lời Lexi/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Gửi/ })).toBeDisabled();
+
+        __speech.set({ recording: true, transcript: 'I love coastal towns.', timer: 4 });
+        expect(await screen.findByText('I love coastal towns.')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole('button', { name: /Gửi/ })).toBeEnabled());
+        await user.click(screen.getByRole('button', { name: /Gửi/ }));
+
+        await waitFor(() => expect(submitCustomConversationTurn).toHaveBeenCalled());
+        expect(submitCustomConversationTurn.mock.calls[0][0]).toBe('c1');
+        expect(submitCustomConversationTurn.mock.calls[0][1]).toMatchObject({
+            transcript: 'I love coastal towns.',
+            timeSpentSeconds: 4,
+        });
+    });
+
+    it('cancels recording from the mic control and restores the typed draft', async () => {
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        const user = userEvent.setup();
+        renderChat();
+
+        const input = await screen.findByPlaceholderText(/Trả lời Lexi/);
+        await user.type(input, 'Draft I already typed');
+        await user.click(screen.getByRole('button', { name: 'Nói' }));
+        __speech.set({ recording: true, transcript: 'wrong words', timer: 2 });
+        expect(await screen.findByText('wrong words')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Hủy ghi âm' }));
+        expect(cancelRecordingMock).toHaveBeenCalled();
+        expect(await screen.findByPlaceholderText(/Trả lời Lexi/)).toHaveValue('Draft I already typed');
+        expect(submitCustomConversationTurn).not.toHaveBeenCalled();
     });
 
     it('sends a turn and renders the NEXT AI message from the same response', async () => {

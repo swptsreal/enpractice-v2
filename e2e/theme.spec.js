@@ -20,7 +20,7 @@ const PREFS_KEY = 'en-practice:prefs';
 
 test.describe('theme preference', () => {
     test('survives a reload, and applies on routes other than Settings', async ({ page }) => {
-        await page.goto('/settings', { waitUntil: 'domcontentloaded' });
+        await page.goto('/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
 
         /* Pick light through the UI, the way a learner does — not by writing storage directly. */
         await page.getByRole('button', { name: 'Sáng' }).click();
@@ -45,12 +45,12 @@ test.describe('theme preference', () => {
         await expect(page.locator('body')).toHaveCSS('background-color', LIGHT_CANVAS);
     });
 
-    test('"Theo hệ thống" goes back to following the system', async ({ page }) => {
-        await page.goto('/settings', { waitUntil: 'domcontentloaded' });
+    test('"Hệ thống" goes back to following the system', async ({ page }) => {
+        await page.goto('/settings?tab=appearance', { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: 'Sáng' }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-        await page.getByRole('button', { name: 'Theo hệ thống' }).click();
+        await page.getByRole('button', { name: 'Hệ thống' }).click();
         await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
 
         /* With the OS emulated as dark, "system" must render the dark canvas. */

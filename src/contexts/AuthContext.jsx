@@ -299,6 +299,13 @@ export function AuthProvider({ children }) {
         setUser(null);
     }, []);
 
+    const logoutAll = useCallback(async () => {
+        await authApi.logoutAll();
+        clearAuthSession();
+        setStoredUser(null);
+        setUser(null);
+    }, []);
+
     const value = {
         user,
         loading,
@@ -308,6 +315,7 @@ export function AuthProvider({ children }) {
         verifyEmail,
         changePassword,
         logout,
+        logoutAll,
         refreshUser,
         patchUser,
     };

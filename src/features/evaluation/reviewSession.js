@@ -344,6 +344,33 @@ export function clampDuration(seconds) {
     return Math.min(MAX_SESSION_SECONDS, Math.max(1, Math.floor(Number(seconds) || 0)));
 }
 
+/**
+ * Resolves a `(startedAt, durationSeconds)` pair that satisfies the backend's
+ * `ReviewService.createSession` invariant (`elapsedSeconds >= -30`, `durationSeconds` in
+ * `1..10800`, and `durationSeconds <= Math.max(0, elapsedSeconds) + 30`).
+ *
+ * When a caller omits `startedAt` or passes a timestamp too close to `nowMs` (e.g. a submit-time
+ * timestamp paired with a multi-minute `durationSeconds`), backdates `startedAt` to
+ * `nowMs - durationSeconds * 1000` so the server never rejects a genuine session.
+ */
+export function resolveSessionTiming({ startedAt, durationSeconds, nowMs = Date.now() }) {
+    const safeDuration = clampDuration(durationSeconds);
+    const parsedStart = startedAt ? Date.parse(startedAt) : Number.NaN;
+    const elapsedSeconds = Number.isFinite(parsedStart) ? Math.floor((nowMs - parsedStart) / 1000) : Number.NaN;
+
+    if (Number.isFinite(parsedStart) && elapsedSeconds >= safeDuration) {
+        return {
+            startedAt: new Date(parsedStart).toISOString(),
+            durationSeconds: safeDuration,
+        };
+    }
+
+    return {
+        startedAt: new Date(nowMs - safeDuration * 1000).toISOString(),
+        durationSeconds: safeDuration,
+    };
+}
+
 /* --------------------------------------------------- the wire format */
 
 /**
