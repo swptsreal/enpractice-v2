@@ -164,9 +164,8 @@ data:
 
 ### 04 · Home — `/home` `[code-verified]`
 - **This is the biggest structural change in v2.** v1 is a 12-column bento of six widgets (`TodayLearningPanel`, `ProgressOverview`, `QuickPracticePanel`, `RecentActivityPanel`, `LeaderboardWidget`, `WeakSkillsWidget`, `StreakHeatmap`, `DailyTasksPanel`, `RecommendedPracticeWidget`, `SmartReminderBanner`) — a dashboard that asks the user to choose. v2 asks one question and answers it.
-- **Anatomy, in order:** (1) Lexi greeting with the single specific reason to practise today, (2) one primary CTA, (3) four stat tiles, (4) today's plan with progress, (5) weak skills, (6) study heatmap, (7) recommendations.
-- **The greeting names a real weakness from real data** ("Hôm qua bạn sai 3 câu dạng True/False/Not Given") — not praise, not a generic "Welcome back".
-- **Streak renders calm.** The heatmap labels the remaining grace days instead of using the streak as pressure. See DESIGN-V2.md §9.
+- **Primary CTA synced from active IELTS Path ([IELTS-PATH-PRD.md](IELTS-PATH-PRD.md)):** The top Lexi hero card pulls the active Track's **"Gợi ý tiếp theo"** step (`Track chip` · `Chặng N/M` · `Miễn phí`/credit chip · step title + duration + XP) with two direct buttons: **Học tiếp ngay** (deep-links straight into the next Strategy Lesson / Drill / Task) and **Xem toàn bộ lộ trình** (`/path`).
+- **Anatomy, in order:** (1) Lexi hero synced to the next IELTS Path step, (2) four stat tiles, (3) today's plan with progress, (4) weak skills, (5) study heatmap, (6) recommendations.
 - **Below 1024px:** single column, stats collapse to 2x2, the bottom tab bar appears.
 
 ### 05 · Daily plan sheet — global `[code-verified]`
@@ -175,12 +174,36 @@ data:
 - **"Để mai làm" is a first-class action**, equal in size to the primary — the easy way out from DESIGN-V2.md §9, at the exact moment a user feels behind.
 - **The background behind the sheet is shown dimmed and skeletonised** so the sheet is judged in its real context, not in isolation.
 
-### 06 · Learning path — `/path` (Multi-Path) `[code-verified]`
-- **Multi-Path hub.** `/path` hosts a top Path Switcher (`.pills`) so learners can move between **Lộ trình IELTS** (`06`) and **Lộ trình Từ vựng** (`06b`), with room to plug in future paths (e.g. Grammar, Writing) without expanding the sidebar rail.
-- **Anatomy (IELTS tab):** Path Switcher → unit header with progress → vertical node chain → unit-end milestone → compact horizontal next-unit card (`pad`, 40px Lexi `xs` on the left, title + unlock hint + topic chips inline).
-- **Node states:** `done` (teal-soft + check), `current` (teal + play + a 1.6s pulse ring), `milestone` (amber + trophy + 96px), `locked` (`surface-alt` + lock, `disabled`).
-- **The pulse is the only perpetual animation in the product** and it stops entirely under `prefers-reduced-motion`.
-- **Nodes alternate left/right** down the column and the label collapses under 480px, leaving a centred chain of big tap targets.
+### 06 · Learning path — `/path` (Multi-Path · Hybrid IELTS Path — 2-Panel Icon-First) `[code-verified]`
+- **Multi-Path hub (IELTS 2-panel only; Vocabulary tab `06b` unchanged for now).** Slim top bar hosts the Multi-Path switcher (`.pills`) on the left and the collapsible 3-column Track Picker (`IELTS Core 5.5–6.5 ▾`) on the right grouping **Tổng hợp 4 kỹ năng**, **Chuyên sâu kỹ năng**, and **Chặng dài hạn · Marathon** with concise icon/chip rows (no multi-line prose subtitles). Full PRD & data contract in [IELTS-PATH-PRD.md](IELTS-PATH-PRD.md).
+- **2-Panel Desktop Split (`≥1024px`, `wide` container, `minmax(0, 1fr) 340px`, icon-first):**
+  - **Left Panel (Path — primary work surface):** Horizontal Stage bar at the top (4-column grid when ≤4 stages, smooth horizontal scroll `.istages--long` for 8–10 Marathon stages) → 1-line compact Stage header (title + count chip; locked stages show `≥75% + Checkpoint` chip + back-to-active button, no paragraph explanation) → alternating vertical Path nodes with ultra-compact icon/mono metadata (`3p`, `20p · [coin] 1`, `✓` — credit coin icon appears **only when paid** and is hidden completely when free; buttons never display credit cost) and the **inline Action Card directly beneath the tapped node**.
+  - **Right Panel (`340px` sticky aside, `top: 84px`, max 3 compact sibling cards, zero nested cards):**
+    1. **Tổng quan & Nhịp học:** Band chip + XP chip, Track name + progress readout (`7/24 · 29%`) + bar, 2 icon-first pacing `.rowbox` tiles (`30p/ngày · ~4 tuần`, `18 ngày · tới kỳ thi`), integrated **Chế độ Nước rút** `.rowbox` toggle (when `daysUntilExam <= 21`, replacing the separate top banner), and 2 quick icon buttons (`Độ sẵn sàng` → `06j`, `Mục tiêu` → `35`).
+    2. **Ưu tiên sửa lỗi (conditional):** Compact `.rowbox` items (`Reading · TFNG · 42% · 6p` + icon arrow action) + compact skill-icon weak criteria chips (`[Pen] TR 5.0/6.5`, `[Mic] GRA 4.5/6.5` so two chips sit comfortably side-by-side in 340px).
+    3. **1 single contextual slot:** Either Quick Diagnostic (`Đo đầu vào · ~10p · Đo ngay →`) when not taken yet, OR Track-Completed Progression (`Chuyển sang Marathon →`) when 100% done — never stacking multiple banners.
+- **Mobile / Tablet (`<1024px`):** The Right Panel collapses behind a **1-line top summary bar** (`5.5→6.5 · 29% · 🚩 18d` + button `Tổng quan & Củng cố` opening the Right Panel sheet), keeping the Stage bar and first lesson node immediately visible above the fold.
+- **Flexible within active Stage, gated across Stages & Vocab Bridge:** Every node inside the active Stage is pressable; next Stage unlocks at `≥ 75%` (or `≥ 70%` for Marathon) + Checkpoint; Vocabulary nodes auto-sync `DONE` two-way with `06b`/`06c`.
+
+### 06g · IELTS Strategy Micro-Lesson — `/path/ielts/lesson/:lessonId` `[code-verified]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome), sticky top progress bar (`0 credit`) + sticky bottom action footer.
+- **3-step interactive sequence (2–3 minutes, zero walls of text):** (1) **Quy tắc cốt lõi** (3 numbered `.rowbox` rules) → (2) **Ví dụ & Bẫy thường gặp** (short passage excerpt + statement + side-by-side wrong trap vs right reasoning) → (3) **Kiểm tra hiểu nhanh** (1–2 quick-check items with immediate Verdict bar + Lexi `approve`). Completing awards XP idempotently and links straight to the next Drill node in the Stage.
+
+### 06h · IELTS Quick Diagnostic — `/path/ielts/diagnostic` `[code-verified]`
+- **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome), `0 credit`.
+- **2-tier flow (~10 minutes):** Core **Mini Reading (5 questions)** + **Mini Listening (5 questions)** (instant auto-scoring, zero AI cost), followed by an explicitly optional **Step 3 (Writing / Speaking)** with a first-class **"Bỏ qua & xem kết quả ngay"** CTA so learners in quiet/noisy environments are never blocked.
+
+### 06i · IELTS Diagnostic Result — `/path/ielts/diagnostic/result/:attemptId` `[code-verified]`
+- **Layout:** Focus, inside the app shell (`back` → `/path`).
+- **Anatomy:** Lexi `celebrate` hero with honest starting band range derived strictly from completed sections (never fabricated) + R/L accuracy chips → **Phân tích theo dạng câu hỏi** (`.rowbox` accuracy bars with strong/priority chips) → **Recommended Track card** (`IELTS Core 5.5 → 6.5`, etc.) with primary **"Bắt đầu Track gợi ý"** CTA and secondary **"Xem các Track khác"**.
+
+### 06j · IELTS Exam Readiness & Progress — `/path/ielts/readiness` `[code-verified]`
+- **Layout:** Focus, inside the app shell (`back` → `/path`).
+- **Anatomy:**
+  1. **Hero card:** Lexi `approve` (`lg`), target band chip, conditional exam countdown chip, Track completion headline (`N% hoàn thành Track`), and 3 concise chips (`completed / total bài`, `checkpointsPassed / totalCheckpoints`, `dailyGoalMinutes`).
+  2. **Hồ sơ 4 kỹ năng (đo thực tế):** 2×2 `.rowbox` grid (Reading, Listening, Writing, Speaking). Honest measurements only: skills with graded attempts display their real measured band (`Band X.X`) and status chip (`Đạt mục tiêu` / `Gần đạt mục tiêu` / `Cần cải thiện`); skills with no graded attempt display `"Chưa đo"` and `"Chưa có bài chấm"` (never fabricated `0.0`) with a direct link to practise that skill.
+  3. **So sánh Trước / Sau theo dạng bài:** `.rowbox` rows comparing initial Diagnostic accuracy (baseline) against live current accuracy per question type with a progress bar and signed delta chip (`+32%`, `-5%`, or `Mới đo`). When no Diagnostic baseline or practice data exists yet, displays a calm honest empty state with a `0 credit` CTA to Quick Diagnostic (`06h`).
+  4. **Mốc Capstone & Thi thử trong Track:** `.rowbox` checklist of every Stage Checkpoint, Capstone Assignment, and Full Mock milestone in the active Track with status chip (`Đã đạt` / `Sẵn sàng` / `Khoá`), credit/score meta, and direct CTA.
 
 ### 06b · Vocabulary path — `/path?tab=vocabulary` `[new]`
 - **Layout:** Focus, inside the app shell. Shares the Multi-Path switcher and alternating 2-sided node style (`.path`, `.path__row` / `.path__row--right`, `.path__node--*`) with `06`. Full data contract in [VOCABULARY-SYSTEM.md](VOCABULARY-SYSTEM.md).

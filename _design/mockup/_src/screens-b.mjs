@@ -66,18 +66,20 @@ export const screens = {
 
         <main class="shell__content shell__content--wide" id="main">
 
-            <!-- Lexi greeting + the single primary decision -->
+            <!-- Lexi greeting + the single primary decision synced directly from active IELTS Path -->
             <section class="card card--edge pad-x greet">
                 <div class="greet__lexi" data-lexi="happy" data-size="xl" data-label="Lexi"></div>
                 <div class="grow">
-                    <div class="bubble bubble--lexi bubble--right" style="display:inline-block">
-                        Hôm qua bạn sai 3 câu dạng True/False/Not Given. Luyện 10 phút nhé?
+                    <div class="row g8 wrap" style="margin-bottom:10px">
+                        <span class="chip chip--teal">${icon('target', 14)} IELTS Core 5.5–6.5</span>
+                        <span class="chip chip--amber">Chặng 2 / 4</span>
+                        <span class="chip chip--correct">Miễn phí</span>
                     </div>
-                    <h2 class="t-h2" style="margin-top:14px">Tiếp tục: Reading — Matching Headings</h2>
-                    <p class="t-body muted">Bài 4 trong lộ trình · khoảng 12 phút</p>
+                    <h2 class="t-h2">Chiến thuật &amp; Drill: True / False / Not Given</h2>
+                    <p class="t-body muted" style="margin-top:4px">Bước tiếp theo trong lộ trình IELTS · khoảng 8 phút · +25 XP</p>
                     <div class="row g12 wrap" style="margin-top:16px">
-                        <a class="btn btn--primary btn--lg" href="18-ielts-take.html">${icon('play', 18)} Bắt đầu</a>
-                        <a class="btn btn--ghost btn--lg" href="05-daily-plan.html">Xem kế hoạch hôm nay</a>
+                        <a class="btn btn--primary btn--lg" href="06g-ielts-strategy-lesson.html">${icon('play', 18)} Học tiếp ngay</a>
+                        <a class="btn btn--ghost btn--lg" href="06-path.html">Xem toàn bộ lộ trình ${icon('arrowRight', 16)}</a>
                     </div>
                 </div>
             </section>
@@ -290,126 +292,868 @@ export const screens = {
 /* ==================================================================== 06 */
 '06-path': {
     file: '06-path.html',
-    title: 'Lộ trình học',
-    subtitle: 'Multi-Path · IELTS & Từ vựng',
+    title: 'Lộ trình IELTS',
+    subtitle: '2 panel (Trái: Path · Phải: Tổng quan & Củng cố) · hướng icon gọn mắt',
     group: 'Học hằng ngày',
-    note: 'Cổng Multi-Path · node pulse 1.6s (tắt khi reduced-motion) · sẵn sàng mở rộng lộ trình mới',
-    body: `
-<div class="shell">
-    <aside class="shell__rail">
-        <a class="shell__brand" href="04-home.html">
-            <span data-lexi="idle" data-size="xs"></span>
-            <span class="grow"><span class="t-h3" style="display:block">EN Practice</span><span class="t-micro muted">Mỗi ngày một bước</span></span>
-        </a>
-        <nav class="shell__nav" aria-label="Điều hướng chính">
-            <div class="nav">
-                <a class="nav__item" href="04-home.html">${icon('home', 20)}<span>Trang chủ</span></a>
-                <a class="nav__item" href="36-ai-chat.html">${icon('sparkle', 20)}<span>AI Coach</span></a>
-                <a class="nav__item" href="16-ielts-list.html">${icon('target', 20)}<span>Luyện tập</span></a>
-                <a class="nav__item" href="29-weekly-report.html">${icon('chart', 20)}<span>Tiến độ</span></a>
-                <a class="nav__item" href="33-profile.html">${icon('user', 20)}<span>Cá nhân</span></a>
+    note: 'Bố cục 2 panel trên desktop ≥1024px (container wide, ~62% Path trái + 340px Aside sticky phải); dưới 1024px gộp Panel Phải vào 1 thanh tóm tắt + nút mở sheet để thấy ngay Chặng & Node đầu tiên · thiết kế hướng icon, tối giản chữ thừa · Action Card mở inline ngay dưới Node ở Panel Trái · thanh Chặng nằm ngang đầu Panel Trái (cuộn ngang mượt cho Marathon 8–10 chặng) · Exam Sprint tích hợp thành 1 RowBox bật/tắt ngay trong card Tổng quan ở Panel Phải · Diagnostic & Progression dùng chung 1 slot ngữ cảnh cuối Panel Phải để không chồng banner · 0 card lồng card',
+    body: shell({
+        active: 'home',
+        title: 'Lộ trình của bạn',
+        subtitle: 'IELTS Core 5.5–6.5 · Chặng 2 / 4',
+        container: 'wide',
+        body: `
+            <!-- Slim top bar: Multi-Path switcher + Track picker trigger -->
+            <div class="between wrap g8" style="margin-bottom:14px">
+                <nav class="pills" aria-label="Chọn lộ trình">
+                    <a class="pill" href="06-path.html" aria-current="page">${icon('target', 16)} Lộ trình IELTS</a>
+                    <a class="pill" href="06b-vocabulary-path.html">${icon('book', 16)} Lộ trình Từ vựng</a>
+                </nav>
+                <div class="row g8">
+                    <button class="btn btn--ghost btn--sm" type="button" data-reveal="ielts-track-sheet" data-announce="Mở chọn lộ trình IELTS">
+                        IELTS Core 5.5–6.5 ${icon('chevronDown', 15)}
+                    </button>
+                </div>
             </div>
-            <div class="nav__group">Khác</div>
-            <div class="nav">
-                <a class="nav__item" href="06-path.html" aria-current="page">${icon('target', 18)}<span>Lộ trình học</span></a>
-                <a class="nav__item" href="08b-vocabulary-topics.html">${icon('book', 18)}<span>Chủ đề từ vựng</span></a>
-                <a class="nav__item" href="12-dictionary.html">${icon('book', 18)}<span>Sổ tay từ vựng</span></a>
-            </div>
-        </nav>
-        <div class="shell__foot"><div class="row g8" style="padding:0 4px">
-            <span class="chip chip--amber">${icon('flame', 14)} 12 ngày</span>
-            <span class="chip chip--teal">${icon('coin', 14)} 240</span>
-        </div></div>
-    </aside>
 
-    <div class="shell__main">
-        <header class="shell__header">
-            <div class="grow" style="min-width:0">
-                <h1 class="t-h1 truncate">Lộ trình của bạn</h1>
-                <p class="t-micro muted">Mục tiêu band 6.5 · Unit 2 / 6</p>
-            </div>
-            <span class="chip chip--teal">${icon('star', 14)} 2,480 XP</span>
-            ${accountHeader()}
-        </header>
-
-        <main class="shell__content shell__content--focus" id="main">
-            <!-- Multi-Path switcher: IELTS skills path beside Vocabulary path, extensible for future paths -->
-            <nav class="pills" style="margin-bottom:16px" aria-label="Chọn lộ trình">
-                <a class="pill" href="06-path.html" aria-current="page">${icon('target', 16)} Lộ trình IELTS</a>
-                <a class="pill" href="06b-vocabulary-path.html">${icon('book', 16)} Lộ trình Từ vựng</a>
-            </nav>
-
-            <!-- Unit header -->
-            <section class="card card--hero pad-x unit">
-                <div class="between wrap g12">
+            <!-- Collapsible Track Picker: 3 compact icon/chip-first groups -->
+            <section class="card card--raised pad" id="ielts-track-sheet" hidden style="margin-bottom:16px" aria-label="Chọn lộ trình IELTS">
+                <div class="between wrap g8" style="margin-bottom:10px">
+                    <strong class="t-label">Chọn Track IELTS</strong>
+                    <button class="btn btn--ghost btn--sm" type="button" data-dismiss="ielts-track-sheet">${icon('cross', 15)} Đóng</button>
+                </div>
+                <div class="itrack-grid">
                     <div>
-                        <span class="chip chip--amber">Unit 2</span>
-                        <h2 class="t-display" style="font-size:1.75rem;margin-top:10px">Reading — Nối tiêu đề</h2>
-                        <p class="t-body muted">6 bài · 1 bài kiểm tra cuối unit</p>
+                        <span class="t-micro muted" style="display:block;margin-bottom:6px;font-weight:700">Tổng hợp 4 kỹ năng</span>
+                        <div class="stack g8">
+                            ${[
+                                ['IELTS Foundation', '4.5→5.5', 100, '20/20', false],
+                                ['IELTS Core', '5.5→6.5', 30, '6/20', true],
+                                ['IELTS Target', '6.5→7.5+', 0, '0/20', false],
+                            ].map(([name, band, pct, count, active]) => `
+                                <button class="rowbox rowbox--between itrack-opt ${active ? 'itrack-opt--on' : ''}" type="button" data-dismiss="ielts-track-sheet">
+                                    <span class="grow" style="text-align:left;min-width:0">
+                                        <span class="row g8 wrap">
+                                            <strong class="t-label">${name}</strong>
+                                            <span class="chip chip--teal">${band}</span>
+                                        </span>
+                                        <span class="itrack-opt__bar">${bar(pct, active ? 'amber' : '')}</span>
+                                    </span>
+                                    <span class="t-micro mono muted">${count}</span>
+                                    ${active ? `<span style="color:var(--teal)">${icon('check', 16)}</span>` : ''}
+                                </button>`).join('')}
+                        </div>
                     </div>
-                    <div style="min-width:180px">
-                        <div class="between"><span class="t-micro muted">Tiến độ unit</span><span class="t-micro mono">3/7</span></div>
-                        <div style="margin-top:6px">${bar(43, 'amber')}</div>
+                    <div>
+                        <span class="t-micro muted" style="display:block;margin-bottom:6px;font-weight:700">Chuyên sâu kỹ năng</span>
+                        <div class="stack g8">
+                            ${[
+                                ['Writing Booster', 'Writing', '6.0→7.0', 0, '0/15'],
+                                ['Speaking Fluency', 'Speaking', '5.5→7.0', 0, '0/15'],
+                                ['R & L Speed', 'R & L', '6.0→7.5', 0, '0/15'],
+                            ].map(([name, skillChip, band, pct, count]) => `
+                                <button class="rowbox rowbox--between itrack-opt" type="button" data-dismiss="ielts-track-sheet">
+                                    <span class="grow" style="text-align:left;min-width:0">
+                                        <span class="row g8 wrap">
+                                            <strong class="t-label">${name}</strong>
+                                            <span class="chip chip--amber">${skillChip}</span>
+                                            <span class="chip chip--teal">${band}</span>
+                                        </span>
+                                        <span class="itrack-opt__bar">${bar(pct, '')}</span>
+                                    </span>
+                                    <span class="t-micro mono muted">${count}</span>
+                                </button>`).join('')}
+                        </div>
                     </div>
+                    <div>
+                        <span class="t-micro muted" style="display:block;margin-bottom:6px;font-weight:700">Chặng dài hạn · Marathon</span>
+                        <div class="stack g8">
+                            ${[
+                                ['IELTS Marathon', '8 tuần', '4.5→6.5', 0, '0/64'],
+                                ['IELTS Mastery', '12 tuần', '6.0→7.5+', 0, '0/80'],
+                            ].map(([name, weeksChip, band, pct, count]) => `
+                                <button class="rowbox rowbox--between itrack-opt" type="button" data-dismiss="ielts-track-sheet">
+                                    <span class="grow" style="text-align:left;min-width:0">
+                                        <span class="row g8 wrap">
+                                            <strong class="t-label">${name}</strong>
+                                            <span class="chip chip--amber">${weeksChip}</span>
+                                            <span class="chip chip--teal">${band}</span>
+                                        </span>
+                                        <span class="itrack-opt__bar">${bar(pct, '')}</span>
+                                    </span>
+                                    <span class="t-micro mono muted">${count}</span>
+                                </button>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border)">
+                    <a class="btn btn--ghost btn--sm btn--block" href="06h-ielts-diagnostic.html">
+                        ${icon('sparkle', 15)} Đo đầu vào IELTS
+                    </a>
                 </div>
             </section>
 
-            <!-- The path. Nodes are big, pressable, and the current one is the only thing that moves. -->
-            <div class="path" style="margin-top:28px">
-                ${[
-                    ['done', 'check', 'Nhận diện paraphrase', 'Xong · 4/4'],
-                    ['done', 'check', 'Từ khoá trong câu hỏi', 'Xong · 5/5'],
-                    ['current', 'play', 'Matching Headings', 'Đang học · câu 3/10'],
-                    ['locked', 'lock', 'True / False / Not Given', 'Mở sau bài hiện tại'],
-                    ['locked', 'lock', 'Summary Completion', 'Khoá'],
-                    ['milestone', 'trophy', 'Kiểm tra cuối Unit 2', 'Mở sau 5 bài'],
-                ].map(([state, ic, t, m], i) => `
-                    ${i > 0 ? '<span class="path__seg"></span>' : ''}
-                    <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
-                        <button class="path__node path__node--${state}" type="button" ${state === 'locked' ? 'disabled' : ''}
-                            aria-label="${t} — ${m}">
-                            ${state === 'current' ? '<span class="path__ring" aria-hidden="true"></span>' : ''}
-                            ${icon(ic, state === 'milestone' ? 34 : 28)}
-                        </button>
-                        <div class="path__label">
-                            <strong class="t-label">${t}</strong>
-                            <span class="t-micro muted">${m}</span>
-                        </div>
-                    </div>`).join('')}
+            <!-- Mobile/Tablet (<1024px) ultra-compact summary bar opening Right Panel sheet -->
+            <div class="rowbox between wrap g8 ipath-mbar" style="margin-bottom:14px">
+                <span class="row g8 wrap">
+                    <span class="chip chip--teal">5.5→6.5</span>
+                    <span class="t-micro mono" style="font-weight:800">29%</span>
+                    <span class="chip chip--amber">${icon('flag', 13)} 18d</span>
+                </span>
+                <button class="btn btn--secondary btn--sm" type="button" data-reveal="ipath-aside" data-announce="Mở tổng quan và củng cố">
+                    ${icon('chart', 15)} Tổng quan &amp; Củng cố
+                </button>
             </div>
 
-            <!-- Unit end / next unit: compact horizontal footer card -->
-            <section class="card card--edge pad row g12 wrap" style="margin-top:24px">
-                <span data-lexi="idle" data-size="xs"></span>
-                <div class="grow" style="min-width:180px">
-                    <h3 class="t-label">Unit 3 — Writing Task 1</h3>
-                    <p class="t-micro muted" style="margin-top:2px">Mở sau khi hoàn thành bài kiểm tra Unit 2</p>
-                </div>
-                <div class="row g8 wrap">
-                    <span class="chip">Biểu đồ</span><span class="chip">Quy trình</span><span class="chip">Bản đồ</span>
-                </div>
-            </section>
-        </main>
+            <!-- 2-PANEL SPLIT: Left = Path (Stages + Nodes + Inline Action Card) | Right = Sticky Overview & Controls -->
+            <div class="ipath-split">
+                <!-- ==================== LEFT PANEL: PATH ==================== -->
+                <div class="ipath-main">
+                    <!-- Horizontal Stage Bar (scrollable for 8-10 Marathon stages) -->
+                    <div class="istages" role="tablist" aria-label="Các chặng trong lộ trình IELTS" data-tabs="istage">
+                        <button class="istage" type="button" role="tab" id="istage-1-tab" aria-controls="istage-1" aria-selected="false" data-tab="istage-1">
+                            <span class="istage__badge istage__badge--done">${icon('check', 14)}</span>
+                            <span class="istage__meta"><strong class="t-label">Chặng 1</strong><span class="t-micro muted">Đọc · 6/6</span></span>
+                        </button>
+                        <button class="istage" type="button" role="tab" id="istage-2-tab" aria-controls="istage-2" aria-selected="true" data-tab="istage-2">
+                            <span class="istage__badge istage__badge--cur">2</span>
+                            <span class="istage__meta"><strong class="t-label">Chặng 2</strong><span class="t-micro muted">Viết · 1/6</span></span>
+                        </button>
+                        <button class="istage" type="button" role="tab" id="istage-3-tab" aria-controls="istage-3" aria-selected="false" data-tab="istage-3">
+                            <span class="istage__badge">${icon('lock', 14)}</span>
+                            <span class="istage__meta"><strong class="t-label">Chặng 3</strong><span class="t-micro muted">Nói · 0/6</span></span>
+                        </button>
+                        <button class="istage" type="button" role="tab" id="istage-4-tab" aria-controls="istage-4" aria-selected="false" data-tab="istage-4">
+                            <span class="istage__badge">${icon('trophy', 14)}</span>
+                            <span class="istage__meta"><strong class="t-label">Chặng 4</strong><span class="t-micro muted">Mock · 0/6</span></span>
+                        </button>
+                    </div>
 
-        <nav class="tabbar only-mobile" aria-label="Điều hướng chính">
-            <a class="tabbar__item" href="04-home.html">${icon('home', 22)}<span>Trang chủ</span></a>
-            <a class="tabbar__item" href="36-ai-chat.html">${icon('sparkle', 22)}<span>AI Coach</span></a>
-            <a class="tabbar__item" href="16-ielts-list.html">${icon('target', 22)}<span>Luyện tập</span></a>
-            <a class="tabbar__item" href="29-weekly-report.html">${icon('chart', 22)}<span>Tiến độ</span></a>
-            <a class="tabbar__item" href="33b-account-menu.html">${icon('menu', 22)}<span>Thêm</span></a>
-        </nav>
-    </div>
-    ${lexiFab()}
-</div>`,
+                    <!-- ============ STAGE 2 (ACTIVE) ============ -->
+                    <section id="istage-2" data-panel="istage-2" role="tabpanel" aria-labelledby="istage-2-tab" style="margin-top:14px">
+                        <div class="rowbox between wrap g8" style="margin-bottom:18px">
+                            <strong class="t-label">Chặng 2 · Writing &amp; Reading</strong>
+                            <span class="chip chip--amber">1 / 6</span>
+                        </div>
+
+                        <!-- Interactive alternating path nodes + inline Action Card (1A) -->
+                        <div class="path" data-tabs="in">
+                            ${[
+                                ['in-1', 'done', 'check', 'Chiến thuật · Overview & PEEL', '3p', 'done', false, false, false, false],
+                                ['in-2', 'current', 'play', 'Chiến thuật · True / False / NG', '3p', '0', true, true, true, false],
+                                ['in-3', 'open', 'book', 'Từ vựng · Academic B2', '5p', '0', false, false, false, false],
+                                ['in-4', 'open', 'target', 'Reading Drill · TFNG', '8p', '0', false, false, true, false],
+                                ['in-5', 'open', 'pen', 'Writing Task 1 · Biểu đồ cột', '20p', '1', false, false, false, false],
+                                ['in-6', 'milestone', 'trophy', 'Checkpoint Chặng 2', '18p', '0', false, false, false, true],
+                            ].map(([id, state, ic, t, dur, cost, selected, showLexi, priorityFix, capstone], i) => `
+                                ${i > 0 ? '<span class="path__seg"></span>' : ''}
+                                <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
+                                    <button class="path__node path__node--${state === 'open' ? 'open' : state}" type="button" data-tab="${id}"
+                                        aria-selected="${selected ? 'true' : 'false'}" aria-label="${t} — ${dur}">
+                                        ${state === 'current' ? '<span class="path__ring" aria-hidden="true"></span>' : ''}
+                                        ${icon(ic, state === 'milestone' ? 30 : 24)}
+                                    </button>
+                                    <div class="path__label grow">
+                                        ${(priorityFix || capstone) ? `<span class="row g4 wrap ${i % 2 ? 'path__chips--right' : ''}" style="margin-bottom:4px">
+                                            ${priorityFix ? `<span class="chip chip--amber">${icon('sparkle', 12)} Ưu tiên</span>` : ''}
+                                            ${capstone ? `<span class="chip chip--teal">${icon('trophy', 12)} Capstone</span>` : ''}
+                                        </span>` : ''}
+                                        <strong class="t-label">${t}</strong>
+                                        <span class="t-micro mono muted path__meta ${i % 2 ? 'path__chips--right' : ''}">
+                                            <span>${dur}</span>
+                                            ${cost === 'done'
+                                                ? `<span>·</span><span aria-label="Đã xong">${icon('check', 13)}</span>`
+                                                : cost !== '0'
+                                                    ? `<span>·</span><span class="ic-cost" aria-label="${cost} credit">${icon('coin', 13)} ${cost}</span>`
+                                                    : ''}
+                                        </span>
+                                    </div>
+                                    ${showLexi ? '<span class="path__lexi" data-lexi="excited" data-size="xs"></span>' : ''}
+                                </div>
+                                <div class="inode-pop" data-panel="${id}" ${selected ? '' : 'hidden'}>
+                                    <div class="card card--raised pad">
+                                        <div class="between wrap g8">
+                                            <strong class="t-h3" style="min-width:0">${t}</strong>
+                                            ${state === 'done'
+                                                ? `<span class="chip chip--correct">${icon('check', 14)} Đã xong</span>`
+                                                : state === 'milestone'
+                                                    ? `<span class="chip chip--amber">${icon('trophy', 14)} Mở Chặng 3</span>`
+                                                    : id === 'in-5'
+                                                        ? `<span class="chip chip--amber" aria-label="1 credit">${icon('coin', 14)} 1</span>`
+                                                        : `<span class="chip chip--teal">+25 XP</span>`}
+                                        </div>
+                                        <div class="row g8 wrap" style="margin-top:12px">
+                                            ${id === 'in-2' || id === 'in-1'
+                                                ? `<a class="btn btn--primary btn--sm grow" href="06g-ielts-strategy-lesson.html">${state === 'done' ? 'Ôn lại' : 'Bắt đầu'} ${icon('arrowRight', 15)}</a>`
+                                                : id === 'in-3'
+                                                    ? `<a class="btn btn--primary btn--sm grow" href="06c-vocabulary-lesson.html">Học từ vựng ${icon('arrowRight', 15)}</a>`
+                                                    : id === 'in-4'
+                                                        ? `<a class="btn btn--primary btn--sm grow" href="18-ielts-take.html">Làm Drill ${icon('arrowRight', 15)}</a>`
+                                                        : id === 'in-5'
+                                                            ? `<a class="btn btn--primary btn--sm grow" href="22-writing-take.html">Viết bài ${icon('arrowRight', 15)}</a>`
+                                                            : `<a class="btn btn--secondary btn--sm grow" href="18-ielts-take.html">Làm Checkpoint ${icon('arrowRight', 15)}</a>`}
+                                        </div>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ============ STAGE 1 (COMPLETED) ============ -->
+                    <section id="istage-1" data-panel="istage-1" role="tabpanel" aria-labelledby="istage-1-tab" style="margin-top:14px" hidden>
+                        <div class="rowbox between wrap g8" style="margin-bottom:14px">
+                            <strong class="t-label">Chặng 1 · Reading &amp; Listening</strong>
+                            <span class="chip chip--correct">${icon('check', 14)} 6 / 6</span>
+                        </div>
+                        <div class="stack g8">
+                            ${[
+                                ['Chiến thuật · Skimming & Scanning', '3p', '0', '100%'],
+                                ['Từ vựng · Environment', '5p', '0', '✓'],
+                                ['Reading Drill · Single Choice', '8p', '0', '88%'],
+                                ['Listening Drill · Form Completion', '8p', '0', '75%'],
+                                ['Listening Section 2', '15p', '0', '80%'],
+                                ['Checkpoint Chặng 1', '18p', '0', '6.0'],
+                            ].map(([title, dur, cost, score]) => `
+                                <div class="rowbox between wrap g8">
+                                    <span class="row g12 grow" style="min-width:0">
+                                        <span class="istage__badge istage__badge--done">${icon('check', 14)}</span>
+                                        <span style="min-width:0"><strong class="t-label" style="display:block">${title}</strong><span class="t-micro mono muted path__meta">${dur}${cost !== '0' ? ` · <span class="ic-cost" aria-label="${cost} credit">${icon('coin', 12)} ${cost}</span>` : ''}</span></span>
+                                    </span>
+                                    <span class="chip chip--correct">${score}</span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ============ STAGE 3 (LOCKED) ============ -->
+                    <section id="istage-3" data-panel="istage-3" role="tabpanel" aria-labelledby="istage-3-tab" style="margin-top:14px" hidden>
+                        <div class="rowbox between wrap g8" style="margin-bottom:14px">
+                            <span class="row g8 wrap">
+                                <span class="istage__badge">${icon('lock', 14)}</span>
+                                <strong class="t-label">Chặng 3 · Speaking Part 2</strong>
+                                <span class="chip">≥75% + Checkpoint</span>
+                            </span>
+                            <button class="btn btn--ghost btn--sm" type="button" data-tab="istage-2">Về Chặng 2</button>
+                        </div>
+                        <div class="stack g8">
+                            ${[
+                                ['Chiến thuật · Cue Card 1 phút', '3p', '0'],
+                                ['Speaking Part 2 · Memorable journey', '8p', '1'],
+                                ['Speaking Hội thoại AI · Education', '10p', '1'],
+                                ['Checkpoint Chặng 3 · Speaking', '12p', '1'],
+                            ].map(([title, dur, cost]) => `
+                                <div class="rowbox between wrap g8" style="opacity:.72">
+                                    <span class="row g12 grow">
+                                        <span class="istage__badge">${icon('lock', 14)}</span>
+                                        <span><strong class="t-label" style="display:block">${title}</strong><span class="t-micro mono muted path__meta">${dur}${cost !== '0' ? ` · <span class="ic-cost" aria-label="${cost} credit">${icon('coin', 12)} ${cost}</span>` : ''}</span></span>
+                                    </span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+
+                    <!-- ============ STAGE 4 (FINAL MILESTONE) ============ -->
+                    <section id="istage-4" data-panel="istage-4" role="tabpanel" aria-labelledby="istage-4-tab" style="margin-top:14px" hidden>
+                        <div class="rowbox between wrap g8" style="margin-bottom:14px">
+                            <span class="row g8 wrap">
+                                <span class="istage__badge">${icon('trophy', 14)}</span>
+                                <strong class="t-label">Chặng 4 · Full Mock 6.5</strong>
+                            </span>
+                            <button class="btn btn--ghost btn--sm" type="button" data-tab="istage-2">Về Chặng 2</button>
+                        </div>
+                        <div class="stack g8">
+                            ${[
+                                ['Reading Full Section', '20p', '0'],
+                                ['Listening Full Section', '15p', '0'],
+                                ['Writing Task 2 · Full Essay', '40p', '1'],
+                                ['Capstone cuối Track · Mini-Mock 6.5', '35p', '0'],
+                            ].map(([title, dur, cost]) => `
+                                <div class="rowbox between wrap g8" style="opacity:.72">
+                                    <span class="row g12 grow">
+                                        <span class="istage__badge">${icon('lock', 14)}</span>
+                                        <span><strong class="t-label" style="display:block">${title}</strong><span class="t-micro mono muted path__meta">${dur}${cost !== '0' ? ` · <span class="ic-cost" aria-label="${cost} credit">${icon('coin', 12)} ${cost}</span>` : ''}</span></span>
+                                    </span>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== RIGHT PANEL: STICKY OVERVIEW & CONTROLS ==================== -->
+                <aside class="ipath-aside" id="ipath-aside" hidden aria-label="Tổng quan và công cụ lộ trình">
+                    <div class="between ipath-aside__mhead">
+                        <strong class="t-label">Tổng quan &amp; Củng cố</strong>
+                        <button class="btn btn--ghost btn--sm" type="button" data-dismiss="ipath-aside">${icon('cross', 15)} Đóng</button>
+                    </div>
+
+                    <!-- Card 1: Track Overview + Pacing + Integrated Exam Sprint Toggle -->
+                    <section class="card card--edge pad">
+                        <div class="between wrap g8">
+                            <span class="chip chip--teal">Band 5.5 → 6.5</span>
+                            <span class="chip chip--amber">${icon('star', 13)} +310 XP</span>
+                        </div>
+                        <div class="between wrap g8" style="margin-top:10px">
+                            <h2 class="t-h3">IELTS Core</h2>
+                            <span class="t-micro mono" style="font-weight:800">7/24 · 29%</span>
+                        </div>
+                        <div style="margin-top:6px">${bar(29, 'amber')}</div>
+
+                        <!-- Icon-first 2-tile pacing metrics -->
+                        <div class="grid g-2" style="margin-top:12px">
+                            <div class="rowbox row g8">
+                                <span style="color:var(--teal)">${icon('clock', 16)}</span>
+                                <span style="min-width:0">
+                                    <strong class="t-label mono" style="display:block">30p/ngày</strong>
+                                    <span class="t-micro muted">~4 tuần</span>
+                                </span>
+                            </div>
+                            <div class="rowbox row g8">
+                                <span style="color:var(--attention)">${icon('flag', 16)}</span>
+                                <span style="min-width:0">
+                                    <strong class="t-label mono" style="display:block">18 ngày</strong>
+                                    <span class="t-micro muted">tới kỳ thi</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Exam Sprint toggle integrated inside Overview card (when <= 21 days) -->
+                        <div class="rowbox between g8 ipath-sprint-row" style="margin-top:10px">
+                            <span class="row g8" style="min-width:0">
+                                <span style="color:var(--attention)">${icon('flame', 16)}</span>
+                                <strong class="t-label">Chế độ Nước rút</strong>
+                            </span>
+                            <button class="btn btn--secondary btn--sm" type="button" data-toggle aria-pressed="false">Bật</button>
+                        </div>
+
+                        <!-- Quick icon actions -->
+                        <div class="grid g-2" style="margin-top:12px;padding-top:12px;border-top:2px solid var(--border)">
+                            <a class="btn btn--ghost btn--sm" href="06j-ielts-readiness.html">${icon('chart', 15)} Độ sẵn sàng</a>
+                            <a class="btn btn--ghost btn--sm" href="35-settings.html">${icon('settings', 15)} Mục tiêu</a>
+                        </div>
+                    </section>
+
+                    <!-- Card 2: Adaptive Remedial (icon-first compact rows) -->
+                    <section class="card card--edge pad" style="border-color:var(--amber)" aria-label="Ưu tiên sửa lỗi">
+                        <div class="between wrap g8" style="margin-bottom:10px">
+                            <span class="chip chip--amber">${icon('sparkle', 13)} Ưu tiên sửa</span>
+                        </div>
+                        <div class="stack g8">
+                            <div class="rowbox between g8">
+                                <span style="min-width:0">
+                                    <strong class="t-label" style="display:block">Reading · TFNG</strong>
+                                    <span class="t-micro mono muted">42% · 6p</span>
+                                </span>
+                                <a class="btn btn--secondary btn--icon btn--sm" href="18-ielts-take.html" aria-label="Sửa lỗi Reading TFNG">${icon('arrowRight', 15)}</a>
+                            </div>
+                        </div>
+                        <div class="row g8 wrap" style="margin-top:10px">
+                            <span class="chip chip--amber" aria-label="Writing TR 5.0/6.5">${icon('pen', 12)} TR 5.0/6.5</span>
+                            <span class="chip chip--amber" aria-label="Speaking GRA 4.5/6.5">${icon('mic', 12)} GRA 4.5/6.5</span>
+                        </div>
+                    </section>
+
+                    <!-- Card 3: Single contextual slot (Diagnostic OR Track-Completed Progression) -->
+                    <section class="card card--flat pad ipath-diag" aria-label="Đánh giá đầu vào IELTS">
+                        <div class="row g12">
+                            <span data-lexi="explain" data-size="xs"></span>
+                            <div class="grow" style="min-width:0">
+                                <strong class="t-label" style="display:block">Đo đầu vào</strong>
+                                <span class="t-micro mono muted">~10p</span>
+                            </div>
+                            <a class="btn btn--primary btn--sm" href="06h-ielts-diagnostic.html">Đo ngay ${icon('arrowRight', 14)}</a>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        `,
+    }),
     style: `
-.unit { border-color: var(--border-strong); }
+.ipath-split { display: flex; flex-direction: column; gap: 16px; }
+.ipath-main { min-width: 0; }
+.ipath-aside { display: flex; flex-direction: column; gap: 14px; }
+.ipath-aside[hidden] { display: none; }
+.ipath-mbar { display: flex; }
+.ipath-aside__mhead { display: flex; }
+@media (min-width: 1024px) {
+    .ipath-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+    .ipath-aside, .ipath-aside[hidden] { display: flex !important; position: sticky; top: 84px; }
+    .ipath-mbar, .ipath-aside__mhead { display: none; }
+}
+.itrack-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { .itrack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ipath-diag { border: 2px dashed var(--teal); background: var(--teal-soft); }
+.ipath-sprint-row { border: 2px solid var(--amber); background: var(--amber-soft); }
+.itrack-opt { width: 100%; cursor: pointer; text-align: left; }
+.itrack-opt--on { border: 2px solid var(--teal); background: var(--teal-soft); }
+.itrack-opt__bar { display: block; margin-top: 6px; }
+.istages { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.istages::-webkit-scrollbar { display: none; }
+.istage {
+    flex: 0 0 auto; min-width: 132px;
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: var(--r-control); border: 2px solid var(--border);
+    background: var(--surface); text-align: left; cursor: pointer;
+    box-shadow: 0 2px 0 0 var(--border);
+}
+@media (min-width: 768px) {
+    .istages:not(.istages--long) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+    .istages:not(.istages--long) .istage { min-width: 0; }
+}
+.istage[aria-selected='true'] {
+    border-color: var(--teal); background: var(--teal-soft);
+    box-shadow: 0 2px 0 0 var(--teal);
+}
+.istage__meta { min-width: 0; display: flex; flex-direction: column; }
+.istage__badge {
+    width: 26px; height: 26px; border-radius: var(--r-chip); flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--surface-alt); color: var(--ink-muted);
+    font-family: var(--font-mono); font-size: .75rem; font-weight: 800;
+}
+.istage__badge--done { background: var(--correct-soft); color: var(--correct); }
+.istage__badge--cur  { background: var(--teal); color: var(--on-teal); }
 .path { display: flex; flex-direction: column; align-items: center; }
-.path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 460px; }
+.path__row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
+.path__chips--right { justify-content: flex-end; }
+.path__meta { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ic-cost { display: inline-flex; align-items: center; gap: 3px; }
 .path__label strong { display: block; }
 .path__node { flex: 0 0 auto; position: relative; }
-.path__node[disabled] { cursor: not-allowed; }
-@media (max-width: 479px) { .path__label { display: none; } .path__row { justify-content: center; } }
+.path__node--open {
+    width: 72px; height: 72px; border-radius: 999px;
+    border: 3px solid var(--teal); background: var(--surface); color: var(--teal);
+    display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 var(--edge) 0 0 var(--teal-strong);
+}
+.path__lexi { flex: 0 0 auto; }
+.inode-pop { width: 100%; max-width: 460px; margin: 12px 0 6px; }
+@media (max-width: 479px) { .path__row { gap: 12px; } .path__lexi { display: none; } }
+`,
+},
+
+/* =================================================================== 06g */
+'06g-ielts-strategy-lesson': {
+    file: '06g-ielts-strategy-lesson.html',
+    title: 'Chiến thuật IELTS · Micro-Lesson',
+    subtitle: '2–3 phút · 3 thẻ tương tác · 0 credit',
+    group: 'Học hằng ngày',
+    note: 'Layout Take không shell · 3 bước siêu gọn (Quy tắc cốt lõi → Ví dụ & Bẫy thường gặp → Quick Check tức thì) · hoàn thành tự động mở/chuyển sang bài Drill kế tiếp, 0 credit, +15 XP',
+    body: `
+<div class="take">
+    <header class="take__bar">
+        <a class="btn btn--ghost btn--icon btn--sm" href="06-path.html" aria-label="Thoát bài chiến thuật">${icon('cross', 18)}</a>
+        <div class="grow" style="max-width:520px">${bar(67)}</div>
+        <span class="chip chip--teal">Reading · TFNG</span>
+        <span class="t-micro muted">0 credit</span>
+    </header>
+
+    <main class="take__main" id="main">
+        <!-- 3-step interactive preview tabs -->
+        <div class="row g8 wrap" data-tabs="sl" style="margin-bottom:20px;justify-content:center">
+            <div class="segmented" role="tablist" aria-label="Các bước chiến thuật">
+                <button role="tab" id="sl-1-tab" aria-controls="sl-1" aria-selected="false" data-tab="sl-1">1. Quy tắc</button>
+                <button role="tab" id="sl-2-tab" aria-controls="sl-2" aria-selected="true" data-tab="sl-2">2. Ví dụ &amp; Bẫy</button>
+                <button role="tab" id="sl-3-tab" aria-controls="sl-3" aria-selected="false" data-tab="sl-3">3. Kiểm tra nhanh</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Core Rule -->
+        <section id="sl-1" data-panel="sl-1" role="tabpanel" aria-labelledby="sl-1-tab" hidden>
+            <div class="card card--hero pad-x">
+                <span class="chip chip--teal">Bước 1 / 3 · Quy tắc cốt lõi</span>
+                <h1 class="t-h2" style="margin-top:12px">3 bước xử lý True / False / Not Given</h1>
+                <div class="stack g12" style="margin-top:18px">
+                    ${[
+                        ['1', 'Gạch từ khoá cố định', 'Tên riêng, năm, con số, từ định lượng (only, most, always).'],
+                        ['2', 'Đọc đúng câu chứa ý trong bài', 'So sánh nghĩa tương đương (paraphrase), không khớp từ máy móc.'],
+                        ['3', 'Phân biệt FALSE và NOT GIVEN', 'FALSE = bài nói NGƯỢC LẠI. NOT GIVEN = bài KHÔNG đề cập chi tiết đó.'],
+                    ].map(([num, title, body]) => `
+                        <div class="rowbox row g12">
+                            <span class="sl-num">${num}</span>
+                            <div class="grow">
+                                <strong class="t-label" style="display:block">${title}</strong>
+                                <span class="t-micro muted">${body}</span>
+                            </div>
+                        </div>`).join('')}
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Example & Trap (default open) -->
+        <section id="sl-2" data-panel="sl-2" role="tabpanel" aria-labelledby="sl-2-tab">
+            <div class="card card--hero pad-x">
+                <span class="chip chip--amber">Bước 2 / 3 · Ví dụ &amp; Bẫy thường gặp</span>
+                <h2 class="t-h2" style="margin-top:12px">Bẫy từ tuyệt đối: “only” / “all”</h2>
+
+                <div class="rowbox stack g4" style="margin-top:16px">
+                    <span class="t-micro muted">Đoạn bài đọc</span>
+                    <p class="t-body">
+                        “Solar panels were initially installed on <strong style="color:var(--teal)">public schools and several hospitals</strong> across the region.”
+                    </p>
+                </div>
+
+                <div class="rowbox stack g4" style="margin-top:10px">
+                    <span class="t-micro muted">Phát biểu đề bài</span>
+                    <p class="t-body" style="font-weight:700">
+                        “Solar panels were installed <span style="text-decoration:underline">only</span> on public schools.”
+                    </p>
+                </div>
+
+                <div class="grid g-2" style="margin-top:14px">
+                    <div class="rowbox stack g4 sl-trap sl-trap--wrong">
+                        <strong class="t-label row g4" style="color:var(--wrong)">${icon('cross', 14)}<span>Hay chọn nhầm: NOT GIVEN</span></strong>
+                        <span class="t-micro soft">Nghĩ bài không nhắc từ “only” nên chọn Not Given.</span>
+                    </div>
+                    <div class="rowbox stack g4 sl-trap sl-trap--ok">
+                        <strong class="t-label row g4" style="color:var(--correct)">${icon('check', 14)}<span>Đáp án đúng: FALSE</span></strong>
+                        <span class="t-micro soft">Bài nêu rõ cả “several hospitals” → trực tiếp mâu thuẫn với “only”.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Quick Check -->
+        <section id="sl-3" data-panel="sl-3" role="tabpanel" aria-labelledby="sl-3-tab" hidden>
+            <div class="card card--hero pad-x">
+                <span class="chip chip--teal">Bước 3 / 3 · Kiểm tra hiểu nhanh</span>
+                <div class="rowbox" style="margin-top:14px">
+                    <p class="t-body">
+                        “The city expanded its cycling lanes by 40% in 2024, though commuter surveys have not yet been published.”
+                    </p>
+                </div>
+                <p class="t-body-lg" style="margin-top:14px;font-weight:700">
+                    Statement: Most commuters prefer the new cycling lanes to buses.
+                </p>
+
+                <div class="stack g8" style="margin-top:14px" data-group>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">A</span><span>TRUE</span></button>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">B</span><span>FALSE</span></button>
+                    <button class="answer answer--correct" type="button" data-select aria-pressed="true"><span class="answer__key">C</span><span>NOT GIVEN</span></button>
+                </div>
+
+                <div class="verdict" style="margin-top:16px;border-color:var(--correct);background:var(--correct-soft)">
+                    <span data-lexi="approve" data-size="xs"></span>
+                    <div class="grow">
+                        <strong class="t-label" style="color:var(--correct);display:block">Chính xác · NOT GIVEN</strong>
+                        <span class="t-micro soft">Bài chưa có khảo sát người đi lại và không so sánh với xe buýt.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner">
+            <a class="btn btn--ghost" href="06-path.html">Quay lại lộ trình</a>
+            <div class="grow"></div>
+            <a class="btn btn--primary btn--lg" href="18-ielts-take.html">
+                Hoàn thành (+15 XP) &amp; Làm Drill ${icon('arrowRight', 18)}
+            </a>
+        </div>
+    </footer>
+</div>`,
+    style: `
+.sl-num {
+    width: 30px; height: 30px; border-radius: var(--r-chip); flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--teal); color: var(--on-teal);
+    font-family: var(--font-mono); font-size: .875rem; font-weight: 800;
+}
+.sl-trap { border-left: 4px solid var(--border-strong); align-items: stretch; }
+.sl-trap--wrong { border-left-color: var(--wrong); background: var(--wrong-soft); }
+.sl-trap--ok { border-left-color: var(--correct); background: var(--correct-soft); }
+.segmented button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+`,
+},
+
+/* =================================================================== 06h */
+'06h-ielts-diagnostic': {
+    file: '06h-ielts-diagnostic.html',
+    title: 'Đánh giá đầu vào IELTS',
+    subtitle: 'Mini Reading + Mini Listening · Writing/Speaking tùy chọn · 0 credit',
+    group: 'Học hằng ngày',
+    note: 'Layout Take không shell · 0 credit · Phần cốt lõi gồm Mini Reading (5 câu) + Mini Listening (5 câu), bước 3 Writing/Speaking hoàn toàn tùy chọn với nút "Bỏ qua & xem kết quả ngay" rõ ràng',
+    body: `
+<div class="take">
+    <header class="take__bar">
+        <a class="btn btn--ghost btn--icon btn--sm" href="06-path.html" aria-label="Thoát đánh giá đầu vào">${icon('cross', 18)}</a>
+        <div class="grow" style="max-width:520px">${bar(35)}</div>
+        <span class="chip chip--teal">0 credit</span>
+        <span class="t-micro mono muted">~10 phút</span>
+    </header>
+
+    <main class="take__main" id="main">
+        <div class="row g8 wrap" data-tabs="dg" style="margin-bottom:20px;justify-content:center">
+            <div class="segmented" role="tablist" aria-label="Các phần đánh giá đầu vào" style="flex-wrap:wrap">
+                <button role="tab" id="dg-r-tab" aria-controls="dg-r" aria-selected="true" data-tab="dg-r">1. Mini Reading (5 câu)</button>
+                <button role="tab" id="dg-l-tab" aria-controls="dg-l" aria-selected="false" data-tab="dg-l">2. Mini Listening (5 câu)</button>
+                <button role="tab" id="dg-ws-tab" aria-controls="dg-ws" aria-selected="false" data-tab="dg-ws">3. W / S (Tùy chọn)</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Mini Reading -->
+        <section id="dg-r" data-panel="dg-r" role="tabpanel" aria-labelledby="dg-r-tab">
+            <div class="card card--edge pad-x">
+                <div class="between wrap g8">
+                    <span class="chip chip--teal">${icon('book', 14)} Phần 1 / 2 · Mini Reading</span>
+                    <span class="t-micro mono muted">Câu 2 / 5</span>
+                </div>
+                <div class="rowbox" style="margin-top:14px">
+                    <p class="t-body">
+                        Urban vertical farms use up to 90% less water than open-field agriculture by recycling nutrient-rich mist in closed loops. However, high electricity costs for artificial lighting still limit which crops can be grown profitably.
+                    </p>
+                </div>
+                <h1 class="t-h3" style="margin-top:16px">Vertical farms are currently cheaper to power than traditional farms.</h1>
+                <div class="stack g8" style="margin-top:12px" data-group>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">A</span><span>TRUE</span></button>
+                    <button class="answer" type="button" data-select aria-pressed="true"><span class="answer__key">B</span><span>FALSE</span></button>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">C</span><span>NOT GIVEN</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Mini Listening -->
+        <section id="dg-l" data-panel="dg-l" role="tabpanel" aria-labelledby="dg-l-tab" hidden>
+            <div class="card card--edge pad-x">
+                <div class="between wrap g8">
+                    <span class="chip chip--teal">${icon('headphones', 14)} Phần 2 / 2 · Mini Listening</span>
+                    <span class="t-micro mono muted">Câu 1 / 5</span>
+                </div>
+                <div class="rowbox row g12" style="margin-top:14px">
+                    <button class="btn btn--primary btn--icon btn--sm" type="button" aria-label="Phát đoạn nghe">${icon('play', 16)}</button>
+                    <div class="grow">${bar(40)}</div>
+                    <span class="t-micro mono muted">0:38 / 1:35</span>
+                </div>
+                <label class="field" style="margin-top:16px">
+                    <span class="field__label">The library workshop starts at ______ on Thursday.</span>
+                    <input class="input" type="text" placeholder="Điền tối đa 2 từ hoặc số…" />
+                </label>
+            </div>
+        </section>
+
+        <!-- Step 3: Optional Writing / Speaking -->
+        <section id="dg-ws" data-panel="dg-ws" role="tabpanel" aria-labelledby="dg-ws-tab" hidden>
+            <div class="card card--hero pad-x">
+                <div class="row g12">
+                    <span data-lexi="thinking" data-size="sm"></span>
+                    <div class="grow">
+                        <span class="chip chip--amber">Bước bổ sung · Không bắt buộc</span>
+                        <h2 class="t-h2" style="margin-top:6px">Thêm mẫu Writing hoặc Speaking?</h2>
+                        <p class="t-micro muted" style="margin-top:2px">Nếu đang ở nơi ồn hoặc muốn vào học ngay, bạn có thể bỏ qua bước này.</p>
+                    </div>
+                </div>
+                <div class="grid g-2" style="margin-top:16px">
+                    <div class="rowbox stack g8">
+                        <strong class="t-label">${icon('pen', 16)} Viết nhanh 1 đoạn ngắn</strong>
+                        <span class="t-micro muted">60–80 từ · ~3 phút</span>
+                        <a class="btn btn--secondary btn--sm" href="22-writing-take.html">Viết ngay</a>
+                    </div>
+                    <div class="rowbox stack g8">
+                        <strong class="t-label">${icon('mic', 16)} Nói nhanh 1 câu Part 1</strong>
+                        <span class="t-micro muted">Ghi âm 30 giây · ~1 phút</span>
+                        <a class="btn btn--secondary btn--sm" href="25-speaking-take.html">Ghi âm ngay</a>
+                    </div>
+                </div>
+                <div style="margin-top:16px;padding-top:14px;border-top:2px solid var(--border)">
+                    <a class="btn btn--primary btn--lg btn--block" href="06i-ielts-diagnostic-result.html">
+                        Bỏ qua &amp; xem kết quả ngay ${icon('arrowRight', 18)}
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner">
+            <button class="btn btn--ghost" type="button">${icon('arrowLeft', 18)} Câu trước</button>
+            <div class="grow"></div>
+            <a class="btn btn--primary btn--lg" href="06i-ielts-diagnostic-result.html">
+                Tiếp tục ${icon('arrowRight', 18)}
+            </a>
+        </div>
+    </footer>
+</div>`,
+    style: `
+.segmented button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+`,
+},
+
+/* =================================================================== 06i */
+'06i-ielts-diagnostic-result': {
+    file: '06i-ielts-diagnostic-result.html',
+    title: 'Kết quả đánh giá đầu vào IELTS',
+    subtitle: 'Điểm mạnh/yếu theo dạng bài · Gợi ý Track IELTS',
+    group: 'Học hằng ngày',
+    note: 'Hiển thị kết quả đo trung thực từ Mini Reading & Listening (không bịa band nếu chưa đo W/S) · phân tích dạng câu hỏi mạnh/yếu · CTA kích hoạt Track gợi ý',
+    body: shell({
+        active: 'home',
+        title: 'Kết quả đánh giá IELTS',
+        subtitle: 'Dựa trên Mini Reading & Listening · 0 credit',
+        back: '06-path.html',
+        container: 'focus',
+        body: `
+            <section class="card card--hero pad-x result-head">
+                <div data-lexi="celebrate" data-size="lg" data-label="Lexi chúc mừng"></div>
+                <div class="grow">
+                    <span class="chip chip--teal">Mức khởi điểm ước tính (R &amp; L)</span>
+                    <h2 class="t-display" style="font-size:2rem;margin-top:8px">Band 5.5 – 6.0</h2>
+                    <p class="t-body soft" style="margin-top:4px">
+                        Bạn nắm khá chắc dạng chọn đáp án đơn, nhưng còn mất điểm ở True/False/Not Given và Multiple Choice.
+                    </p>
+                    <div class="row g8 wrap" style="margin-top:12px">
+                        <span class="chip chip--correct">${icon('book', 14)} Reading 80% (4/5)</span>
+                        <span class="chip chip--amber">${icon('headphones', 14)} Listening 60% (3/5)</span>
+                        <span class="chip">${icon('clock', 14)} 9 phút</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <h3 class="t-h3">Phân tích theo dạng câu hỏi</h3>
+                <ul class="stack g8" style="margin-top:12px">
+                    ${[
+                        ['Single Choice', '100%', 100, 'Mạnh', 'chip--correct', ''],
+                        ['Form Completion', '67%', 67, 'Ổn', 'chip--teal', ''],
+                        ['Multiple Choice', '50%', 50, 'Cần luyện', 'chip--amber', 'amber'],
+                        ['True / False / Not Given', '40%', 40, 'Ưu tiên sửa', 'chip--wrong', 'amber'],
+                    ].map(([type, pctLabel, pct, state, tone, barTone]) => `
+                        <li class="rowbox rowbox--center rowbox--wrap g12">
+                            <strong class="t-label" style="min-width:170px">${type}</strong>
+                            <div class="grow" style="min-width:120px">${bar(pct, barTone)}</div>
+                            <span class="t-micro mono" style="min-width:44px;text-align:right">${pctLabel}</span>
+                            <span class="chip ${tone}">${state}</span>
+                        </li>`).join('')}
+                </ul>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px;border-color:var(--teal)">
+                <div class="between wrap g12">
+                    <div>
+                        <span class="chip chip--amber">${icon('sparkle', 14)} Track IELTS gợi ý cho bạn</span>
+                        <h3 class="t-h2" style="margin-top:8px">IELTS Core · Band 5.5 → 6.5</h3>
+                        <p class="t-micro muted" style="margin-top:4px">4 Chặng · 24 bài (4 kỹ năng + Từ vựng) · dự kiến ~4 tuần ở nhịp 30 phút/ngày.</p>
+                    </div>
+                    <span class="chip chip--teal">5.5 → 6.5</span>
+                </div>
+                <div class="row g12 wrap" style="margin-top:16px">
+                    <a class="btn btn--primary btn--lg grow" href="06-path.html">
+                        Bắt đầu Track IELTS Core ${icon('arrowRight', 18)}
+                    </a>
+                    <a class="btn btn--ghost btn--lg" href="06-path.html">
+                        Xem các Track khác
+                    </a>
+                </div>
+            </section>
+        `,
+    }),
+    style: `
+.result-head { display: flex; gap: 20px; align-items: center; }
+@media (max-width: 639px) { .result-head { flex-direction: column; text-align: center; } }
+`,
+},
+
+/* =================================================================== 06j */
+'06j-ielts-readiness': {
+    file: '06j-ielts-readiness.html',
+    title: 'Độ sẵn sàng thi & Tiến bộ IELTS',
+    subtitle: 'Hồ sơ 4 kỹ năng đo thực · So sánh Trước / Sau · Mốc Capstone & Full Mock',
+    group: 'Học hằng ngày',
+    note: 'Báo cáo tiến bộ trung thực (Phase C) · kỹ năng chưa có bài chấm hiển thị "Chưa đo" thay vì bịa band 0.0 · so sánh độ chính xác Trước (Diagnostic) / Sau (hiện tại) theo dạng bài · danh sách mốc Capstone & Full Mock của Track đang học',
+    body: shell({
+        active: 'home',
+        title: 'Độ sẵn sàng thi IELTS',
+        subtitle: 'IELTS Core · Band 5.5 → 6.5',
+        back: '06-path.html',
+        container: 'focus',
+        body: `
+            <section class="card card--hero pad-x result-head">
+                <div data-lexi="approve" data-size="lg" data-label="Lexi tổng kết tiến độ"></div>
+                <div class="grow">
+                    <div class="row g8 wrap">
+                        <span class="chip chip--teal">Mục tiêu Band 6.5</span>
+                        <span class="chip chip--amber">${icon('flag', 14)} Còn 18 ngày tới kỳ thi</span>
+                    </div>
+                    <h2 class="t-display" style="font-size:2rem;margin-top:8px">63% hoàn thành Track</h2>
+                    <div class="row g8 wrap" style="margin-top:12px">
+                        <span class="chip chip--correct">${icon('check', 14)} 15 / 24 bài</span>
+                        <span class="chip chip--teal">${icon('trophy', 14)} 2 / 4 Checkpoint đạt</span>
+                        <span class="chip">${icon('clock', 14)} 30 phút/ngày</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <div class="between wrap g8">
+                    <h3 class="t-h3">Hồ sơ 4 kỹ năng (đo thực tế)</h3>
+                    <span class="t-micro muted">Mục tiêu 6.5</span>
+                </div>
+                <div class="grid g-2" style="margin-top:12px">
+                    ${[
+                        ['book', 'Reading', 'Band 6.0', 'Gần đạt mục tiêu', 'chip--teal', '18-ielts-take.html', 'Luyện Reading'],
+                        ['headphones', 'Listening', 'Band 5.5', 'Cần cải thiện', 'chip--amber', '18-ielts-take.html', 'Luyện Listening'],
+                        ['pen', 'Writing', 'Chưa đo', 'Chưa có bài chấm', '', '22-writing-take.html', 'Luyện Writing'],
+                        ['mic', 'Speaking', 'Chưa đo', 'Chưa có bài chấm', '', '25-speaking-take.html', 'Luyện Speaking'],
+                    ].map(([ic, name, band, status, tone, href, cta]) => `
+                        <div class="rowbox stack g8">
+                            <div class="between wrap g8">
+                                <span class="row g8"><strong class="t-label">${icon(ic, 16)} ${name}</strong></span>
+                                <span class="chip ${tone}">${status}</span>
+                            </div>
+                            <div class="between wrap g8">
+                                <span class="t-h2 mono">${band}</span>
+                                <a class="btn btn--ghost btn--sm" href="${href}">${cta} ${icon('arrowRight', 14)}</a>
+                            </div>
+                        </div>`).join('')}
+                </div>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <div class="between wrap g8">
+                    <h3 class="t-h3">So sánh Trước / Sau theo dạng bài</h3>
+                    <span class="t-micro muted">Đầu vào → Hiện tại</span>
+                </div>
+                <ul class="stack g8" style="margin-top:12px">
+                    ${[
+                        ['True / False / Not Given', '40%', '72%', 72, '+32%', 'chip--correct', ''],
+                        ['Multiple Choice', '50%', '68%', 68, '+18%', 'chip--correct', ''],
+                        ['Form Completion', '67%', '75%', 75, '+8%', 'chip--teal', ''],
+                        ['Matching Headings', '—', '55%', 55, 'Mới đo', 'chip--amber', 'amber'],
+                    ].map(([type, before, after, pct, delta, tone, barTone]) => `
+                        <li class="rowbox rowbox--center rowbox--wrap g12">
+                            <span style="min-width:170px">
+                                <strong class="t-label" style="display:block">${type}</strong>
+                                <span class="t-micro mono muted">${before} → ${after}</span>
+                            </span>
+                            <div class="grow" style="min-width:110px">${bar(pct, barTone)}</div>
+                            <span class="chip ${tone}">${delta}</span>
+                        </li>`).join('')}
+                </ul>
+            </section>
+
+            <section class="card card--edge pad-x" style="margin-top:16px">
+                <div class="between wrap g8">
+                    <h3 class="t-h3">Mốc Capstone &amp; Thi thử trong Track</h3>
+                    <span class="t-micro muted">2 / 4 mốc đạt</span>
+                </div>
+                <ul class="stack g8" style="margin-top:12px">
+                    ${[
+                        ['Chặng 1', 'Checkpoint Chặng 1 · Reading + Listening', '0 credit · Đạt 80%', 'Đã đạt', 'chip--correct', '18-ielts-take.html', 'Xem lại'],
+                        ['Chặng 2', 'Checkpoint Chặng 2 · Tổng hợp Writing & R/L', '0 credit · Đạt 75%', 'Đã đạt', 'chip--correct', '18-ielts-take.html', 'Xem lại'],
+                        ['Chặng 3', 'Checkpoint Chặng 3 · Speaking Part 2', 'AI chấm · 1 credit', 'Sẵn sàng', 'chip--teal', '25-speaking-take.html', 'Làm ngay'],
+                        ['Chặng 4', 'Capstone cuối Track · Mini-Mock 6.5', '0 credit · Chưa mở', 'Khoá', '', '06-path.html', 'Về lộ trình'],
+                    ].map(([stage, title, meta, state, tone, href, cta]) => `
+                        <li class="rowbox rowbox--center rowbox--wrap g12">
+                            <span class="grow" style="min-width:180px">
+                                <span class="t-micro muted" style="display:block">${stage}</span>
+                                <strong class="t-label" style="display:block">${title}</strong>
+                                <span class="t-micro muted">${meta}</span>
+                            </span>
+                            <span class="chip ${tone}">${state}</span>
+                            <a class="btn btn--secondary btn--sm" href="${href}">${cta}</a>
+                        </li>`).join('')}
+                </ul>
+            </section>
+        `,
+    }),
+    style: `
+.result-head { display: flex; gap: 20px; align-items: center; }
+@media (max-width: 639px) { .result-head { flex-direction: column; text-align: center; } }
 `,
 },
 

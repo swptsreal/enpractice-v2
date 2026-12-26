@@ -26,6 +26,7 @@ export default function VocabularyLessonResultPage() {
     const { t } = useTranslation();
 
     const result = state?.result ?? null;
+    const fromIeltsPath = Boolean(state?.fromIeltsPath);
     const subtitle = result ? `${result.topicTitle} · ${result.lessonTitle}` : null;
     useSetPageHeaderSubtitle(subtitle);
 
@@ -181,13 +182,18 @@ export default function VocabularyLessonResultPage() {
             <div className="flex flex-wrap gap-3">
                 {!result.passed ? (
                     <ButtonLink
-                        to={`/vocabulary/lessons/${lessonId}`}
+                        to={`/vocabulary/lessons/${lessonId}${fromIeltsPath ? '?from=ielts-path' : ''}`}
                         variant="primary"
                         size="lg"
                         className="flex-1"
                     >
                         <RotateCcw size={18} aria-hidden="true" />
                         {t('vocabCurriculum.retryCheckpointCta')}
+                    </ButtonLink>
+                ) : fromIeltsPath ? (
+                    <ButtonLink to="/path" variant="primary" size="lg" className="flex-1">
+                        {t('ieltsPath.backToPath')}
+                        <ArrowRight size={18} aria-hidden="true" />
                     </ButtonLink>
                 ) : result.nextLessonId ? (
                     <ButtonLink
@@ -201,9 +207,11 @@ export default function VocabularyLessonResultPage() {
                     </ButtonLink>
                 ) : null}
 
-                <ButtonLink to="/path?tab=vocabulary" variant="ghost" size="lg">
-                    {t('vocabCurriculum.backToVocabPath')}
-                </ButtonLink>
+                {!fromIeltsPath ? (
+                    <ButtonLink to="/path?tab=vocabulary" variant="ghost" size="lg">
+                        {t('vocabCurriculum.backToVocabPath')}
+                    </ButtonLink>
+                ) : null}
             </div>
         </div>
     );

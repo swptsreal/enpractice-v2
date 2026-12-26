@@ -48,6 +48,7 @@ import { normalizeExamMarkdown } from '../../utils/ielts';
  * question navigator's numbers match the paper.
  */
 export function flattenQuestions(testDetail) {
+    const isReading = String(testDetail?.skill ?? '').toUpperCase() === 'READING';
     const sections = [...(testDetail?.sections ?? [])].sort(
         (a, b) => (a?.sectionOrder ?? 0) - (b?.sectionOrder ?? 0)
     );
@@ -57,10 +58,38 @@ export function flattenQuestions(testDetail) {
         const passages = [...(section?.passages ?? [])].sort(
             (a, b) => (a?.passageOrder ?? 0) - (b?.passageOrder ?? 0)
         );
+        /* In seeded Academic Reading papers (Cambridge 19/20), the full Reading article
+           lives on the first passage (`passageOrder: 1`, often with 0 questions and
+           `sharedContentOnly: true`), while `passageOrder: 2..N` hold each question group's
+           short instructions / summary box. Conversely, General Training sections can hold
+           two full standalone articles (`passageOrder: 1` and `2`, both ~1,600–2,300 chars).
+           Inherit the lead Reading article whenever it is a shared-only article or clearly
+           the main text paired with a short question-group prompt, while leaving standalone
+           General Training articles untouched. */
+        const leadReadingPassage =
+            isReading && passages.length > 1
+                ? (passages.find((p) => String(p?.content ?? '').trim().length > 0) ?? null)
+                : null;
+        const leadReadingLen = String(leadReadingPassage?.content ?? '').trim().length;
+        const leadIsSharedOnly = Boolean(
+            leadReadingPassage?.sharedContentOnly && (leadReadingPassage?.questions?.length ?? 0) === 0
+        );
+
         for (const passage of passages) {
             const questions = [...(passage?.questions ?? [])].sort(
                 (a, b) => (a?.questionOrder ?? 0) - (b?.questionOrder ?? 0)
             );
+            const ownLen = String(passage?.content ?? '').trim().length;
+            const ownLooksStandalone = ownLen >= 1200 && ownLen * 2 >= leadReadingLen;
+            const usesLeadPassage =
+                Boolean(leadReadingPassage && leadReadingPassage.id !== passage?.id) &&
+                ((leadIsSharedOnly && !ownLooksStandalone) ||
+                    (leadReadingLen >= 1500 && ownLen < 1200 && ownLen * 2 < leadReadingLen));
+            const displayPassage = usesLeadPassage ? leadReadingPassage : passage;
+            const groupTitle = usesLeadPassage ? (passage?.title ?? null) : null;
+            const groupContent =
+                usesLeadPassage && ownLen > 0 ? normalizeExamMarkdown(passage?.content) : null;
+
             for (const question of questions) {
                 out.push({
                     ...question,
@@ -76,8 +105,10 @@ export function flattenQuestions(testDetail) {
                     sectionTitle: section?.title,
                     sectionOrder: section?.sectionOrder ?? 0,
                     passageId: passage?.id,
-                    passageTitle: passage?.title,
-                    passageContent: normalizeExamMarkdown(passage?.content),
+                    passageTitle: displayPassage?.title,
+                    passageContent: normalizeExamMarkdown(displayPassage?.content),
+                    questionGroupTitle: groupTitle,
+                    questionGroupContent: groupContent,
                     passageOrder: passage?.passageOrder ?? 0,
                     audioUrl: section?.audioUrl ?? null,
                 });
@@ -124,10 +155,13 @@ export function useIeltsSession({
        from Home started the whole test instead of the passage it advertised. */
     scopeId = null,
     questionType = null,
+    skill = null,
+    pathNodeId = null,
+    remedial = false,
 }) {
     const [session, setSession] = useState(null);
     const [answers, setAnswers] = useState({});
-    const [loading, setLoading] = useState(Boolean(testId || resumeAttemptId));
+    const [loading, setLoading] = useState(Boolean(testId || resumeAttemptId || questionType));
     const [error, setError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [result, setResult] = useState(null);
@@ -153,6 +187,9 @@ export function useIeltsSession({
                           ...(testId ? { testId } : {}),
                           ...(scopeId ? { scopeId } : {}),
                           ...(questionType ? { questionType } : {}),
+                          ...(skill ? { skill } : {}),
+                          ...(pathNodeId ? { pathNodeId } : {}),
+                          ...(remedial ? { remedial: true } : {}),
                       });
                 if (cancelled) return;
                 setSession(unwrapData(response));
@@ -168,7 +205,7 @@ export function useIeltsSession({
         return () => {
             cancelled = true;
         };
-    }, [testId, resumeAttemptId, attemptMode, scopeType, scopeId, questionType]);
+    }, [testId, resumeAttemptId, attemptMode, scopeType, scopeId, questionType, skill, pathNodeId, remedial]);
 
     const questions = useMemo(() => flattenQuestions(session?.testDetail), [session]);
     const sections = useMemo(() => groupBySection(questions), [questions]);

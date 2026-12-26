@@ -49,9 +49,33 @@
   },
   {
     "f": "06-path",
-    "t": "Lộ trình học",
+    "t": "Lộ trình IELTS",
     "g": "Học hằng ngày",
-    "n": "Cổng Multi-Path · node pulse 1.6s (tắt khi reduced-motion) · sẵn sàng mở rộng lộ trình mới"
+    "n": "Bố cục 2 panel trên desktop ≥1024px (container wide, ~62% Path trái + 340px Aside sticky phải); dưới 1024px gộp Panel Phải vào 1 thanh tóm tắt + nút mở sheet để thấy ngay Chặng & Node đầu tiên · thiết kế hướng icon, tối giản chữ thừa · Action Card mở inline ngay dưới Node ở Panel Trái · thanh Chặng nằm ngang đầu Panel Trái (cuộn ngang mượt cho Marathon 8–10 chặng) · Exam Sprint tích hợp thành 1 RowBox bật/tắt ngay trong card Tổng quan ở Panel Phải · Diagnostic & Progression dùng chung 1 slot ngữ cảnh cuối Panel Phải để không chồng banner · 0 card lồng card"
+  },
+  {
+    "f": "06g-ielts-strategy-lesson",
+    "t": "Chiến thuật IELTS · Micro-Lesson",
+    "g": "Học hằng ngày",
+    "n": "Layout Take không shell · 3 bước siêu gọn (Quy tắc cốt lõi → Ví dụ & Bẫy thường gặp → Quick Check tức thì) · hoàn thành tự động mở/chuyển sang bài Drill kế tiếp, 0 credit, +15 XP"
+  },
+  {
+    "f": "06h-ielts-diagnostic",
+    "t": "Đánh giá đầu vào IELTS",
+    "g": "Học hằng ngày",
+    "n": "Layout Take không shell · 0 credit · Phần cốt lõi gồm Mini Reading (5 câu) + Mini Listening (5 câu), bước 3 Writing/Speaking hoàn toàn tùy chọn với nút \"Bỏ qua & xem kết quả ngay\" rõ ràng"
+  },
+  {
+    "f": "06i-ielts-diagnostic-result",
+    "t": "Kết quả đánh giá đầu vào IELTS",
+    "g": "Học hằng ngày",
+    "n": "Hiển thị kết quả đo trung thực từ Mini Reading & Listening (không bịa band nếu chưa đo W/S) · phân tích dạng câu hỏi mạnh/yếu · CTA kích hoạt Track gợi ý"
+  },
+  {
+    "f": "06j-ielts-readiness",
+    "t": "Độ sẵn sàng thi & Tiến bộ IELTS",
+    "g": "Học hằng ngày",
+    "n": "Báo cáo tiến bộ trung thực (Phase C) · kỹ năng chưa có bài chấm hiển thị \"Chưa đo\" thay vì bịa band 0.0 · so sánh độ chính xác Trước (Diagnostic) / Sau (hiện tại) theo dạng bài · danh sách mốc Capstone & Full Mock của Track đang học"
   },
   {
     "f": "06b-vocabulary-path",

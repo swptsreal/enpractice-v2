@@ -1,8 +1,31 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, Coins, Star, Target } from 'lucide-react';
-import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+    ArrowRight,
+    BarChart3,
+    BookOpen,
+    Check,
+    ChevronDown,
+    Clock,
+    Coins,
+    Flag,
+    Flame,
+    Headphones,
+    Lock,
+    Mic,
+    PenLine,
+    Play,
+    RotateCcw,
+    Settings,
+    Sparkles,
+    Star,
+    Target,
+    Trophy,
+    X,
+} from 'lucide-react';
+import { Card, RowBox } from '../../components/ui/Card';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { Chip, ProgressBar } from '../../components/ui/Primitives';
 import { PathNode } from '../../components/ui/PathNode';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
@@ -13,44 +36,43 @@ import { useCredit } from '../../contexts/CreditContextCore';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
 import VocabularyPathPanel from './VocabularyPathPanel';
 import {
-    NODE_STATES,
-    REASON_LABEL_KEYS,
-    STATE_LABEL_KEYS,
-    formatBand,
-    isMeasuredBand,
-    isPressable,
-    nodeTitleKey,
-    progressFor,
-    unitTitleParts,
-    useLearningPath,
-} from '../../features/learning/useLearningPath';
+    IELTS_NODE_STATES,
+    formatBandRange,
+    formatBandRangeDash,
+    useIeltsPathActive,
+} from '../../features/learning/useIeltsPath';
 
-/**
- * Learning path — `/path` (screen 06).
- *
- * WHAT THIS SCREEN IS FOR. Home answers "what do I do today". This answers "how far am I from
- * the band I want, and what is the next small step" — it is the only surface that shows a
- * SEQUENCE. So every node is a step the learner can finish in one sitting, and its state comes
- * from the server (§4 of `_design/LEARNING-PATH.md`), computed from the work that actually
- * happened: answered questions per question type, completed attempts, graded submissions, the
- * vocabulary queue that is due.
- *
- * NOTHING HERE IS ESTIMATED. No "predicted band", no percentage towards a target that has no
- * measurement, no node whose state is decoration. Three specific consequences:
- *
- *  - **A band of 0 and the absence of a band look identical on the wire**, so both render as
- *    "chưa đo" with the explanation. Printing "band 0.0" to a learner who has not sat anything
- *    would state a result that does not exist.
- *  - **A locked node is still readable and still labelled.** It is disabled, not hidden: the
- *    learner needs to see that there IS a next step and what unlocks it, which is the entire
- *    point of showing a path instead of a list.
- *  - **The cost of a node is on the node, before it is pressed.** `costActionCode` is resolved
- *    through the credit provider, which already holds the live price list, so the number shown
- *    is the number the action will charge — there is no second copy of the price to drift.
- *
- * The one request behind it returns the goal, the position and the current unit together,
- * because the ordering rule lives on the server and the client must not re-derive it.
- */
+function iconForNode(node) {
+    if (!node) return Play;
+    if (node.state === IELTS_NODE_STATES.DONE) return Check;
+    if (node.state === IELTS_NODE_STATES.LOCKED) return Lock;
+    if (node.checkpoint || node.state === IELTS_NODE_STATES.MILESTONE) return Trophy;
+    if (node.state === IELTS_NODE_STATES.CURRENT) return Play;
+    switch (node.nodeKind) {
+        case 'VOCAB_BRIDGE':
+            return BookOpen;
+        case 'WRITING_TASK':
+            return PenLine;
+        case 'SPEAKING_PRACTICE':
+            return Mic;
+        case 'IELTS_TYPE_DRILL':
+        case 'IELTS_SCOPED':
+            return String(node.skill).toUpperCase() === 'LISTENING' ? Headphones : Target;
+        default:
+            return Play;
+    }
+}
+
+function CostToken({ amount, size = 13, className }) {
+    const label = `${amount} credit`;
+    return (
+        <span className={cn('inline-flex items-center gap-0.5 font-mono tabular-nums', className)} aria-label={label}>
+            <Coins size={size} aria-hidden="true" />
+            <span>{amount}</span>
+        </span>
+    );
+}
+
 export default function LearningPathPage() {
     const { t } = useTranslation();
     const [searchParams] = useSearchParams();
@@ -96,267 +118,818 @@ export default function LearningPathPage() {
 
 function IeltsPathPanel({ switcher }) {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-    const { path, loading, error, reload } = useLearningPath();
     const credit = useCredit();
+    const { data, loading, error, reload, activateTrack, activatingId } = useIeltsPathActive();
 
-    const unit = path?.unit ?? null;
-    const nodes = unit?.nodes ?? [];
-    const isDiagnostic = unit?.focusType === 'DIAGNOSTIC';
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [asideOpen, setAsideOpen] = useState(false);
+    const [selectedStageOrder, setSelectedStageOrder] = useState(null);
+    const [selectedNodeId, setSelectedNodeId] = useState(null);
+    const [sprintMode, setSprintMode] = useState(false);
 
-    /** A unit's name: translatable for generated focuses, the content's own title otherwise. */
-    function unitTitle(candidate) {
-        const parts = unitTitleParts(candidate);
-        if (!parts) return '';
-        if (!parts.typeKey) return candidate?.title ?? '';
-        return [parts.skillKey ? t(parts.skillKey) : null, t(parts.typeKey)].filter(Boolean).join(' — ');
-    }
+    const track = data?.track ?? null;
+    const tracks = data?.tracks ?? [];
+    const comprehensiveTracks = tracks.filter(
+        (item) => item.trackType !== 'SKILL_BOOSTER' && item.trackType !== 'LONG_TERM_MARATHON'
+    );
+    const boosterTracks = tracks.filter((item) => item.trackType === 'SKILL_BOOSTER');
+    const marathonTracks = tracks.filter((item) => item.trackType === 'LONG_TERM_MARATHON');
+    const stages = data?.stages ?? [];
+    const pacing = data?.pacing ?? null;
+    const remedialDrills = data?.remedialDrills ?? [];
+    const weakCriteria = data?.weakCriteria ?? [];
+    const nextRecommendedTrack = data?.nextRecommendedTrack ?? null;
 
-    function openNode(node) {
-        const url = node?.action?.url;
-        if (!url) return;
-        navigate(url);
-    }
+    const currentStageOrder = selectedStageOrder ?? data?.activeStageOrder ?? stages[0]?.stageOrder ?? 1;
+    const activeStage = stages.find((s) => s.stageOrder === currentStageOrder) ?? stages[0] ?? null;
 
-    const unitName = unitTitle(unit);
-    const doneCount = typeof unit?.progress?.done === 'number' ? unit.progress.done : null;
-    const totalCount = typeof unit?.progress?.total === 'number' ? unit.progress.total : null;
+    const stageNodes = activeStage?.nodes ?? [];
+    const sprintFilteredNodes =
+        sprintMode && activeStage?.status !== 'LOCKED'
+            ? stageNodes.filter((n) => n.checkpoint || n.capstone || n.priorityFix || n.recommendedNext)
+            : stageNodes;
+    const visibleStageNodes = sprintFilteredNodes.length > 0 ? sprintFilteredNodes : stageNodes;
 
-    /* The goal and the unit position belong in the SHELL HEADER, which is where the mockup puts
-       them: one `t-micro muted` line reading "Mục tiêu band 6.5 · Unit 2 / 6"
-       (_design/mockup/06-path.html). The page rendered them itself instead — two `t-body` lines
-       inside the body, so "band" appeared twice in a row (the target the learner set, then the
-       measurement that does not exist yet), and `path.unitIndex` / `path.unitCount` were in the
-       payload but rendered NOWHERE, so the mockup's "Unit 2 / 6" could not appear at all.
-       Composed from existing keys on purpose: the `learningPath` namespace is generated by
-       scripts/merge-v1-locales.mjs and is in neither v1's tree nor src/i18n/seed, so a new key
-       added to the generated file would be deleted by the next `npm run locales:merge`. */
-    const unitPosition = unit
-        ? t('learningPath.unitLabel', {
-              index:
-                  typeof path?.unitCount === 'number'
-                      ? `${unit.index ?? 1} / ${path.unitCount}`
-                      : (unit.index ?? 1),
+    const defaultStageNode =
+        visibleStageNodes.find((n) => n.recommendedNext) ??
+        visibleStageNodes.find((n) => n.state === IELTS_NODE_STATES.CURRENT) ??
+        visibleStageNodes.find((n) => n.state === IELTS_NODE_STATES.OPEN) ??
+        visibleStageNodes[0] ??
+        null;
+    const activeNode = visibleStageNodes.find((n) => n.id === selectedNodeId) ?? defaultStageNode;
+
+    const bandDash = track ? formatBandRangeDash(track.targetBandMin, track.targetBandMax) : '';
+    const headerSubtitle = track
+        ? t('ieltsPath.headerSubtitle', {
+              track: `${track.title} ${bandDash}`.trim(),
+              stage: data?.activeStageOrder ?? 1,
+              total: stages.length || 4,
           })
         : null;
-    const headerSubtitle = unitPosition
-        ? [
-              isMeasuredBand(path?.targetBand)
-                  ? t('learningPath.goalLine', { band: formatBand(path.targetBand) })
-                  : t('learningPath.noGoal'),
-              unitPosition,
-          ].join(' · ')
-        : null;
     useSetPageHeaderSubtitle(headerSubtitle);
+
+    async function handleSelectTrack(trackId) {
+        if (trackId === track?.id) {
+            setPickerOpen(false);
+            return;
+        }
+        await activateTrack(trackId);
+        setSelectedStageOrder(null);
+        setSelectedNodeId(null);
+        setPickerOpen(false);
+        setAsideOpen(false);
+    }
+
+    function handleSelectStage(stageOrder) {
+        setSelectedStageOrder(stageOrder);
+        setSelectedNodeId(null);
+    }
+
+    function getNodeCostInfo(node) {
+        if (node.freeInPath) {
+            return { amount: null, affordable: true, paid: false };
+        }
+        const costEntry = node.costActionCode ? credit.getCost(node.costActionCode) : null;
+        const cost = getCreditCostDisplay(costEntry);
+        const raw = Number(costEntry?.cost ?? 0);
+        if (!cost || raw <= 0) {
+            return { amount: null, affordable: true, paid: false };
+        }
+        const affordable = credit.availableBalance == null || credit.availableBalance >= raw;
+        return { amount: raw, affordable, paid: true };
+    }
+
+    function renderNodeMeta(node, alignRight = false) {
+        const costInfo = getNodeCostInfo(node);
+        const isDone = node.state === IELTS_NODE_STATES.DONE;
+        return (
+            <span
+                className={cn(
+                    't-micro muted inline-flex flex-wrap items-center gap-1.5 font-mono tabular-nums',
+                    alignRight && 'justify-end'
+                )}
+            >
+                {node.estimatedMinutes ? (
+                    <span>{t('ieltsPath.minutesCompact', { count: node.estimatedMinutes })}</span>
+                ) : null}
+                {isDone ? (
+                    <>
+                        {node.estimatedMinutes ? <span aria-hidden="true">·</span> : null}
+                        <span className="inline-flex items-center gap-0.5 text-[var(--correct)]">
+                            <Check size={13} aria-hidden="true" />
+                            {node.bestScore != null ? `${Math.round(Number(node.bestScore))}%` : t('ieltsPath.doneLabel')}
+                        </span>
+                    </>
+                ) : costInfo.paid ? (
+                    <>
+                        {node.estimatedMinutes ? <span aria-hidden="true">·</span> : null}
+                        <CostToken amount={costInfo.amount} size={13} />
+                    </>
+                ) : null}
+            </span>
+        );
+    }
+
+    function renderNodeCtaLabel(node) {
+        if (node.state === IELTS_NODE_STATES.DONE) {
+            return node.nodeKind === 'STRATEGY_LESSON'
+                ? t('ieltsPath.ctaReviewStrategy')
+                : t('ieltsPath.ctaReplay');
+        }
+        switch (node.nodeKind) {
+            case 'STRATEGY_LESSON':
+                return t('ieltsPath.ctaStrategy');
+            case 'VOCAB_BRIDGE':
+                return t('ieltsPath.ctaVocab');
+            case 'IELTS_TYPE_DRILL':
+                return t('ieltsPath.ctaDrill');
+            case 'WRITING_TASK':
+                return t('ieltsPath.ctaWriting');
+            case 'SPEAKING_PRACTICE':
+                return t('ieltsPath.ctaSpeaking');
+            case 'STAGE_CHECKPOINT':
+                return t('ieltsPath.ctaCheckpoint', { stage: activeStage?.stageOrder ?? 1 });
+            default:
+                return t('ieltsPath.ctaPractice');
+        }
+    }
+
+    function renderActionCard(node) {
+        const costInfo = getNodeCostInfo(node);
+        const isDone = node.state === IELTS_NODE_STATES.DONE;
+
+        return (
+            <div className="my-3 w-full max-w-[460px]">
+                <Card level="raised" padding="md" className="border-[var(--teal)]" aria-live="polite">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                            {node.priorityFix ? (
+                                <Chip tone="amber" icon={Sparkles} className="mb-1.5">
+                                    {node.priorityReason || t('ieltsPath.priorityFixBadge')}
+                                </Chip>
+                            ) : null}
+                            <strong className="t-h3 block">{node.title}</strong>
+                        </div>
+                        {isDone ? (
+                            <Chip tone="correct" icon={Check}>
+                                {t('ieltsPath.doneLabel')}
+                            </Chip>
+                        ) : node.checkpoint ? (
+                            <Chip tone="amber" icon={Trophy}>
+                                {t('ieltsPath.checkpointChip', {
+                                    next: Math.min((activeStage?.stageOrder ?? 1) + 1, stages.length || 4),
+                                })}
+                            </Chip>
+                        ) : costInfo.paid ? (
+                            <Chip
+                                tone={costInfo.affordable ? 'amber' : 'wrong'}
+                                icon={Coins}
+                                aria-label={`${costInfo.amount} credit`}
+                            >
+                                {String(costInfo.amount)}
+                            </Chip>
+                        ) : (
+                            <Chip tone="teal">{`+${node.xpReward ?? 25} XP`}</Chip>
+                        )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <ButtonLink
+                            to={node.actionUrl || '/path'}
+                            variant={isDone ? 'ghost' : 'primary'}
+                            size="sm"
+                            className="flex-1"
+                        >
+                            {isDone ? <RotateCcw size={15} aria-hidden="true" /> : null}
+                            <span>{renderNodeCtaLabel(node)}</span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </ButtonLink>
+                    </div>
+                </Card>
+            </div>
+        );
+    }
+
+    const activeUnlockedStageOrder = data?.activeStageOrder ?? 1;
+    const unlockPct = Math.round(Number(activeStage?.unlockCompletionRatio ?? 0.75) * 100);
+    const hasRemedial = remedialDrills.length > 0 || weakCriteria.length > 0;
 
     return (
         <AsyncBoundary
             loading={loading}
             error={error}
             onRetry={reload}
-            isEmpty={!loading && !error && !unit}
+            isEmpty={!loading && !error && (!track || stages.length === 0)}
             emptyTitle={t('learningPath.emptyTitle')}
             emptyBody={t('learningPath.emptyBody')}
         >
-            {/* `unit` is guarded HERE as well as in `isEmpty`, and that is not redundant: JSX
-                children are built before `AsyncBoundary` decides what to render, so a bare
-                `unit.index` would throw on the very first render — while the skeleton is
-                still the thing on screen. */}
-            {unit ? (
-                <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
-                {switcher}
-                {/* --- what is measured, and the XP total ---------------------- */}
-                {/* The GOAL is not here any more: it is the header subtitle (see above), which is
-                    where the mockup puts it. What remains is the one honest statement about
-                    measurement — a band that has not been measured is said in words, never
-                    printed as "0.0" — plus the XP total. */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <p className="t-micro muted min-w-0 flex-1">
-                        {isMeasuredBand(path?.currentBand)
-                            ? t('learningPath.currentLine', { band: formatBand(path.currentBand) })
-                            : t('learningPath.notMeasured')}
-                    </p>
-                    {typeof path?.xp === 'number' ? (
-                        <Chip tone="teal" icon={Star}>
-                            {t('learningPath.xp', { value: path.xp })}
-                        </Chip>
-                    ) : null}
-                </div>
+            {track && stages.length > 0 ? (
+                <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4">
+                    {/* Slim Top Bar: Multi-Path switcher + Track Picker trigger */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        {switcher}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-expanded={pickerOpen}
+                            aria-controls="ielts-track-sheet"
+                            onClick={() => setPickerOpen((prev) => !prev)}
+                        >
+                            <span>{`${track.title} ${bandDash}`.trim()}</span>
+                            <ChevronDown size={15} aria-hidden="true" />
+                        </Button>
+                    </div>
 
-                {/* --- the current unit ---------------------------------------- */}
-                <Card level="edge" radius="hero" padding="xl">
-                    <div className="flex flex-wrap items-start justify-between gap-5">
+                    {/* Collapsible 3-Column Track Picker (icon/chip-first, minimal text) */}
+                    {pickerOpen ? (
+                        <Card
+                            as="section"
+                            id="ielts-track-sheet"
+                            level="raised"
+                            padding="md"
+                            aria-label={t('ieltsPath.pickerTitle')}
+                        >
+                            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                                <strong className="t-label">{t('ieltsPath.pickerTitle')}</strong>
+                                <Button variant="ghost" size="sm" onClick={() => setPickerOpen(false)}>
+                                    <X size={15} aria-hidden="true" />
+                                    {t('common.close')}
+                                </Button>
+                            </div>
+                            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
+                                {[
+                                    { label: t('ieltsPath.pickerGroupComprehensive'), list: comprehensiveTracks },
+                                    { label: t('ieltsPath.pickerGroupBoosters'), list: boosterTracks },
+                                    { label: t('ieltsPath.pickerGroupMarathon'), list: marathonTracks },
+                                ]
+                                    .filter((g) => g.list.length > 0)
+                                    .map((group) => (
+                                        <div key={group.label}>
+                                            <span className="t-micro muted mb-1.5 block font-bold">{group.label}</span>
+                                            <div className="flex flex-col gap-2">
+                                                {group.list.map((opt) => {
+                                                    const isSelected = opt.id === track.id;
+                                                    const optBand = formatBandRange(
+                                                        opt.targetBandMin,
+                                                        opt.targetBandMax
+                                                    );
+                                                    const isMarathon = opt.trackType === 'LONG_TERM_MARATHON';
+                                                    return (
+                                                        <RowBox
+                                                            key={opt.id}
+                                                            as="button"
+                                                            type="button"
+                                                            center
+                                                            disabled={activatingId === opt.id}
+                                                            onClick={() => handleSelectTrack(opt.id)}
+                                                            className={cn(
+                                                                'w-full cursor-pointer justify-between text-left transition-colors',
+                                                                isSelected
+                                                                    ? 'border-2 border-[var(--teal)] bg-[var(--teal-soft)]'
+                                                                    : 'border-2 border-transparent hover:border-[var(--border-strong)]'
+                                                            )}
+                                                        >
+                                                            <span className="min-w-0 flex-1">
+                                                                <span className="flex flex-wrap items-center gap-1.5">
+                                                                    <strong className="t-label">{opt.title}</strong>
+                                                                    {isMarathon && opt.estimatedWeeks ? (
+                                                                        <Chip tone="amber">
+                                                                            {t('ieltsPath.weeksChip', {
+                                                                                weeks: opt.estimatedWeeks,
+                                                                            })}
+                                                                        </Chip>
+                                                                    ) : opt.focusSkill && opt.focusSkill !== 'ALL' ? (
+                                                                        <Chip tone="amber">{opt.focusSkill}</Chip>
+                                                                    ) : null}
+                                                                    <Chip tone="teal">{optBand}</Chip>
+                                                                    {opt.recommended ? (
+                                                                        <Chip tone="amber" icon={Sparkles}>
+                                                                            {t('ieltsPath.recommendedBadge')}
+                                                                        </Chip>
+                                                                    ) : null}
+                                                                </span>
+                                                                <span className="mt-1.5 block">
+                                                                    <ProgressBar
+                                                                        value={opt.progressPercent ?? 0}
+                                                                        tone={isSelected ? 'amber' : 'teal'}
+                                                                        label={`${opt.title} ${opt.progressPercent ?? 0}%`}
+                                                                    />
+                                                                </span>
+                                                            </span>
+                                                            <span className="t-micro muted shrink-0 font-mono tabular-nums">
+                                                                {`${opt.completedNodes ?? 0}/${opt.totalNodes ?? 0}`}
+                                                            </span>
+                                                            {isSelected ? (
+                                                                <Check
+                                                                    size={16}
+                                                                    className="shrink-0 text-[var(--teal)]"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            ) : null}
+                                                        </RowBox>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                            </div>
+                            <div className="mt-3 border-t-2 border-[var(--border)] pt-2.5">
+                                <ButtonLink to="/path/ielts/diagnostic" variant="ghost" size="sm" block>
+                                    <Sparkles size={15} aria-hidden="true" />
+                                    <span>{t('ieltsPath.pickerDiagnosticShort')}</span>
+                                </ButtonLink>
+                            </div>
+                        </Card>
+                    ) : null}
+
+                    {/* Mobile / Tablet (<1024px) ultra-compact summary strip toggling Right Panel */}
+                    <RowBox center wrap className="justify-between lg:hidden">
+                        <span className="flex flex-wrap items-center gap-2">
+                            <Chip tone="teal">{formatBandRange(track.targetBandMin, track.targetBandMax)}</Chip>
+                            <span className="t-micro font-mono font-extrabold tabular-nums">
+                                {`${track.progressPercent ?? 0}%`}
+                            </span>
+                            {pacing?.daysUntilExam != null ? (
+                                <Chip tone={pacing.examSprintRecommended ? 'amber' : 'neutral'} icon={Flag}>
+                                    {t('ieltsPath.daysShort', { days: pacing.daysUntilExam })}
+                                </Chip>
+                            ) : null}
+                        </span>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            aria-expanded={asideOpen}
+                            aria-controls="ipath-aside"
+                            onClick={() => setAsideOpen((prev) => !prev)}
+                        >
+                            <BarChart3 size={15} aria-hidden="true" />
+                            {t('ieltsPath.mobileOverviewToggle')}
+                        </Button>
+                    </RowBox>
+
+                    {/* 2-PANEL SPLIT: Left = Path | Right = Sticky Overview & Controls */}
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+                        {/* ==================== LEFT PANEL: PATH ==================== */}
                         <div className="min-w-0">
-                            <Chip tone="amber">{t('learningPath.unitLabel', { index: unit.index })}</Chip>
-                            <h2 className="t-h2 mt-2.5">{unitName}</h2>
-                            <p className="t-micro muted mt-1">
-                                {/* `nodes`, NOT `count`. Both strings interpolate `{{nodes}}`
-                                    (locales/vi.js `learningPath.unitMeta` /
-                                    `starterReason`), so passing `count` left the placeholder
-                                    on screen verbatim: "{{nodes}} bài · 1 bài kiểm tra cuối
-                                    unit". i18next substitutes only the variables present in
-                                    the options object, and `count` is not one of them — it
-                                    only selects a plural form, and neither of these keys has
-                                    `_one`/`_other` variants, which is why text rendered at
-                                    all instead of a raw key.
-                                    NOTE: the fix belongs HERE, not in the locale file. The
-                                    `learningPath` namespace is generated by
-                                    scripts/merge-v1-locales.mjs from v1's tree plus
-                                    src/i18n/seed/, and it is in NEITHER — so editing the
-                                    generated locale and then running `npm run locales:merge`
-                                    would delete the whole namespace. */}
-                                {isDiagnostic
-                                    ? t('learningPath.starterReason', { nodes: nodes.length })
-                                    : t('learningPath.unitMeta', { nodes: nodes.length })}
-                            </p>
+                            {/* Horizontal Stage Bar (scrollable for 8-10 Marathon stages) */}
+                            <div
+                                role="tablist"
+                                aria-label={t('ieltsPath.stagesAria')}
+                                className={cn(
+                                    'flex gap-2 overflow-x-auto pb-1',
+                                    stages.length <= 4 &&
+                                        (stages.length === 3
+                                            ? 'md:grid md:grid-cols-3 md:overflow-visible'
+                                            : 'md:grid md:grid-cols-4 md:overflow-visible')
+                                )}
+                            >
+                                {stages.map((stage) => {
+                                    const selected = stage.stageOrder === activeStage?.stageOrder;
+                                    const isDone = stage.status === 'COMPLETED';
+                                    const isLocked = stage.status === 'LOCKED';
+                                    const isFinal = stage.stageOrder === stages.length;
+
+                                    return (
+                                        <button
+                                            key={stage.id}
+                                            type="button"
+                                            role="tab"
+                                            id={`istage-${stage.stageOrder}-tab`}
+                                            aria-controls={`istage-${stage.stageOrder}`}
+                                            aria-selected={selected}
+                                            onClick={() => handleSelectStage(stage.stageOrder)}
+                                            className={cn(
+                                                'flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--r-control)] border-2 px-2.5 py-2 text-left transition-colors',
+                                                stages.length > 4 ? 'min-w-[148px]' : 'min-w-[132px] md:min-w-0',
+                                                selected
+                                                    ? 'border-[var(--teal)] bg-[var(--teal-soft)] shadow-[0_2px_0_0_var(--teal)]'
+                                                    : 'border-[var(--border)] bg-[var(--surface)] shadow-[0_2px_0_0_var(--border)]'
+                                            )}
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className={cn(
+                                                    'grid size-6 shrink-0 place-items-center rounded-[var(--r-chip)] font-mono text-xs font-extrabold',
+                                                    isDone
+                                                        ? 'bg-[var(--correct-soft)] text-[var(--correct)]'
+                                                        : !isLocked
+                                                          ? 'bg-[var(--teal)] text-[var(--on-teal)]'
+                                                          : 'bg-[var(--surface-alt)] text-[var(--ink-muted)]'
+                                                )}
+                                            >
+                                                {isDone ? (
+                                                    <Check size={13} />
+                                                ) : isLocked ? (
+                                                    isFinal ? (
+                                                        <Trophy size={13} />
+                                                    ) : (
+                                                        <Lock size={13} />
+                                                    )
+                                                ) : (
+                                                    stage.stageOrder
+                                                )}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <strong className="t-label block truncate">
+                                                    {t('ieltsPath.stageShortLabel', { index: stage.stageOrder })}
+                                                </strong>
+                                                <span className="t-micro muted block truncate">
+                                                    {`${stage.shortTitle} · ${stage.completedNodes}/${stage.totalNodes}`}
+                                                </span>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Active / Selected Stage Panel */}
+                            {activeStage ? (
+                                <section
+                                    id={`istage-${activeStage.stageOrder}`}
+                                    role="tabpanel"
+                                    aria-labelledby={`istage-${activeStage.stageOrder}-tab`}
+                                    className="mt-3.5 flex flex-col gap-4"
+                                >
+                                    {/* 1-line compact Stage header */}
+                                    <RowBox center wrap className="justify-between">
+                                        <span className="flex min-w-0 flex-wrap items-center gap-2">
+                                            {activeStage.status === 'LOCKED' ? (
+                                                <Lock size={15} className="text-[var(--ink-muted)]" aria-hidden="true" />
+                                            ) : null}
+                                            <strong className="t-label">{activeStage.title}</strong>
+                                            {activeStage.status === 'LOCKED' ? (
+                                                <Chip>{t('ieltsPath.stageLockRuleChip', { pct: unlockPct })}</Chip>
+                                            ) : null}
+                                        </span>
+                                        {activeStage.status === 'LOCKED' ? (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => handleSelectStage(activeUnlockedStageOrder)}
+                                            >
+                                                {t('ieltsPath.backToActiveStage', { stage: activeUnlockedStageOrder })}
+                                            </Button>
+                                        ) : activeStage.status === 'COMPLETED' ? (
+                                            <Chip tone="correct" icon={Check}>
+                                                {`${activeStage.completedNodes} / ${activeStage.totalNodes}`}
+                                            </Chip>
+                                        ) : (
+                                            <Chip tone={sprintMode ? 'teal' : 'amber'}>
+                                                {sprintMode
+                                                    ? `${visibleStageNodes.length} / ${activeStage.totalNodes}`
+                                                    : `${activeStage.completedNodes} / ${activeStage.totalNodes}`}
+                                            </Chip>
+                                        )}
+                                    </RowBox>
+
+                                    {/* Locked stage preview vs Unlocked alternating Path Nodes */}
+                                    {activeStage.status === 'LOCKED' ? (
+                                        <div className="flex flex-col gap-2">
+                                            {stageNodes.map((node) => (
+                                                <RowBox
+                                                    key={node.id}
+                                                    center
+                                                    wrap
+                                                    className="justify-between opacity-75"
+                                                >
+                                                    <span className="flex min-w-0 flex-1 items-center gap-3">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="grid size-7 shrink-0 place-items-center rounded-[var(--r-chip)] bg-[var(--surface)] text-[var(--ink-muted)]"
+                                                        >
+                                                            <Lock size={14} />
+                                                        </span>
+                                                        <span className="min-w-0 flex-1">
+                                                            <strong className="t-label block">{node.title}</strong>
+                                                            {renderNodeMeta(node)}
+                                                        </span>
+                                                    </span>
+                                                </RowBox>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <ol className="flex list-none flex-col items-center">
+                                            {visibleStageNodes.map((node, index) => {
+                                                const toRight = index % 2 === 1;
+                                                const isSelected = activeNode?.id === node.id;
+                                                const NodeIcon = iconForNode(node);
+
+                                                return (
+                                                    <li key={node.id} className="flex w-full flex-col items-center">
+                                                        {index > 0 ? (
+                                                            <span
+                                                                aria-hidden="true"
+                                                                className="h-7 w-1.5 rounded-full bg-[var(--border)]"
+                                                            />
+                                                        ) : null}
+
+                                                        <div
+                                                            className={cn(
+                                                                'flex w-full max-w-[460px] items-center gap-3.5',
+                                                                toRight && 'flex-row-reverse text-right'
+                                                            )}
+                                                        >
+                                                            <PathNode
+                                                                state={node.state}
+                                                                icon={NodeIcon}
+                                                                selected={isSelected}
+                                                                onClick={() => setSelectedNodeId(node.id)}
+                                                                label={node.title}
+                                                            />
+                                                            <div className="min-w-0 flex-1">
+                                                                {node.priorityFix || node.capstone ? (
+                                                                    <span
+                                                                        className={cn(
+                                                                            'mb-1 inline-flex flex-wrap gap-1.5',
+                                                                            toRight && 'justify-end'
+                                                                        )}
+                                                                    >
+                                                                        {node.priorityFix ? (
+                                                                            <Chip tone="amber" icon={Sparkles}>
+                                                                                {t('ieltsPath.priorityFixShort')}
+                                                                            </Chip>
+                                                                        ) : null}
+                                                                        {node.capstone ? (
+                                                                            <Chip tone="teal" icon={Trophy}>
+                                                                                {t('ieltsPath.capstoneBadge')}
+                                                                            </Chip>
+                                                                        ) : null}
+                                                                    </span>
+                                                                ) : null}
+                                                                <strong className="t-label block">{node.title}</strong>
+                                                                {renderNodeMeta(node, toRight)}
+                                                            </div>
+                                                            {node.recommendedNext ? (
+                                                                <span className="hidden shrink-0 sm:inline-flex">
+                                                                    <Lexi mood="excited" size="xs" />
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+
+                                                        {isSelected ? renderActionCard(node) : null}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
+                                    )}
+                                </section>
+                            ) : null}
                         </div>
 
-                        {/* The diagnostic unit has no measurement to draw a bar against, so it
-                            says what it is instead of showing 0 of 2. */}
-                        {!isDiagnostic && doneCount !== null && totalCount ? (
-                            <div className="min-w-[180px] flex-1">
-                                <div className="flex items-center justify-between">
-                                    <span className="t-micro muted">{t('learningPath.unitProgress')}</span>
-                                    <span className="t-micro font-mono tabular-nums">
-                                        {t('learningPath.progressRatio', { done: doneCount, total: totalCount })}
+                        {/* ==================== RIGHT PANEL: STICKY OVERVIEW & CONTROLS ==================== */}
+                        <aside
+                            id="ipath-aside"
+                            aria-label={t('ieltsPath.asideAria')}
+                            className={cn(
+                                'flex-col gap-3.5 lg:sticky lg:top-[84px]',
+                                asideOpen ? 'flex' : 'hidden lg:flex'
+                            )}
+                        >
+                            {/* Mobile-only sheet header */}
+                            <div className="flex items-center justify-between gap-2 lg:hidden">
+                                <strong className="t-label">{t('ieltsPath.mobileOverviewToggle')}</strong>
+                                <Button variant="ghost" size="sm" onClick={() => setAsideOpen(false)}>
+                                    <X size={15} aria-hidden="true" />
+                                    {t('common.close')}
+                                </Button>
+                            </div>
+
+                            {/* Card 1: Track Overview + Pacing + Integrated Exam Sprint Toggle */}
+                            <Card as="section" level="edge" padding="md">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <Chip tone="teal">
+                                        {t('ieltsPath.bandChip', {
+                                            range: formatBandRange(track.targetBandMin, track.targetBandMax),
+                                        })}
+                                    </Chip>
+                                    {data?.hasDiagnostic && data?.latestDiagnosticBandMin ? (
+                                        <Chip tone="amber" icon={Star}>
+                                            {formatBandRangeDash(
+                                                data.latestDiagnosticBandMin,
+                                                data.latestDiagnosticBandMax
+                                            )}
+                                        </Chip>
+                                    ) : null}
+                                </div>
+
+                                <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                                    <h2 className="t-h3 truncate">{track.title}</h2>
+                                    <span className="t-micro shrink-0 font-mono font-extrabold tabular-nums">
+                                        {`${track.completedNodes ?? 0}/${track.totalNodes ?? 0} · ${track.progressPercent ?? 0}%`}
                                     </span>
                                 </div>
                                 <ProgressBar
-                                    value={Math.round((doneCount / totalCount) * 100)}
+                                    value={track.progressPercent ?? 0}
                                     tone="amber"
                                     className="mt-1.5"
-                                    label={t('learningPath.unitProgressLabel', {
-                                        done: doneCount,
-                                        total: totalCount,
-                                    })}
+                                    label={t('ieltsPath.trackProgress')}
                                 />
-                            </div>
-                        ) : null}
-                    </div>
-                </Card>
 
-                {/* --- the node chain ----------------------------------------- */}
-                <ol className="flex list-none flex-col items-center">
-                    {nodes.map((node, index) => {
-                        const titleKey = nodeTitleKey(node);
-                        const nodeName = titleKey ? t(titleKey) : (node.title ?? '');
-                        const progress = progressFor(node);
-                        const progressText = progress ? t(progress.key, progress.values) : null;
-                        const stateLabel = t(STATE_LABEL_KEYS[node.state] ?? 'learningPath.stateLocked');
-                        const costEntry = node.costActionCode ? credit.getCost(node.costActionCode) : null;
-                        const cost = getCreditCostDisplay(costEntry);
-                        const affordable =
-                            !cost ||
-                            credit.availableBalance == null ||
-                            credit.availableBalance >= Number(costEntry?.cost ?? 0);
-                        const toRight = index % 2 === 1;
-                        /* The reason is shown for the node the learner is ON, and for a node they
-                           CANNOT press. "Why this, now" is a real question on the current node;
-                           "what unlocks this" is the only question a locked or milestone node
-                           raises, and the mockup states it on both ("Mở sau bài hiện tại",
-                           "Mở sau 5 bài" — mockup/06-path.html). Showing it under DONE nodes too
-                           would be five explanations competing with five labels, which is why it
-                           stays scoped to these three states. */
-                        const reasonKey =
-                            node.state === NODE_STATES.DONE ? null : REASON_LABEL_KEYS[node.stateReason];
-
-                        return (
-                            <li key={node.key} className="flex w-full flex-col items-center">
-                                {index > 0 ? (
-                                    /* The connector: 6x34 rounded, as the mockup draws it. It was
-                                       24x2 and square, which reads as a hairline rule rather than
-                                       a segment of one chain. */
-                                    <span
-                                        aria-hidden="true"
-                                        className="h-[34px] w-1.5 rounded-full bg-[var(--border)]"
-                                    />
-                                ) : null}
-
-                                <div
-                                    className={cn(
-                                        'flex w-full max-w-[560px] items-center gap-4',
-                                        /* Under 480px the label is dropped and the chain becomes a
-                                           single centred column of large tap targets — the mockup's
-                                           `@media (max-width: 479px)` rule, which was missing here. */
-                                        'max-[479px]:justify-center',
-                                        toRight && 'flex-row-reverse'
-                                    )}
-                                >
-                                    <PathNode
-                                        state={node.state}
-                                        disabled={!isPressable(node)}
-                                        onClick={() => openNode(node)}
-                                        label={[nodeName, stateLabel, progressText]
-                                            .filter(Boolean)
-                                            .join(' — ')}
-                                    />
-
+                                {/* Icon-first pacing tiles */}
+                                {pacing ? (
                                     <div
                                         className={cn(
-                                            'min-w-0 flex-1 max-[479px]:hidden',
-                                            toRight && 'text-right'
+                                            'mt-3 grid gap-2',
+                                            pacing.daysUntilExam != null ? 'grid-cols-2' : 'grid-cols-1'
                                         )}
                                     >
-                                        <strong className="t-label block">{nodeName}</strong>
-                                        <span className="t-micro muted block">
-                                            {[stateLabel, progressText].filter(Boolean).join(' · ')}
-                                        </span>
-                                        {reasonKey ? (
-                                            <span className="t-micro block text-[var(--attention)]">
-                                                {t(reasonKey)}
+                                        <RowBox center className="gap-2">
+                                            <Clock
+                                                size={16}
+                                                className="shrink-0 text-[var(--teal)]"
+                                                aria-hidden="true"
+                                            />
+                                            <span className="min-w-0">
+                                                <strong className="t-label block font-mono tabular-nums">
+                                                    {t('ieltsPath.dailyMinutesShort', {
+                                                        minutes: pacing.dailyGoalMinutes,
+                                                    })}
+                                                </strong>
+                                                <span className="t-micro muted block">
+                                                    {t('ieltsPath.weeksEstimateShort', {
+                                                        weeks: Math.max(
+                                                            1,
+                                                            pacing.estimatedWeeksRemaining || track.estimatedWeeks || 4
+                                                        ),
+                                                    })}
+                                                </span>
                                             </span>
-                                        ) : null}
-                                        {cost ? (
-                                            <span className="mt-1.5 inline-flex">
-                                                <Chip tone={affordable ? 'neutral' : 'amber'} icon={Coins}>
-                                                    {/* The same amount label the other cost controls use,
-                                                        inside a translated sentence: the helper decides
-                                                        WHETHER a price applies, the locale decides the words. */}
-                                                    {t('learningPath.costLine', { amount: cost.amountLabel })}
-                                                </Chip>
-                                            </span>
+                                        </RowBox>
+                                        {pacing.daysUntilExam != null ? (
+                                            <RowBox center className="gap-2">
+                                                <Flag
+                                                    size={16}
+                                                    className="shrink-0 text-[var(--attention)]"
+                                                    aria-hidden="true"
+                                                />
+                                                <span className="min-w-0">
+                                                    <strong className="t-label block font-mono tabular-nums">
+                                                        {t('ieltsPath.examDaysValue', { days: pacing.daysUntilExam })}
+                                                    </strong>
+                                                    <span className="t-micro muted block">
+                                                        {t('ieltsPath.examDaysCaption')}
+                                                    </span>
+                                                </span>
+                                            </RowBox>
                                         ) : null}
                                     </div>
+                                ) : null}
+
+                                {/* Integrated Exam Sprint Toggle (when targetExamDate <= 21 days) */}
+                                {pacing?.examSprintRecommended ? (
+                                    <RowBox
+                                        center
+                                        className="mt-2.5 justify-between border-2 border-[var(--amber)] bg-[var(--amber-soft)]"
+                                    >
+                                        <span className="flex min-w-0 items-center gap-2">
+                                            <Flame
+                                                size={16}
+                                                className="shrink-0 text-[var(--attention)]"
+                                                aria-hidden="true"
+                                            />
+                                            <strong className="t-label truncate">{t('ieltsPath.sprintShortTitle')}</strong>
+                                        </span>
+                                        <Button
+                                            variant={sprintMode ? 'primary' : 'secondary'}
+                                            size="sm"
+                                            aria-pressed={sprintMode}
+                                            onClick={() => setSprintMode((prev) => !prev)}
+                                        >
+                                            {sprintMode ? t('ieltsPath.sprintOnLabel') : t('ieltsPath.sprintOffLabel')}
+                                        </Button>
+                                    </RowBox>
+                                ) : null}
+
+                                {/* Quick icon links */}
+                                <div className="mt-3 grid grid-cols-2 gap-2 border-t-2 border-[var(--border)] pt-3">
+                                    <ButtonLink to="/path/ielts/readiness" variant="ghost" size="sm">
+                                        <BarChart3 size={15} aria-hidden="true" />
+                                        {t('ieltsPath.readinessShortCta')}
+                                    </ButtonLink>
+                                    <ButtonLink to="/settings" variant="ghost" size="sm">
+                                        <Settings size={15} aria-hidden="true" />
+                                        {t('ieltsPath.goalShortCta')}
+                                    </ButtonLink>
                                 </div>
-                            </li>
-                        );
-                    })}
-                </ol>
+                            </Card>
 
-                {/* --- the next unit ----------------------------------------- */}
-                {path?.nextUnit ? (
-                    <Card level="edge" padding="md" className="flex flex-wrap items-center gap-3">
-                        <Lexi mood="idle" size="xs" />
-                        <div className="min-w-[180px] flex-1">
-                            <h3 className="t-label">
-                                {t('learningPath.nextUnitTitle', { unit: unitTitle(path.nextUnit) })}
-                            </h3>
-                            <p className="t-micro muted mt-0.5">
-                                {t('learningPath.nextUnitHint', { index: unit?.index ?? 1 })}
-                            </p>
-                        </div>
-                        {Array.isArray(path.nextUnit.topics) && path.nextUnit.topics.length > 0 ? (
-                            <div className="flex flex-wrap gap-2">
-                                {path.nextUnit.topics.map((topic) => (
-                                    <Chip key={topic}>{topic}</Chip>
-                                ))}
-                            </div>
-                        ) : null}
-                    </Card>
-                ) : null}
+                            {/* Card 2: Adaptive Remedial (compact icon-first rows) */}
+                            {hasRemedial ? (
+                                <Card
+                                    as="section"
+                                    level="edge"
+                                    padding="md"
+                                    aria-label={t('ieltsPath.remedialAria')}
+                                    className="border-[var(--amber)]"
+                                >
+                                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                                        <Chip tone="amber" icon={Sparkles}>
+                                            {t('ieltsPath.remedialShortTitle')}
+                                        </Chip>
+                                    </div>
+                                    {remedialDrills.length > 0 ? (
+                                        <div className="flex flex-col gap-2">
+                                            {remedialDrills.map((drill) => (
+                                                <RowBox key={drill.id} center className="justify-between">
+                                                    <span className="min-w-0 flex-1">
+                                                        <strong className="t-label block truncate">
+                                                            {`${drill.skill} · ${drill.label}`}
+                                                        </strong>
+                                                        <span className="t-micro muted block font-mono tabular-nums">
+                                                            {`${drill.accuracyPercent}% · ${t('ieltsPath.minutesCompact', {
+                                                                count: drill.estimatedMinutes ?? 6,
+                                                            })}`}
+                                                        </span>
+                                                    </span>
+                                                    <ButtonLink
+                                                        to={drill.actionUrl}
+                                                        variant="secondary"
+                                                        size="sm"
+                                                        aria-label={`${t('ieltsPath.remedialCta')} ${drill.skill} ${drill.label}`}
+                                                    >
+                                                        <ArrowRight size={15} aria-hidden="true" />
+                                                    </ButtonLink>
+                                                </RowBox>
+                                            ))}
+                                        </div>
+                                    ) : null}
+                                    {weakCriteria.length > 0 ? (
+                                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                            {weakCriteria.map((c) => {
+                                                const isSpeaking = String(c.skill).toUpperCase() === 'SPEAKING';
+                                                const CriterionIcon = isSpeaking ? Mic : PenLine;
+                                                return (
+                                                    <Chip
+                                                        key={`${c.skill}-${c.criterionCode}`}
+                                                        tone="amber"
+                                                        icon={CriterionIcon}
+                                                        aria-label={`${c.skill} ${c.criterionCode} ${c.averageScore}/${c.targetScore}`}
+                                                    >
+                                                        {`${c.criterionCode} ${c.averageScore}/${c.targetScore}`}
+                                                    </Chip>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : null}
+                                </Card>
+                            ) : null}
 
-                {/* The goal CTA. The comment that used to sit here claimed "the unit header already
-                    carries the goal" — it does not, and never did: the unit Card holds a chip, a
-                    title, the meta line and a progress bar. The goal is the HEADER SUBTITLE now,
-                    so when it is unset this button is the one way to set it, with no duplicate
-                    sentence above it. */}
-                {!isMeasuredBand(path?.targetBand) ? (
-                    <div className="text-center">
-                        <Button variant="secondary" onClick={() => navigate('/onboarding')}>
-                            {t('learningPath.setGoal')}
-                        </Button>
+                            {/* Card 3: Single contextual slot (Track Completed Progression OR Quick Diagnostic) */}
+                            {data?.trackCompleted && nextRecommendedTrack ? (
+                                <Card
+                                    as="section"
+                                    level="edge"
+                                    padding="md"
+                                    aria-label={t('ieltsPath.progressionAria')}
+                                    className="border-[var(--teal)]"
+                                >
+                                    <div className="flex flex-col gap-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <Chip tone="correct" icon={Trophy}>
+                                                {t('ieltsPath.trackCompletedChip')}
+                                            </Chip>
+                                            <Chip tone="teal">
+                                                {formatBandRange(
+                                                    nextRecommendedTrack.targetBandMin,
+                                                    nextRecommendedTrack.targetBandMax
+                                                )}
+                                            </Chip>
+                                        </div>
+                                        <Button
+                                            variant="primary"
+                                            size="sm"
+                                            block
+                                            disabled={activatingId === nextRecommendedTrack.id}
+                                            onClick={() => handleSelectTrack(nextRecommendedTrack.id)}
+                                        >
+                                            {t('ieltsPath.progressionCta', { track: nextRecommendedTrack.title })}
+                                            <ArrowRight size={15} aria-hidden="true" />
+                                        </Button>
+                                    </div>
+                                </Card>
+                            ) : !data?.hasDiagnostic ? (
+                                <Card
+                                    as="section"
+                                    level="flat"
+                                    padding="md"
+                                    aria-label={t('ieltsPath.diagBannerAria')}
+                                    className="border-2 border-dashed border-[var(--teal)] bg-[var(--teal-soft)]"
+                                >
+                                    <div className="flex items-center gap-2.5">
+                                        <Lexi mood="explain" size="xs" />
+                                        <div className="min-w-0 flex-1">
+                                            <strong className="t-label block">{t('ieltsPath.diagShortTitle')}</strong>
+                                            <span className="t-micro muted block font-mono tabular-nums">~10p</span>
+                                        </div>
+                                        <ButtonLink to="/path/ielts/diagnostic" variant="primary" size="sm">
+                                            {t('ieltsPath.diagShortCta')}
+                                            <ArrowRight size={14} aria-hidden="true" />
+                                        </ButtonLink>
+                                    </div>
+                                </Card>
+                            ) : null}
+                        </aside>
                     </div>
-                ) : null}
                 </div>
             ) : null}
         </AsyncBoundary>

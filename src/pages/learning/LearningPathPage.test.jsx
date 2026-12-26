@@ -3,24 +3,19 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-/**
- * The learning path (screen 06).
- *
- * The screen's job is to be believed, so these tests are about what it REFUSES to say:
- *
- *  - a band that was never measured must not render as "0.0";
- *  - a node that reports no progress must not get an invented "0/0";
- *  - a locked node must be disabled but still readable — the learner has to see that the next
- *    step exists, which is the whole reason to show a path rather than a list;
- *  - the cost of a node must be visible BEFORE the press, and must come from the live credit
- *    config rather than from the payload.
- */
-const getPath = vi.fn();
+const getActivePath = vi.fn();
+const activateTrack = vi.fn();
 const getCost = vi.fn(() => null);
 
 vi.mock('../../api', () => ({
     ApiError: class ApiError extends Error {},
-    learningPathApi: { getPath: (...args) => getPath(...args) },
+    ieltsPathApi: {
+        getActivePath: (...args) => getActivePath(...args),
+        activateTrack: (...args) => activateTrack(...args),
+    },
+    vocabCurriculumApi: {
+        getLatestPlacement: vi.fn().mockResolvedValue({ data: { data: null } }),
+    },
 }));
 
 vi.mock('../../contexts/CreditContextCore', () => ({
@@ -32,10 +27,9 @@ const { default: LearningPathPage } = await import('./LearningPathPage');
 const { PageHeaderProvider } = await import('../../app/PageHeaderContext');
 const { usePageHeaderSubtitle } = await import('../../app/PageHeaderContextCore');
 
-/** Stands in for the shell: renders the subtitle the page publishes. */
 function HeaderProbe() {
     const subtitle = usePageHeaderSubtitle();
-    return subtitle ? <p>{subtitle}</p> : null;
+    return subtitle ? <p data-testid="header-subtitle">{subtitle}</p> : null;
 }
 
 beforeAll(async () => {
@@ -43,331 +37,345 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-    getPath.mockReset();
+    getActivePath.mockReset();
+    activateTrack.mockReset();
     getCost.mockReset();
     getCost.mockReturnValue(null);
 });
 
-const envelope = (data) => ({ data: { success: true, message: 'OK', data } });
+const OK = (data) => ({ data: { success: true, message: 'OK', data } });
 
-const node = (overrides) => ({
-    key: 'node',
-    kind: 'TYPE_DRILL',
-    title: 'fallback title',
-    state: 'LOCKED',
-    stateReason: 'NEEDS_PREVIOUS_NODE',
-    progress: null,
-    estimatedMinutes: 8,
-    costActionCode: null,
-    action: { type: 'ROUTE', url: '/ielts?mode=quick&questionType=MATCHING_HEADINGS' },
-    ...overrides,
-});
-
-/** A unit with one node in each state, which is also the shape the mockup draws. */
-const PATH = {
-    targetBand: 6.5,
-    currentBand: null,
-    xp: 2480,
-    unitIndex: 2,
-    unitCount: 6,
-    unit: {
-        key: 'reading.matching_headings',
-        index: 2,
-        focusType: 'QUESTION_TYPE',
-        skill: 'READING',
-        questionType: 'MATCHING_HEADINGS',
-        title: 'server title (should not be needed)',
-        progress: { done: 2, total: 4, percent: 50 },
-        nodes: [
-            node({
-                key: 'a',
-                state: 'DONE',
-                stateReason: 'DRILL_TARGET_MET',
-                questionType: 'MATCHING_HEADINGS',
-                progress: { answered: 10, target: 10, correct: 8, accuracy: 0.8 },
-            }),
-            node({
-                key: 'b',
-                state: 'CURRENT',
-                stateReason: 'WEAKEST_MEASURED_TYPE',
-                questionType: 'TRUE_FALSE_NOT_GIVEN',
-                progress: { answered: 3, target: 10, correct: 1, accuracy: 0.33 },
-            }),
-            node({ key: 'c', state: 'LOCKED', stateReason: 'NEEDS_PREVIOUS_NODE', questionType: 'SUMMARY_COMPLETION' }),
-            node({
-                key: 'd',
-                kind: 'UNIT_CHECK',
-                state: 'LOCKED',
-                stateReason: 'NEEDS_ALL_UNIT_NODES',
-                questionType: null,
-                title: 'Kiểm tra cuối unit',
-                costActionCode: 'IELTS_START',
-            }),
-        ],
+const ACTIVE_PATH = {
+    track: {
+        id: 't-core',
+        slug: 'ielts-core-55-65',
+        title: 'IELTS Core',
+        subtitle: 'Làm chủ 4 kỹ năng',
+        targetBandMin: 5.5,
+        targetBandMax: 6.5,
+        estimatedWeeks: 5,
+        active: true,
+        recommended: true,
+        completedNodes: 5,
+        totalNodes: 20,
+        progressPercent: 25,
     },
-    nextUnit: {
-        key: 'writing.task_1',
-        index: 3,
-        focusType: 'WRITING_TASK_TYPE',
-        skill: 'WRITING',
-        writingTaskType: 'TASK_1',
-        title: 'server next-unit title',
-        topics: ['Biểu đồ', 'Quy trình', 'Bản đồ'],
+    tracks: [
+        {
+            id: 't-found',
+            slug: 'ielts-foundation-45-55',
+            title: 'IELTS Foundation',
+            subtitle: 'Nền tảng',
+            targetBandMin: 4.5,
+            targetBandMax: 5.5,
+            estimatedWeeks: 4,
+            active: false,
+            recommended: false,
+            completedNodes: 0,
+            totalNodes: 20,
+            progressPercent: 0,
+        },
+        {
+            id: 't-core',
+            slug: 'ielts-core-55-65',
+            title: 'IELTS Core',
+            subtitle: 'Làm chủ 4 kỹ năng',
+            trackType: 'BAND_COMPREHENSIVE',
+            targetBandMin: 5.5,
+            targetBandMax: 6.5,
+            estimatedWeeks: 5,
+            active: true,
+            recommended: true,
+            completedNodes: 5,
+            totalNodes: 20,
+            progressPercent: 25,
+        },
+        {
+            id: 't-booster-w',
+            slug: 'ielts-booster-writing',
+            title: 'Writing Booster',
+            subtitle: 'Tập trung Task 1 & Task 2',
+            trackType: 'SKILL_BOOSTER',
+            focusSkill: 'WRITING',
+            targetBandMin: 6.0,
+            targetBandMax: 7.0,
+            estimatedWeeks: 3,
+            active: false,
+            recommended: false,
+            completedNodes: 0,
+            totalNodes: 15,
+            progressPercent: 0,
+        },
+        {
+            id: 't-marathon-8w',
+            slug: 'ielts-marathon-8w',
+            title: 'IELTS Marathon · 8 tuần',
+            subtitle: '8 Chặng xoắn ốc · Capstone tổng hợp mỗi chặng',
+            trackType: 'LONG_TERM_MARATHON',
+            focusSkill: 'ALL',
+            targetBandMin: 4.5,
+            targetBandMax: 6.5,
+            estimatedWeeks: 8,
+            active: false,
+            recommended: false,
+            completedNodes: 0,
+            totalNodes: 64,
+            progressPercent: 0,
+        },
+    ],
+    remedialDrills: [
+        {
+            id: 'rem-1',
+            skill: 'READING',
+            questionType: 'TRUE_FALSE_NOT_GIVEN',
+            label: 'True / False / Not Given',
+            accuracyPercent: 42,
+            answeredCount: 7,
+            estimatedMinutes: 6,
+            freeInPath: true,
+            actionUrl: '/ielts/take?attemptMode=QUICK&scopeType=QUESTION_TYPE&questionType=TRUE_FALSE_NOT_GIVEN&skill=READING&remedial=true',
+        },
+    ],
+    weakCriteria: [
+        {
+            skill: 'WRITING',
+            criterionCode: 'TR',
+            label: 'Task Response',
+            averageScore: 5.0,
+            targetScore: 6.5,
+        },
+    ],
+    pacing: {
+        dailyGoalMinutes: 30,
+        targetExamDate: '2027-02-01',
+        daysUntilExam: 62,
+        remainingMinutes: 200,
+        estimatedWeeksRemaining: 4,
     },
+    hasDiagnostic: false,
+    activeStageOrder: 2,
+    stages: [
+        {
+            id: 's1',
+            stageOrder: 1,
+            code: 'c1',
+            title: 'Chặng 1 · Đọc & Nghe',
+            shortTitle: 'Đọc & Nghe',
+            status: 'COMPLETED',
+            completedNodes: 5,
+            totalNodes: 5,
+            nodes: [
+                {
+                    id: 'n1',
+                    nodeOrder: 1,
+                    nodeKind: 'STRATEGY_LESSON',
+                    title: 'Chiến thuật · Skimming',
+                    skill: 'READING',
+                    estimatedMinutes: 3,
+                    xpReward: 15,
+                    checkpoint: false,
+                    freeInPath: true,
+                    costActionCode: null,
+                    state: 'DONE',
+                    recommendedNext: false,
+                    bestScore: 100,
+                    actionUrl: '/path/ielts/lesson/l1?nodeId=n1',
+                },
+            ],
+        },
+        {
+            id: 's2',
+            stageOrder: 2,
+            code: 'c2',
+            title: 'Chặng 2 · Writing & R/L',
+            shortTitle: 'Writing & R/L',
+            status: 'ACTIVE',
+            completedNodes: 1,
+            totalNodes: 5,
+            nodes: [
+                {
+                    id: 'n2',
+                    nodeOrder: 1,
+                    nodeKind: 'STRATEGY_LESSON',
+                    title: 'Chiến thuật · True / False / Not Given',
+                    skill: 'READING',
+                    estimatedMinutes: 3,
+                    xpReward: 15,
+                    checkpoint: false,
+                    freeInPath: true,
+                    costActionCode: null,
+                    state: 'CURRENT',
+                    recommendedNext: true,
+                    priorityFix: true,
+                    priorityReason: 'Đúng 42% · Ưu tiên sửa',
+                    actionUrl: '/path/ielts/lesson/l2?nodeId=n2',
+                },
+                {
+                    id: 'n3',
+                    nodeOrder: 2,
+                    nodeKind: 'WRITING_TASK',
+                    title: 'Writing Task 1 · Biểu đồ cột',
+                    skill: 'WRITING',
+                    estimatedMinutes: 20,
+                    xpReward: 45,
+                    checkpoint: false,
+                    freeInPath: false,
+                    costActionCode: 'WRITING_START',
+                    state: 'OPEN',
+                    recommendedNext: false,
+                    actionUrl: '/writing/task/w1?from=ielts-path&nodeId=n3',
+                },
+            ],
+        },
+        {
+            id: 's3',
+            stageOrder: 3,
+            code: 'c3',
+            title: 'Chặng 3 · Speaking',
+            shortTitle: 'Speaking',
+            status: 'LOCKED',
+            completedNodes: 0,
+            totalNodes: 5,
+            nodes: [
+                {
+                    id: 'n4',
+                    nodeOrder: 1,
+                    nodeKind: 'SPEAKING_PRACTICE',
+                    title: 'Speaking Part 2 · Cue Card',
+                    skill: 'SPEAKING',
+                    estimatedMinutes: 8,
+                    xpReward: 40,
+                    checkpoint: false,
+                    freeInPath: false,
+                    costActionCode: 'SPEAKING_START',
+                    state: 'LOCKED',
+                    recommendedNext: false,
+                    actionUrl: '/speaking/practice/sp1',
+                },
+            ],
+        },
+    ],
 };
 
 function renderPage() {
     return render(
         <MemoryRouter initialEntries={['/path']}>
-            <Routes>
-                <Route path="/path" element={<LearningPathPage />} />
-                <Route path="/ielts" element={<div>practice screen</div>} />
-                <Route path="/onboarding" element={<div>onboarding screen</div>} />
-            </Routes>
+            <PageHeaderProvider>
+                <HeaderProbe />
+                <Routes>
+                    <Route path="/path" element={<LearningPathPage />} />
+                    <Route path="/path/ielts/lesson/:lessonId" element={<div>strategy lesson screen</div>} />
+                    <Route path="/path/ielts/diagnostic" element={<div>diagnostic screen</div>} />
+                </Routes>
+            </PageHeaderProvider>
         </MemoryRouter>
     );
 }
 
-describe('LearningPathPage — what it shows', () => {
-    it('names the unit from machine values rather than the server sentence', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
+describe('LearningPathPage — Hybrid IELTS Path (2-Panel Icon-First)', () => {
+    it('renders 2-panel track overview, pacing tiles, diagnostic slot, and active stage nodes', async () => {
+        getActivePath.mockResolvedValue(OK(ACTIVE_PATH));
         renderPage();
 
-        expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Reading — Nối tiêu đề');
-        expect(screen.queryByText('server title (should not be needed)')).not.toBeInTheDocument();
-    });
-
-    it('shows the drill progress as answered over target', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        expect(await screen.findByText('Đang học · câu 3/10')).toBeInTheDocument();
-        expect(screen.getByText('Xong · câu 10/10')).toBeInTheDocument();
-    });
-
-    it('says the band is unmeasured instead of printing 0.0', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        expect(await screen.findByText(/Chưa đo được band/)).toBeInTheDocument();
-        expect(screen.queryByText(/Band hiện tại/)).not.toBeInTheDocument();
-    });
-
-    it('shows a measured band when there is one', async () => {
-        getPath.mockResolvedValue(envelope({ ...PATH, currentBand: 6 }));
-        renderPage();
-
-        expect(await screen.findByText('Band hiện tại 6.0')).toBeInTheDocument();
-        expect(screen.queryByText(/Chưa đo được band/)).not.toBeInTheDocument();
-    });
-
-    it('explains why the current node is the current one, and only that node', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        /* One reason, on the node the learner is on. Under all four it would be noise. */
-        expect(await screen.findByText('Dạng bạn sai nhiều nhất')).toBeInTheDocument();
-        expect(screen.queryByText('Bạn đã đạt mục tiêu ở dạng câu hỏi này')).not.toBeInTheDocument();
-    });
-
-    it('previews the next unit with its topic chips', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        expect(await screen.findByText('Unit tiếp theo: Writing — Writing Task 1')).toBeInTheDocument();
-        expect(screen.getByText('Biểu đồ')).toBeInTheDocument();
-    });
-});
-
-describe('LearningPathPage — states and presses', () => {
-    it('renders a locked node as disabled but still labelled', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        const locked = await screen.findByRole('button', { name: /Hoàn thành tóm tắt — Khoá/ });
-        expect(locked).toBeDisabled();
-        /* Readable, not hidden: seeing the next step is the point of a path. */
-        expect(screen.getByText('Hoàn thành tóm tắt')).toBeInTheDocument();
-    });
-
-    it('carries the state into the accessible name, so colour is not the only signal', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        expect(await screen.findByRole('button', { name: /Nối tiêu đề — Xong — câu 10\/10/ })).toBeEnabled();
-        expect(screen.getByRole('button', { name: /True \/ False \/ Not Given — Đang học/ })).toBeEnabled();
-        expect(screen.getByRole('button', { name: /Kiểm tra cuối unit — Khoá/ })).toBeDisabled();
-    });
-
-    it('opens the node’s own action url', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        const user = userEvent.setup();
-        renderPage();
-
-        await user.click(await screen.findByRole('button', { name: /True \/ False \/ Not Given — Đang học/ }));
-
-        expect(await screen.findByText('practice screen')).toBeInTheDocument();
-    });
-
-    it('does nothing when a node carries no action', async () => {
-        getPath.mockResolvedValue(
-            envelope({
-                ...PATH,
-                unit: { ...PATH.unit, nodes: [node({ key: 'x', state: 'CURRENT', action: null })] },
-            })
-        );
-        const user = userEvent.setup();
-        renderPage();
-
-        await user.click(await screen.findByRole('button', { name: /Đang học/ }));
-        expect(screen.queryByText('practice screen')).not.toBeInTheDocument();
-    });
-});
-
-describe('LearningPathPage — cost before the press', () => {
-    it('shows the price from the live credit config, not from the payload', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        getCost.mockImplementation((code) => (code === 'IELTS_START' ? { cost: 5, mode: 'CHARGE' } : null));
-        renderPage();
-
-        /* The amount label carries the sign, as it does on every other cost control. */
-        expect(await screen.findByText('Tốn -5 credit')).toBeInTheDocument();
-        expect(getCost).toHaveBeenCalledWith('IELTS_START');
-    });
-
-    it('shows no price when the action is free or disabled', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        getCost.mockReturnValue({ cost: 5, mode: 'DISABLED' });
-        renderPage();
-
-        await screen.findByRole('heading', { level: 2 });
-        expect(screen.queryByText(/credit\)/)).not.toBeInTheDocument();
-    });
-});
-
-describe('LearningPathPage — the header line, and the placeholder bug', () => {
-    /**
-     * `{{nodes}} bài · 1 bài kiểm tra cuối unit` shipped on this screen: the locale string
-     * interpolates `{{nodes}}` and the call site passed `{ count: nodes.length }`, so i18next
-     * had nothing to substitute and printed the placeholder verbatim to the learner.
-     *
-     * Two assertions, because they fail differently: the count must be there (the fix works),
-     * and no `{{` may survive anywhere on the screen (it cannot come back on a sibling string).
-     */
-    it('renders the node count instead of a raw {{nodes}} placeholder', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        renderPage();
-
-        expect(await screen.findByText('4 bài · 1 bài kiểm tra cuối unit')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { level: 2, name: 'IELTS Core' })).toBeInTheDocument();
+        expect(await screen.findByTestId('header-subtitle')).toHaveTextContent('IELTS Core 5.5–6.5 · Chặng 2 / 3');
+        expect(screen.getByText('30p/ngày')).toBeInTheDocument();
+        expect(screen.getByText('62 ngày')).toBeInTheDocument();
+        expect(screen.getByText('Đo đầu vào')).toBeInTheDocument();
         expect(document.body.textContent).not.toContain('{{');
     });
 
-    it('substitutes the placeholder for a diagnostic account too', async () => {
-        /* The second call site of the same bug: `starterReason`. A brand-new account sees this. */
-        getPath.mockResolvedValue(
-            envelope({
-                ...PATH,
-                targetBand: null,
-                unit: { ...PATH.unit, focusType: 'DIAGNOSTIC', nodes: [node({ key: 'd1', state: 'CURRENT' })] },
-            })
-        );
-        renderPage();
-
-        expect(await screen.findByText(/Làm 1 bài này trước/)).toBeInTheDocument();
-        expect(document.body.textContent).not.toContain('{{');
-    });
-
-    it('publishes "goal · unit position" as the shell header subtitle', async () => {
-        /* The mockup puts this line in the shell header (_design/mockup/06-path.html), not in the
-           body: two `t-body` lines in the body put the word "band" twice in a row, once as the
-           target and once as the unmeasured value. `unitIndex`/`unitCount` are in the payload and
-           were rendered nowhere, so "Unit 2 / 6" could not appear at all. */
-        getPath.mockResolvedValue(envelope(PATH));
-
-        render(
-            <MemoryRouter initialEntries={['/path']}>
-                <PageHeaderProvider>
-                    <HeaderProbe />
-                    <Routes>
-                        <Route path="/path" element={<LearningPathPage />} />
-                    </Routes>
-                </PageHeaderProvider>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByText('Mục tiêu band 6.5 · Unit 2 / 6')).toBeInTheDocument();
-    });
-
-    it('says the goal is unset in the header, and keeps the CTA as the only other mention', async () => {
-        getPath.mockResolvedValue(envelope({ ...PATH, targetBand: null }));
-
-        render(
-            <MemoryRouter initialEntries={['/path']}>
-                <PageHeaderProvider>
-                    <HeaderProbe />
-                    <Routes>
-                        <Route path="/path" element={<LearningPathPage />} />
-                    </Routes>
-                </PageHeaderProvider>
-            </MemoryRouter>
-        );
-
-        expect(await screen.findByText('Chưa đặt mục tiêu band · Unit 2 / 6')).toBeInTheDocument();
-        /* The button, and NOT a second sentence repeating the same fact. */
-        expect(screen.getByRole('button', { name: 'Đặt mục tiêu band' })).toBeInTheDocument();
-        expect(screen.getAllByText(/Chưa đặt mục tiêu band/)).toHaveLength(1);
-    });
-
-    it('renders the next-unit footer as a compact horizontal row with xs Lexi', async () => {
-        getPath.mockResolvedValue(envelope(PATH));
-        const { container } = renderPage();
-
-        await screen.findByText('Unit tiếp theo: Writing — Writing Task 1');
-        const lexi = container.querySelector('img[alt=""]');
-        const row = lexi?.closest('div[class*="items-center"]');
-
-        expect(row, 'the next-unit card must align Lexi and text in a compact horizontal row').not.toBeNull();
-        expect(row.className).toContain('flex-wrap');
-        expect(lexi?.getAttribute('width')).toBe('40');
-    });
-});
-
-describe('LearningPathPage — the empty path', () => {    const DIAGNOSTIC = {
-        targetBand: null,
-        currentBand: null,
-        xp: 0,
-        unitIndex: 1,
-        unitCount: 1,
-        unit: {
-            key: 'diagnostic',
-            index: 1,
-            focusType: 'DIAGNOSTIC',
-            skill: null,
-            title: 'server diagnostic title',
-            progress: { done: 0, total: 2 },
-            nodes: [
-                node({ key: 'd1', state: 'CURRENT', stateReason: 'DIAGNOSTIC_BASELINE', kind: 'SCOPED_PRACTICE' }),
-                node({ key: 'd2', state: 'LOCKED', stateReason: 'NEEDS_PREVIOUS_NODE', kind: 'SCOPED_PRACTICE' }),
-            ],
-        },
-        nextUnit: null,
-    };
-
-    it('explains why the path is short instead of drawing progress towards nothing', async () => {
-        getPath.mockResolvedValue(envelope(DIAGNOSTIC));
-        renderPage();
-
-        expect(await screen.findByText(/Chưa đủ dữ liệu để xếp lộ trình/)).toBeInTheDocument();
-        /* No unit progress bar: there is no measurement behind it yet. */
-        expect(screen.queryByRole('progressbar', { name: /Tiến độ unit/ })).not.toBeInTheDocument();
-    });
-
-    it('offers the goal-setting step when no target band is set', async () => {
-        getPath.mockResolvedValue(envelope(DIAGNOSTIC));
+    it('lets user tap any open node in active stage, hides 0-credit, and keeps credit out of CTA button', async () => {
+        getActivePath.mockResolvedValue(OK(ACTIVE_PATH));
+        getCost.mockImplementation((code) => (code === 'WRITING_START' ? { cost: 2, mode: 'CHARGE' } : null));
         const user = userEvent.setup();
         renderPage();
 
-        await user.click(await screen.findByRole('button', { name: 'Đặt mục tiêu band' }));
-        expect(await screen.findByText('onboarding screen')).toBeInTheDocument();
+        /* Free nodes and Remedial card omit 0 credit completely */
+        expect(await screen.findByRole('heading', { level: 2, name: 'IELTS Core' })).toBeInTheDocument();
+        expect(screen.queryByLabelText('0 credit')).not.toBeInTheDocument();
+
+        const writingNodeBtn = screen.getByRole('button', { name: 'Writing Task 1 · Biểu đồ cột' });
+        await user.click(writingNodeBtn);
+
+        /* Paid node shows coin chip in card/meta, but NOT inside the CTA button */
+        expect(screen.getAllByLabelText('2 credit').length).toBeGreaterThan(0);
+        const writeLink = screen.getByRole('link', { name: /Viết bài/ });
+        expect(writeLink).toHaveAttribute('href', '/writing/task/w1?from=ielts-path&nodeId=n3');
+        expect(writeLink.textContent).not.toContain('2');
+    });
+
+    it('switches tracks via the 3-column collapsible picker and previews locked stages', async () => {
+        getActivePath.mockResolvedValue(OK(ACTIVE_PATH));
+        activateTrack.mockResolvedValue(
+            OK({ ...ACTIVE_PATH, track: { ...ACTIVE_PATH.tracks[0], active: true } })
+        );
+        const user = userEvent.setup();
+        renderPage();
+
+        await user.click(await screen.findByRole('tab', { name: /Chặng 3/ }));
+        expect(screen.getByText('≥75% + Checkpoint')).toBeInTheDocument();
+        expect(screen.getByText('Speaking Part 2 · Cue Card')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /IELTS Core 5\.5–6\.5/ }));
+        expect(screen.getByText('Chuyên sâu kỹ năng (Skill Boosters)')).toBeInTheDocument();
+        expect(screen.getByText('Writing Booster')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /IELTS Foundation/ }));
+        expect(activateTrack).toHaveBeenCalledWith('t-found');
+    });
+
+    it('renders Adaptive Remedial card with compact icon weak-criteria chips and priority fix chip', async () => {
+        getActivePath.mockResolvedValue(OK(ACTIVE_PATH));
+        renderPage();
+
+        expect(await screen.findByText('Ưu tiên sửa')).toBeInTheDocument();
+        expect(screen.getByText('READING · True / False / Not Given')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Sửa lỗi ngay READING/ })).toHaveAttribute(
+            'href',
+            expect.stringContaining('remedial=true')
+        );
+        expect(screen.getByLabelText('WRITING TR 5/6.5')).toHaveTextContent('TR 5/6.5');
+        expect(screen.getByText('Đúng 42% · Ưu tiên sửa')).toBeInTheDocument();
+    });
+
+    it('renders Marathon group in picker, integrated Exam Sprint toggle, readiness link, and progression slot', async () => {
+        const sprintAndDone = {
+            ...ACTIVE_PATH,
+            trackCompleted: true,
+            nextRecommendedTrack: ACTIVE_PATH.tracks[3],
+            pacing: {
+                ...ACTIVE_PATH.pacing,
+                daysUntilExam: 14,
+                examSprintRecommended: true,
+            },
+        };
+        getActivePath.mockResolvedValue(OK(sprintAndDone));
+        activateTrack.mockResolvedValue(
+            OK({ ...sprintAndDone, track: ACTIVE_PATH.tracks[3], trackCompleted: false, nextRecommendedTrack: null })
+        );
+        const user = userEvent.setup();
+        renderPage();
+
+        /* Exam readiness link in Right Panel */
+        expect(await screen.findByRole('link', { name: /Độ sẵn sàng/ })).toHaveAttribute(
+            'href',
+            '/path/ielts/readiness'
+        );
+
+        /* Integrated Exam Sprint toggle filters non-priority open node out */
+        expect(screen.getByText('Chế độ Nước rút')).toBeInTheDocument();
+        expect(screen.getByText('Writing Task 1 · Biểu đồ cột')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Bật' }));
+        expect(screen.queryByText('Writing Task 1 · Biểu đồ cột')).not.toBeInTheDocument();
+        expect(screen.getAllByText('Chiến thuật · True / False / Not Given').length).toBeGreaterThan(0);
+
+        /* Track completed progression slot switches directly to Marathon */
+        await user.click(screen.getByRole('button', { name: /Chuyển sang IELTS Marathon/ }));
+        expect(activateTrack).toHaveBeenCalledWith('t-marathon-8w');
+
+        /* Picker shows 3rd Long-Term Marathon group */
+        await user.click(screen.getByRole('button', { name: /IELTS Marathon/ }));
+        expect(screen.getByText('Chặng dài hạn · Bộ bài tập lớn')).toBeInTheDocument();
+        expect(screen.getByText('8 tuần')).toBeInTheDocument();
     });
 });

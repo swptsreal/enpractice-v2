@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Chiến thuật IELTS · Micro-Lesson · EN Practice v2</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/shell.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
+<style>
+.sl-num {
+    width: 30px; height: 30px; border-radius: var(--r-chip); flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: var(--teal); color: var(--on-teal);
+    font-family: var(--font-mono); font-size: .875rem; font-weight: 800;
+}
+.sl-trap { border-left: 4px solid var(--border-strong); align-items: stretch; }
+.sl-trap--wrong { border-left-color: var(--wrong); background: var(--wrong-soft); }
+.sl-trap--ok { border-left-color: var(--correct); background: var(--correct-soft); }
+.segmented button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 0 var(--border); }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
+
+<div class="take">
+    <header class="take__bar">
+        <a class="btn btn--ghost btn--icon btn--sm" href="06-path.html" aria-label="Thoát bài chiến thuật"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+        <div class="grow" style="max-width:520px"><div class="bar" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar__fill " style="width:67%"></div>
+    </div></div>
+        <span class="chip chip--teal">Reading · TFNG</span>
+        <span class="t-micro muted">0 credit</span>
+    </header>
+
+    <main class="take__main" id="main">
+        <!-- 3-step interactive preview tabs -->
+        <div class="row g8 wrap" data-tabs="sl" style="margin-bottom:20px;justify-content:center">
+            <div class="segmented" role="tablist" aria-label="Các bước chiến thuật">
+                <button role="tab" id="sl-1-tab" aria-controls="sl-1" aria-selected="false" data-tab="sl-1">1. Quy tắc</button>
+                <button role="tab" id="sl-2-tab" aria-controls="sl-2" aria-selected="true" data-tab="sl-2">2. Ví dụ &amp; Bẫy</button>
+                <button role="tab" id="sl-3-tab" aria-controls="sl-3" aria-selected="false" data-tab="sl-3">3. Kiểm tra nhanh</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Core Rule -->
+        <section id="sl-1" data-panel="sl-1" role="tabpanel" aria-labelledby="sl-1-tab" hidden>
+            <div class="card card--hero pad-x">
+                <span class="chip chip--teal">Bước 1 / 3 · Quy tắc cốt lõi</span>
+                <h1 class="t-h2" style="margin-top:12px">3 bước xử lý True / False / Not Given</h1>
+                <div class="stack g12" style="margin-top:18px">
+                    
+                        <div class="rowbox row g12">
+                            <span class="sl-num">1</span>
+                            <div class="grow">
+                                <strong class="t-label" style="display:block">Gạch từ khoá cố định</strong>
+                                <span class="t-micro muted">Tên riêng, năm, con số, từ định lượng (only, most, always).</span>
+                            </div>
+                        </div>
+                        <div class="rowbox row g12">
+                            <span class="sl-num">2</span>
+                            <div class="grow">
+                                <strong class="t-label" style="display:block">Đọc đúng câu chứa ý trong bài</strong>
+                                <span class="t-micro muted">So sánh nghĩa tương đương (paraphrase), không khớp từ máy móc.</span>
+                            </div>
+                        </div>
+                        <div class="rowbox row g12">
+                            <span class="sl-num">3</span>
+                            <div class="grow">
+                                <strong class="t-label" style="display:block">Phân biệt FALSE và NOT GIVEN</strong>
+                                <span class="t-micro muted">FALSE = bài nói NGƯỢC LẠI. NOT GIVEN = bài KHÔNG đề cập chi tiết đó.</span>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Example & Trap (default open) -->
+        <section id="sl-2" data-panel="sl-2" role="tabpanel" aria-labelledby="sl-2-tab">
+            <div class="card card--hero pad-x">
+                <span class="chip chip--amber">Bước 2 / 3 · Ví dụ &amp; Bẫy thường gặp</span>
+                <h2 class="t-h2" style="margin-top:12px">Bẫy từ tuyệt đối: “only” / “all”</h2>
+
+                <div class="rowbox stack g4" style="margin-top:16px">
+                    <span class="t-micro muted">Đoạn bài đọc</span>
+                    <p class="t-body">
+                        “Solar panels were initially installed on <strong style="color:var(--teal)">public schools and several hospitals</strong> across the region.”
+                    </p>
+                </div>
+
+                <div class="rowbox stack g4" style="margin-top:10px">
+                    <span class="t-micro muted">Phát biểu đề bài</span>
+                    <p class="t-body" style="font-weight:700">
+                        “Solar panels were installed <span style="text-decoration:underline">only</span> on public schools.”
+                    </p>
+                </div>
+
+                <div class="grid g-2" style="margin-top:14px">
+                    <div class="rowbox stack g4 sl-trap sl-trap--wrong">
+                        <strong class="t-label row g4" style="color:var(--wrong)"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Hay chọn nhầm: NOT GIVEN</span></strong>
+                        <span class="t-micro soft">Nghĩ bài không nhắc từ “only” nên chọn Not Given.</span>
+                    </div>
+                    <div class="rowbox stack g4 sl-trap sl-trap--ok">
+                        <strong class="t-label row g4" style="color:var(--correct)"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12.5 9.5 18 19.5 6.5"/></svg><span>Đáp án đúng: FALSE</span></strong>
+                        <span class="t-micro soft">Bài nêu rõ cả “several hospitals” → trực tiếp mâu thuẫn với “only”.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Quick Check -->
+        <section id="sl-3" data-panel="sl-3" role="tabpanel" aria-labelledby="sl-3-tab" hidden>
+            <div class="card card--hero pad-x">
+                <span class="chip chip--teal">Bước 3 / 3 · Kiểm tra hiểu nhanh</span>
+                <div class="rowbox" style="margin-top:14px">
+                    <p class="t-body">
+                        “The city expanded its cycling lanes by 40% in 2024, though commuter surveys have not yet been published.”
+                    </p>
+                </div>
+                <p class="t-body-lg" style="margin-top:14px;font-weight:700">
+                    Statement: Most commuters prefer the new cycling lanes to buses.
+                </p>
+
+                <div class="stack g8" style="margin-top:14px" data-group>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">A</span><span>TRUE</span></button>
+                    <button class="answer" type="button" data-select aria-pressed="false"><span class="answer__key">B</span><span>FALSE</span></button>
+                    <button class="answer answer--correct" type="button" data-select aria-pressed="true"><span class="answer__key">C</span><span>NOT GIVEN</span></button>
+                </div>
+
+                <div class="verdict" style="margin-top:16px;border-color:var(--correct);background:var(--correct-soft)">
+                    <span><img class="lexi lexi--xs " data-mood="approve"
+        src="assets/lexi-like.webp" width="40" height="49"
+        loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    <div class="grow">
+                        <strong class="t-label" style="color:var(--correct);display:block">Chính xác · NOT GIVEN</strong>
+                        <span class="t-micro soft">Bài chưa có khảo sát người đi lại và không so sánh với xe buýt.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="take__foot">
+        <div class="take__foot-inner">
+            <a class="btn btn--ghost" href="06-path.html">Quay lại lộ trình</a>
+            <div class="grow"></div>
+            <a class="btn btn--primary btn--lg" href="18-ielts-take.html">
+                Hoàn thành (+15 XP) &amp; Làm Drill <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 12h15"/><path d="M13.5 6l6 6-6 6"/></svg>
+            </a>
+        </div>
+    </footer>
+</div>
+<div id="live" class="sr-only" role="status" aria-atomic="true"></div>
+<script>
+/* A mockup that cannot be pressed cannot be judged, so the interactions that
+   carry the design — tab switching, answer selection, switch toggles, revealing
+   a verdict — are live. Tab panels are keyed off data-panel, which is also what
+   the aria-controls wiring documents, so the mockup and the accessibility tree
+   cannot disagree. Plain <script>, no module, so file:// works. */
+(function () {
+    var live = document.getElementById('live');
+    function announce(text) { if (live) live.textContent = text; }
+
+    document.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-tab]');
+        if (tab) {
+            var group = tab.closest('[data-tabs]');
+            group.querySelectorAll('[data-tab]').forEach(function (t) {
+                t.setAttribute('aria-selected', String(t.dataset.tab === tab.dataset.tab));
+            });
+            var scope = group.dataset.tabs;
+            document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {
+                p.hidden = p.dataset.panel !== tab.dataset.tab;
+            });
+            return;
+        }
+        var sel = e.target.closest('[data-select]');
+        if (sel) {
+            var box = sel.closest('[data-group]');
+            if (box) box.querySelectorAll('[data-select]').forEach(function (s) {
+                s.setAttribute('aria-pressed', String(s === sel));
+            });
+            announce(sel.dataset.announce || 'Đã chọn');
+            return;
+        }
+        var tog = e.target.closest('[data-toggle]');
+        if (tog) {
+            var on = (tog.getAttribute('aria-checked') || tog.getAttribute('aria-pressed')) === 'true';
+            tog.setAttribute('aria-checked', String(!on));
+            tog.setAttribute('aria-pressed', String(!on));
+            return;
+        }
+        var reveal = e.target.closest('[data-reveal]');
+        if (reveal) {
+            var el = document.getElementById(reveal.dataset.reveal);
+            if (el) {
+                el.hidden = false;
+                el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                announce(reveal.dataset.announce || '');
+            }
+            return;
+        }
+        var ddTrig = e.target.closest('[data-dropdown-trigger]');
+        if (ddTrig) {
+            var wrap = ddTrig.closest('[data-dropdown]');
+            var menu = wrap && wrap.querySelector('[data-dropdown-menu]');
+            var open = ddTrig.getAttribute('aria-expanded') === 'true';
+            document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            });
+            if (!open && menu) {
+                ddTrig.setAttribute('aria-expanded', 'true');
+                menu.hidden = false;
+            }
+            return;
+        }
+        var ddOpt = e.target.closest('[data-dropdown-option]');
+        if (ddOpt) {
+            var ddWrap = ddOpt.closest('[data-dropdown]');
+            var trig = ddWrap && ddWrap.querySelector('[data-dropdown-trigger]');
+            var ddMenu = ddWrap && ddWrap.querySelector('[data-dropdown-menu]');
+            var valEl = trig && trig.querySelector('[data-dropdown-value]');
+            if (ddMenu) {
+                ddMenu.querySelectorAll('[data-dropdown-option]').forEach(function (o) {
+                    o.setAttribute('aria-selected', String(o === ddOpt));
+                });
+                ddMenu.hidden = true;
+            }
+            if (valEl) valEl.textContent = ddOpt.dataset.dropdownOption;
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+            announce(ddOpt.dataset.dropdownOption || 'Đã chọn');
+            return;
+        }
+        document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+            if (!d.contains(e.target)) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            }
+        });
+        var dismiss = e.target.closest('[data-dismiss]');
+        if (dismiss) {
+            var target = document.getElementById(dismiss.dataset.dismiss);
+            if (target) {
+                target.hidden = true;
+                announce(dismiss.dataset.announce || '');
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>
