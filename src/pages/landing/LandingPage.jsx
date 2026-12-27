@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -38,9 +39,49 @@ import { useAuth } from '../../contexts/AuthContext';
  *
  * The guest trial is a PEER action, not a footnote, matching the login screen.
  */
+const FAQ_JSONLD_ID = 'landing-faq-jsonld';
+
+const LANDING_FAQ_ITEMS = [
+    { q: 'landing.faqFreeQ', a: 'landing.faqFreeA', open: true },
+    { q: 'landing.faqPaidQ', a: 'landing.faqPaidA' },
+    { q: 'landing.faqBandQ', a: 'landing.faqBandA' },
+    { q: 'landing.faqStreakQ', a: 'landing.faqStreakA' },
+];
+
+function syncFaqJsonLd(t) {
+    if (typeof document === 'undefined') return;
+    const existing = document.getElementById(FAQ_JSONLD_ID);
+    const script = existing || document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = FAQ_JSONLD_ID;
+    script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: LANDING_FAQ_ITEMS.map(({ q, a }) => ({
+            '@type': 'Question',
+            name: t(q),
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: t(a),
+            },
+        })),
+    });
+    if (!existing) {
+        document.head.appendChild(script);
+    }
+}
+
 export default function LandingPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { isAuthenticated, loading } = useAuth();
+    const uiLanguage = i18n.resolvedLanguage || i18n.language || 'vi';
+
+    useEffect(() => {
+        syncFaqJsonLd(t);
+        return () => {
+            document.getElementById(FAQ_JSONLD_ID)?.remove();
+        };
+    }, [t, uiLanguage]);
 
     const SKILLS = [
         { icon: BookOpen, skill: 'reading', titleKey: 'landing.skillReadingTitle', bodyKey: 'landing.skillReadingBody' },
@@ -55,12 +96,7 @@ export default function LandingPage() {
         { n: 3, titleKey: 'landing.step3Title', bodyKey: 'landing.step3Body' },
     ];
 
-    const FAQ = [
-        { q: 'landing.faqFreeQ', a: 'landing.faqFreeA', open: true },
-        { q: 'landing.faqPaidQ', a: 'landing.faqPaidA' },
-        { q: 'landing.faqBandQ', a: 'landing.faqBandA' },
-        { q: 'landing.faqStreakQ', a: 'landing.faqStreakA' },
-    ];
+    const FAQ = LANDING_FAQ_ITEMS;
 
     return (
         <div className="min-h-dvh bg-[var(--canvas)]">

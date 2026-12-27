@@ -1,0 +1,25 @@
+{
+    "name": "EN Practice",
+    "short_name": "EN Practice",
+    "description": "Luyện thi IELTS 4 kỹ năng với AI chấm theo tiêu chí thi, ôn từ vựng ngắt quãng và lộ trình học mỗi ngày.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#FBF8F2",
+    "theme_color": "#0E7C6B",
+    "lang": "vi",
+    "icons": [
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/logo_512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

@@ -4,13 +4,56 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-        <title>EN Practice – Luyện IELTS &amp; Từ Vựng Tiếng Anh</title>
+        <!-- SEO Core -->
+        <title>EN Practice – Luyện IELTS &amp; Từ Vựng Tiếng Anh Miễn Phí</title>
         <meta
             name="description"
-            content="Luyện thi IELTS 4 kỹ năng với AI chấm theo tiêu chí chấm thi, ôn từ vựng ngắt quãng và lộ trình học mỗi ngày. Phần học cốt lõi miễn phí."
+            content="Luyện thi IELTS 4 kỹ năng Listening, Reading, Writing, Speaking với AI chấm theo tiêu chí thi, ôn từ vựng ngắt quãng và lộ trình học mỗi ngày. Phần học cốt lõi miễn phí."
         />
         <meta name="author" content="EN Practice" />
+        <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#0E7C6B" />
+
+        <!-- Canonical & PWA -->
+        <link rel="canonical" href="https://enpractice.site/" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://enpractice.site/" />
+        <meta property="og:title" content="EN Practice – Luyện IELTS &amp; Từ Vựng Tiếng Anh Miễn Phí" />
+        <meta
+            property="og:description"
+            content="Luyện thi IELTS 4 kỹ năng Listening, Reading, Writing, Speaking với AI chấm theo tiêu chí thi, ôn từ vựng ngắt quãng và lộ trình học mỗi ngày."
+        />
+        <meta property="og:image" content="https://enpractice.site/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="EN Practice – Nền tảng luyện thi IELTS và từ vựng tiếng Anh với AI"
+        />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:locale:alternate" content="en_US" />
+        <meta property="og:site_name" content="EN Practice" />
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content="https://enpractice.site/" />
+        <meta name="twitter:title" content="EN Practice – Luyện IELTS &amp; Từ Vựng Tiếng Anh Miễn Phí" />
+        <meta
+            name="twitter:description"
+            content="Luyện thi IELTS 4 kỹ năng Listening, Reading, Writing, Speaking với AI chấm theo tiêu chí thi, ôn từ vựng ngắt quãng và lộ trình học mỗi ngày."
+        />
+        <meta name="twitter:image" content="https://enpractice.site/og-image.png" />
+        <meta
+            name="twitter:image:alt"
+            content="EN Practice – Nền tảng luyện thi IELTS và từ vựng tiếng Anh với AI"
+        />
 
         <!--
             THEME BOOT — and the only place it can live.
@@ -49,8 +92,6 @@
             })();
         </script>
 
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-
         <!--
             Fonts are self-hosted in production (see src/styles/fonts.css). Nunito
             and Baloo 2 were both verified to ship a `vietnamese` unicode subset,
@@ -63,6 +104,57 @@
             href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
             rel="stylesheet"
         />
+
+        <!-- Structured Data -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "Organization",
+                        "@id": "https://enpractice.site/#organization",
+                        "name": "EN Practice",
+                        "url": "https://enpractice.site/",
+                        "logo": {
+                            "@type": "ImageObject",
+                            "url": "https://enpractice.site/logo_512.png",
+                            "width": 512,
+                            "height": 512
+                        },
+                        "description": "Nền tảng học tiếng Anh và luyện thi IELTS 4 kỹ năng với AI chấm theo tiêu chí thi và lộ trình học mỗi ngày."
+                    },
+                    {
+                        "@type": "WebSite",
+                        "@id": "https://enpractice.site/#website",
+                        "name": "EN Practice",
+                        "url": "https://enpractice.site/",
+                        "description": "Luyện thi IELTS toàn diện: Từ vựng, Reading, Listening, Writing & Speaking với AI chấm theo tiêu chí thi.",
+                        "inLanguage": ["vi", "en"],
+                        "publisher": {
+                            "@id": "https://enpractice.site/#organization"
+                        }
+                    },
+                    {
+                        "@type": "WebApplication",
+                        "@id": "https://enpractice.site/#webapp",
+                        "name": "EN Practice",
+                        "url": "https://enpractice.site/",
+                        "applicationCategory": "EducationalApplication",
+                        "operatingSystem": "Web",
+                        "inLanguage": ["vi", "en"],
+                        "description": "Ứng dụng luyện thi IELTS 4 kỹ năng Listening, Reading, Writing, Speaking và từ vựng tiếng Anh với AI chấm theo tiêu chí thi.",
+                        "offers": {
+                            "@type": "Offer",
+                            "price": "0",
+                            "priceCurrency": "VND"
+                        },
+                        "publisher": {
+                            "@id": "https://enpractice.site/#organization"
+                        }
+                    }
+                ]
+            }
+        </script>
     </head>
     <body>
         <div id="root"></div>
