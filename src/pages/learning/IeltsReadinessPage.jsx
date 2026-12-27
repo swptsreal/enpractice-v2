@@ -14,19 +14,40 @@ import {
 } from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
-import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, ProgressBar, SkeletonCard, SkillIconTile, PassportStamp } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Lexi } from '../../components/mascot/Lexi';
+import { getLexiRankMood } from '../../components/mascot/lexiMoods';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
 import { formatBandRange, useIeltsReadiness } from '../../features/learning/useIeltsPath';
 
 const SKILL_META = {
-    READING: { icon: BookOpen, nameKey: 'ieltsPath.skillReading', ctaKey: 'ieltsPath.readinessPracticeReading' },
-    LISTENING: { icon: Headphones, nameKey: 'ieltsPath.skillListening', ctaKey: 'ieltsPath.readinessPracticeListening' },
-    WRITING: { icon: PenLine, nameKey: 'ieltsPath.skillWriting', ctaKey: 'ieltsPath.readinessPracticeWriting' },
-    SPEAKING: { icon: Mic, nameKey: 'ieltsPath.skillSpeaking', ctaKey: 'ieltsPath.readinessPracticeSpeaking' },
+    READING: {
+        icon: BookOpen,
+        tone: 'reading',
+        nameKey: 'ieltsPath.skillReading',
+        ctaKey: 'ieltsPath.readinessPracticeReading',
+    },
+    LISTENING: {
+        icon: Headphones,
+        tone: 'listening',
+        nameKey: 'ieltsPath.skillListening',
+        ctaKey: 'ieltsPath.readinessPracticeListening',
+    },
+    WRITING: {
+        icon: PenLine,
+        tone: 'writing',
+        nameKey: 'ieltsPath.skillWriting',
+        ctaKey: 'ieltsPath.readinessPracticeWriting',
+    },
+    SPEAKING: {
+        icon: Mic,
+        tone: 'speaking',
+        nameKey: 'ieltsPath.skillSpeaking',
+        ctaKey: 'ieltsPath.readinessPracticeSpeaking',
+    },
 };
 
 function formatBand(value) {
@@ -78,9 +99,10 @@ export default function IeltsReadinessPage() {
                         level="edge"
                         radius="hero"
                         padding="xl"
+                        journal
                         className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left"
                     >
-                        <Lexi mood="approve" size="lg" />
+                        <Lexi mood={getLexiRankMood(data?.targetBand ?? track?.targetBandMax)} size="lg" />
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                                 <Chip tone="teal">
@@ -115,6 +137,11 @@ export default function IeltsReadinessPage() {
                                 ) : null}
                             </div>
                         </div>
+                        <PassportStamp
+                            title={`${data.checkpointsPassed ?? 0} / ${data.totalCheckpoints ?? 0}`}
+                            subtitle={track?.title ?? null}
+                            className="hidden md:inline-flex"
+                        />
                     </Card>
 
                     {/* 4-Skill Measured Profile */}
@@ -142,8 +169,8 @@ export default function IeltsReadinessPage() {
                                 return (
                                     <RowBox key={item.skill} className="flex-col items-stretch gap-2.5">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <span className="inline-flex items-center gap-1.5 font-bold">
-                                                <SkillIcon size={16} aria-hidden="true" />
+                                            <span className="inline-flex items-center gap-2 font-bold">
+                                                <SkillIconTile skill={meta.tone} icon={SkillIcon} size="sm" />
                                                 <strong className="t-label">{t(meta.nameKey)}</strong>
                                             </span>
                                             <Chip tone={statusConfig.tone}>{statusConfig.label}</Chip>

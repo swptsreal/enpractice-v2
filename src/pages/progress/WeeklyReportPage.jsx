@@ -13,7 +13,7 @@ import {
 import { Lexi } from "../../components/mascot/Lexi";
 import { Card, RowBox } from "../../components/ui/Card";
 import { ButtonLink } from "../../components/ui/Button";
-import { Chip, Stat, SkeletonCard } from "../../components/ui/Primitives";
+import { Chip, JournalArt, Stat, SkeletonCard } from "../../components/ui/Primitives";
 import { AsyncBoundary } from "../../components/ui/AsyncBoundary";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { weeklyReportApi } from "../../api";
@@ -225,10 +225,11 @@ export default function WeeklyReportPage() {
                 {notReady ? (
                     <Card
                         level="flat"
+                        journal
                         padding="xl"
                         className="flex items-center gap-4"
                     >
-                        <Lexi mood="sleepy" size="md" />
+                        <Lexi mood="sleepySoft" size="md" />
                         <div>
                             <h2 className="t-h3">
                                 {t("weekly.notReadyTitle")}
@@ -241,11 +242,13 @@ export default function WeeklyReportPage() {
                 ) : (
                     <div className="flex flex-col gap-4">
                         <Card
-                            level="hero"
+                            level="edge"
+                            radius="hero"
+                            journal
                             padding="xl"
                             className="flex flex-col gap-4 md:flex-row md:items-center"
                         >
-                            <Lexi mood="approve" size="lg" />
+                            <Lexi mood="cheerful" size="lg" interactive />
                             <div className="min-w-0 flex-1">
                                 <span className="t-micro muted flex items-center gap-1.5">
                                     <CalendarRange
@@ -273,9 +276,12 @@ export default function WeeklyReportPage() {
                                     {t("weekly.measuredNote")}
                                 </p>
                             </div>
-                            {data?.status ? (
-                                <Chip tone="teal">{data.status}</Chip>
-                            ) : null}
+                            <div className="flex shrink-0 items-center gap-2">
+                                <JournalArt name="badgeLantern" size="sm" className="hidden sm:inline-flex" />
+                                {data?.status ? (
+                                    <Chip tone="teal">{data.status}</Chip>
+                                ) : null}
+                            </div>
                         </Card>
 
                         {/* --- overview numbers --------------------------------- */}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, BookOpen, Check, Clock, RotateCcw, Star } from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat } from '../../components/ui/Primitives';
+import { Chip, PassportStamp, Stat } from '../../components/ui/Primitives';
 import { Lexi } from '../../components/mascot/Lexi';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 
@@ -34,7 +34,7 @@ export default function VocabularyLessonResultPage() {
         return (
             <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4">
                 <Card level="edge" padding="xl" className="flex flex-col items-center gap-3 text-center">
-                    <Lexi mood="explain" size="md" />
+                    <Lexi mood="reading" size="md" />
                     <h2 className="t-h3">{t('vocabCurriculum.resultTitle')}</h2>
                     <ButtonLink to="/path?tab=vocabulary" variant="primary">
                         {t('vocabCurriculum.backToVocabPath')}
@@ -68,13 +68,16 @@ export default function VocabularyLessonResultPage() {
     return (
         <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
             <Card
-                level="hero"
+                level="edge"
+                radius="hero"
+                journal
                 padding="xl"
                 className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left"
             >
                 <Lexi
-                    mood={result.passed ? 'celebrate' : 'explain'}
+                    mood={result.passed ? 'congrats' : 'think'}
                     size="lg"
+                    interactive
                     label={result.passed ? t('vocabCurriculum.resultPassed') : t('vocabCurriculum.resultTitle')}
                 />
                 <div className="min-w-0 flex-1">
@@ -103,10 +106,18 @@ export default function VocabularyLessonResultPage() {
                                 +{result.xpEarned} XP
                             </Chip>
                         ) : null}
-                        <Chip tone="teal">{result.accuracy}%</Chip>
+                        <Chip tone="vocab">{result.accuracy}%</Chip>
                         <Chip>{formatDuration(result.durationSeconds)}</Chip>
                     </div>
                 </div>
+                {result.passed ? (
+                    <PassportStamp
+                        tone="teal"
+                        label={`${result.accuracy}%`}
+                        sublabel={result.topicTitle}
+                        className="hidden shrink-0 lg:inline-flex"
+                    />
+                ) : null}
             </Card>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

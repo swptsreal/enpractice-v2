@@ -90,6 +90,18 @@
     --attention-soft: light-dark(#FBF0DC, #3B2E12);
     --info-soft:    light-dark(#E3F1F6, #102C36);
 
+    /* ---- skill ink accents (Illustrated Study Journal — WCAG AA >= 4.5:1) */
+    --skill-reading:        light-dark(#0E7C6B, #4FCDB6);
+    --skill-reading-soft:   light-dark(#E4F5F0, #123B37);
+    --skill-listening:      light-dark(#285699, #7FB2F5);
+    --skill-listening-soft: light-dark(#E6EFFA, #142B4A);
+    --skill-writing:        light-dark(#6D4596, #C69EF0);
+    --skill-writing-soft:   light-dark(#F1EAF9, #2D1E42);
+    --skill-speaking:       light-dark(#B3432B, #F49782);
+    --skill-speaking-soft:  light-dark(#FCECE7, #3D1F19);
+    --skill-vocab:          light-dark(#965608, #F2BC52);
+    --skill-vocab-soft:     light-dark(#FDF3DC, #3C2F12);
+
     /* ---- shape ---------------------------------------------------------- */
     --r-chip:        999px;
     --r-sm:          10px;

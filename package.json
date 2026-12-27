@@ -6,7 +6,12 @@
     "description": "EN Practice v2 — learner app. One interface, Lexi's Flight Path.",
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "prebuild": "node scripts/generate-sitemap.mjs",
+        "build": "vite build && node scripts/prerender.mjs",
+        "seo:sitemap": "node scripts/generate-sitemap.mjs",
+        "seo:prerender": "node scripts/prerender.mjs",
+        "verify:deploy": "node scripts/verify-build.mjs",
+        "deploy": "npm run build && npm run verify:deploy && wrangler pages deploy dist",
         "preview": "vite preview",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",

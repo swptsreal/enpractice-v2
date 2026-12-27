@@ -1,6 +1,6 @@
 /* Screens 16–36 — IELTS, Progress, Account. */
 import { shell, icon, stat, bar, emptyState, skeletonCard, accountHeader, lexiFab, lexiPanel } from '../assets/shell.js';
-import { lexi } from '../assets/lexi.js';
+import { lexi, art } from '../assets/lexi.js';
 
 /* The rail is identical on every app screen, so it lives here once. */
 const rail = (active) => `
@@ -305,22 +305,32 @@ export const screens = {
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x result-hero">
-        <div data-lexi="celebrate" data-size="lg" data-label="Lexi ăn mừng"></div>
+    <section class="card card--hero card--edge journal-paper pad-x result-hero">
+        ${lexi({ mood: 'congrats', size: 'lg', label: 'Lexi chúc mừng' })}
         <div class="grow">
             <span class="t-micro muted">Band ước tính</span>
-            <div class="row g12 baseline">
+            <div class="row g12 baseline wrap">
                 <span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">6.5</span>
                 <span class="chip chip--correct">${icon('chart', 14)} +0.5 so với lần trước</span>
             </div>
             <p class="t-body soft">Listening tốt hơn Reading rõ rệt. Phần Matching Headings kéo điểm Reading xuống.</p>
         </div>
+        <span class="passport-stamp">
+            ${art({ name: 'stampPassport', size: 'sm' })}
+            <span><strong class="t-label" style="display:block">Hoàn thành</strong><span class="t-micro mono">+180 XP</span></span>
+        </span>
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
-        ${[['Listening', '7.0', 82, 'headphones'], ['Reading', '6.0', 66, 'book']].map(([k, b, pct, ic]) => `
+        ${[
+            ['Listening', '7.0', 82, 'headphones', 'listening'],
+            ['Reading',   '6.0', 66, 'book',       'reading'],
+        ].map(([k, b, pct, ic, tone]) => `
             <article class="card card--edge pad-x">
-                <div class="row g8" style="color:var(--teal)">${icon(ic, 18)}<span class="t-label">${k}</span></div>
+                <div class="between g8">
+                    <span class="chip chip--${tone}">${k}</span>
+                    <span class="skill-ic skill-ic--sm skill-ic--${tone}">${icon(ic, 18)}</span>
+                </div>
                 <div class="row g8 baseline" style="margin-top:8px"><span class="stat__value">${b}</span><span class="t-micro muted">/ 9.0</span></div>
                 <div style="margin-top:10px">${bar(pct)}</div>
                 <span class="t-micro muted" style="display:block;margin-top:6px">Đúng ${Math.round(pct * 0.4)}/40 câu</span>
@@ -358,7 +368,7 @@ export const screens = {
 
         <div class="stack g16">
             <section class="card card--edge pad-x">
-                <div class="row g12"><span data-lexi="explain" data-size="sm"></span>
+                <div class="row g12">${lexi({ mood: 'think', size: 'sm' })}
                     <div><h2 class="t-h3">Lexi nhận xét</h2>
                     <p class="t-body soft" style="margin-top:4px">Bạn mất nhiều thời gian ở đoạn A và chọn tiêu đề theo từ khoá trùng lặp. Thử đọc câu chủ đề của mỗi đoạn trước.</p></div>
                 </div>
@@ -598,14 +608,21 @@ On the one hand, supporters of road building point out that…</textarea>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x result-hero">
+    <section class="card card--hero card--edge journal-paper pad-x result-hero">
         <div class="grow">
-            <span class="t-micro muted">Band ước tính</span>
+            <div class="row g8 wrap" style="margin-bottom:6px">
+                <span class="chip chip--writing">${icon('pen', 14)} Writing</span>
+                <span class="t-micro muted">Band ước tính</span>
+            </div>
             <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">6.5</span>
             <span class="chip chip--correct">${icon('chart', 14)} +1.0 so với bài trước</span></div>
             <p class="t-body soft">Lập luận rõ và có ví dụ. Lỗi chính là lặp từ và một số câu quá dài.</p>
         </div>
-        <div data-lexi="happy" data-size="lg" data-label="Lexi"></div>
+        <span class="passport-stamp hide-lg">
+            ${art({ name: 'stampPassport', size: 'sm' })}
+            <span><strong class="t-label" style="display:block">Band 6.5</strong><span class="t-micro">Writing</span></span>
+        </span>
+        ${lexi({ mood: 'congrats', size: 'lg', label: 'Lexi chúc mừng' })}
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
@@ -1224,14 +1241,21 @@ On the one hand, supporters of road building point out that…</textarea>
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad result-hero">
-        <div data-lexi="happy" data-size="lg" data-label="Lexi"></div>
+    <section class="card card--hero card--edge journal-paper pad result-hero">
+        ${lexi({ mood: 'congrats', size: 'lg', label: 'Lexi chúc mừng' })}
         <div class="grow">
-            <span class="t-micro muted">Band ước tính</span>
+            <div class="row g8 wrap" style="margin-bottom:6px">
+                <span class="chip chip--speaking">${icon('mic', 14)} Speaking</span>
+                <span class="t-micro muted">Band ước tính</span>
+            </div>
             <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">6.0</span>
                 <span class="chip chip--teal">${icon('chart', 14)} Trôi chảy hơn lần trước</span></div>
             <p class="t-body soft">Bạn nói liền mạch, ít ngập ngừng. Phát âm đuôi từ còn thiếu.</p>
         </div>
+        <span class="passport-stamp hide-lg">
+            ${art({ name: 'stampPassport', size: 'sm' })}
+            <span><strong class="t-label" style="display:block">Band 6.0</strong><span class="t-micro">Speaking</span></span>
+        </span>
     </section>
 
     <div class="grid g-4" style="margin-top:12px">
@@ -2050,13 +2074,16 @@ span.bubble__audio { padding: 4px 6px; }
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x report-head">
-        <div data-lexi="excited" data-size="md" data-label="Lexi"></div>
+    <section class="card card--hero card--edge journal-paper pad-x report-head">
+        ${lexi({ mood: 'cheerful', size: 'md', label: 'Lexi vui vẻ' })}
         <div class="grow">
             <h2 class="t-h2">Tuần tốt nhất của bạn trong 2 tháng</h2>
             <p class="t-body soft">Bạn học 6/7 ngày, nhiều hơn tuần trước 2 ngày. Writing vẫn là kỹ năng yếu nhất.</p>
         </div>
-        <div class="row g8"><span class="chip chip--amber">${icon('star', 14)} 1,240 XP</span></div>
+        <div class="row g8 center">
+            ${art({ name: 'badgeLantern', size: 'sm' })}
+            <span class="chip chip--amber">${icon('star', 14)} 1,240 XP</span>
+        </div>
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
@@ -2194,16 +2221,19 @@ span.bubble__audio { padding: 4px 6px; }
     <div class="wc-layout">
         <!-- LEFT: Weekly overview + nearest active spotlight -->
         <div class="stack g16">
-            <section class="card card--hero pad-x stack g16">
+            <section class="card card--hero card--edge journal-paper pad-x stack g16">
                 <div class="between g12">
                     <div class="row g12" style="min-width:0">
-                        <span data-lexi="excited" data-size="sm" data-label="Lexi"></span>
+                        ${lexi({ mood: 'wow', size: 'sm', label: 'Lexi hào hứng' })}
                         <div class="grow" style="min-width:0">
                             <span class="t-micro muted" style="display:block">Tiến độ tuần này</span>
                             <strong class="t-h3 truncate" style="display:block">1 / 4 thử thách</strong>
                         </div>
                     </div>
-                    <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 15)} Phần thưởng</a>
+                    <div class="row g8 center">
+                        ${art({ name: 'badgeLantern', size: 'xs' })}
+                        <a class="btn btn--ghost btn--sm" href="31-rewards.html">${icon('gift', 15)} Phần thưởng</a>
+                    </div>
                 </div>
                 <div class="wc-metrics">
                     <div class="rowbox wc-metric">
@@ -2593,15 +2623,16 @@ span.bubble__audio { padding: 4px 6px; }
 </header>
 <main class="shell__content shell__content--wide" id="main" data-tabs="rw">
     <!-- Summary strip above tabs: totals come from GET /xp/history and CreditProvider (GET /credits/balance). -->
-    <section class="card card--hero card--edge pad-l row wrap g16" style="margin-bottom:16px">
-        <span data-lexi="celebrate" data-size="sm"></span>
+    <section class="card card--hero card--edge journal-paper pad-l row wrap g16 center" style="margin-bottom:16px">
+        ${lexi({ mood: 'wow', size: 'md', label: 'Lexi hào hứng' })}
         <div class="grow" style="min-width:180px">
             <span class="t-micro muted">Tổng XP</span>
             <div class="row wrap baseline g12">
                 <span class="t-display t-mono" style="color:var(--attention)">2,480</span>
-                <span class="t-micro muted">Tuần này 180 XP</span>
+                <span class="chip chip--amber">Tuần này +180 XP</span>
             </div>
         </div>
+        <span class="art-badge art-badge--amber hide-lg">${art({ name: 'badgeLantern', size: 'md' })}</span>
         <div class="row wrap g8">
             <a class="btn btn--ghost btn--sm" href="32-credits.html">${icon('coin', 16)} 240 credit</a>
             <a class="btn btn--ghost btn--sm" href="28-leaderboard.html">${icon('trophy', 16)} Bảng xếp hạng</a>
@@ -2638,9 +2669,10 @@ span.bubble__audio { padding: 4px 6px; }
     <div id="rw-rewards" data-panel="rw-rewards" role="tabpanel" aria-labelledby="rw-rewards-tab" class="stack g24">
         <section class="card card--edge pad-l stack g16">
             <div class="between wrap g12">
-                <div class="row wrap g8">
+                <div class="row wrap g8 center">
+                    ${art({ name: 'badgeLantern', size: 'xs' })}
                     <h2 class="t-h2">Điểm danh</h2>
-                    <span class="chip">${icon('flame', 14)} 3 ngày</span>
+                    <span class="chip chip--amber">3 ngày</span>
                 </div>
                 <button class="btn btn--reward btn--sm" type="button">${icon('sparkle', 15)} Điểm danh +20 XP</button>
             </div>
@@ -2749,7 +2781,13 @@ span.bubble__audio { padding: 4px 6px; }
                                     aria-label="${m.aria}"
                                 >
                                     <div class="rw-ms-icons">
-                                        ${m.icons.map((ic) => `<span class="rw-ms-icon ${m.icons.length === 1 && m.extraCount === 0 ? 'rw-ms-icon--solo' : ''}">${icon(ic, m.icons.length === 1 && m.extraCount === 0 ? 24 : 20)}</span>`).join('')}
+                                        ${m.id === 'ms-2000'
+                                            ? `<span class="art-badge art-badge--sm art-badge--amber">${art({ name: 'stampPassport', size: 'xs' })}</span><span class="art-badge art-badge--sm art-badge--teal">${art({ name: 'badgeLantern', size: 'xs' })}</span>`
+                                            : m.id === 'ms-5000'
+                                                ? `<span class="art-badge art-badge--sm art-badge--teal">${art({ name: 'stampPassport', size: 'xs' })}</span>`
+                                                : m.id === 'ms-10000'
+                                                    ? `${lexi({ mood: 'rankGraduated', size: 'sm' })}`
+                                                    : m.icons.map((ic) => `<span class="rw-ms-icon ${m.icons.length === 1 && m.extraCount === 0 ? 'rw-ms-icon--solo' : ''}">${icon(ic, m.icons.length === 1 && m.extraCount === 0 ? 24 : 20)}</span>`).join('')}
                                         ${m.extraCount > 0 ? `<span class="rw-ms-more">+${m.extraCount}</span>` : ''}
                                     </div>
 
@@ -3416,7 +3454,7 @@ span.bubble__audio { padding: 4px 6px; }
     ${accountHeader()}
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x prof-head">
+    <section class="card card--hero card--edge journal-paper pad-x prof-head">
         <span class="prof-av">M<span class="prof-av__frame" aria-hidden="true"></span></span>
         <div class="grow">
             <!-- The membership label is a TAG beside the name, not a clause in the email line. It reads the
@@ -3465,34 +3503,50 @@ span.bubble__audio { padding: 4px 6px; }
             <section class="card card--edge pad-x">
                 <h2 class="t-h3">Band theo kỹ năng</h2>
                 <div class="grid g-2" style="margin-top:12px">
-                    ${[['Listening', '6.5', true], ['Reading', '7.0', true], ['Writing', '5.5', true], ['Speaking', '—', false]].map(([k, v, ok]) => `
-                        <div class="rowbox rowbox--between" style="padding:12px 14px">
-                            <span class="t-label">${k}</span>
+                    ${[
+                        ['Listening', '6.5', true,  'headphones', 'listening'],
+                        ['Reading',   '7.0', true,  'book',       'reading'],
+                        ['Writing',   '5.5', true,  'pen',        'writing'],
+                        ['Speaking',  '—',   false, 'mic',        'speaking'],
+                    ].map(([k, v, ok, ic, tone]) => `
+                        <div class="rowbox rowbox--between" style="padding:10px 12px">
+                            <span class="row g8">
+                                <span class="skill-ic skill-ic--sm skill-ic--${tone}">${icon(ic, 18)}</span>
+                                <span class="t-label">${k}</span>
+                            </span>
                             ${ok ? `<span class="band">${v}</span>` : `<span class="t-micro muted">${v} Chưa đo</span>`}
                         </div>`).join('')}
                 </div>
             </section>
 
-            <section class="card card--edge pad-x">
-                <h2 class="t-h3">Lexi của bạn</h2>
-                <div class="row g16" style="margin-top:10px">
-                    <span data-lexi="happy" data-size="lg" data-label="Lexi"></span>
-                    <div class="grow">
-                        <!-- ONLY WHAT THE API CARRIES. An earlier draft said "đồng hành cùng bạn 4 tháng" and gated
-                             the next stage on "một bài Writing hoặc Speaking đạt band 6.0". /user/profile returns no
-                             account-created date, and the level is XP-based, so both were claims with no data behind
-                             them. The sentence now names the streak (shown only when it is above 0) and the bar says
-                             how many XP are left. -->
-                        <span class="chip chip--teal">Cấp 4</span>
-                        <p class="t-body soft" style="margin-top:8px">Lexi đang cùng bạn giữ nhịp học 12 ngày liên tiếp.</p>
+            <section class="card card--edge journal-paper pad-x">
+                <div class="between wrap g8">
+                    <h2 class="t-h3">Lexi của bạn</h2>
+                    <span class="chip chip--teal">Cấp 4 · Band 4.5–6.5</span>
+                </div>
+                <div class="row g16 wrap" style="margin-top:12px">
+                    ${lexi({ mood: 'rankTryhard', size: 'lg', label: 'Lexi cấp độ 4.5 đến 6.5' })}
+                    <div class="grow" style="min-width:200px">
+                        <p class="t-body soft">Lexi đang cùng bạn giữ nhịp học 12 ngày liên tiếp.</p>
                         <div class="field" style="margin-top:10px">
                             <div class="between"><span class="t-micro muted">Tiến độ tới cấp tiếp theo</span><span class="t-micro mono">62%</span></div>
                             ${bar(62, 'amber')}
                             <span class="field__help">Còn 38 XP nữa để lên cấp (đã có 62)</span>
-                            <span class="field__help">XP đến từ việc học thật: hoàn thành bài test, nộp bài Writing hoặc Speaking, và ôn từ vựng đúng hạn.</span>
-                            <span class="field__help">Cấp chỉ để đổi diện mạo Lexi. Không có tính năng nào bị khoá sau cấp, nên bạn không cần cày XP.</span>
+                            <span class="field__help">Cấp chỉ để đổi diện mạo Lexi. Không có tính năng nào bị khoá sau cấp.</span>
                         </div>
                     </div>
+                </div>
+                <div class="grid g-4" style="margin-top:14px">
+                    ${[
+                        ['rankBeginner',  '3.0–4.5', true,  false],
+                        ['rankTryhard',   '4.5–6.5', true,  true],
+                        ['rankAdvanced',  '6.5–7.5', false, false],
+                        ['rankGraduated', '7.5–9.0', false, false],
+                    ].map(([mood, lbl, unlocked, cur]) => `
+                        <div class="rowbox stack center g4" style="padding:10px 6px;text-align:center;${cur ? 'outline:2px solid var(--teal);background:var(--teal-soft)' : unlocked ? '' : 'opacity:.5'}">
+                            ${lexi({ mood, size: 'sm' })}
+                            <span class="t-micro mono" style="font-weight:700">${lbl}</span>
+                        </div>`).join('')}
                 </div>
             </section>
         </div>
@@ -3534,9 +3588,15 @@ span.bubble__audio { padding: 4px 6px; }
                 <!-- Badges come from the achievements endpoint; the card shows the four most recent. A new
                      account has none: the card keeps its title and says so in one line instead of drawing empty
                      slots, because an empty slot reads as a locked reward rather than as "nothing yet". -->
-                <h2 class="t-h3">Huy hiệu gần đây</h2>
-                <div class="row g8 wrap" style="margin-top:10px">
-                    ${['Chuỗi 7 ngày', '10,000 XP', 'Reading 7.0', '100 từ'].map((b) => `<span class="chip chip--amber">${icon('star', 14)} ${b}</span>`).join('')}
+                <div class="between wrap g8">
+                    <h2 class="t-h3">Huy hiệu gần đây</h2>
+                    <span class="passport-stamp" style="padding:4px 10px 4px 6px">${art({ name: 'stampPassport', size: 'xs' })}<strong class="t-micro">18 tem</strong></span>
+                </div>
+                <div class="row g8 wrap" style="margin-top:12px">
+                    <span class="chip chip--amber" style="height:34px;padding:0 12px 0 6px">${art({ name: 'badgeLantern', size: 'xs', className: 'prof-chip-art' })} Chuỗi 7 ngày</span>
+                    <span class="chip chip--amber" style="height:34px;padding:0 12px 0 6px">${art({ name: 'stampPassport', size: 'xs', className: 'prof-chip-art' })} 10,000 XP</span>
+                    <span class="chip chip--reading">${icon('book', 14)} Reading 7.0</span>
+                    <span class="chip chip--vocab">${icon('star', 14)} 100 từ</span>
                 </div>
             </section>
 

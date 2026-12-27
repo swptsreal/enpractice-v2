@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -14,7 +15,7 @@ import {
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
-import { Chip } from '../../components/ui/Primitives';
+import { Chip, SkillIconTile, JournalArt } from '../../components/ui/Primitives';
 import { useAuth } from '../../contexts/AuthContext';
 
 /**
@@ -38,15 +39,55 @@ import { useAuth } from '../../contexts/AuthContext';
  *
  * The guest trial is a PEER action, not a footnote, matching the login screen.
  */
+const FAQ_JSONLD_ID = 'landing-faq-jsonld';
+
+const LANDING_FAQ_ITEMS = [
+    { q: 'landing.faqFreeQ', a: 'landing.faqFreeA', open: true },
+    { q: 'landing.faqPaidQ', a: 'landing.faqPaidA' },
+    { q: 'landing.faqBandQ', a: 'landing.faqBandA' },
+    { q: 'landing.faqStreakQ', a: 'landing.faqStreakA' },
+];
+
+function syncFaqJsonLd(t) {
+    if (typeof document === 'undefined') return;
+    const existing = document.getElementById(FAQ_JSONLD_ID);
+    const script = existing || document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = FAQ_JSONLD_ID;
+    script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: LANDING_FAQ_ITEMS.map(({ q, a }) => ({
+            '@type': 'Question',
+            name: t(q),
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: t(a),
+            },
+        })),
+    });
+    if (!existing) {
+        document.head.appendChild(script);
+    }
+}
+
 export default function LandingPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { isAuthenticated, loading } = useAuth();
+    const uiLanguage = i18n.resolvedLanguage || i18n.language || 'vi';
+
+    useEffect(() => {
+        syncFaqJsonLd(t);
+        return () => {
+            document.getElementById(FAQ_JSONLD_ID)?.remove();
+        };
+    }, [t, uiLanguage]);
 
     const SKILLS = [
-        { icon: BookOpen, titleKey: 'landing.skillReadingTitle', bodyKey: 'landing.skillReadingBody' },
-        { icon: Mic, titleKey: 'landing.skillSpeakingTitle', bodyKey: 'landing.skillSpeakingBody' },
-        { icon: PenLine, titleKey: 'landing.skillWritingTitle', bodyKey: 'landing.skillWritingBody' },
-        { icon: BookMarked, titleKey: 'landing.skillVocabTitle', bodyKey: 'landing.skillVocabBody' },
+        { icon: BookOpen, skill: 'reading', titleKey: 'landing.skillReadingTitle', bodyKey: 'landing.skillReadingBody' },
+        { icon: Mic, skill: 'speaking', titleKey: 'landing.skillSpeakingTitle', bodyKey: 'landing.skillSpeakingBody' },
+        { icon: PenLine, skill: 'writing', titleKey: 'landing.skillWritingTitle', bodyKey: 'landing.skillWritingBody' },
+        { icon: BookMarked, skill: 'vocab', titleKey: 'landing.skillVocabTitle', bodyKey: 'landing.skillVocabBody' },
     ];
 
     const STEPS = [
@@ -55,12 +96,7 @@ export default function LandingPage() {
         { n: 3, titleKey: 'landing.step3Title', bodyKey: 'landing.step3Body' },
     ];
 
-    const FAQ = [
-        { q: 'landing.faqFreeQ', a: 'landing.faqFreeA', open: true },
-        { q: 'landing.faqPaidQ', a: 'landing.faqPaidA' },
-        { q: 'landing.faqBandQ', a: 'landing.faqBandA' },
-        { q: 'landing.faqStreakQ', a: 'landing.faqStreakA' },
-    ];
+    const FAQ = LANDING_FAQ_ITEMS;
 
     return (
         <div className="min-h-dvh bg-[var(--canvas)]">
@@ -71,7 +107,7 @@ export default function LandingPage() {
                     className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center gap-3 px-4"
                 >
                     <Link to="/" className="flex items-center gap-2.5">
-                        <Lexi mood="idle" size="xs" eager />
+                        <Lexi mood="hi" size="xs" eager />
                         <span className="t-h3">{t('common.appName')}</span>
                     </Link>
 
@@ -107,6 +143,7 @@ export default function LandingPage() {
 
             <main id="main">
                 {/* --- hero, asymmetric 1.05fr / .95fr ---------------------- */}
+                <div className="journal-paper border-b-2 border-[var(--border)]">
                 <section className="mx-auto grid w-full max-w-[1120px] gap-8 px-4 pt-14 pb-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
                     <div className="flex flex-col gap-4">
                         <Chip tone="teal" icon={Sparkles}>
@@ -153,9 +190,12 @@ export default function LandingPage() {
 
                             {/* A static, obviously-illustrative slice of a result. */}
                             <div className="flex flex-col gap-3 p-4">
-                                <div className="flex items-baseline gap-3">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2.5">
+                                        <SkillIconTile skill="writing" icon={PenLine} size="sm" />
+                                        <Chip tone="writing">{t('writing.type.TASK_2')}</Chip>
+                                    </div>
                                     <span className="font-mono text-4xl font-bold text-[var(--teal)]">6.5</span>
-                                    <Chip tone="neutral">{t('writing.type.TASK_2')}</Chip>
                                 </div>
                                 {['taskResponse', 'coherence', 'lexicalResource', 'grammar'].map((key, i) => (
                                     <div key={key} className="flex items-center gap-2">
@@ -170,26 +210,31 @@ export default function LandingPage() {
                                         </span>
                                     </div>
                                 ))}
-                                <span className="t-micro muted border-t-2 border-[var(--border)] pt-2">
-                                    {t('landing.mockCaption')}
-                                </span>
+                                <div className="flex items-center gap-2 border-t-2 border-[var(--border)] pt-2">
+                                    <Lexi mood="think" size="xs" />
+                                    <span className="t-micro muted">{t('landing.mockCaption')}</span>
+                                </div>
                             </div>
                         </div>
                         <figcaption className="t-micro muted mt-2">{t('landing.mockCaption')}</figcaption>
                     </figure>
                 </section>
+                </div>
 
                 {/* --- skills ---------------------------------------------- */}
                 <section className="mx-auto w-full max-w-[1120px] px-4 py-12">
-                    <h2 className="t-h2">{t('landing.skillsTitle')}</h2>
-                    <p className="t-body soft mt-2 max-w-[60ch]">{t('landing.skillsBody')}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 className="t-h2">{t('landing.skillsTitle')}</h2>
+                            <p className="t-body soft mt-2 max-w-[60ch]">{t('landing.skillsBody')}</p>
+                        </div>
+                        <JournalArt name="sceneJournal" size="scene" className="hidden lg:block" />
+                    </div>
                     <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {SKILLS.map(({ icon: Icon, titleKey, bodyKey }) => (
+                        {SKILLS.map(({ icon: Icon, skill, titleKey, bodyKey }) => (
                             <li key={titleKey}>
-                                <Card level="edge" padding="xl" className="flex h-full flex-col gap-2">
-                                    <span aria-hidden="true" className="text-[var(--teal)]">
-                                        <Icon size={22} />
-                                    </span>
+                                <Card level="edge" padding="xl" className="flex h-full flex-col gap-3">
+                                    <SkillIconTile skill={skill} icon={Icon} />
                                     <h3 className="t-h3">{t(titleKey)}</h3>
                                     <p className="t-body soft">{t(bodyKey)}</p>
                                 </Card>
@@ -199,9 +244,9 @@ export default function LandingPage() {
                 </section>
 
                 {/* --- vocabulary band ------------------------------------- */}
-                <section className="border-y-2 border-[var(--border)] bg-[var(--surface)]">
+                <section className="journal-paper border-y-2 border-[var(--border)]">
                     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 py-12 md:flex-row md:items-center">
-                        <Lexi mood="happy" size="lg" />
+                        <Lexi mood="reading" size="lg" />
                         <div className="min-w-0 flex-1">
                             <h2 className="t-h2">{t('landing.vocabTitle')}</h2>
                             <p className="t-body soft mt-2 max-w-[62ch]">{t('landing.vocabBody')}</p>
@@ -301,9 +346,9 @@ export default function LandingPage() {
                 </section>
 
                 {/* --- closing CTA ----------------------------------------- */}
-                <section className="border-t-2 border-[var(--border)] bg-[var(--surface)]">
+                <section className="journal-paper border-t-2 border-[var(--border)]">
                     <div className="mx-auto flex w-full max-w-[820px] flex-col items-center gap-4 px-4 py-14 text-center">
-                        <Lexi mood="celebrate" size="lg" />
+                        <Lexi mood="congrats" size="lg" />
                         <h2 className="t-h1">{t('landing.ctaTitle')}</h2>
                         <p className="t-body soft max-w-[52ch]">{t('landing.ctaBody')}</p>
                         <div className="flex flex-wrap justify-center gap-3">

@@ -106,7 +106,7 @@ export default function WritingListPage() {
                 }
                 emptyTitle={t('writing.emptyTitle')}
                 emptyBody={t('writing.emptyBody')}
-                emptyMood="explain"
+                emptyMood="reading"
             >
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((task) => {
@@ -120,7 +120,7 @@ export default function WritingListPage() {
                             <li key={task.id}>
                                 <Card level="edge" padding="lg" className="flex h-full flex-col gap-3">
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                        <Chip tone={task.taskType === 'TASK_2' ? 'teal' : 'info'}>
+                                        <Chip tone="writing">
                                             {t(TASK_TYPE_LABEL_KEYS[task.taskType] ?? 'writing.type.TASK_1')}
                                         </Chip>
                                         {difficultyKey ? (

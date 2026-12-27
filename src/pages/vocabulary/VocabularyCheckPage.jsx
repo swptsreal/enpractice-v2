@@ -272,6 +272,7 @@ export default function VocabularyCheckPage() {
             ) : null}
 
             <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-3.5 pt-5 pb-10">
+                {!isAuthenticated ? <h1 className="sr-only">{t('nav.vocabCheck')}</h1> : null}
                 {/* Why this screen has no shell around it, said in words rather than
                     left for the visitor to interpret as a broken page. Only true for a visitor —
                     a signed-in learner IS inside the shell, so the sentence would contradict what

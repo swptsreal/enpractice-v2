@@ -1,4 +1,5 @@
 import {
+    INDEXABLE_ROUTES,
     ROBOTS_INDEX,
     ROBOTS_NOINDEX,
     SEO_DEFAULT_LANGUAGE,
@@ -11,8 +12,10 @@ export const SITE_URL = (
     import.meta.env.VITE_SITE_URL || SITE_ORIGIN
 ).replace(/\/+$/, '');
 
+const ROUTE_JSONLD_ID = 'route-seo-jsonld';
+
 const DEFAULT_APP_DESCRIPTION =
-    'EN Practice – nền tảng luyện tiếng Anh và IELTS với AI chấm điểm tự động.';
+    'EN Practice – nền tảng luyện tiếng Anh và IELTS 4 kỹ năng với AI chấm theo tiêu chí thi.';
 
 function normalizeCanonicalPath(pathname) {
     const path = pathname || '/';
@@ -56,27 +59,93 @@ function upsertCanonical(href) {
     link.setAttribute('href', href);
 }
 
+function syncRouteJsonLd({
+    isIndexable,
+    path,
+    canonical,
+    title,
+    description,
+    breadcrumb,
+    language,
+}) {
+    const existing = document.getElementById(ROUTE_JSONLD_ID);
+
+    if (!isIndexable || path === '/') {
+        if (existing) {
+            existing.remove();
+        }
+        return;
+    }
+
+    const lang = String(language || '').startsWith('en') ? 'en' : 'vi';
+    const homeLabel =
+        INDEXABLE_ROUTES['/']?.breadcrumb?.[lang] || 'Trang chủ';
+    const homeUrl = `${SITE_URL}/`;
+    const graph = [
+        {
+            '@type': 'WebPage',
+            '@id': `${canonical}#webpage`,
+            url: canonical,
+            name: title,
+            description,
+            inLanguage: lang,
+            isPartOf: {
+                '@id': `${SITE_URL}/#website`,
+            },
+            breadcrumb: {
+                '@id': `${canonical}#breadcrumb`,
+            },
+        },
+        {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonical}#breadcrumb`,
+            itemListElement: [
+                {
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: homeLabel,
+                    item: homeUrl,
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: breadcrumb || title,
+                    item: canonical,
+                },
+            ],
+        },
+    ];
+
+    const script = existing || document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = ROUTE_JSONLD_ID;
+    script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': graph,
+    });
+
+    if (!existing) {
+        document.head.appendChild(script);
+    }
+}
+
 /**
  * Ghi metadata SEO của một route vào `<head>`.
  *
  * Dùng chung bảng dữ liệu với `public/_worker.js` nên title/description/canonical
  * mà client ghi khớp với HTML gốc do edge trả về.
- *
- * Route thuộc app shell không có metadata riêng: `options.fallbackTitle`
- * (title theo i18n) được dùng để `og:title` không lệch khỏi `<title>`.
- *
- * @returns {{ handled: boolean, kind: string, canonical: string, title?: string, description?: string, robots: string }}
  */
 export function applySeoMeta(
     pathname,
     language = SEO_DEFAULT_LANGUAGE,
     options = {}
 ) {
+    const shortLang = String(language || '').startsWith('en') ? 'en' : 'vi';
     const resolved = resolveRouteSeo(pathname);
     const canonical = getCanonicalUrl(resolved.path);
     const isIndexable = resolved.kind === 'indexable';
     const localized = isIndexable
-        ? getLocalizedRouteMeta(resolved.route, language)
+        ? getLocalizedRouteMeta(resolved.route, shortLang)
         : null;
     const robots = isIndexable ? ROBOTS_INDEX : ROBOTS_NOINDEX;
     const description = localized?.description || DEFAULT_APP_DESCRIPTION;
@@ -107,12 +176,26 @@ export function applySeoMeta(
     upsertMeta(
         'property',
         'og:locale',
-        language === 'vi' ? 'vi_VN' : 'en_US'
+        shortLang === 'vi' ? 'vi_VN' : 'en_US'
     );
 
     upsertMeta('name', 'twitter:url', canonical);
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
+
+    if (document.documentElement) {
+        document.documentElement.lang = shortLang;
+    }
+
+    syncRouteJsonLd({
+        isIndexable,
+        path: resolved.path,
+        canonical,
+        title,
+        description,
+        breadcrumb: localized?.breadcrumb,
+        language: shortLang,
+    });
 
     return {
         handled: Boolean(localized?.title),
@@ -124,7 +207,7 @@ export function applySeoMeta(
     };
 }
 
-/** Giữ lại cho tương thích: chỉ đồng bộ canonical + og:url + twitter:url. */
+/** Chỉ đồng bộ canonical + og:url + twitter:url. */
 export function applySeoCanonical(pathname) {
     if (typeof document === 'undefined') {
         return;

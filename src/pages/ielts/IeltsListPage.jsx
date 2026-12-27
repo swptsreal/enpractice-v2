@@ -133,6 +133,7 @@ function IeltsSkillLibrary({ skill }) {
                 }
                 emptyTitle={t("ielts.emptyFilterTitle")}
                 emptyBody={t("ielts.empty")}
+                emptyMood="reading"
                 emptyAction={
                     <ButtonLink
                         to="/vocabulary?tab=test"

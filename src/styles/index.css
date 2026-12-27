@@ -254,6 +254,43 @@
         display: none;
     }
 
+    /* ----------------------------------------- Illustrated Study Journal */
+    .journal-paper {
+        background-color: var(--surface);
+        background-image: radial-gradient(circle, var(--border) 1.2px, transparent 1.2px);
+        background-size: 18px 18px;
+    }
+
+    .passport-stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px 8px 10px;
+        border-radius: var(--r-card);
+        border: 2px dashed var(--amber-edge);
+        background: var(--amber-soft);
+        color: var(--attention);
+        transform: rotate(-1.5deg);
+    }
+    .passport-stamp--teal {
+        border-color: var(--teal);
+        background: var(--teal-soft);
+        color: var(--teal);
+    }
+
+    .flight-trail {
+        width: 0;
+        height: 32px;
+        border-left: 3px dashed var(--border-strong);
+    }
+    .flight-trail--done {
+        border-left-color: var(--teal);
+    }
+
+    .lexi-tap-hop {
+        animation: lexi-hop 0.65s var(--ease-out) 1;
+    }
+
     /* ----------------------------------------------------------- range input */
     .range {
         -webkit-appearance: none;

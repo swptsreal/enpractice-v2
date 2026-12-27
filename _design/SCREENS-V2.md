@@ -108,9 +108,10 @@ Any screen that does not obviously fit one of these five is a signal that it is 
 - **The product mock is labelled.** A fake browser chrome with `enpractice.site/writing/submission` and a caption reading *"Minh hoạ sản phẩm, không phải bài làm của người dùng thật."* `PRODUCT.md` is explicit that no user numbers, testimonials, band-improvement claims or pricing may appear, and the fake chrome is the established device that marks an illustration as an illustration. This carries over from v1 unchanged.
 - **FAQ** uses native `<details>`, first item open. Four real questions, including the "is the core learning really free" one, answered at the same honesty level `PRODUCT.md` already commits to.
 - **No fabricated proof.** No logo wall, no avatar row, no counters.
+- **Illustrated Study Journal polish (2026-12):** Hero wash carries `.journal-paper` dot-grid texture; Writing mock uses `.skill-ic--writing` + `lexi-think`; 4 skill cards use unified `lucide-react` icons inside 5-color WCAG skill pads (`.skill-ic--listening|reading|writing|speaking`) + matching skill chips and `scene-journal` vignette; Vocabulary band pairs with `lexi-reading`; Final CTA band pairs `.journal-paper` + `lexi-congrats` + tilted IELTS Passport Stamp (`stamp-passport`).
 
 ### 02 · Login / Signup — `/login` `[code-verified]`
-- **Layout:** Split. Left panel is Lexi + three value statements on the hero wash; right is a 460px card.
+- **Layout:** Split. Left panel is Lexi (`hi`) + three value statements on the dot-grid `.journal-paper` hero wash; right is a 460px card.
 - **Below 1024px the left panel is removed entirely** rather than stacked — a marketing panel above a login form pushes the form below the fold on a phone, which is the one thing a login screen must not do.
 - **Guest trial is a peer action, not a footnote:** "Học thử không cần tài khoản" sits at the same weight as the Google button, with the daily-limit caveat stated in one line underneath.
 - **States:** default, field error (below the field, `--wrong`), submitting (button label swaps, no spinner-only), expired-session banner (assertive live region — the one place assertive is allowed).
@@ -139,7 +140,7 @@ Any screen that does not obviously fit one of these five is a signal that it is 
 
 ### 03 · Onboarding — new `[route-inferred]`
 - **New surface.** v1 has no onboarding; a first-run user lands on `/vocabulary` when logged out. v2 adds a 4-step flow because the product's activation event is "finish one piece of work", and a band goal is what makes the generated practice the right difficulty.
-- **Steps:** band goal → self-assessment per skill → time-per-day → confirm, with Lexi narrating.
+- **Steps:** band goal → self-assessment per skill → time-per-day → confirm, with Lexi narrating (`hi` / matching Band Rank → `think` → `studyChill` → `congrats`) on a warm `.journal-paper` canvas.
 - **No nav.** One decision per screen, progress bar at 25/50/75/100, "Bỏ qua" always available. Skipping sets the goal to "chưa xác định" and Lexi infers it after the first scored attempt.
 - **The band choices are buttons with `aria-pressed`**, not a radio group with hidden inputs, so the whole row is a 76px tap target.
 
@@ -165,7 +166,7 @@ data:
 ### 04 · Home — `/home` `[code-verified]`
 - **This is the biggest structural change in v2.** v1 is a 12-column bento of six widgets (`TodayLearningPanel`, `ProgressOverview`, `QuickPracticePanel`, `RecentActivityPanel`, `LeaderboardWidget`, `WeakSkillsWidget`, `StreakHeatmap`, `DailyTasksPanel`, `RecommendedPracticeWidget`, `SmartReminderBanner`) — a dashboard that asks the user to choose. v2 asks one question and answers it.
 - **Primary CTA synced from active IELTS Path ([IELTS-PATH-PRD.md](IELTS-PATH-PRD.md)):** The top Lexi hero card pulls the active Track's **"Gợi ý tiếp theo"** step (`Track chip` · `Chặng N/M` · `Miễn phí`/credit chip · step title + duration + XP) with two direct buttons: **Học tiếp ngay** (deep-links straight into the next Strategy Lesson / Drill / Task) and **Xem toàn bộ lộ trình** (`/path`).
-- **Anatomy, in order:** (1) Lexi hero synced to the next IELTS Path step, (2) four stat tiles, (3) today's plan with progress, (4) weak skills, (5) study heatmap, (6) recommendations.
+- **Anatomy, in order:** (1) Lexi hero synced to the next IELTS Path step (`.journal-paper` dot-grid, interactive tap-to-hop `lexi-hi` greeting, and tilted IELTS Passport Stamp when a stage is completed), (2) four stat tiles, (3) today's plan with progress (unified `lucide-react` icons in WCAG skill-tinted pads `.skill-ic--vocab|listening|writing|speaking`), (4) weak skills (with `lexi-think`), (5) study heatmap (with glowing `badge-lantern` emblem), (6) recommendations (with skill-tinted icon tiles).
 - **Below 1024px:** single column, stats collapse to 2x2, the bottom tab bar appears.
 
 ### 05 · Daily plan sheet — global `[code-verified]`
@@ -184,6 +185,7 @@ data:
     3. **1 single contextual slot:** Either Quick Diagnostic (`Đo đầu vào · ~10p · Đo ngay →`) when not taken yet, OR Track-Completed Progression (`Chuyển sang Marathon →`) when 100% done — never stacking multiple banners.
 - **Mobile / Tablet (`<1024px`):** The Right Panel collapses behind a **1-line top summary bar** (`5.5→6.5 · 29% · 🚩 18d` + button `Tổng quan & Củng cố` opening the Right Panel sheet), keeping the Stage bar and first lesson node immediately visible above the fold.
 - **Flexible within active Stage, gated across Stages & Vocab Bridge:** Every node inside the active Stage is pressable; next Stage unlocks at `≥ 75%` (or `≥ 70%` for Marathon) + Checkpoint; Vocabulary nodes auto-sync `DONE` two-way with `06b`/`06c`.
+- **Illustrated Study Journal polish (2026-12):** Dashed Flight Trail connectors between nodes (`.path__seg--flight`, turning teal when completed), interactive `lexi-study-chill` (headphones + iced coffee) beside the current active node, Passport Stamp (`stamp-passport`) on completed stages & Capstone node, `.journal-paper` + matching Lexi Band Rank sticker (`rankBeginner|rankTryhard|rankAdvanced|rankGraduated`) in the Right Panel Track Overview card, `lexi-think` + skill-tinted chips (`chip--writing`, `chip--speaking`) in Priority Fix, and `lexi-reading` in Quick Diagnostic.
 
 ### 06g · IELTS Strategy Micro-Lesson — `/path/ielts/lesson/:lessonId` `[code-verified]`
 - **Layout:** Take — full-bleed inside `ProviderLayout` (no shell chrome), sticky top progress bar (`0 credit`) + sticky bottom action footer.
@@ -195,13 +197,13 @@ data:
 
 ### 06i · IELTS Diagnostic Result — `/path/ielts/diagnostic/result/:attemptId` `[code-verified]`
 - **Layout:** Focus, inside the app shell (`back` → `/path`).
-- **Anatomy:** Lexi `celebrate` hero with honest starting band range derived strictly from completed sections (never fabricated) + R/L accuracy chips → **Phân tích theo dạng câu hỏi** (`.rowbox` accuracy bars with strong/priority chips) → **Recommended Track card** (`IELTS Core 5.5 → 6.5`, etc.) with primary **"Bắt đầu Track gợi ý"** CTA and secondary **"Xem các Track khác"**.
+- **Anatomy:** `.journal-paper` Lexi `congrats` hero with honest starting band range derived strictly from completed sections (never fabricated), tilted IELTS Passport Stamp, and Reading/Listening skill-tinted chips (`chip--reading` / `chip--listening`) → **Phân tích theo dạng câu hỏi** (`.rowbox` accuracy bars with strong/priority chips) → **Recommended Track card** (`IELTS Core 5.5 → 6.5`, etc.) with primary **"Bắt đầu Track gợi ý"** CTA and secondary **"Xem các Track khác"**.
 
 ### 06j · IELTS Exam Readiness & Progress — `/path/ielts/readiness` `[code-verified]`
 - **Layout:** Focus, inside the app shell (`back` → `/path`).
 - **Anatomy:**
-  1. **Hero card:** Lexi `approve` (`lg`), target band chip, conditional exam countdown chip, Track completion headline (`N% hoàn thành Track`), and 3 concise chips (`completed / total bài`, `checkpointsPassed / totalCheckpoints`, `dailyGoalMinutes`).
-  2. **Hồ sơ 4 kỹ năng (đo thực tế):** 2×2 `.rowbox` grid (Reading, Listening, Writing, Speaking). Honest measurements only: skills with graded attempts display their real measured band (`Band X.X`) and status chip (`Đạt mục tiêu` / `Gần đạt mục tiêu` / `Cần cải thiện`); skills with no graded attempt display `"Chưa đo"` and `"Chưa có bài chấm"` (never fabricated `0.0`) with a direct link to practise that skill.
+  1. **Hero card:** `.journal-paper` dot-grid, matching Lexi Band Rank sticker (`lg`), target band chip, conditional exam countdown chip, Track completion headline (`N% hoàn thành Track`), 3 concise chips (`completed / total bài`, `checkpointsPassed / totalCheckpoints`, `dailyGoalMinutes`), and tilted IELTS Passport Stamp (`X / Y tem`).
+  2. **Hồ sơ 4 kỹ năng (đo thực tế):** 2×2 `.rowbox` grid (Reading, Listening, Writing, Speaking) with unified `lucide-react` icons inside 4 WCAG skill-tinted pads (`.skill-ic--sm`). Honest measurements only: skills with graded attempts display their real measured band (`Band X.X`) and status chip (`Đạt mục tiêu` / `Gần đạt mục tiêu` / `Cần cải thiện`); skills with no graded attempt display `"Chưa đo"` and `"Chưa có bài chấm"` (never fabricated `0.0`) with a direct link to practise that skill.
   3. **So sánh Trước / Sau theo dạng bài:** `.rowbox` rows comparing initial Diagnostic accuracy (baseline) against live current accuracy per question type with a progress bar and signed delta chip (`+32%`, `-5%`, or `Mới đo`). When no Diagnostic baseline or practice data exists yet, displays a calm honest empty state with a `0 credit` CTA to Quick Diagnostic (`06h`).
   4. **Mốc Capstone & Thi thử trong Track:** `.rowbox` checklist of every Stage Checkpoint, Capstone Assignment, and Full Mock milestone in the active Track with status chip (`Đã đạt` / `Sẵn sàng` / `Khoá`), credit/score meta, and direct CTA.
 
@@ -209,7 +211,7 @@ data:
 - **Layout:** Focus, inside the app shell. Shares the Multi-Path switcher and alternating 2-sided node style (`.path`, `.path__row` / `.path__row--right`, `.path__node--*`) with `06`. Full data contract in [VOCABULARY-SYSTEM.md](VOCABULARY-SYSTEM.md).
 - **Continuous multi-topic stream (no single-topic cut-off):** Compact top bar (Multi-Path pills + `IELTS 5.5–6.5 ▾` collapsible 5-track picker + `Chủ đề` shortcut) → **one continuous vertical alternating node stream** spanning ALL lessons across ALL topics in the active Track (removing the bulky single-topic hero card and dead-end next-topic footer card).
 - **Incremental batch loading (5 lessons per batch):** Loads 5 lessons initially and automatically loads +5 more as the learner scrolls down (`IntersectionObserver`), accompanied by a visible `"Đang hiển thị N / M bài · Kéo xuống để tải thêm"` counter and a `"Tải thêm 5 bài"` fallback button until all lessons in the Track are shown.
-- **Horizontal topic dividers (`.vfinish`):** Lessons within the same topic connect with the standard vertical segment (`.path__seg`). At the start of each topic (and between one topic's Checkpoint and the next topic's Lesson 1), a clean 2px horizontal line (`var(--border-strong)`) spans across the column with the clickable topic tag (`Environment · B2` → `08c`) sitting right beside it.
+- **Horizontal topic dividers (`.vfinish`) & dashed Flight Trail:** Lessons within the same topic connect with the Study Journal dashed vertical trail (`.flight-trail` / `.flight-trail--done`, matching `06`), with interactive Lexi `studyChill` beside the current lesson. At the start of each topic (and between one topic's Checkpoint and the next topic's Lesson 1), a clean 2px horizontal line (`var(--border-strong)`) spans across the column with the clickable topic tag (`Environment · B2` → `08c`) sitting right beside it.
 - **Tactile node interaction (no text walls):** Tapping any node (Done / Current / Locked / Checkpoint) opens/swaps the inline **Action Popover Card** right under that node to show only its title, 1-line meta (`Environment · 6 từ · 4 phút · +25 XP`), and direct action (`Bắt đầu học`, `Ôn lại bài này`, or 1-line lock reason + jump to current lesson / `08c`).
 - **Strict sequential progression, no skipping inside a track.** Completing Lesson `N` unlocks Lesson `N+1`; passing the Topic Checkpoint (≥80%, unlimited free retries) unlocks the next Topic. Locked nodes stay focusable and tappable so the reason is explained without cluttering the canvas.
 - **Multi-track switching is lossless.** Each Track stores progress independently; one Track is marked active for Home/Daily Plan; shared words across tracks automatically sync mastery via `canonical_word_id`.
@@ -326,7 +328,7 @@ way back into the app. The fix is the split above.
 - Below 480px the four buttons become a 2x2 grid so none is narrower than a comfortable thumb target.
 
 ### 14 · Ability evaluation — `/evaluation` `[code-verified]`
-- **Layout:** Focus with a 4-tile skill grid.
+- **Layout:** Focus with a `.journal-paper` hero (matching Lexi Band Rank sticker) and a 4-tile skill grid using unified `lucide-react` icons inside 4 WCAG skill-tinted pads (`.skill-ic--sm`).
 - **The honesty requirement is structural, not copy:** the estimated band is labelled "Band ước tính từ dữ liệu luyện tập", followed by an explicit line that it is not an official test result and that ±0.5 is normal. `PRODUCT.md` forbids band-improvement claims, so the trend chip reports a measured delta ("+0.5 trong 30 ngày") and never a promise.
 - Two columns split strengths from weaknesses by question type, and the weakness column ends in "Đưa vào lộ trình" — the bridge from diagnosis to the path.
 
@@ -457,7 +459,8 @@ way back into the app. The fix is the split above.
 
 ### 19 · Test result — `/ielts/result/:attemptId` `[code-verified]`
 - **Layout:** Focus with a two-column review body.
-- **Hero:** overall band in `mono`, delta chip, per-skill bands, time spent, XP, Lexi `celebrate`.
+- **Hero:** `.journal-paper` dot-grid, overall band in `mono`, delta chip, per-skill bands (unified `lucide-react` icons in skill-tinted `.skill-ic--listening|reading` pads), time spent, XP, Lexi `congrats`, and tilted IELTS Passport Stamp (`stamp-passport`).
+- **Lexi's diagnosis** uses `lexi-think` when rendering feedback.
 - **Answer review** lists wrong answers with the correct answer *and* the user's choice, plus two per-question actions ("Đọc lại đoạn B", "Hỏi Lexi"). The question number badge reuses the take-screen token so the two screens are visibly the same object.
 - **Lexi's diagnosis is specific** ("Bạn mất nhiều thời gian ở đoạn A và chọn tiêu đề theo từ khoá trùng lặp") and ends in a practice action.
 - **Transcript is locked until submission** and this screen is where it unlocks, matching the policy stated on the detail screen.
@@ -524,7 +527,7 @@ way back into the app. The fix is the split above.
 
 ### 23 · Writing result — `/writing/submission/:submissionId` `[code-verified]`
 - **Layout:** Focus with a two-column body.
-- **Hero:** band, delta, one-sentence diagnosis, Lexi.
+- **Hero:** `.journal-paper` card with `writing` skill chip, band, delta, one-sentence diagnosis, tilted IELTS Passport Stamp, and Lexi (`congrats` / `think`).
 - **Four criteria as four cards** with band and a proportion bar each.
 - **The annotated essay is the substance of the screen:** the user's own text with per-span marks — a green "Câu chủ đề rõ" tag, amber highlights for lexical notes, red highlights for structural problems — each carrying a `title`/note. Feedback that is not anchored to a specific span is not feedback.
 - **A "Sửa lỗi cụ thể" column** converts each mark into an instruction with a before/after ("Câu 3 dài 38 từ → tách thành 2 câu"), and the primary action is "Viết lại bài này".
@@ -670,7 +673,7 @@ way back into the app. The fix is the split above.
 
 ### 26 · Speaking result — `/speaking/result/:id` `[code-verified]`
 - **Layout:** Focus with a two-column body.
-- **Hero:** band, delta, one-line diagnosis, Lexi.
+- **Hero:** `.journal-paper` card with `speaking` skill chip, band, delta, one-line diagnosis, tilted IELTS Passport Stamp, and Lexi (`congrats` / `think`).
 - **Four criteria** as in Writing, using the Speaking criteria as the locale names them — Độ trôi chảy
   (Fluency), Vốn từ (Lexical Resource), Ngữ pháp (Grammar), Phát âm (Pronunciation). The frame draws the
   app's own strings, so the row cannot read one way in the mockup and another in production.
@@ -856,7 +859,7 @@ way back into the app. The fix is the split above.
 
 ### 29 · Weekly report — `/weekly-report` `[code-verified]`
 - **Layout:** Focus with two columns.
-- **Anatomy:** Lexi headline with one honest summary → 4 stat tiles → XP-per-day bar chart → per-module breakdown → highlights → next week's goals.
+- **Anatomy:** `.journal-paper` Lexi (`cheerful`) headline with `badgeLantern` emblem and one honest summary → 4 stat tiles → XP-per-day bar chart → per-module breakdown → highlights → next week's goals.
 - **Every number is real training data.** `PRODUCT.md` forbids invented metrics, so the chart plots actual XP by weekday, including a zero day (rendered as a dimmed minimum-height bar rather than omitted — a missing bar reads as missing data).
 - **Highlights include a negative one** ("Writing chỉ làm 1 bài, ít hơn mục tiêu 2 bài"), because a report that only flatters is not a report.
 - Goals next week are checkboxes that feed back into the daily plan.
@@ -866,7 +869,7 @@ way back into the app. The fix is the split above.
 - **Layout:** Wide (`shell__content--wide`), 2 cột trên desktop (`minmax(0,380px)` trái + `1fr` phải, xếp dọc `<1024px`). Header title `Thử thách tuần`, subtitle đẩy lên shell header dạng bình tĩnh `{{from}} – {{to}} · không bắt buộc` (không có đồng hồ đếm ngược đỏ hay cảnh báo mất thưởng).
 - **Dữ liệu thật (`GET /api/user/challenges/weekly/current`):** `weekStart`, `weekEnd`, `challenges[]` gồm `definitionId`, `code`, `title`, `description`, `ruleType` (`LEARNING_COMPLETIONS` · `VOCAB_REVIEWS` · `SPEAKING_DAYS` · `STREAK_GOAL`), `currentValue`, `targetValue`, `progressPercent`, `remainingValue`, `rewardXp`, `status` (`NOT_STARTED` · `IN_PROGRESS` · `COMPLETED` · `REWARDED`), `completed`, `completedAt`, `rewardGrantedAt`.
 - **Cột trái — Tổng quan tuần + Tiêu điểm gần đạt nhất:**
-  - **Thẻ Tổng quan tuần (2 tầng gọn):** tầng trên gồm Lexi (`excited`, chuyển `celebrate` khi xong toàn bộ) + `Tiến độ tuần này` (`done / total thử thách`) + nút gọn `Phần thưởng` → `/rewards`; tầng dưới là 2 ô `.rowbox` chia đôi (**Hoàn thành** `done / total`, `--teal` và **XP tuần này** `★ earned / total`, `--attention`).
+  - **Thẻ Tổng quan tuần (2 tầng gọn, `.journal-paper`):** tầng trên gồm Lexi (`wow`, chuyển `congrats` khi xong toàn bộ) + `Tiến độ tuần này` (`done / total thử thách`) + `badgeLantern` + nút gọn `Phần thưởng` → `/rewards`; tầng dưới là 2 ô `.rowbox` chia đôi (**Hoàn thành** `done / total`, `--teal` và **XP tuần này** `★ earned / total`, `--attention`).
   - **Thẻ Tiêu điểm (`Gần đạt nhất`, ẩn khi đã hoàn thành hết):** ưu tiên thử thách chưa xong có `progressPercent` cao nhất, hiển thị icon theo `ruleType`, `+rewardXp XP`, thanh tiến độ `8px`, nút hành động dẫn thẳng đúng kỹ năng (`SPEAKING_DAYS` → `/speaking`, `VOCAB_REVIEWS` → `/review`, `LEARNING_COMPLETIONS`/`STREAK_GOAL` → `/home`) và nút `Chi tiết`.
 - **Cột phải — Danh sách thử thách tuần (Quest Row hướng icon, ít text):**
   - Thanh tiêu đề `Danh sách thử thách` + segmented lọc nhanh `Tất cả` | `Đang làm` | `Đã xong`.
@@ -876,7 +879,7 @@ way back into the app. The fix is the split above.
 
 ### 31 · Rewards — `/rewards` `[code-verified]`
 - **Layout:** Wide (`shell__content--wide`). Header title "Phần thưởng", subtitle "Điểm danh, mốc XP, nhiệm vụ và vật phẩm của bạn".
-- **Summary strip above tabs:** compact hero card with Lexi (`celebrate`, `sm`), `Tổng XP` (mono, amber/attention), `Tuần này N XP`, and two ghost links (`Ví credit` showing available credit balance → `/credits`, `Bảng xếp hạng` → `/leaderboard`).
+- **Summary strip above tabs:** compact `.journal-paper` hero card with Lexi (`wow`, `md`), `Tổng XP` (mono, amber/attention), `Tuần này N XP`, `badge-lantern` study emblem, and two ghost links (`Ví credit` showing available credit balance → `/credits`, `Bảng xếp hạng` → `/leaderboard`). Check-in header pairs with `badge-lantern`; XP Milestone Track may render `stamp-passport` / `badge-lantern` / `rankGraduated` fallbacks when a milestone item has no custom CDN `assetUrl`.
 - **v1's version of this page is a single 1,604-line file.** v2 splits it into **three tabs — Phần thưởng · Nhiệm vụ · Vật phẩm** — each with its own layout and request boundary, so the page never stacks all concerns into one vertical column:
   - **Phần thưởng (`rw-rewards`, default):**
     - **Điểm danh** (`GET /user/check-in/status`, `POST /user/check-in/today`): header gọn 1 hàng (`Điểm danh` + chip chuỗi `[🔥 N ngày]` + nút `Điểm danh +{{todayXp}} XP`, đổi thành chip `✓ Đã điểm danh` sau khi nhận); dải **7 cột cố định trên 1 hàng duy nhất ở cả mobile lẫn desktop** (không gãy 4+3), mỗi ô tối giản gồm thứ (`T2`–`CN`), chấm icon tròn (`✓` / `★` / `clock`), và `+{{xpReward}}` (đủ `aria-label` chi tiết cho screen reader).
@@ -954,7 +957,7 @@ them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at a
 - **Removed from the code, deliberately:** the weekly leaderboard-rank card (the leaderboard owns it), the standalone calm-streak card (the streak is a hero chip; the grace-day message lives in `/settings`), and "Cần tập trung" (`weakSkills` is a backend default list, not a measurement, and `/evaluation` already shows it).
 - **Goals progress needs both ends.** The bar "Band hiện tại → mục tiêu" renders only when a target band is set **and** at least one band is measured; with no target the card asks for one ("Đặt mục tiêu" → `/settings`) instead of drawing a bar toward nothing.
 - **Empty states:** a new account has no badges (the card keeps its title and says so in one line — an empty slot reads as a locked reward), no recent activity ("Chưa có hoạt động nào. Làm một bài ngắn để bắt đầu."), and no equipped decorations (the card names the default and links to Rewards).
-- **Lexi's level progression is explained, not just displayed**, with only data the API carries: the level chip, a sentence naming the streak (omitted at 0), a bar to the next level, "Còn N XP nữa để lên cấp", what earns XP and the line that the level is cosmetic. The earlier "Cần một bài Writing hoặc Speaking đạt band 6.0" and "đồng hành cùng bạn 4 tháng" were dropped: the level is XP-based and no account-created date is returned. The accessories render as SVG groups at `data-level` rather than separate images.
+- **Lexi's level progression is explained, not just displayed**, with only data the API carries: `.journal-paper` card featuring the active **Lexi Band Rank sticker** (`rankBeginner` 3.0–4.5, `rankTryhard` 4.5–6.5, `rankAdvanced` 6.5–7.5, `rankGraduated` 7.5–9.0) + compact 4-stage Band Rank evolution strip, the level chip, a sentence naming the streak (omitted at 0), a bar to the next level, "Còn N XP nữa để lên cấp", and the line that the level is cosmetic. Identity hero carries `.journal-paper`; Band theo kỹ năng carries unified `lucide-react` icons in 4 WCAG skill-tinted pads; Huy hiệu gần đây pairs with the tilted IELTS Passport Stamp (`stamp-passport`) and `badge-lantern`.
 - **Trang trí đang dùng shows two equipped items: "Khung avatar" and "Danh hiệu"** (inventory types `AVATAR_FRAME` and `TITLE`). The earlier "Hiệu ứng tên" had no item type behind it. An empty slot reads "Chưa dùng".
 - Level is cosmetic only; nothing about the product is gated behind it.
 

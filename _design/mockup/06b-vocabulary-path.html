@@ -13,6 +13,8 @@
 .vtrack-opt__bar { display: block; width: 132px; margin-top: 6px; }
 .vtrack-opt__bar .bar { height: 8px; }
 .path { display: flex; flex-direction: column; align-items: center; }
+.path__seg--flight { width: 0; height: 34px; background: transparent; border-left: 3px dashed var(--border-strong); border-radius: 0; }
+.path__seg--done { border-left-color: var(--correct); }
 .path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 480px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
 .path__label strong { display: block; }
@@ -278,11 +280,11 @@
             </section>
 
             <!-- Compact Placement Test banner (shown only when learner has NOT taken placement yet) -->
-            <section class="card card--flat pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
+            <section class="card card--flat journal-paper pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
                 <div class="row g12 wrap">
-                    <span><img class="lexi lexi--xs " data-mood="explain"
-        src="assets/lexi-study-1.webp" width="40" height="48"
-        loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    <img class="lexi lexi--xs " data-mood="reading"
+        src="assets/lexi-reading.webp" width="40" height="54"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi đọc sách" />
                     <div class="grow" style="min-width:180px">
                         <strong class="t-label" style="display:block">Chưa rõ bắt đầu từ lộ trình nào?</strong>
                         <span class="t-micro muted">Đo nhanh trình độ từ vựng A2–C1 · 16 câu</span>
@@ -323,7 +325,7 @@
                         </div>
                         
                     </div>
-                    <span class="path__seg"></span>
+                    <span class="path__seg path__seg--flight path__seg--done" aria-hidden="true"></span>
                     <div class="path__row path__row--right">
                         <button class="path__node path__node--done" type="button" data-tab="vp-2"
                             aria-selected="false" aria-label="Bài 2 · Năng lượng & bảo tồn — Xong · 83%">
@@ -338,7 +340,7 @@
                         </div>
                         
                     </div>
-                    <span class="path__seg"></span>
+                    <span class="path__seg path__seg--flight " aria-hidden="true"></span>
                     <div class="path__row ">
                         <button class="path__node path__node--current" type="button" data-tab="vp-3"
                             aria-selected="true" aria-label="Bài 3 · Ô nhiễm & hệ sinh thái — 6 từ · 4 phút">
@@ -351,9 +353,9 @@
                             <strong class="t-label">Bài 3 · Ô nhiễm & hệ sinh thái</strong>
                             <span class="t-micro muted">6 từ · 4 phút</span>
                         </div>
-                        <span class="path__lexi"><img class="lexi lexi--sm " data-mood="excited"
-        src="assets/lexi-love.webp" width="56" height="58"
-        loading="lazy" decoding="async" aria-hidden="true" /></span>
+                        <span class="path__lexi"><img class="lexi lexi--sm " data-mood="studyChill"
+        src="assets/lexi-study-chill.webp" width="56" height="66"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi học cùng bạn" /></span>
                     </div>
 
                 <!-- Contextual Action Card (swaps when tapping any node along the continuous stream) -->
@@ -440,7 +442,7 @@
                 </div>
 
                 <!-- Lesson 4: Checkpoint Environment -->
-                <span class="path__seg"></span>
+                <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                 <div class="path__row path__row--right">
                     <button class="path__node path__node--milestone" type="button" data-tab="vp-4"
                         aria-selected="false" aria-label="Kiểm tra cuối chủ đề · Environment — Đạt ≥ 80%">
@@ -480,7 +482,7 @@
                 <!-- Batch 2 preview (revealed on click/scroll: Lessons 6–10) -->
                 <div class="vbatch-more" id="vp-batch-2" hidden>
                     
-                        <span class="path__seg"></span>
+                        <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                         <div class="path__row path__row--right">
                             <button class="path__node path__node--locked" type="button" aria-label="Bài 2 · Đánh giá & cơ hội học tập — 6 từ · 4 phút">
                                 <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
@@ -492,7 +494,7 @@
                                 <span class="t-micro muted">6 từ · 4 phút</span>
                             </div>
                         </div>
-                        <span class="path__seg"></span>
+                        <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                         <div class="path__row ">
                             <button class="path__node path__node--locked" type="button" aria-label="Bài 3 · Học phí & gia sư — 6 từ · 4 phút">
                                 <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
@@ -504,7 +506,7 @@
                                 <span class="t-micro muted">6 từ · 4 phút</span>
                             </div>
                         </div>
-                        <span class="path__seg"></span>
+                        <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                         <div class="path__row path__row--right">
                             <button class="path__node path__node--milestone" type="button" aria-label="Kiểm tra cuối chủ đề · Education — Đạt ≥ 80%">
                                 <svg class="" width="34" height="34" viewBox="0 0 24 24" fill="none"
@@ -534,7 +536,7 @@
                                 <span class="t-micro muted">6 từ · 4 phút</span>
                             </div>
                         </div>
-                        <span class="path__seg"></span>
+                        <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                         <div class="path__row path__row--right">
                             <button class="path__node path__node--locked" type="button" aria-label="Bài 2 · Dữ liệu & quyền riêng tư — 6 từ · 4 phút">
                                 <svg class="" width="28" height="28" viewBox="0 0 24 24" fill="none"
@@ -598,6 +600,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

@@ -135,7 +135,17 @@ Two documented exceptions, both deliberate:
 
 ### 2.4 Named rules
 
-**The Two-Colour Rule.** Teal does work, amber does reward. There is no third brand colour. If a surface needs emphasis, it uses weight, size, teal, or amber — in that order. Semantic colours (correct/wrong/attention/info) appear only to report state, never to decorate.
+**The Two-Colour Rule (with Skill Ink Accents).** Teal does work, amber does reward — primary actions and rewards stay strictly on Teal and Amber. To help learners scan skills instantly across Landing, Home, Path, Result, Readiness, and Profile without visual clutter, **5 WCAG-verified Study-Journal Skill Ink pairs** (`--skill-reading`, `--skill-listening`, `--skill-writing`, `--skill-speaking`, `--skill-vocab` + their `-soft` tints, all ≥ 4.5:1 in both Light and Dark mode) are permitted exclusively on skill chips and unified `lucide-react` skill icon tiles (`.skill-ic`). Semantic colours (correct/wrong/attention/info) appear only to report state, never to decorate.
+
+| Skill Token | Light (`fg` / `soft`) | Dark (`fg` / `soft`) | Min Contrast |
+|---|---|---|---|
+| `--skill-reading` | `#0E7C6B` / `#E4F5F0` | `#4FCDB6` / `#123B37` | `4.53:1` |
+| `--skill-listening` | `#285699` / `#E6EFFA` | `#7FB2F5` / `#142B4A` | `6.28:1` |
+| `--skill-writing` | `#6D4596` / `#F1EAF9` | `#C69EF0` / `#2D1E42` | `6.08:1` |
+| `--skill-speaking` | `#B3432B` / `#FCECE7` | `#F49782` / `#3D1F19` | `4.87:1` |
+| `--skill-vocab` | `#965608` / `#FDF3DC` | `#F2BC52` / `#3C2F12` | `5.24:1` |
+
+**Illustrated Study Journal Motifs.** Inspirational surfaces (Landing hero, Home greeting, Path Track Overview, Result/Readiness hero, Rewards XP strip, Profile hero) may carry a subtle dot-grid notebook pattern (`.journal-paper`), dashed Flight Trail connectors on the Learning Path (`.path__seg--flight`), and illustrated **IELTS Passport Stamps** (`/art/stamp-passport.webp`) / **Study Rhythm Lantern** (`/art/badge-lantern.webp`) / **Study Journal Desk** (`/art/scene-journal.webp`). Timed exam surfaces (`/ielts/take`, `/writing/*/take`, `/speaking/practice/*`) remain completely unadorned. Skill icons always remain crisp unified `lucide-react` strokes — never replaced by cartoon artwork.
 
 **The Amber-Label Rule.** Amber is a **light** colour: it carries `#14232B` ink, never white. White on `#F5B32E` measures 1.72:1 and is a ship-blocker. Any amber surface ships with the dark ink token.
 
@@ -305,6 +315,16 @@ The library carries ten expressions. DESIGN-V2.md's original eight states are re
 | ![](assets/lexi-love.webp) | `lexi-love.webp` | `excited` | A streak increment | 1.2s |
 | ![](assets/lexi-like.webp) | `lexi-like.webp` | `approve` *(new)* | A saved word, a passed milestone, a confirmed setting | 900ms |
 | ![](assets/lexi-cup.webp) | `lexi-cup.webp` | `coffee` *(new)* | A break reminder, or the return after a long session | On interaction |
+
+**Extended Expressive Lexi Library (2026-12 expansion — 10+1 stickers + 4 Band Ranks):**
+- Expressive contexts: `hi` (`lexi-hi.webp` — Home/Landing greeting), `studyChill` (`lexi-study-chill.webp` — headphones + book + iced coffee on active Path node), `reading` (`lexi-reading.webp` — Vocabulary/Diagnostic), `think` (`lexi-think.webp` — lightbulb insight on AI feedback & weak skills), `congrats` (`lexi-congratulation.webp` — test/milestone celebration), `wow` (`lexi-wow.webp` — rewards/band jump), `ok` (`lexi-ok.webp` — readiness/confirmation), `cheerful` (`lexi-happy.webp`), `haha` (`lexi-haha.webp`), `sadSoft` (`lexi-sad.webp`), `sleepySoft` (`lexi-sleepy.webp`).
+- Band Rank evolution stickers: `rankBeginner` (`lexi-beginner.webp` 3.0–4.5), `rankTryhard` (`lexi-tryhard.webp` 4.5–6.5), `rankAdvanced` (`lexi-advanced.webp` 6.5–7.5), `rankGraduated` (`lexi-graduated.webp` 7.5–9.0) — displayed on Profile's Lexi Evolution card, Path Track Overview, Readiness hero, and top XP milestones.
+
+### 7.5 Reserve Character Roster — *Lexi & Friends* (`Sylla` & `Lingo`)
+Catalogued in `_design/mockup/00-brand-kit.html` and stored in `_design/assets/` for future social / study-group / friends features (**not rendered on active solo learning screens yet**):
+- **Sylla (mèo):** studious ginger cat with round glasses (`sylla-like`, `sylla-walking`, `sylla-working`, `lexi-sylla-study`).
+- **Lingo (chó):** upbeat golden retriever with backpack & lightbulb ideas (`lingo-hi`, `lingo-idea`, `lingo-sleep`, `lexi-lingo-yeah`).
+- **Trio group scenes:** `lexi-sylla-lingo-study`, `lexi-sylla-lingo-gratuated`, `sylla-lingo-yes`.
 
 `study-2` (deep in a book) and `study-1` (glasses, open book) are deliberately paired: `study-2` is "I am working on it" and `study-1` is "here is something you need to know". That distinction is what makes the AI grading wait feel attended rather than abandoned.
 

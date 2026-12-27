@@ -27,10 +27,10 @@ writeFileSync(join(here, '..', 'assets', 'shell.css'), SHELL_CSS, 'utf8');
 
 /* Copy the real Lexi illustrations next to the screens so the mockups work
    offline and straight off disk. They are the authored set, not generated art. */
-const { LEXI_FILES } = await import('../assets/lexi.js');
+const { LEXI_FILES, ART_FILES, FRIENDS_FILES, lexi, art } = await import('../assets/lexi.js');
 const artOut = join(here, '..', 'assets');
 let copied = 0;
-for (const { file } of Object.values(LEXI_FILES)) {
+for (const { file } of [...Object.values(LEXI_FILES), ...Object.values(ART_FILES), ...Object.values(FRIENDS_FILES)]) {
     const from = join(here, '..', '..', 'assets', file);
     copyFileSync(from, join(artOut, file));
     copied += 1;
@@ -46,7 +46,6 @@ const FONT =
    script. Two reasons, both real: a page opened straight off disk (file://)
    cannot load ES modules at all, and inlining means the mascot is present in
    the first paint with no script execution and no layout shift. */
-const { lexi } = await import('../assets/lexi.js');
 
 function inlineLexi(html) {
     // Lexi is placed with <span>/<div> carrying data-lexi plus optional
@@ -98,6 +97,22 @@ ${inlineLexi(s.body)}
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

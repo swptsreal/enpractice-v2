@@ -39,11 +39,11 @@
         </div>
     </header>
 
-    <main class="onb__main" id="main">
+    <main class="onb__main journal-paper" id="main">
         <div class="row g16" style="align-items:flex-end;justify-content:center;margin-bottom:8px">
-            <img class="lexi lexi--xl " data-mood="happy"
-        src="assets/lexi-yeah.webp" width="200" height="208"
-        loading="lazy" decoding="async" role="img" aria-label="Lexi đang cười" />
+            <img class="lexi lexi--xl " data-mood="hi"
+        src="assets/lexi-hi.webp" width="200" height="249"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi chào bạn" />
             <div class="bubble bubble--lexi bubble--left" style="max-width:280px">
                 Mục tiêu band của bạn là bao nhiêu? Mình sẽ chọn bài vừa sức.
             </div>
@@ -103,6 +103,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

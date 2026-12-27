@@ -5,7 +5,15 @@ import { Link } from 'react-router-dom';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink, Button } from '../../components/ui/Button';
-import { Stat, ProgressBar, Chip, SkeletonCard } from '../../components/ui/Primitives';
+import {
+    Stat,
+    ProgressBar,
+    Chip,
+    SkeletonCard,
+    SkillIconTile,
+    JournalArt,
+    PassportStamp,
+} from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { unwrapData } from '../../api/envelope';
@@ -83,6 +91,16 @@ const TASK_ICONS = {
     REVIEW: Check,
 };
 
+const TASK_SKILLS = {
+    VOCAB_REVIEW: 'vocab',
+    REVIEW: 'vocab',
+    LISTENING_MINI: 'listening',
+    LISTENING: 'listening',
+    READING: 'reading',
+    WRITING: 'writing',
+    SPEAKING: 'speaking',
+};
+
 /* ------------------------------------------------------------------ view */
 
 export default function HomePage() {
@@ -132,8 +150,8 @@ export default function HomePage() {
     return (
         <div className="flex flex-col gap-4">
             {/* --- the one decision --------------------------------------- */}
-            <Card level="edge" padding="xl" className="flex flex-col items-start gap-5 md:flex-row">
-                <Lexi mood="happy" size="lg" eager className="mx-auto md:mx-0" />
+            <Card level="edge" radius="hero" padding="xl" journal className="flex flex-col items-start gap-5 md:flex-row">
+                <Lexi mood="hi" size="lg" eager interactive className="mx-auto md:mx-0" />
                 <div className="min-w-0 flex-1 text-center md:text-left">
                     {/* The greeting states a real observation from the API when
                         one exists, instead of a canned line. */}
@@ -214,6 +232,13 @@ export default function HomePage() {
                         </div>
                     </AsyncBoundary>
                 </div>
+                {pathNode && (nextPath?.stageOrder ?? 1) > 1 ? (
+                    <PassportStamp
+                        title={t('ieltsPath.stageShortLabel', { index: (nextPath.stageOrder ?? 2) - 1 })}
+                        subtitle={t('ieltsPath.doneLabel')}
+                        className="hidden xl:inline-flex"
+                    />
+                ) : null}
             </Card>
 
             {/* --- stats: every tile is a real field, none is a placeholder -- */}
@@ -292,17 +317,14 @@ export default function HomePage() {
                         <ProgressBar className="my-3" value={planProgress} />
                         <ul className="flex flex-col gap-2">
                             {planItems.map((task, i) => {
-                                const Icon = TASK_ICONS[String(task?.type ?? task?.module ?? '').toUpperCase()] ?? Check;
+                                const taskKey = String(task?.type ?? task?.module ?? '').toUpperCase();
+                                const Icon = TASK_ICONS[taskKey] ?? Check;
+                                const skillTone = TASK_SKILLS[taskKey] ?? 'teal';
                                 const done = Boolean(task?.completed || task?.done);
                                 return (
                                     <li key={task?.id ?? i}>
                                         <RowBox center className={done ? 'opacity-80' : undefined}>
-                                            <span
-                                                aria-hidden="true"
-                                                className="grid size-9 shrink-0 place-items-center rounded-[var(--r-sm)] bg-[var(--teal-soft)] text-[var(--teal)]"
-                                            >
-                                                <Icon size={18} />
-                                            </span>
+                                            <SkillIconTile skill={skillTone} icon={Icon} size="sm" />
                                             <span className="min-w-0 flex-1">
                                                 <strong className="t-label block">
                                                     {task?.title ?? t('ielts.untitled')}
@@ -334,7 +356,10 @@ export default function HomePage() {
                 <div className="flex flex-col gap-4">
                     <Card level="edge" padding="xl">
                         <div className="flex items-center justify-between gap-3">
-                            <h2 className="t-h3">{t('home.rhythm')}</h2>
+                            <span className="flex items-center gap-2">
+                                <JournalArt name="badgeLantern" size="xs" />
+                                <h2 className="t-h3">{t('home.rhythm')}</h2>
+                            </span>
                             {/* Streak is information, never a dare: the panel
                                 states the remaining grace days rather than
                                 threatening that the streak will break. */}
@@ -364,32 +389,36 @@ export default function HomePage() {
                                 {
                                     to: '/ielts',
                                     icon: Headphones,
+                                    skill: 'listening',
                                     title: t('home.suggestListening'),
                                     meta: t('home.minutes', { count: 12 }),
                                 },
                                 {
                                     to: '/vocabulary',
-                                    icon: PenLine,
+                                    icon: BookMarked,
+                                    skill: 'vocab',
                                     title: t('home.suggestVocab'),
                                     meta: t('home.minutes', { count: 8 }),
                                 },
                                 {
                                     to: '/writing',
-                                    icon: ArrowRight,
+                                    icon: PenLine,
+                                    skill: 'writing',
                                     title: t('home.suggestWriting'),
                                     meta: t('home.minutes', { count: 20 }),
                                 },
-                            ].map(({ to, icon: Icon, title, meta }) => (
+                            ].map(({ to, icon: Icon, skill, title, meta }) => (
                                 <Link
                                     key={title}
                                     to={to}
                                     className="flex items-center gap-3 rounded-[var(--r-control)] bg-[var(--surface-alt)] p-3 transition-colors hover:bg-[color-mix(in_srgb,var(--teal)_10%,var(--surface-alt))]"
                                 >
-                                    <Icon size={20} aria-hidden="true" className="shrink-0 text-[var(--teal)]" />
+                                    <SkillIconTile skill={skill} icon={Icon} size="sm" />
                                     <span className="min-w-0 flex-1">
                                         <strong className="t-label block text-[var(--ink)]">{title}</strong>
                                         <span className="t-micro muted">{meta}</span>
                                     </span>
+                                    <ArrowRight size={16} aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]" />
                                 </Link>
                             ))}
                         </div>

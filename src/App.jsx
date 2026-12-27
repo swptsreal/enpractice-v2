@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import RequireAuth from './app/RequireAuth';
 import RootRedirect from './app/RootRedirect';
+import SeoSync from './app/SeoSync';
 
 /**
  * Route owner.
@@ -99,8 +100,10 @@ function RouteFallback() {
 
 export default function App() {
     return (
-        <Suspense fallback={<RouteFallback />}>
-            <Routes>
+        <>
+            <SeoSync />
+            <Suspense fallback={<RouteFallback />}>
+                <Routes>
                 <Route element={<AppLayout />}>
                     <Route
                         path="/home"
@@ -587,7 +590,8 @@ export default function App() {
                         </RequireAuth>
                     }
                 />
-            </Routes>
-        </Suspense>
+                </Routes>
+            </Suspense>
+        </>
     );
 }

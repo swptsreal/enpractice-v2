@@ -325,11 +325,12 @@ export function VocabularyPathPanel({ switcher }) {
                     {placementStatus === 'none' ? (
                         <Card
                             level="flat"
+                            journal
                             padding="md"
                             aria-label={t('vocabCurriculum.placementBannerAria')}
                         >
                             <div className="flex flex-wrap items-center gap-3">
-                                <Lexi mood="explain" size="xs" />
+                                <Lexi mood="reading" size="xs" />
                                 <div className="min-w-[180px] flex-1">
                                     <strong className="t-label block">
                                         {t('vocabCurriculum.placementBannerTitle')}
@@ -392,7 +393,7 @@ export function VocabularyPathPanel({ switcher }) {
                                                         ? `/vocabulary/topics/${lesson.topicSlug}`
                                                         : '/vocabulary/topics'
                                                 }
-                                                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--r-chip)] bg-[var(--teal-soft)] px-3 py-1 text-[var(--teal)] no-underline hover:brightness-[0.97]"
+                                                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--r-chip)] bg-[var(--skill-vocab-soft)] px-3 py-1 text-[var(--skill-vocab)] no-underline hover:brightness-[0.97]"
                                             >
                                                 <span className="t-micro font-extrabold">{lesson.topicTitle}</span>
                                                 {lesson.topicCefrLevel ? (
@@ -405,7 +406,10 @@ export function VocabularyPathPanel({ switcher }) {
                                     ) : index > 0 ? (
                                         <span
                                             aria-hidden="true"
-                                            className="h-[34px] w-1.5 rounded-full bg-[var(--border)]"
+                                            className={cn(
+                                                'flight-trail h-[34px]',
+                                                prev?.state === VOCAB_NODE_STATES.DONE && 'flight-trail--done'
+                                            )}
                                         />
                                     ) : null}
 
@@ -438,7 +442,7 @@ export function VocabularyPathPanel({ switcher }) {
 
                                         {isCurrent ? (
                                             <span className="shrink-0 max-[479px]:hidden">
-                                                <Lexi mood="excited" size="sm" />
+                                                <Lexi mood="studyChill" size="sm" interactive />
                                             </span>
                                         ) : null}
                                     </div>

@@ -106,17 +106,20 @@
 </div>
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x report-head">
-        <div><img class="lexi lexi--md " data-mood="excited"
-        src="assets/lexi-love.webp" width="88" height="92"
-        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></div>
+    <section class="card card--hero card--edge journal-paper pad-x report-head">
+        <img class="lexi lexi--md " data-mood="cheerful"
+        src="assets/lexi-happy.webp" width="88" height="113"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi vui vẻ" />
         <div class="grow">
             <h2 class="t-h2">Tuần tốt nhất của bạn trong 2 tháng</h2>
             <p class="t-body soft">Bạn học 6/7 ngày, nhiều hơn tuần trước 2 ngày. Writing vẫn là kỹ năng yếu nhất.</p>
         </div>
-        <div class="row g8"><span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        <div class="row g8 center">
+            <img class="art-img art-img--sm " src="assets/badge-lantern.webp" width="44" height="67" loading="lazy" decoding="async" aria-hidden="true" />
+            <span class="chip chip--amber"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> 1,240 XP</span></div>
+        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg> 1,240 XP</span>
+        </div>
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
@@ -280,6 +283,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

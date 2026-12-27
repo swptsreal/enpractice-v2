@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Check, Flame, Gift, Mic, Star, Target, X } from '
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, JournalArt, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { formatDate } from '../../lib/datetime';
@@ -285,10 +285,10 @@ export default function ChallengesPage() {
                 <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
                     {/* --- LEFT COLUMN: Weekly overview + nearest active spotlight --- */}
                     <div className="flex flex-col gap-4">
-                        <Card as="section" level="edge" radius="hero" padding="lg" className="flex flex-col gap-4">
+                        <Card as="section" level="edge" radius="hero" journal padding="lg" className="flex flex-col gap-4">
                             <div className="flex items-center justify-between gap-3">
                                 <div className="flex min-w-0 items-center gap-3">
-                                    <Lexi mood={allDone ? 'celebrate' : 'excited'} size="sm" />
+                                    <Lexi mood={allDone ? 'congrats' : 'wow'} size="sm" interactive />
                                     <div className="min-w-0 flex-1">
                                         <span className="t-micro muted block">{t('challenges.weekProgressLabel')}</span>
                                         <strong className="t-h3 block truncate text-[var(--ink)]">
@@ -301,10 +301,13 @@ export default function ChallengesPage() {
                                         </strong>
                                     </div>
                                 </div>
-                                <ButtonLink to="/rewards" size="sm" variant="ghost" className="shrink-0">
-                                    <Gift size={15} aria-hidden="true" />
-                                    {t('nav.rewards')}
-                                </ButtonLink>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    <JournalArt name="badgeLantern" size="xs" className="hidden sm:inline-flex" />
+                                    <ButtonLink to="/rewards" size="sm" variant="ghost" className="shrink-0">
+                                        <Gift size={15} aria-hidden="true" />
+                                        {t('nav.rewards')}
+                                    </ButtonLink>
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-2">
