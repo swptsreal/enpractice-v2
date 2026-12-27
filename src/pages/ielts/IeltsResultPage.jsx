@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, X, Clock, Sparkles, RefreshCw } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Headphones, X, Clock, Sparkles, RefreshCw } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, Stat, SkeletonCard, SkillIconTile, PassportStamp } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { unwrapData } from '../../api/envelope';
@@ -104,10 +104,29 @@ export default function IeltsResultPage() {
                 }
             >
                 <div className="flex flex-col gap-4">
-                    <Card level="hero" padding="xl" className="flex flex-col items-center gap-5 text-center md:flex-row md:text-left">
-                        <Lexi mood={(result?.bandScore ?? 0) >= 6.5 ? 'celebrate' : 'explain'} size="lg" label={t('ielts.lexiResult')} />
+                    <Card
+                        level="edge"
+                        radius="hero"
+                        padding="xl"
+                        journal
+                        className="flex flex-col items-center gap-5 text-center md:flex-row md:text-left"
+                    >
+                        <Lexi
+                            mood={(result?.bandScore ?? 0) >= 6.5 ? 'congrats' : 'think'}
+                            size="lg"
+                            label={t('ielts.lexiResult')}
+                        />
                         <div className="min-w-0 flex-1">
-                            <span className="t-micro muted">{t('ielts.estimatedBand')}</span>
+                            <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                                <span className="t-micro muted">{t('ielts.estimatedBand')}</span>
+                                {result?.skill ? (
+                                    <SkillIconTile
+                                        skill={String(result.skill).toUpperCase() === 'LISTENING' ? 'listening' : 'reading'}
+                                        icon={String(result.skill).toUpperCase() === 'LISTENING' ? Headphones : BookOpen}
+                                        size="sm"
+                                    />
+                                ) : null}
+                            </div>
                             <div className="flex items-baseline justify-center gap-3 md:justify-start">
                                 <span className="font-mono text-5xl font-bold tabular-nums text-[var(--teal)]">
                                     {result?.bandScore != null ? result.bandScore.toFixed(1) : '—'}
@@ -125,6 +144,13 @@ export default function IeltsResultPage() {
                                 })}
                             </p>
                         </div>
+                        <PassportStamp
+                            title={t('ieltsPath.doneLabel')}
+                            subtitle={
+                                result?.accuracyPercent != null ? `${Math.round(result.accuracyPercent)}%` : null
+                            }
+                            className="hidden md:inline-flex"
+                        />
                     </Card>
 
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

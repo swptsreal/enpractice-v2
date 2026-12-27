@@ -1355,7 +1355,7 @@ export const screens = {
 </header>
 
         <main class="shell__content shell__content--wide" id="main">
-            <section class="card card--hero pad-x eval-head">
+            <section class="card card--hero card--edge journal-paper pad-x eval-head">
                 <div class="grow">
                     <span class="t-micro muted">Band ước tính từ dữ liệu luyện tập</span>
                     <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">6.0</span>
@@ -1365,14 +1365,14 @@ export const screens = {
                         Sai số thường gặp khoảng ±0.5 band.
                     </p>
                 </div>
-                <div data-lexi="explain" data-size="md" data-label="Lexi giải thích"></div>
+                ${lexi({ mood: 'rankTryhard', size: 'lg', label: 'Lexi cấp độ Band 6.0' })}
             </section>
 
             <div class="grid g-4" style="margin-top:16px">
-                ${[['Listening', '6.5', 78, 'headphones'], ['Reading', '6.0', 68, 'book'], ['Writing', '5.5', 54, 'pen'], ['Speaking', '6.0', 62, 'mic']]
-                    .map(([k, b, pct, ic]) => `
+                ${[['Listening', '6.5', 78, 'headphones', 'listening'], ['Reading', '6.0', 68, 'book', 'reading'], ['Writing', '5.5', 54, 'pen', 'writing'], ['Speaking', '6.0', 62, 'mic', 'speaking']]
+                    .map(([k, b, pct, ic, tone]) => `
                     <article class="card card--edge pad-x">
-                        <div class="row g8" style="color:var(--teal)">${icon(ic, 18)}<span class="t-label">${k}</span></div>
+                        <div class="row g8 center"><span class="skill-ic skill-ic--sm skill-ic--${tone}">${icon(ic, 18)}</span><span class="t-label">${k}</span></div>
                         <div class="row g8 baseline" style="margin-top:10px">
                             <span class="stat__value" style="color:var(--ink)">${b}</span>
                             <span class="t-micro muted">/ 9.0</span>

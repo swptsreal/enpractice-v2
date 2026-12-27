@@ -131,7 +131,7 @@ export default function SpeakingListPage() {
                 }
                 emptyTitle={t("speaking.emptyTitle")}
                 emptyBody={t("speaking.emptyBody")}
-                emptyMood="explain"
+                emptyMood="reading"
             >
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((topic) => {
@@ -169,7 +169,7 @@ export default function SpeakingListPage() {
                                     className="flex h-full flex-col"
                                 >
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <Chip tone="neutral">
+                                        <Chip tone="speaking">
                                             {t(
                                                 PART_LABEL_KEYS[topic.part] ??
                                                     "speaking.filterAll",

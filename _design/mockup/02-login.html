@@ -25,15 +25,15 @@
 <a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
 
 <div class="auth">
-    <aside class="auth__side hero-wash">
+    <aside class="auth__side hero-wash journal-paper">
         <a class="row g8" href="01-landing.html" style="color:inherit">
-            <img class="lexi lexi--xs " data-mood="idle"
-        src="assets/lexi-yes.webp" width="40" height="42"
+            <img class="lexi lexi--xs " data-mood="hi"
+        src="assets/lexi-hi.webp" width="40" height="50"
         loading="lazy" decoding="async" aria-hidden="true" /><strong class="t-h3">EN Practice</strong>
         </a>
         <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:20px">
-            <img class="lexi lexi--lg " data-mood="excited"
-        src="assets/lexi-love.webp" width="120" height="125"
+            <img class="lexi lexi--lg " data-mood="hi"
+        src="assets/lexi-hi.webp" width="120" height="149"
         loading="lazy" decoding="async" role="img" aria-label="Lexi chào bạn" />
             <h2 class="t-display" style="font-size:2rem">Chào bạn, mình là Lexi.</h2>
             <p class="t-body-lg soft" style="max-width:36ch">
@@ -104,6 +104,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

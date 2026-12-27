@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Headphones, BookOpen, PenLine, Mic, TrendingUp, TrendingDown, Minus, Info, Target, Sparkles } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
+import { getLexiRankMood } from '../../components/mascot/lexiMoods';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, SkillIconTile, Stat, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useEvaluation } from '../../features/evaluation/useEvaluation';
 
@@ -28,10 +29,10 @@ import { useEvaluation } from '../../features/evaluation/useEvaluation';
  * account too — so it is real content rather than an empty placeholder.
  */
 const SKILL_META = {
-    listening: { icon: Headphones, tone: 'teal' },
-    reading: { icon: BookOpen, tone: 'amber' },
-    writing: { icon: PenLine, tone: 'neutral' },
-    speaking: { icon: Mic, tone: 'neutral' },
+    listening: { icon: Headphones, tone: 'listening' },
+    reading: { icon: BookOpen, tone: 'reading' },
+    writing: { icon: PenLine, tone: 'writing' },
+    speaking: { icon: Mic, tone: 'speaking' },
 };
 
 export default function EvaluationPage() {
@@ -67,8 +68,12 @@ export default function EvaluationPage() {
             >
                 <div className="flex flex-col gap-4">
                     {/* --- the estimate, labelled ---------------------------- */}
-                    <Card level="hero" padding="xl" className="flex flex-col gap-5 md:flex-row md:items-center">
-                        <Lexi mood={measuredCount > 0 ? 'approve' : 'explain'} size="lg" />
+                    <Card level="edge" radius="hero" journal padding="xl" className="flex flex-col gap-5 md:flex-row md:items-center">
+                        <Lexi
+                            mood={overallMeasured ? getLexiRankMood(overall.current) : 'think'}
+                            size="lg"
+                            interactive
+                        />
                         <div className="min-w-0 flex-1">
                             <span className="t-micro muted">{t('evaluation.estimatedBandLabel')}</span>
                             <div className="flex flex-wrap items-baseline gap-3">
@@ -115,19 +120,10 @@ export default function EvaluationPage() {
                                 return (
                                     <li key={skill}>
                                         <Card level="edge" padding="xl" className="flex h-full flex-col gap-2">
-                                            <span
-                                                aria-hidden="true"
-                                                className={
-                                                    tone === 'teal'
-                                                        ? 'text-[var(--teal)]'
-                                                        : tone === 'amber'
-                                                          ? 'text-[var(--amber)]'
-                                                          : 'text-[var(--ink-muted)]'
-                                                }
-                                            >
-                                                <Icon size={20} />
-                                            </span>
-                                            <span className="t-label">{t(`ielts.skill.${skill}`)}</span>
+                                            <div className="flex items-center gap-2.5">
+                                                <SkillIconTile skill={tone} icon={Icon} size="sm" />
+                                                <span className="t-label">{t(`ielts.skill.${skill}`)}</span>
+                                            </div>
                                             <span className="flex items-baseline gap-2">
                                                 {measured ? (
                                                     <span className="font-mono text-2xl font-bold tabular-nums text-[var(--ink)]">

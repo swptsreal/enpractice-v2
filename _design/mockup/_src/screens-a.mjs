@@ -1,8 +1,166 @@
-/* Screens 01–03 — Marketing & Auth. */
+/* Screens 00–03 — Brand Kit, Marketing & Auth. */
 import { shell, icon, bar, SHELL_CSS } from '../assets/shell.js';
-import { lexi } from '../assets/lexi.js';
+import { lexi, art } from '../assets/lexi.js';
 
 export const screens = {
+
+/* ==================================================================== 00 */
+'00-brand-kit': {
+    file: '00-brand-kit.html',
+    title: 'Bộ nhận diện · Illustrated Study Journal',
+    subtitle: 'Visual Style Guide · 5 màu kỹ năng · 14 Lexi · 8 Artwork mới',
+    group: 'Marketing & Auth',
+    note: 'Bảng tổng hợp hệ nhận diện Illustrated Study Journal (Lexi’s Flight Path) · 5 cặp màu kỹ năng kết hợp icon nét chuẩn Lucide đạt WCAG AA cả Light & Dark · 25 sticker Lexi (10 cơ bản + 10+1 mở rộng + 4 cấp Band) · tem hộ chiếu IELTS & đèn nhịp học · bộ nhân vật dự trữ Lexi & Friends (Sylla mèo + Lingo chó, tạm chưa dùng trên màn chính cho tới khi có tính năng bạn bè)',
+    body: `
+<div class="landing">
+    <header class="landing__nav">
+        <div class="container row g12">
+            <a class="row g8" href="01-landing.html" style="color:inherit">
+                ${lexi({ mood: 'hi', size: 'xs' })}
+                <strong class="t-h3">EN Practice · Study Journal Kit</strong>
+            </a>
+            <div class="grow"></div>
+            <a class="btn btn--ghost btn--sm" href="01-landing.html">01 Landing</a>
+            <a class="btn btn--ghost btn--sm" href="04-home.html">04 Home</a>
+            <a class="btn btn--ghost btn--sm" href="06-path.html">06 Path</a>
+            <a class="btn btn--ghost btn--sm" href="19-ielts-result.html">19 Result</a>
+            <a class="btn btn--ghost btn--sm" href="31-rewards.html">31 Rewards</a>
+            <a class="btn btn--primary btn--sm" href="33-profile.html">33 Profile</a>
+        </div>
+    </header>
+
+    <main id="main" class="container stack g24" style="padding-block:32px 64px">
+        <section class="card card--hero card--edge journal-paper pad-x bk-hero">
+            <button type="button" class="lexi-tap" data-lexi-tap data-lexi-bubble="bk-bubble"
+                data-lexi-msgs="Chạm vào Lexi để thử phản hồi!|Sổ tay hành trình IELTS đã sẵn sàng!|Mỗi ngày một bước, không vội vàng.|Xong chặng là đóng dấu tem hộ chiếu!"
+                aria-label="Chạm vào Lexi để đổi lời chào">
+                ${lexi({ mood: 'hi', size: 'lg' })}
+            </button>
+            <div class="grow" style="min-width:0">
+                <span class="chip chip--teal">${icon('sparkle', 14)} Illustrated Study Journal · Lexi’s Flight Path</span>
+                <h1 class="t-h1" style="margin-top:8px">Sổ tay Du hành cùng Lexi</h1>
+                <p class="bubble bubble--lexi bubble--left" id="bk-bubble" style="margin-top:12px;display:inline-block">Chạm vào Lexi để thử phản hồi!</p>
+            </div>
+            <div class="bk-scene">${art({ name: 'sceneJournal', size: 'scene', label: 'Minh họa bàn học Study Journal' })}</div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">1. 5 Mã màu Kỹ năng · Icon nét chuẩn đồng bộ (WCAG AA ≥ 4.5:1)</h2>
+            <div class="grid g-auto" style="margin-top:16px">
+                ${[
+                    ['reading',   'book',       'Reading',    'Pine Teal',     'Đọc &amp; Phân tích'],
+                    ['listening', 'headphones', 'Listening',  'Lexi Cobalt',   'Nghe &amp; Ghi chú'],
+                    ['writing',   'pen',        'Writing',    'Fountain Plum', 'Viết luận &amp; Tiêu chí'],
+                    ['speaking',  'mic',        'Speaking',   'Terracotta',    'Nói &amp; Phát âm'],
+                    ['vocab',     'target',     'Vocabulary', 'Study Ochre',   'Từ vựng &amp; Ôn tập'],
+                ].map(([tone, ic, title, inkName, sub]) => `
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--${tone}">${icon(ic, 24)}</span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--${tone}">${title}</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">${inkName}</strong>
+                            <span class="t-micro muted">${sub}</span>
+                        </span>
+                    </div>`).join('')}
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">2. Tem Hộ chiếu, Huy hiệu &amp; Motif Sổ tay</h2>
+            <div class="grid g-3" style="margin-top:16px">
+                <div class="rowbox rowbox--center g12">
+                    <span class="passport-stamp">${art({ name: 'stampPassport', size: 'sm' })}<span><strong class="t-label" style="display:block">Chặng 1 · Đã đạt</strong><span class="t-micro">IELTS Passport Stamp</span></span></span>
+                </div>
+                <div class="rowbox rowbox--center g12">
+                    <span class="art-badge art-badge--amber">${art({ name: 'badgeLantern', size: 'md' })}</span>
+                    <span><strong class="t-label" style="display:block">Đèn học giữ nhịp</strong><span class="t-micro muted">Streak &amp; Mốc thưởng</span></span>
+                </div>
+                <div class="rowbox rowbox--center g12">
+                    <span class="art-badge art-badge--teal">${art({ name: 'stampPassport', size: 'md' })}</span>
+                    <span><strong class="t-label" style="display:block">Huy chương Chặng</strong><span class="t-micro muted">Capstone &amp; Checkpoint</span></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <div class="between wrap g8">
+                <h2 class="t-h2">3. Bộ 10+1 Sticker Lexi Mở rộng (đang tích hợp vào UI)</h2>
+                <span class="chip chip--teal">Mới bổ sung</span>
+            </div>
+            <div class="grid g-auto" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+                ${[
+                    ['hi',         'Chào đón',     'Home · Landing'],
+                    ['studyChill', 'Học cùng nhạc','Active Node Path'],
+                    ['reading',    'Đọc sách',     'Vocab · Diagnostic'],
+                    ['think',      'Gợi ý / AI',   'AI Review · Điểm yếu'],
+                    ['congrats',   'Chúc mừng',    'Kết quả · Hoàn thành'],
+                    ['wow',        'Bứt phá',      'Nhận thưởng · Tăng band'],
+                    ['ok',         'Sẵn sàng',     'Readiness · Xác nhận'],
+                    ['cheerful',   'Vui vẻ',       'Chuỗi ngày · Reaction'],
+                    ['haha',       'Cười tươi',    'Ăn mừng ngắn'],
+                    ['sadSoft',    'An ủi nhẹ',    'Khi làm sai'],
+                    ['sleepySoft', 'Ngủ gật',      'Empty · Lâu chưa học'],
+                ].map(([mood, name, place]) => `
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        ${lexi({ mood, size: 'md', label: name })}
+                        <strong class="t-label">${name}</strong>
+                        <span class="t-micro muted">${place}</span>
+                    </div>`).join('')}
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">4. 4 Cấp độ Band Lexi (Hồ sơ &amp; Lộ trình)</h2>
+            <div class="grid g-4" style="margin-top:16px">
+                ${[
+                    ['rankBeginner',  'Band 3.0–4.5', 'Khởi hành',  'Foundation'],
+                    ['rankTryhard',   'Band 4.5–6.5', 'Tăng tốc',   'Core &amp; Marathon'],
+                    ['rankAdvanced',  'Band 6.5–7.5', 'Bứt phá',    'Target'],
+                    ['rankGraduated', 'Band 7.5–9.0', 'Chinh phục', 'Mastery'],
+                ].map(([mood, band, rank, track]) => `
+                    <div class="rowbox stack center g8" style="text-align:center;padding:16px">
+                        ${lexi({ mood, size: 'lg', label: band })}
+                        <span class="chip chip--teal">${band}</span>
+                        <strong class="t-label">${rank}</strong>
+                        <span class="t-micro muted">${track}</span>
+                    </div>`).join('')}
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x" style="border-style:dashed;border-color:var(--border-strong)">
+            <div class="between wrap g8">
+                <div>
+                    <h2 class="t-h2">5. Lexi &amp; Friends · Sylla (Mèo) &amp; Lingo (Chó)</h2>
+                    <p class="t-micro muted" style="margin-top:4px">Kho nhân vật dự trữ cho tính năng Bạn bè / Nhóm học tương lai — tạm chưa hiển thị trên các màn hiện tại.</p>
+                </div>
+                <span class="chip chip--outline">Dự trữ · Chưa kích hoạt</span>
+            </div>
+            <div class="grid g-auto" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))">
+                ${[
+                    ['trioStudy',      'Cả nhóm cùng học', 'Lexi · Sylla · Lingo'],
+                    ['trioGraduated',  'Cùng tốt nghiệp',  'Sự kiện cộng đồng'],
+                    ['lexiSyllaStudy', 'Học đôi cùng Sylla','Study buddy'],
+                    ['lexiLingoYeah',  'High-five Lingo',  'Hoàn thành thử thách'],
+                    ['syllaWorking',   'Sylla (Mèo)',      'Cẩn thận · Học thuật'],
+                    ['lingoIdea',      'Lingo (Chó)',      'Năng động · Ý tưởng'],
+                ].map(([name, title, sub]) => `
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        ${art({ name, size: 'lg', label: title })}
+                        <strong class="t-label">${title}</strong>
+                        <span class="t-micro muted">${sub}</span>
+                    </div>`).join('')}
+            </div>
+        </section>
+    </main>
+</div>`,
+    style: `
+.landing__nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 2px solid var(--border); }
+.landing__nav .container { min-height: 68px; }
+.bk-hero { display: flex; align-items: center; gap: 24px; }
+.bk-scene { flex: 0 0 240px; }
+@media (max-width: 900px) { .bk-hero { flex-direction: column; text-align: center; } .bk-scene { flex: 0 1 auto; max-width: 240px; } }
+`,
+},
 
 /* ==================================================================== 01 */
 '01-landing': {
@@ -32,7 +190,7 @@ export const screens = {
     </header>
 
     <!-- HERO: asymmetric split, not a centred stack. Fits one viewport. -->
-    <section class="hero-wash">
+    <section class="hero-wash journal-paper">
         <div class="container hero">
             <div class="hero__copy">
                 <span class="chip chip--teal">${icon('sparkle', 14)} AI chấm Writing &amp; Speaking</span>
@@ -56,7 +214,10 @@ export const screens = {
                 </div>
                 <div class="mock__body">
                     <div class="between">
-                        <span class="t-label">Writing Task 2</span>
+                        <span class="row g8">
+                            <span class="skill-ic skill-ic--sm skill-ic--writing">${icon('pen', 18)}</span>
+                            <span class="t-label">Writing Task 2</span>
+                        </span>
                         <span class="band">6.5</span>
                     </div>
                     <div class="stack g8" style="margin-top:12px">
@@ -67,7 +228,7 @@ export const screens = {
                             </div>`).join('')}
                     </div>
                     <div class="verdict" style="margin-top:14px;padding:10px 12px">
-                        ${lexi({ mood: 'explain', size: 'xs' })}
+                        ${lexi({ mood: 'think', size: 'xs' })}
                         <span class="t-micro">Đoạn 2 lặp "important" 3 lần — thử "crucial", "vital".</span>
                     </div>
                 </div>
@@ -78,22 +239,30 @@ export const screens = {
         </div>
     </section>
 
-    <!-- Four skills: 4 real cells, no filler, no centred card row -->
+    <!-- Four skills: unified crisp line icons + WCAG skill ink accents -->
     <section class="container section" id="skills">
-        <h2 class="t-display">Bốn kỹ năng, một vòng lặp</h2>
-        <p class="t-body soft" style="max-width:56ch;margin-top:8px">
-            Làm bài → nhận phản hồi có căn cứ → được gợi ý bài tiếp theo. Không phải bốn công cụ rời.
-        </p>
+        <div class="between wrap g16">
+            <div>
+                <h2 class="t-display">Bốn kỹ năng, một vòng lặp</h2>
+                <p class="t-body soft" style="max-width:56ch;margin-top:8px">
+                    Làm bài → nhận phản hồi có căn cứ → được gợi ý bài tiếp theo. Không phải bốn công cụ rời.
+                </p>
+            </div>
+            <div class="hide-lg" style="width:170px">${art({ name: 'sceneJournal', size: 'scene' })}</div>
+        </div>
         <div class="grid g-auto" style="margin-top:24px">
             ${[
-                ['headphones', 'Listening', 'Nghe theo section, xem transcript sau khi nộp.'],
-                ['book', 'Reading', 'Đọc bài và trả lời song song, có điều hướng câu hỏi.'],
-                ['pen', 'Writing', 'AI chấm theo 4 tiêu chí và sửa lỗi ngay trên bài.'],
-                ['mic', 'Speaking', 'Ghi âm theo cue card, phân tích phát âm và độ trôi chảy.'],
-            ].map(([ic, t, d]) => `
+                ['headphones', 'listening', 'Listening', 'Nghe theo section, xem transcript sau khi nộp.'],
+                ['book',       'reading',   'Reading',   'Đọc bài và trả lời song song, có điều hướng câu hỏi.'],
+                ['pen',        'writing',   'Writing',   'AI chấm theo 4 tiêu chí và sửa lỗi ngay trên bài.'],
+                ['mic',        'speaking',  'Speaking',  'Ghi âm theo cue card, phân tích phát âm và độ trôi chảy.'],
+            ].map(([ic, tone, t, d]) => `
                 <article class="card card--edge pad-x">
-                    <span class="skill__icon">${icon(ic, 26)}</span>
-                    <h3 class="t-h3" style="margin-top:12px">${t}</h3>
+                    <div class="between">
+                        <span class="skill-ic skill-ic--${tone}">${icon(ic, 24)}</span>
+                        <span class="chip chip--${tone}">${t}</span>
+                    </div>
+                    <h3 class="t-h3" style="margin-top:14px">${t}</h3>
                     <p class="t-body muted" style="margin-top:4px">${d}</p>
                 </article>`).join('')}
         </div>
@@ -102,17 +271,20 @@ export const screens = {
     <!-- Vocabulary band: the second half of the product, asymmetric -->
     <section class="container section">
         <div class="band-split">
-            <div class="card card--hero pad-x" style="background:var(--teal-soft);border-color:var(--teal)">
-                <span class="chip chip--teal">${icon('book', 14)} Từ vựng</span>
-                <h2 class="t-h2" style="margin-top:12px">Sổ tay từ vựng biết bạn quên từ nào</h2>
+            <div class="card card--hero journal-paper pad-x" style="border-color:var(--teal)">
+                <div class="between wrap g12">
+                    <span class="chip chip--vocab">${icon('book', 14)} Từ vựng</span>
+                    ${lexi({ mood: 'reading', size: 'md', label: 'Lexi đọc sổ từ vựng' })}
+                </div>
+                <h2 class="t-h2" style="margin-top:10px">Sổ tay từ vựng biết bạn quên từ nào</h2>
                 <p class="t-body soft" style="margin-top:8px">
                     Lưu từ khi đang đọc, gắn thẻ, và ôn lại theo lịch ngắt quãng.
                     Từ hay sai sẽ tự quay lại nhiều hơn.
                 </p>
                 <div class="row g8 wrap" style="margin-top:16px">
-                    <span class="chip">Ôn ngắt quãng</span>
-                    <span class="chip">Tra từ bằng AI</span>
-                    <span class="chip">Test do AI tạo</span>
+                    <span class="chip chip--teal">Ôn ngắt quãng</span>
+                    <span class="chip chip--vocab">Tra từ bằng AI</span>
+                    <span class="chip chip--listening">Test do AI tạo</span>
                 </div>
             </div>
             <div class="stack g16">
@@ -187,12 +359,13 @@ export const screens = {
     </section>
 
     <section class="container section">
-        <div class="cta-band">
-            ${lexi({ mood: 'excited', size: 'lg', label: 'Lexi' })}
+        <div class="cta-band journal-paper">
+            ${lexi({ mood: 'congrats', size: 'lg', label: 'Lexi cổ vũ' })}
             <div class="grow">
                 <h2 class="t-display" style="font-size:2rem">Bắt đầu bài đầu tiên hôm nay</h2>
                 <p class="t-body soft">Mất khoảng 10 phút. Không cần thẻ.</p>
             </div>
+            <span class="passport-stamp passport-stamp--teal hide-lg">${art({ name: 'stampPassport', size: 'xs' })}<strong class="t-micro">Hành trình mới</strong></span>
             <a class="btn btn--primary btn--lg" href="02-login.html">Bắt đầu miễn phí</a>
         </div>
     </section>
@@ -247,12 +420,12 @@ export const screens = {
     note: 'Split panel · 1 cột dưới 1024px',
     body: `
 <div class="auth">
-    <aside class="auth__side hero-wash">
+    <aside class="auth__side hero-wash journal-paper">
         <a class="row g8" href="01-landing.html" style="color:inherit">
-            ${lexi({ mood: 'idle', size: 'xs' })}<strong class="t-h3">EN Practice</strong>
+            ${lexi({ mood: 'hi', size: 'xs' })}<strong class="t-h3">EN Practice</strong>
         </a>
         <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:20px">
-            ${lexi({ mood: 'excited', size: 'lg', label: 'Lexi chào bạn' })}
+            ${lexi({ mood: 'hi', size: 'lg', label: 'Lexi chào bạn' })}
             <h2 class="t-display" style="font-size:2rem">Chào bạn, mình là Lexi.</h2>
             <p class="t-body-lg soft" style="max-width:36ch">
                 Mình sẽ giữ nhịp học cho bạn và chỉ ra lỗi trên chính bài bạn làm.
@@ -512,9 +685,9 @@ export const screens = {
         </div>
     </header>
 
-    <main class="onb__main" id="main">
+    <main class="onb__main journal-paper" id="main">
         <div class="row g16" style="align-items:flex-end;justify-content:center;margin-bottom:8px">
-            ${lexi({ mood: 'happy', size: 'xl', label: 'Lexi đang cười' })}
+            ${lexi({ mood: 'hi', size: 'xl', label: 'Lexi chào bạn' })}
             <div class="bubble bubble--lexi bubble--left" style="max-width:280px">
                 Mục tiêu band của bạn là bao nhiêu? Mình sẽ chọn bài vừa sức.
             </div>

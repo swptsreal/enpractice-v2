@@ -153,20 +153,23 @@
     <div class="wc-layout">
         <!-- LEFT: Weekly overview + nearest active spotlight -->
         <div class="stack g16">
-            <section class="card card--hero pad-x stack g16">
+            <section class="card card--hero card--edge journal-paper pad-x stack g16">
                 <div class="between g12">
                     <div class="row g12" style="min-width:0">
-                        <span><img class="lexi lexi--sm " data-mood="excited"
-        src="assets/lexi-love.webp" width="56" height="58"
-        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></span>
+                        <img class="lexi lexi--sm " data-mood="wow"
+        src="assets/lexi-wow.webp" width="56" height="79"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi hào hứng" />
                         <div class="grow" style="min-width:0">
                             <span class="t-micro muted" style="display:block">Tiến độ tuần này</span>
                             <strong class="t-h3 truncate" style="display:block">1 / 4 thử thách</strong>
                         </div>
                     </div>
-                    <a class="btn btn--ghost btn--sm" href="31-rewards.html"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    <div class="row g8 center">
+                        <img class="art-img art-img--xs " src="assets/badge-lantern.webp" width="32" height="49" loading="lazy" decoding="async" aria-hidden="true" />
+                        <a class="btn btn--ghost btn--sm" href="31-rewards.html"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13.5h18"/><path d="M12 9v12"/><path d="M12 9S9.5 3.5 7 5.2 9 9 12 9s4.5-2.2 5-3.8C16.5 3.5 12 9 12 9z"/></svg> Phần thưởng</a>
+                    </div>
                 </div>
                 <div class="wc-metrics">
                     <div class="rowbox wc-metric">
@@ -473,6 +476,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

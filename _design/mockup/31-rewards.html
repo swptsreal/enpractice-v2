@@ -236,17 +236,18 @@
 </header>
 <main class="shell__content shell__content--wide" id="main" data-tabs="rw">
     <!-- Summary strip above tabs: totals come from GET /xp/history and CreditProvider (GET /credits/balance). -->
-    <section class="card card--hero card--edge pad-l row wrap g16" style="margin-bottom:16px">
-        <span><img class="lexi lexi--sm " data-mood="celebrate"
-        src="assets/lexi-laugh.webp" width="56" height="69"
-        loading="lazy" decoding="async" aria-hidden="true" /></span>
+    <section class="card card--hero card--edge journal-paper pad-l row wrap g16 center" style="margin-bottom:16px">
+        <img class="lexi lexi--md " data-mood="wow"
+        src="assets/lexi-wow.webp" width="88" height="124"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi hào hứng" />
         <div class="grow" style="min-width:180px">
             <span class="t-micro muted">Tổng XP</span>
             <div class="row wrap baseline g12">
                 <span class="t-display t-mono" style="color:var(--attention)">2,480</span>
-                <span class="t-micro muted">Tuần này 180 XP</span>
+                <span class="chip chip--amber">Tuần này +180 XP</span>
             </div>
         </div>
+        <span class="art-badge art-badge--amber hide-lg"><img class="art-img art-img--md " src="assets/badge-lantern.webp" width="64" height="97" loading="lazy" decoding="async" aria-hidden="true" /></span>
         <div class="row wrap g8">
             <a class="btn btn--ghost btn--sm" href="32-credits.html"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -287,11 +288,10 @@
     <div id="rw-rewards" data-panel="rw-rewards" role="tabpanel" aria-labelledby="rw-rewards-tab" class="stack g24">
         <section class="card card--edge pad-l stack g16">
             <div class="between wrap g12">
-                <div class="row wrap g8">
+                <div class="row wrap g8 center">
+                    <img class="art-img art-img--xs " src="assets/badge-lantern.webp" width="32" height="49" loading="lazy" decoding="async" aria-hidden="true" />
                     <h2 class="t-h2">Điểm danh</h2>
-                    <span class="chip"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3c3 4 6 5.5 6 9.5A6 6 0 0 1 6 12.5C6 8.5 9 7 12 3z"/><path d="M12 20a3 3 0 0 1-3-3c0-1.6 1.2-2.6 3-4.5 1.8 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z"/></svg> 3 ngày</span>
+                    <span class="chip chip--amber">3 ngày</span>
                 </div>
                 <button class="btn btn--reward btn--sm" type="button"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -454,11 +454,7 @@
                                     aria-label="Mốc 2,000 XP · Có thể nhận · 3 phần thưởng"
                                 >
                                     <div class="rw-ms-icons">
-                                        <span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span><span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></svg></span>
+                                        <span class="art-badge art-badge--sm art-badge--amber"><img class="art-img art-img--xs " src="assets/stamp-passport.webp" width="32" height="32" loading="lazy" decoding="async" aria-hidden="true" /></span><span class="art-badge art-badge--sm art-badge--teal"><img class="art-img art-img--xs " src="assets/badge-lantern.webp" width="32" height="49" loading="lazy" decoding="async" aria-hidden="true" /></span>
                                         <span class="rw-ms-more">+1</span>
                                     </div>
 
@@ -483,11 +479,7 @@
                                     aria-label="Mốc 5,000 XP · Đang thực hiện 50% · 2 phần thưởng"
                                 >
                                     <div class="rw-ms-icons">
-                                        <span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="rw-ms-icon "><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg></span>
+                                        <span class="art-badge art-badge--sm art-badge--teal"><img class="art-img art-img--xs " src="assets/stamp-passport.webp" width="32" height="32" loading="lazy" decoding="async" aria-hidden="true" /></span>
                                         
                                     </div>
 
@@ -510,9 +502,9 @@
                                     aria-label="Mốc 10,000 XP · Đang khóa · 1 phần thưởng"
                                 >
                                     <div class="rw-ms-icons">
-                                        <span class="rw-ms-icon rw-ms-icon--solo"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11"/><path d="M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v4"/><path d="M8.5 21h7"/></svg></span>
+                                        <img class="lexi lexi--sm " data-mood="rankGraduated"
+        src="assets/lexi-graduated.webp" width="56" height="56"
+        loading="lazy" decoding="async" aria-hidden="true" />
                                         
                                     </div>
 
@@ -1160,6 +1152,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

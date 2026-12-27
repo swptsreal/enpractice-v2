@@ -80,8 +80,10 @@ export const DIFFICULTY_LABEL_KEYS = {
 };
 
 export const SKILL_TONE = {
-    LISTENING: 'info',
-    READING: 'teal',
+    LISTENING: 'listening',
+    READING: 'reading',
+    WRITING: 'writing',
+    SPEAKING: 'speaking',
 };
 
 export const DIFFICULTY_TONE = {

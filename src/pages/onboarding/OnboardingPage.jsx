@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
+import { getLexiRankMood } from '../../components/mascot/lexiMoods';
 import { Button } from '../../components/ui/Button';
 import { ProgressBar, Skeleton } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
@@ -175,7 +176,7 @@ export default function OnboardingPage() {
                 </div>
             </header>
 
-            <main id="main" className="flex flex-1 flex-col items-center px-5 py-8">
+            <main id="main" className="journal-paper flex flex-1 flex-col items-center px-5 py-8">
                 <AsyncBoundary
                     loading={loading}
                     error={error}
@@ -192,7 +193,9 @@ export default function OnboardingPage() {
                     <div className="flex w-full flex-col items-center">
                         {step === 'goal' ? (
                             <>
-                                <LexiSays mood="happy">{t('onboarding.lexi.goal')}</LexiSays>
+                                <LexiSays mood={chosen.band != null ? getLexiRankMood(chosen.band) : 'hi'}>
+                                    {t('onboarding.lexi.goal')}
+                                </LexiSays>
                                 <StepHeading ref={headingRef} title={t(STEP_TITLE_KEYS.goal)} />
                                 <p className="t-body muted mt-2 max-w-[48ch] text-center">
                                     {t('onboarding.goal.body')}
@@ -213,7 +216,7 @@ export default function OnboardingPage() {
 
                         {step === 'skill' ? (
                             <>
-                                <LexiSays mood="thinking">{t('onboarding.lexi.skill')}</LexiSays>
+                                <LexiSays mood="think">{t('onboarding.lexi.skill')}</LexiSays>
                                 <StepHeading ref={headingRef} title={t(STEP_TITLE_KEYS.skill)} />
                                 <p className="t-body muted mt-2 max-w-[48ch] text-center">
                                     {t('onboarding.skill.body')}
@@ -238,7 +241,7 @@ export default function OnboardingPage() {
 
                         {step === 'time' ? (
                             <>
-                                <LexiSays mood="coffee">{t('onboarding.lexi.time')}</LexiSays>
+                                <LexiSays mood="studyChill">{t('onboarding.lexi.time')}</LexiSays>
                                 <StepHeading ref={headingRef} title={t(STEP_TITLE_KEYS.time)} />
                                 <p className="t-body muted mt-2 max-w-[48ch] text-center">
                                     {t('onboarding.time.body')}
@@ -259,7 +262,7 @@ export default function OnboardingPage() {
 
                         {step === 'confirm' ? (
                             <>
-                                <LexiSays mood="celebrate">{t('onboarding.lexi.confirm')}</LexiSays>
+                                <LexiSays mood="congrats">{t('onboarding.lexi.confirm')}</LexiSays>
                                 <StepHeading ref={headingRef} title={t(STEP_TITLE_KEYS.confirm)} />
                                 <p className="t-body muted mt-2 max-w-[48ch] text-center">
                                     {t('onboarding.confirm.body')}
@@ -370,7 +373,7 @@ export default function OnboardingPage() {
 function LexiSays({ mood, children }) {
     return (
         <div className="mb-6 flex items-end justify-center gap-1">
-            <Lexi mood={mood} size="xl" eager />
+            <Lexi mood={mood} size="xl" eager interactive />
             <div className="relative mb-6 max-w-[280px] rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 text-sm font-bold text-[var(--ink-soft)]">
                 <span
                     aria-hidden="true"

@@ -4,16 +4,31 @@
    ============================================================================= */
 
 @media (prefers-reduced-motion: no-preference) {
-    .lexi--idle      { animation: lexi-breathe 3.4s ease-in-out infinite; }
-    .lexi--happy     { animation: lexi-hop .7s var(--ease-out) 1; }
-    .lexi--sad       { animation: lexi-sag .9s var(--ease-out) 1; }
-    .lexi--excited   { animation: lexi-startle 1.2s var(--ease-out) 1; }
-    .lexi--celebrate { animation: lexi-cheer .9s var(--ease-out) 1; }
-    .lexi--thinking  { animation: lexi-tilt 2.4s ease-in-out infinite; }
-    .lexi--explain   { animation: lexi-point 1.8s ease-in-out infinite; }
-    .lexi--sleepy    { animation: lexi-nod 4s ease-in-out infinite; }
-    .lexi--approve   { animation: lexi-hop .8s var(--ease-out) 1; }
-    .lexi--coffee    { animation: lexi-breathe 2.6s ease-in-out infinite; }
+    .lexi--idle       { animation: lexi-breathe 3.4s ease-in-out infinite; }
+    .lexi--hi         { animation: lexi-breathe 3.2s ease-in-out infinite; }
+    .lexi--happy      { animation: lexi-hop .7s var(--ease-out) 1; }
+    .lexi--cheerful   { animation: lexi-hop .7s var(--ease-out) 1; }
+    .lexi--haha       { animation: lexi-cheer .85s var(--ease-out) 1; }
+    .lexi--congrats   { animation: lexi-cheer .9s var(--ease-out) 1; }
+    .lexi--wow        { animation: lexi-startle 1.1s var(--ease-out) 1; }
+    .lexi--ok         { animation: lexi-hop .75s var(--ease-out) 1; }
+    .lexi--reading    { animation: lexi-breathe 3.6s ease-in-out infinite; }
+    .lexi--studyChill { animation: lexi-breathe 3.2s ease-in-out infinite; }
+    .lexi--think      { animation: lexi-tilt 2.4s ease-in-out infinite; }
+    .lexi--sad        { animation: lexi-sag .9s var(--ease-out) 1; }
+    .lexi--sadSoft    { animation: lexi-sag .9s var(--ease-out) 1; }
+    .lexi--excited    { animation: lexi-startle 1.2s var(--ease-out) 1; }
+    .lexi--celebrate  { animation: lexi-cheer .9s var(--ease-out) 1; }
+    .lexi--thinking   { animation: lexi-tilt 2.4s ease-in-out infinite; }
+    .lexi--explain    { animation: lexi-point 1.8s ease-in-out infinite; }
+    .lexi--sleepy     { animation: lexi-nod 4s ease-in-out infinite; }
+    .lexi--sleepySoft { animation: lexi-nod 4s ease-in-out infinite; }
+    .lexi--approve    { animation: lexi-hop .8s var(--ease-out) 1; }
+    .lexi--coffee     { animation: lexi-breathe 2.6s ease-in-out infinite; }
+    .lexi--rankBeginner,
+    .lexi--rankTryhard,
+    .lexi--rankAdvanced,
+    .lexi--rankGraduated { animation: lexi-breathe 3.8s ease-in-out infinite; }
 }
 
 @keyframes lexi-breathe {

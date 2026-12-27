@@ -12,7 +12,7 @@ import {
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, SkeletonCard, JournalArt } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import CreditContext from '../../contexts/CreditContextCore';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
@@ -138,8 +138,14 @@ export default function RewardsPage() {
     return (
         <div className="mx-auto flex w-full max-w-[var(--container-wide)] flex-col gap-4">
             {/* --- summary strip above tabs --------------------------------- */}
-            <Card level="hero" padding="lg" className="flex flex-col gap-4 md:flex-row md:items-center">
-                <Lexi mood="celebrate" size="sm" />
+            <Card
+                level="edge"
+                radius="hero"
+                padding="lg"
+                journal
+                className="flex flex-col gap-4 md:flex-row md:items-center"
+            >
+                <Lexi mood="wow" size="md" />
                 <div className="min-w-0 flex-1">
                     <span className="t-micro muted">{t('rewards.xpTitle')}</span>
                     <div className="flex flex-wrap items-baseline gap-3">
@@ -151,6 +157,7 @@ export default function RewardsPage() {
                         </span>
                     </div>
                 </div>
+                <JournalArt name="badgeLantern" size="md" className="hidden md:block" />
                 <div className="flex flex-wrap items-center gap-2">
                     <ButtonLink to="/credits" size="sm" variant="ghost">
                         <Coins size={16} aria-hidden="true" />
@@ -220,8 +227,9 @@ export default function RewardsPage() {
                         <Card level="edge" padding="lg" className="flex flex-col gap-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
+                                    <JournalArt name="badgeLantern" size="xs" />
                                     <h2 className="t-h2">{t('rewards.checkIn.shortTitle')}</h2>
-                                    <Chip tone="neutral" icon={Flame}>
+                                    <Chip tone="amber" icon={Flame}>
                                         {t('rewards.checkIn.streakDays', { count: checkIn.currentStreak })}
                                     </Chip>
                                 </div>

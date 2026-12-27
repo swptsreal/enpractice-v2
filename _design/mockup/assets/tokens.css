@@ -42,6 +42,18 @@
     --correct-soft: light-dark(#E3F4EC, #10322A);
     --wrong-soft:   light-dark(#FBE9E8, #3A1D1C);
 
+    /* ---- skill ink accents (Illustrated Study Journal — all >= 4.5:1 WCAG AA) ---- */
+    --skill-reading:        light-dark(#0E7C6B, #4FCDB6);
+    --skill-reading-soft:   light-dark(#E4F5F0, #123B37);
+    --skill-listening:      light-dark(#285699, #7FB2F5);
+    --skill-listening-soft: light-dark(#E6EFFA, #142B4A);
+    --skill-writing:        light-dark(#6D4596, #C69EF0);
+    --skill-writing-soft:   light-dark(#F1EAF9, #2D1E42);
+    --skill-speaking:       light-dark(#B3432B, #F49782);
+    --skill-speaking-soft:  light-dark(#FCECE7, #3D1F19);
+    --skill-vocab:          light-dark(#965608, #F2BC52);
+    --skill-vocab-soft:     light-dark(#FDF3DC, #3C2F12);
+
     /* ---- shape ---- */
     --r-chip:    999px;
     --r-sm:      10px;
@@ -260,6 +272,93 @@ a { color: var(--teal); text-decoration: none; }
 .chip--correct { background: var(--correct-soft); color: var(--correct); }
 .chip--wrong   { background: var(--wrong-soft);   color: var(--wrong); }
 .chip--outline { background: transparent; border: 2px solid var(--border-strong); }
+.chip--reading   { background: var(--skill-reading-soft);   color: var(--skill-reading); }
+.chip--listening { background: var(--skill-listening-soft); color: var(--skill-listening); }
+.chip--writing   { background: var(--skill-writing-soft);   color: var(--skill-writing); }
+.chip--speaking  { background: var(--skill-speaking-soft);  color: var(--skill-speaking); }
+.chip--vocab     { background: var(--skill-vocab-soft);     color: var(--skill-vocab); }
+
+/* ================= illustrated study journal motifs ==================== */
+
+/* Dot-grid notebook surface for hero & milestone cards (never on exam reading panes). */
+.journal-paper {
+    background-color: var(--surface);
+    background-image: radial-gradient(circle, var(--border) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+}
+
+/* Unified line-icon skill tile — keeps Lucide/stroke icon consistency across the whole app
+   while giving each skill its own WCAG AA ink accent. */
+.skill-ic {
+    width: 48px; height: 48px; flex: 0 0 auto;
+    display: inline-grid; place-items: center;
+    border-radius: var(--r-control);
+    background: var(--teal-soft); color: var(--teal);
+    border: 2px solid transparent;
+    transition: transform var(--m-fast) var(--ease-out);
+}
+.skill-ic--sm { width: 38px; height: 38px; border-radius: var(--r-sm); }
+.skill-ic--reading   { background: var(--skill-reading-soft);   color: var(--skill-reading); }
+.skill-ic--listening { background: var(--skill-listening-soft); color: var(--skill-listening); }
+.skill-ic--writing   { background: var(--skill-writing-soft);   color: var(--skill-writing); }
+.skill-ic--speaking  { background: var(--skill-speaking-soft);  color: var(--skill-speaking); }
+.skill-ic--vocab     { background: var(--skill-vocab-soft);     color: var(--skill-vocab); }
+
+/* Illustrated stamp/badge artwork tile (reserved for Passport Stamps & Reward Lanterns, never skill icons). */
+.art-badge {
+    width: 60px; height: 60px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center; padding: 6px;
+    border-radius: var(--r-card);
+    background: var(--surface-alt);
+    border: 2px solid var(--border);
+    overflow: hidden;
+    transition: transform var(--m-fast) var(--ease-out);
+}
+.art-badge--sm { width: 46px; height: 46px; padding: 5px; border-radius: var(--r-control); }
+.art-badge--lg { width: 76px; height: 76px; padding: 8px; border-radius: var(--r-card); }
+.art-badge--amber     { background: var(--amber-soft);           border-color: var(--amber-edge); }
+.art-badge--teal      { background: var(--teal-soft);            border-color: var(--teal); }
+.art-badge .art-img,
+.art-badge img { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; }
+@media (hover: hover) {
+    a:hover .art-badge, button:hover .art-badge, .card:hover > .art-badge { transform: translateY(-2px) rotate(-2deg); }
+    a:hover .skill-ic, button:hover .skill-ic { transform: translateY(-1px); }
+}
+
+/* IELTS Passport Stamp — tilted dashed-ring achievement emblem for completed tracks & results. */
+.passport-stamp {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 10px;
+    border-radius: var(--r-card);
+    border: 2px dashed var(--amber-edge);
+    background: var(--amber-soft);
+    color: var(--attention);
+    transform: rotate(-1.5deg);
+}
+.passport-stamp--teal {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+    color: var(--teal);
+}
+.passport-stamp img { width: 42px; height: 42px; object-fit: contain; flex-shrink: 0; }
+
+/* Illustrated spot image helper */
+.art-img { display: block; object-fit: contain; user-select: none; -webkit-user-drag: none; flex-shrink: 0; }
+.art-img--xs  { width: 32px; height: 32px; }
+.art-img--sm  { width: 44px; height: 44px; }
+.art-img--md  { width: 64px; height: 64px; }
+.art-img--lg  { width: 92px; height: 92px; }
+.art-img--xl  { width: 140px; height: 140px; }
+.art-img--scene { width: 100%; max-width: 300px; height: auto; }
+.prof-chip-art { width: 22px; height: 22px; }
+
+/* Interactive Lexi tap button (micro-delight: gentle hop + live greeting). */
+.lexi-tap {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; border: 0; background: transparent; cursor: pointer;
+    border-radius: var(--r-card);
+}
+.lexi-tap.is-hopping .lexi { animation: lexi-hop .65s var(--ease-out) 1 !important; }
 
 /* ================================ badges =============================== */
 
@@ -469,16 +568,27 @@ a { color: var(--teal); text-decoration: none; }
 .lexi--xl { width: 200px; height: 200px; }
 
 @media (prefers-reduced-motion: no-preference) {
-    .lexi[data-mood='idle']      { animation: lexi-breathe 3.4s ease-in-out infinite; }
-    .lexi[data-mood='happy']     { animation: lexi-hop .7s var(--ease-out) 1; }
-    .lexi[data-mood='sad']       { animation: lexi-sag .9s var(--ease-out) 1; }
-    .lexi[data-mood='excited']   { animation: lexi-startle 1.2s var(--ease-out) 1; }
-    .lexi[data-mood='celebrate'] { animation: lexi-cheer .9s var(--ease-out) 1; }
-    .lexi[data-mood='thinking']  { animation: lexi-tilt 2.4s ease-in-out infinite; }
-    .lexi[data-mood='explain']   { animation: lexi-point 1.8s ease-in-out infinite; }
-    .lexi[data-mood='sleepy']    { animation: lexi-nod 4s ease-in-out infinite; }
-    .lexi[data-mood='approve']   { animation: lexi-hop .8s var(--ease-out) 1; }
-    .lexi[data-mood='coffee']    { animation: lexi-breathe 2.6s ease-in-out infinite; }
+    .lexi[data-mood='idle']       { animation: lexi-breathe 3.4s ease-in-out infinite; }
+    .lexi[data-mood='hi']         { animation: lexi-breathe 3.2s ease-in-out infinite; }
+    .lexi[data-mood='happy']      { animation: lexi-hop .7s var(--ease-out) 1; }
+    .lexi[data-mood='cheerful']   { animation: lexi-hop .7s var(--ease-out) 1; }
+    .lexi[data-mood='haha']       { animation: lexi-cheer .85s var(--ease-out) 1; }
+    .lexi[data-mood='congrats']   { animation: lexi-cheer .9s var(--ease-out) 1; }
+    .lexi[data-mood='wow']        { animation: lexi-startle 1.1s var(--ease-out) 1; }
+    .lexi[data-mood='ok']         { animation: lexi-hop .75s var(--ease-out) 1; }
+    .lexi[data-mood='reading']    { animation: lexi-breathe 3.6s ease-in-out infinite; }
+    .lexi[data-mood='studyChill'] { animation: lexi-breathe 3.2s ease-in-out infinite; }
+    .lexi[data-mood='think']      { animation: lexi-tilt 2.4s ease-in-out infinite; }
+    .lexi[data-mood='sad']        { animation: lexi-sag .9s var(--ease-out) 1; }
+    .lexi[data-mood='sadSoft']    { animation: lexi-sag .9s var(--ease-out) 1; }
+    .lexi[data-mood='excited']    { animation: lexi-startle 1.2s var(--ease-out) 1; }
+    .lexi[data-mood='celebrate']  { animation: lexi-cheer .9s var(--ease-out) 1; }
+    .lexi[data-mood='thinking']   { animation: lexi-tilt 2.4s ease-in-out infinite; }
+    .lexi[data-mood='explain']    { animation: lexi-point 1.8s ease-in-out infinite; }
+    .lexi[data-mood='sleepy']     { animation: lexi-nod 4s ease-in-out infinite; }
+    .lexi[data-mood='sleepySoft'] { animation: lexi-nod 4s ease-in-out infinite; }
+    .lexi[data-mood='approve']    { animation: lexi-hop .8s var(--ease-out) 1; }
+    .lexi[data-mood='coffee']     { animation: lexi-breathe 2.6s ease-in-out infinite; }
 }
 
 @keyframes lexi-breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.012); } }

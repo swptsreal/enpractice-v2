@@ -11,6 +11,11 @@ const CHIP_TONES = {
     wrong: 'bg-[var(--wrong-soft)] text-[var(--wrong)]',
     info: 'bg-[var(--info-soft)] text-[var(--info)]',
     outline: 'bg-transparent border-2 border-[var(--border-strong)] text-[var(--ink-soft)]',
+    reading: 'bg-[var(--skill-reading-soft)] text-[var(--skill-reading)]',
+    listening: 'bg-[var(--skill-listening-soft)] text-[var(--skill-listening)]',
+    writing: 'bg-[var(--skill-writing-soft)] text-[var(--skill-writing)]',
+    speaking: 'bg-[var(--skill-speaking-soft)] text-[var(--skill-speaking)]',
+    vocab: 'bg-[var(--skill-vocab-soft)] text-[var(--skill-vocab)]',
 };
 
 export function Chip({ tone = 'neutral', icon: Icon = null, className, children, ...rest }) {
@@ -30,6 +35,94 @@ export function Chip({ tone = 'neutral', icon: Icon = null, className, children,
             {Icon ? <Icon size={14} aria-hidden="true" /> : null}
             {children}
         </Tag>
+    );
+}
+
+/* --------------------------------------------- Illustrated Study Journal */
+
+const SKILL_TILE_TONES = {
+    reading: 'bg-[var(--skill-reading-soft)] text-[var(--skill-reading)]',
+    listening: 'bg-[var(--skill-listening-soft)] text-[var(--skill-listening)]',
+    writing: 'bg-[var(--skill-writing-soft)] text-[var(--skill-writing)]',
+    speaking: 'bg-[var(--skill-speaking-soft)] text-[var(--skill-speaking)]',
+    vocab: 'bg-[var(--skill-vocab-soft)] text-[var(--skill-vocab)]',
+    teal: 'bg-[var(--teal-soft)] text-[var(--teal)]',
+    amber: 'bg-[var(--amber-soft)] text-[var(--attention)]',
+};
+
+/**
+ * Unified Lucide line-icon skill tile — keeps stroke icon consistency across the app
+ * while giving each skill its own WCAG AA Study Journal ink accent.
+ */
+export function SkillIconTile({ skill = 'reading', icon: Icon, size = 'md', className }) {
+    const isSm = size === 'sm';
+    return (
+        <span
+            aria-hidden="true"
+            className={cn(
+                'grid shrink-0 place-items-center transition-transform duration-[var(--m-fast)] ease-[var(--ease-out)]',
+                isSm ? 'size-[38px] rounded-[var(--r-sm)]' : 'size-12 rounded-[var(--r-control)]',
+                SKILL_TILE_TONES[skill] ?? SKILL_TILE_TONES.teal,
+                className
+            )}
+        >
+            {Icon ? <Icon size={isSm ? 18 : 24} aria-hidden="true" /> : null}
+        </span>
+    );
+}
+
+const JOURNAL_ART = {
+    stampPassport: { src: '/art/stamp-passport.webp', w: 320, h: 320 },
+    badgeLantern: { src: '/art/badge-lantern.webp', w: 320, h: 486 },
+    sceneJournal: { src: '/art/scene-journal.webp', w: 480, h: 355 },
+};
+
+const JOURNAL_ART_SIZES = {
+    xs: { cls: 'size-7', w: 28 },
+    sm: { cls: 'size-10', w: 40 },
+    md: { cls: 'size-12', w: 48 },
+    lg: { cls: 'size-16', w: 64 },
+    scene: { cls: 'w-full max-w-[200px] h-auto', w: 200 },
+};
+
+/** Renders an approved Study Journal stamp, lantern, or desk vignette illustration. */
+export function JournalArt({ name, size = 'sm', label = null, className }) {
+    const entry = JOURNAL_ART[name];
+    if (!entry) return null;
+    const spec = JOURNAL_ART_SIZES[size] ?? JOURNAL_ART_SIZES.sm;
+    const height = Math.round((spec.w * entry.h) / entry.w);
+    return (
+        <img
+            src={entry.src}
+            alt={label ?? ''}
+            aria-hidden={label ? undefined : 'true'}
+            width={spec.w}
+            height={height}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={cn(spec.cls, 'shrink-0 object-contain select-none', className)}
+        />
+    );
+}
+
+/** Tilted dashed-ring IELTS Passport Stamp emblem for completed stages, results & badges. */
+export function PassportStamp({ title, subtitle = null, tone = 'amber', compact = false, className }) {
+    return (
+        <span
+            className={cn(
+                'passport-stamp shrink-0',
+                tone === 'teal' && 'passport-stamp--teal',
+                compact && 'px-2.5 py-1.5 text-xs',
+                className
+            )}
+        >
+            <JournalArt name="stampPassport" size={compact ? 'xs' : 'sm'} />
+            <span className="min-w-0 leading-tight">
+                <strong className={cn(compact ? 't-micro' : 't-label', 'block')}>{title}</strong>
+                {subtitle ? <span className="t-micro block opacity-90">{subtitle}</span> : null}
+            </span>
+        </span>
     );
 }
 

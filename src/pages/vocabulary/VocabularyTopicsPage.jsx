@@ -149,6 +149,7 @@ export default function VocabularyTopicsPage() {
                 isEmpty={!loading && !error && items.length === 0}
                 emptyTitle={t('vocabCurriculum.emptyTopicsTitle')}
                 emptyBody={t('vocabCurriculum.emptyTopicsBody')}
+                emptyMood="reading"
             >
                 <h2 className="t-h2">
                     {t('vocabCurriculum.topicsCount', { count: totalElements || items.length })}
@@ -170,7 +171,7 @@ export default function VocabularyTopicsPage() {
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center gap-1.5">
-                                        <Chip tone="teal">{topic.cefrLevel}</Chip>
+                                        <Chip tone="vocab">{topic.cefrLevel}</Chip>
                                         {badge ? <Chip tone={badge.tone}>{badge.label}</Chip> : null}
                                     </div>
                                     {topic.trackTitle ? (

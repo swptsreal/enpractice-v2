@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, RefreshCw, AlertTriangle, Gauge, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Loader2, RefreshCw, AlertTriangle, Gauge, MessageSquare, Mic } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, PassportStamp, Stat, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Markdown } from '../../components/ui/Markdown';
 import { useSpeakingAttempt, isGraded, isGradingFailed, NATURAL_WPM_RANGE } from '../../features/speaking/useSpeaking';
@@ -90,8 +90,8 @@ export default function SpeakingResultPage() {
             >
                 <div className="flex flex-col gap-4">
                     {grading ? (
-                        <Card level="hero" padding="xl" className="flex flex-col items-center gap-4 text-center">
-                            <Lexi mood="thinking" size="lg" label={t('speaking.gradingLexi')} />
+                        <Card level="edge" radius="hero" journal padding="xl" className="flex flex-col items-center gap-4 text-center">
+                            <Lexi mood="think" size="lg" label={t('speaking.gradingLexi')} />
                             <h1 className="t-h2">{t('speaking.gradingTitle')}</h1>
                             <p className="t-body soft">{t('speaking.gradingBody')}</p>
                             <p className="t-micro muted inline-flex items-center gap-2">
@@ -125,10 +125,11 @@ export default function SpeakingResultPage() {
 
                     {isGraded(attempt?.status) ? (
                         <>
-                            <Card level="hero" padding="xl" className="flex flex-col items-center gap-5 md:flex-row md:text-left">
+                            <Card level="edge" radius="hero" journal padding="xl" className="flex flex-col items-center gap-5 md:flex-row md:text-left">
                                 <Lexi
-                                    mood={(band ?? 0) >= 6.5 ? 'celebrate' : 'explain'}
+                                    mood={(band ?? 0) >= 6.5 ? 'congrats' : 'think'}
                                     size="lg"
+                                    interactive
                                     label={t('speaking.lexiResult')}
                                 />
                                 <div className="min-w-0 flex-1">
@@ -137,10 +138,17 @@ export default function SpeakingResultPage() {
                                         <span className="font-mono text-5xl font-bold tabular-nums text-[var(--teal)]">
                                             {band != null ? Number(band).toFixed(1) : '—'}
                                         </span>
-                                        <Chip tone="neutral">{t(`speaking.part.${attempt.topicPart}`)}</Chip>
+                                        <Chip tone="speaking" icon={Mic}>{t(`speaking.part.${attempt.topicPart}`)}</Chip>
                                     </div>
                                     <p className="t-body soft mt-2">{t('speaking.bandEstimateNote')}</p>
                                 </div>
+                                {band != null ? (
+                                    <PassportStamp
+                                        label={Number(band).toFixed(1)}
+                                        sublabel={t('ielts.skill.speaking')}
+                                        className="hidden shrink-0 lg:inline-flex"
+                                    />
+                                ) : null}
                             </Card>
 
                             {/* --- four criteria --------------------------------- */}

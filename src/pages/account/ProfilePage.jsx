@@ -6,16 +6,29 @@ import {
     Check,
     Clock,
     Flame,
+    Headphones,
     Medal,
+    Mic,
+    PenLine,
     Pencil,
     Sparkles,
     Star,
     Trophy,
 } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
+import { LEXI_RANK_TIERS, getLexiRankMood } from '../../components/mascot/lexiMoods';
 import { Card, RowBox } from '../../components/ui/Card';
 import { ButtonLink } from '../../components/ui/Button';
-import { Band, Chip, Stat, SkeletonCard, ProgressBar } from '../../components/ui/Primitives';
+import {
+    Band,
+    Chip,
+    Stat,
+    SkeletonCard,
+    ProgressBar,
+    SkillIconTile,
+    PassportStamp,
+} from '../../components/ui/Primitives';
+import { cn } from '../../lib/cn';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatDate } from '../../lib/datetime';
@@ -70,6 +83,27 @@ export default function ProfilePage() {
     const goalProgress = showGoalProgress ? Math.min(100, Math.round((overallBand / targetBand) * 100)) : 0;
 
     const xpLeft = Math.max(0, level.xpNeededForNextLevel - level.xpIntoCurrentLevel);
+    const activeRankMood =
+        overallBand != null
+            ? getLexiRankMood(overallBand)
+            : level.currentLevel >= 9
+              ? 'rankGraduated'
+              : level.currentLevel >= 6
+                ? 'rankAdvanced'
+                : level.currentLevel >= 3
+                  ? 'rankTryhard'
+                  : 'rankBeginner';
+    const activeRankIdx = Math.max(
+        0,
+        LEXI_RANK_TIERS.findIndex((tier) => tier.mood === activeRankMood)
+    );
+
+    const PROFILE_SKILL_META = {
+        listening: { icon: Headphones, tone: 'listening' },
+        reading: { icon: BookOpen, tone: 'reading' },
+        writing: { icon: PenLine, tone: 'writing' },
+        speaking: { icon: Mic, tone: 'speaking' },
+    };
 
     return (
         <div className="flex w-full flex-col gap-4">
@@ -88,7 +122,7 @@ export default function ProfilePage() {
                 emptyBody={t('profile.emptyBody')}
             >
                 {/* --- identity hero ------------------------------------------ */}
-                <Card radius="hero" padding="xl" className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <Card radius="hero" padding="xl" journal className="flex flex-col gap-5 sm:flex-row sm:items-center">
                     <span className="relative shrink-0">
                         {/* The image when the account has one, the initials when it does not:
                             `avatarUrl` is null for a new account, and `<img src={null}>` renders a
@@ -240,37 +274,47 @@ export default function ProfilePage() {
                         <Card as="section" padding="xl" className="flex flex-col gap-3">
                             <h2 className="t-h3">{t('profile.skillsTitle')}</h2>
                             <ul className="grid gap-2 sm:grid-cols-2">
-                                {band.rows.map((row) => (
-                                    <li key={row.skill}>
-                                        <RowBox center className="justify-between px-3.5 py-3">
-                                            <span className="t-label">{t(row.labelKey)}</span>
-                                            {row.measured ? (
-                                                <Band value={row.current.toFixed(1)} />
-                                            ) : (
-                                                /* "—" is the whole point: 0 means chưa đo, and the words
-                                                   are what a screen reader gets instead of a dash. */
-                                                <span className="t-micro muted">
-                                                    <span aria-hidden="true">— </span>
-                                                    {t('profile.skillUnmeasured')}
+                                {band.rows.map((row) => {
+                                    const meta =
+                                        PROFILE_SKILL_META[String(row.skill ?? '').toLowerCase()] ??
+                                        PROFILE_SKILL_META.reading;
+                                    return (
+                                        <li key={row.skill}>
+                                            <RowBox center className="justify-between px-3 py-2.5">
+                                                <span className="flex items-center gap-2.5">
+                                                    <SkillIconTile skill={meta.tone} icon={meta.icon} size="sm" />
+                                                    <span className="t-label">{t(row.labelKey)}</span>
                                                 </span>
-                                            )}
-                                        </RowBox>
-                                    </li>
-                                ))}
+                                                {row.measured ? (
+                                                    <Band value={row.current.toFixed(1)} />
+                                                ) : (
+                                                    /* "—" is the whole point: 0 means chưa đo, and the words
+                                                       are what a screen reader gets instead of a dash. */
+                                                    <span className="t-micro muted">
+                                                        <span aria-hidden="true">— </span>
+                                                        {t('profile.skillUnmeasured')}
+                                                    </span>
+                                                )}
+                                            </RowBox>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </Card>
 
                         {/* --- Lexi: explained, and cosmetic ------------------ */}
-                        <Card as="section" padding="xl" className="flex flex-col gap-3">
-                            <h2 className="t-h3">{t('profile.lexiTitle')}</h2>
+                        <Card as="section" padding="xl" journal className="flex flex-col gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="t-h3">{t('profile.lexiTitle')}</h2>
+                                <Chip tone="teal">{t('profile.levelChip', { level: level.currentLevel })}</Chip>
+                            </div>
                             <div className="flex items-start gap-4">
-                                <Lexi mood={level.currentLevel > 3 ? 'celebrate' : 'happy'} size="lg" />
+                                <Lexi mood={activeRankMood} size="lg" interactive />
                                 <div className="min-w-0 flex-1">
-                                    <Chip tone="teal">{t('profile.levelChip', { level: level.currentLevel })}</Chip>
                                     {streak > 0 ? (
-                                        <p className="t-body soft mt-2">{t('profile.lexiStreak', { count: streak })}</p>
+                                        <p className="t-body soft">{t('profile.lexiStreak', { count: streak })}</p>
                                     ) : null}
-                                    <div className="mt-2.5 flex flex-col gap-1.5">
+                                    <div className="mt-2 flex flex-col gap-1.5">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="t-micro muted">{t('profile.lexiProgress')}</span>
                                             <span className="t-micro t-mono">{Math.round(level.progressPercentage)}%</span>
@@ -291,6 +335,26 @@ export default function ProfilePage() {
                                         <span className="t-micro muted">{t('profile.levelCosmetic')}</span>
                                     </div>
                                 </div>
+                            </div>
+                            <div className="grid grid-cols-4 gap-2 pt-1">
+                                {LEXI_RANK_TIERS.map((tier, idx) => {
+                                    const isCurrent = idx === activeRankIdx;
+                                    const isUnlocked = idx <= activeRankIdx;
+                                    return (
+                                        <RowBox
+                                            key={tier.mood}
+                                            className={cn(
+                                                'flex-col items-center gap-1 px-1.5 py-2 text-center',
+                                                isCurrent &&
+                                                    'border-2 border-[var(--teal)] bg-[var(--teal-soft)]',
+                                                !isUnlocked && 'opacity-55'
+                                            )}
+                                        >
+                                            <Lexi mood={tier.mood} size="sm" />
+                                            <span className="t-micro t-mono font-bold">{tier.range}</span>
+                                        </RowBox>
+                                    );
+                                })}
                             </div>
                         </Card>
                     </div>
@@ -364,7 +428,12 @@ export default function ProfilePage() {
 
                         {/* --- recent badges --------------------------------- */}
                         <Card as="section" padding="xl" className="flex flex-col gap-3">
-                            <h2 className="t-h3">{t('profile.badgesTitle')}</h2>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="t-h3">{t('profile.badgesTitle')}</h2>
+                                {badges.count > 0 ? (
+                                    <PassportStamp compact title={String(badges.count)} />
+                                ) : null}
+                            </div>
                             {badges.recent.length > 0 ? (
                                 <div className="flex flex-wrap gap-2">
                                     {badges.recent.map((badge) => (

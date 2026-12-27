@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Bộ nhận diện · Illustrated Study Journal · EN Practice v2</title>
+<link rel="stylesheet" href="assets/tokens.css" />
+<link rel="stylesheet" href="assets/shell.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
+<style>
+.landing__nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 2px solid var(--border); }
+.landing__nav .container { min-height: 68px; }
+.bk-hero { display: flex; align-items: center; gap: 24px; }
+.bk-scene { flex: 0 0 240px; }
+@media (max-width: 900px) { .bk-hero { flex-direction: column; text-align: center; } .bk-scene { flex: 0 1 auto; max-width: 240px; } }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Bỏ qua tới nội dung</a>
+
+<div class="landing">
+    <header class="landing__nav">
+        <div class="container row g12">
+            <a class="row g8" href="01-landing.html" style="color:inherit">
+                <img class="lexi lexi--xs " data-mood="hi"
+        src="assets/lexi-hi.webp" width="40" height="50"
+        loading="lazy" decoding="async" aria-hidden="true" />
+                <strong class="t-h3">EN Practice · Study Journal Kit</strong>
+            </a>
+            <div class="grow"></div>
+            <a class="btn btn--ghost btn--sm" href="01-landing.html">01 Landing</a>
+            <a class="btn btn--ghost btn--sm" href="04-home.html">04 Home</a>
+            <a class="btn btn--ghost btn--sm" href="06-path.html">06 Path</a>
+            <a class="btn btn--ghost btn--sm" href="19-ielts-result.html">19 Result</a>
+            <a class="btn btn--ghost btn--sm" href="31-rewards.html">31 Rewards</a>
+            <a class="btn btn--primary btn--sm" href="33-profile.html">33 Profile</a>
+        </div>
+    </header>
+
+    <main id="main" class="container stack g24" style="padding-block:32px 64px">
+        <section class="card card--hero card--edge journal-paper pad-x bk-hero">
+            <button type="button" class="lexi-tap" data-lexi-tap data-lexi-bubble="bk-bubble"
+                data-lexi-msgs="Chạm vào Lexi để thử phản hồi!|Sổ tay hành trình IELTS đã sẵn sàng!|Mỗi ngày một bước, không vội vàng.|Xong chặng là đóng dấu tem hộ chiếu!"
+                aria-label="Chạm vào Lexi để đổi lời chào">
+                <img class="lexi lexi--lg " data-mood="hi"
+        src="assets/lexi-hi.webp" width="120" height="149"
+        loading="lazy" decoding="async" aria-hidden="true" />
+            </button>
+            <div class="grow" style="min-width:0">
+                <span class="chip chip--teal"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M20 5h-3"/></svg> Illustrated Study Journal · Lexi’s Flight Path</span>
+                <h1 class="t-h1" style="margin-top:8px">Sổ tay Du hành cùng Lexi</h1>
+                <p class="bubble bubble--lexi bubble--left" id="bk-bubble" style="margin-top:12px;display:inline-block">Chạm vào Lexi để thử phản hồi!</p>
+            </div>
+            <div class="bk-scene"><img class="art-img art-img--scene " src="assets/scene-journal.webp" width="300" height="222" loading="lazy" decoding="async" role="img" aria-label="Minh họa bàn học Study Journal" /></div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">1. 5 Mã màu Kỹ năng · Icon nét chuẩn đồng bộ (WCAG AA ≥ 4.5:1)</h2>
+            <div class="grid g-auto" style="margin-top:16px">
+                
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--reading"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 4.5h5.5A3.5 3.5 0 0 1 13 8v12a3 3 0 0 0-3-3H4z"/><path d="M20 4.5h-5.5A3.5 3.5 0 0 0 11 8v12a3 3 0 0 1 3-3h6z"/></svg></span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--reading">Reading</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">Pine Teal</strong>
+                            <span class="t-micro muted">Đọc &amp; Phân tích</span>
+                        </span>
+                    </div>
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--listening"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4.5 15v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--listening">Listening</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">Lexi Cobalt</strong>
+                            <span class="t-micro muted">Nghe &amp; Ghi chú</span>
+                        </span>
+                    </div>
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--writing"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 20l3.5-.8L20 6.7a2 2 0 0 0-2.8-2.8L4.8 16.5z"/><path d="M15.5 5.5 18.5 8.5"/></svg></span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--writing">Writing</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">Fountain Plum</strong>
+                            <span class="t-micro muted">Viết luận &amp; Tiêu chí</span>
+                        </span>
+                    </div>
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--speaking"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg></span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--speaking">Speaking</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">Terracotta</strong>
+                            <span class="t-micro muted">Nói &amp; Phát âm</span>
+                        </span>
+                    </div>
+                    <div class="rowbox rowbox--center g12">
+                        <span class="skill-ic skill-ic--vocab"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+                        <span class="grow" style="min-width:0">
+                            <span class="chip chip--vocab">Vocabulary</span>
+                            <strong class="t-label" style="display:block;margin-top:6px">Study Ochre</strong>
+                            <span class="t-micro muted">Từ vựng &amp; Ôn tập</span>
+                        </span>
+                    </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">2. Tem Hộ chiếu, Huy hiệu &amp; Motif Sổ tay</h2>
+            <div class="grid g-3" style="margin-top:16px">
+                <div class="rowbox rowbox--center g12">
+                    <span class="passport-stamp"><img class="art-img art-img--sm " src="assets/stamp-passport.webp" width="44" height="44" loading="lazy" decoding="async" aria-hidden="true" /><span><strong class="t-label" style="display:block">Chặng 1 · Đã đạt</strong><span class="t-micro">IELTS Passport Stamp</span></span></span>
+                </div>
+                <div class="rowbox rowbox--center g12">
+                    <span class="art-badge art-badge--amber"><img class="art-img art-img--md " src="assets/badge-lantern.webp" width="64" height="97" loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    <span><strong class="t-label" style="display:block">Đèn học giữ nhịp</strong><span class="t-micro muted">Streak &amp; Mốc thưởng</span></span>
+                </div>
+                <div class="rowbox rowbox--center g12">
+                    <span class="art-badge art-badge--teal"><img class="art-img art-img--md " src="assets/stamp-passport.webp" width="64" height="64" loading="lazy" decoding="async" aria-hidden="true" /></span>
+                    <span><strong class="t-label" style="display:block">Huy chương Chặng</strong><span class="t-micro muted">Capstone &amp; Checkpoint</span></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <div class="between wrap g8">
+                <h2 class="t-h2">3. Bộ 10+1 Sticker Lexi Mở rộng (đang tích hợp vào UI)</h2>
+                <span class="chip chip--teal">Mới bổ sung</span>
+            </div>
+            <div class="grid g-auto" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+                
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="hi"
+        src="assets/lexi-hi.webp" width="88" height="109"
+        loading="lazy" decoding="async" role="img" aria-label="Chào đón" />
+                        <strong class="t-label">Chào đón</strong>
+                        <span class="t-micro muted">Home · Landing</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="studyChill"
+        src="assets/lexi-study-chill.webp" width="88" height="104"
+        loading="lazy" decoding="async" role="img" aria-label="Học cùng nhạc" />
+                        <strong class="t-label">Học cùng nhạc</strong>
+                        <span class="t-micro muted">Active Node Path</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="reading"
+        src="assets/lexi-reading.webp" width="88" height="118"
+        loading="lazy" decoding="async" role="img" aria-label="Đọc sách" />
+                        <strong class="t-label">Đọc sách</strong>
+                        <span class="t-micro muted">Vocab · Diagnostic</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="think"
+        src="assets/lexi-think.webp" width="88" height="109"
+        loading="lazy" decoding="async" role="img" aria-label="Gợi ý / AI" />
+                        <strong class="t-label">Gợi ý / AI</strong>
+                        <span class="t-micro muted">AI Review · Điểm yếu</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="congrats"
+        src="assets/lexi-congratulation.webp" width="88" height="98"
+        loading="lazy" decoding="async" role="img" aria-label="Chúc mừng" />
+                        <strong class="t-label">Chúc mừng</strong>
+                        <span class="t-micro muted">Kết quả · Hoàn thành</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="wow"
+        src="assets/lexi-wow.webp" width="88" height="124"
+        loading="lazy" decoding="async" role="img" aria-label="Bứt phá" />
+                        <strong class="t-label">Bứt phá</strong>
+                        <span class="t-micro muted">Nhận thưởng · Tăng band</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="ok"
+        src="assets/lexi-ok.webp" width="88" height="114"
+        loading="lazy" decoding="async" role="img" aria-label="Sẵn sàng" />
+                        <strong class="t-label">Sẵn sàng</strong>
+                        <span class="t-micro muted">Readiness · Xác nhận</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="cheerful"
+        src="assets/lexi-happy.webp" width="88" height="113"
+        loading="lazy" decoding="async" role="img" aria-label="Vui vẻ" />
+                        <strong class="t-label">Vui vẻ</strong>
+                        <span class="t-micro muted">Chuỗi ngày · Reaction</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="haha"
+        src="assets/lexi-haha.webp" width="88" height="121"
+        loading="lazy" decoding="async" role="img" aria-label="Cười tươi" />
+                        <strong class="t-label">Cười tươi</strong>
+                        <span class="t-micro muted">Ăn mừng ngắn</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="sadSoft"
+        src="assets/lexi-sad.webp" width="88" height="129"
+        loading="lazy" decoding="async" role="img" aria-label="An ủi nhẹ" />
+                        <strong class="t-label">An ủi nhẹ</strong>
+                        <span class="t-micro muted">Khi làm sai</span>
+                    </div>
+                    <div class="rowbox stack center g4" style="text-align:center;padding:12px 8px">
+                        <img class="lexi lexi--md " data-mood="sleepySoft"
+        src="assets/lexi-sleepy.webp" width="88" height="112"
+        loading="lazy" decoding="async" role="img" aria-label="Ngủ gật" />
+                        <strong class="t-label">Ngủ gật</strong>
+                        <span class="t-micro muted">Empty · Lâu chưa học</span>
+                    </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x">
+            <h2 class="t-h2">4. 4 Cấp độ Band Lexi (Hồ sơ &amp; Lộ trình)</h2>
+            <div class="grid g-4" style="margin-top:16px">
+                
+                    <div class="rowbox stack center g8" style="text-align:center;padding:16px">
+                        <img class="lexi lexi--lg " data-mood="rankBeginner"
+        src="assets/lexi-beginner.webp" width="120" height="120"
+        loading="lazy" decoding="async" role="img" aria-label="Band 3.0–4.5" />
+                        <span class="chip chip--teal">Band 3.0–4.5</span>
+                        <strong class="t-label">Khởi hành</strong>
+                        <span class="t-micro muted">Foundation</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:16px">
+                        <img class="lexi lexi--lg " data-mood="rankTryhard"
+        src="assets/lexi-tryhard.webp" width="120" height="120"
+        loading="lazy" decoding="async" role="img" aria-label="Band 4.5–6.5" />
+                        <span class="chip chip--teal">Band 4.5–6.5</span>
+                        <strong class="t-label">Tăng tốc</strong>
+                        <span class="t-micro muted">Core &amp; Marathon</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:16px">
+                        <img class="lexi lexi--lg " data-mood="rankAdvanced"
+        src="assets/lexi-advanced.webp" width="120" height="120"
+        loading="lazy" decoding="async" role="img" aria-label="Band 6.5–7.5" />
+                        <span class="chip chip--teal">Band 6.5–7.5</span>
+                        <strong class="t-label">Bứt phá</strong>
+                        <span class="t-micro muted">Target</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:16px">
+                        <img class="lexi lexi--lg " data-mood="rankGraduated"
+        src="assets/lexi-graduated.webp" width="120" height="120"
+        loading="lazy" decoding="async" role="img" aria-label="Band 7.5–9.0" />
+                        <span class="chip chip--teal">Band 7.5–9.0</span>
+                        <strong class="t-label">Chinh phục</strong>
+                        <span class="t-micro muted">Mastery</span>
+                    </div>
+            </div>
+        </section>
+
+        <section class="card card--edge pad-x" style="border-style:dashed;border-color:var(--border-strong)">
+            <div class="between wrap g8">
+                <div>
+                    <h2 class="t-h2">5. Lexi &amp; Friends · Sylla (Mèo) &amp; Lingo (Chó)</h2>
+                    <p class="t-micro muted" style="margin-top:4px">Kho nhân vật dự trữ cho tính năng Bạn bè / Nhóm học tương lai — tạm chưa hiển thị trên các màn hiện tại.</p>
+                </div>
+                <span class="chip chip--outline">Dự trữ · Chưa kích hoạt</span>
+            </div>
+            <div class="grid g-auto" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))">
+                
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/friends-trio-study.webp" width="92" height="73" loading="lazy" decoding="async" role="img" aria-label="Cả nhóm cùng học" />
+                        <strong class="t-label">Cả nhóm cùng học</strong>
+                        <span class="t-micro muted">Lexi · Sylla · Lingo</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/friends-trio-graduated.webp" width="92" height="78" loading="lazy" decoding="async" role="img" aria-label="Cùng tốt nghiệp" />
+                        <strong class="t-label">Cùng tốt nghiệp</strong>
+                        <span class="t-micro muted">Sự kiện cộng đồng</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/friends-lexi-sylla-study.webp" width="92" height="77" loading="lazy" decoding="async" role="img" aria-label="Học đôi cùng Sylla" />
+                        <strong class="t-label">Học đôi cùng Sylla</strong>
+                        <span class="t-micro muted">Study buddy</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/friends-lexi-lingo-yeah.webp" width="92" height="81" loading="lazy" decoding="async" role="img" aria-label="High-five Lingo" />
+                        <strong class="t-label">High-five Lingo</strong>
+                        <span class="t-micro muted">Hoàn thành thử thách</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/sylla-working.webp" width="92" height="90" loading="lazy" decoding="async" role="img" aria-label="Sylla (Mèo)" />
+                        <strong class="t-label">Sylla (Mèo)</strong>
+                        <span class="t-micro muted">Cẩn thận · Học thuật</span>
+                    </div>
+                    <div class="rowbox stack center g8" style="text-align:center;padding:14px 10px">
+                        <img class="art-img art-img--lg " src="assets/lingo-idea.webp" width="92" height="111" loading="lazy" decoding="async" role="img" aria-label="Lingo (Chó)" />
+                        <strong class="t-label">Lingo (Chó)</strong>
+                        <span class="t-micro muted">Năng động · Ý tưởng</span>
+                    </div>
+            </div>
+        </section>
+    </main>
+</div>
+<div id="live" class="sr-only" role="status" aria-atomic="true"></div>
+<script>
+/* A mockup that cannot be pressed cannot be judged, so the interactions that
+   carry the design — tab switching, answer selection, switch toggles, revealing
+   a verdict — are live. Tab panels are keyed off data-panel, which is also what
+   the aria-controls wiring documents, so the mockup and the accessibility tree
+   cannot disagree. Plain <script>, no module, so file:// works. */
+(function () {
+    var live = document.getElementById('live');
+    function announce(text) { if (live) live.textContent = text; }
+
+    document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
+        var tab = e.target.closest('[data-tab]');
+        if (tab) {
+            var group = tab.closest('[data-tabs]');
+            group.querySelectorAll('[data-tab]').forEach(function (t) {
+                t.setAttribute('aria-selected', String(t.dataset.tab === tab.dataset.tab));
+            });
+            var scope = group.dataset.tabs;
+            document.querySelectorAll('[data-panel^="' + scope + '-"]').forEach(function (p) {
+                p.hidden = p.dataset.panel !== tab.dataset.tab;
+            });
+            return;
+        }
+        var sel = e.target.closest('[data-select]');
+        if (sel) {
+            var box = sel.closest('[data-group]');
+            if (box) box.querySelectorAll('[data-select]').forEach(function (s) {
+                s.setAttribute('aria-pressed', String(s === sel));
+            });
+            announce(sel.dataset.announce || 'Đã chọn');
+            return;
+        }
+        var tog = e.target.closest('[data-toggle]');
+        if (tog) {
+            var on = (tog.getAttribute('aria-checked') || tog.getAttribute('aria-pressed')) === 'true';
+            tog.setAttribute('aria-checked', String(!on));
+            tog.setAttribute('aria-pressed', String(!on));
+            return;
+        }
+        var reveal = e.target.closest('[data-reveal]');
+        if (reveal) {
+            var el = document.getElementById(reveal.dataset.reveal);
+            if (el) {
+                el.hidden = false;
+                el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                announce(reveal.dataset.announce || '');
+            }
+            return;
+        }
+        var ddTrig = e.target.closest('[data-dropdown-trigger]');
+        if (ddTrig) {
+            var wrap = ddTrig.closest('[data-dropdown]');
+            var menu = wrap && wrap.querySelector('[data-dropdown-menu]');
+            var open = ddTrig.getAttribute('aria-expanded') === 'true';
+            document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            });
+            if (!open && menu) {
+                ddTrig.setAttribute('aria-expanded', 'true');
+                menu.hidden = false;
+            }
+            return;
+        }
+        var ddOpt = e.target.closest('[data-dropdown-option]');
+        if (ddOpt) {
+            var ddWrap = ddOpt.closest('[data-dropdown]');
+            var trig = ddWrap && ddWrap.querySelector('[data-dropdown-trigger]');
+            var ddMenu = ddWrap && ddWrap.querySelector('[data-dropdown-menu]');
+            var valEl = trig && trig.querySelector('[data-dropdown-value]');
+            if (ddMenu) {
+                ddMenu.querySelectorAll('[data-dropdown-option]').forEach(function (o) {
+                    o.setAttribute('aria-selected', String(o === ddOpt));
+                });
+                ddMenu.hidden = true;
+            }
+            if (valEl) valEl.textContent = ddOpt.dataset.dropdownOption;
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+            announce(ddOpt.dataset.dropdownOption || 'Đã chọn');
+            return;
+        }
+        document.querySelectorAll('[data-dropdown]').forEach(function (d) {
+            if (!d.contains(e.target)) {
+                var t = d.querySelector('[data-dropdown-trigger]');
+                var m = d.querySelector('[data-dropdown-menu]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) m.hidden = true;
+            }
+        });
+        var dismiss = e.target.closest('[data-dismiss]');
+        if (dismiss) {
+            var target = document.getElementById(dismiss.dataset.dismiss);
+            if (target) {
+                target.hidden = true;
+                announce(dismiss.dataset.announce || '');
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>

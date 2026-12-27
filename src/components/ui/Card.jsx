@@ -38,6 +38,7 @@ export function Card({
     padding = 'lg',
     radius = 'card',
     interactive = false,
+    journal = false,
     className,
     children,
     ...rest
@@ -50,6 +51,7 @@ export function Card({
                 PADDING[padding] ?? PADDING.lg,
                 radius === 'hero' && 'rounded-[var(--r-hero)]',
                 radius === 'control' && 'rounded-[var(--r-control)]',
+                journal && 'journal-paper',
                 interactive &&
                     'cursor-pointer transition-[transform,box-shadow,background-color] duration-[90ms] ' +
                         'ease-[var(--ease-out)] hover:bg-[var(--surface-alt)] ' +

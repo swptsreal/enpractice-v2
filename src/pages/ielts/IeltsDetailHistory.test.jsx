@@ -238,7 +238,7 @@ describe('IeltsTestDetailPage', () => {
         const difficultyTag = screen.getByText('Trung bình');
         const skillTag = screen.getByText('Listening');
         expect(difficultyTag.className).toContain('--amber-soft');
-        expect(skillTag.className).toContain('--info-soft');
+        expect(skillTag.className).toContain('--skill-listening-soft');
     });
 
     it('shows no difficulty tag at all for a code it does not know', async () => {

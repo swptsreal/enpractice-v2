@@ -17,13 +17,13 @@ export function AuthSplit({ children }) {
 
     return (
         <div className="grid min-h-dvh lg:grid-cols-2">
-            <aside className="hidden flex-col gap-6 border-r-2 border-[var(--border)] bg-[var(--teal-soft)] p-10 lg:flex">
+            <aside className="journal-paper hidden flex-col gap-6 border-r-2 border-[var(--border)] bg-[var(--teal-soft)] p-10 lg:flex">
                 <div className="flex items-center gap-2.5">
-                    <Lexi mood="idle" size="xs" eager />
+                    <Lexi mood="hi" size="xs" eager />
                     <strong className="t-h3">{t('common.appName')}</strong>
                 </div>
                 <div className="flex flex-1 flex-col justify-center gap-5">
-                    <Lexi mood="excited" size="xl" label={t('login.lexiGreeting')} />
+                    <Lexi mood="hi" size="xl" label={t('login.lexiGreeting')} interactive />
                     <h2 className="t-display">{t('login.heroTitle')}</h2>
                     <p className="t-body-lg soft max-w-[36ch]">{t('login.heroBody')}</p>
                     <ul className="flex flex-col gap-3">

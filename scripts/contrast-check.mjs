@@ -96,6 +96,16 @@ const TESTS = [
     ['attention on surface', 'attention', 'surface', 4.5],
     ['info on surface', 'info', 'surface', 4.5],
     ['info on info-soft', 'info', 'info-soft', 4.5],
+    // --- skill ink accents (Illustrated Study Journal)
+    ['reading on skill-reading-soft', 'skill-reading', 'skill-reading-soft', 4.5],
+    ['listening on skill-listening-soft', 'skill-listening', 'skill-listening-soft', 4.5],
+    ['listening on surface', 'skill-listening', 'surface', 4.5],
+    ['writing on skill-writing-soft', 'skill-writing', 'skill-writing-soft', 4.5],
+    ['writing on surface', 'skill-writing', 'surface', 4.5],
+    ['speaking on skill-speaking-soft', 'skill-speaking', 'skill-speaking-soft', 4.5],
+    ['speaking on surface', 'skill-speaking', 'surface', 4.5],
+    ['vocab on skill-vocab-soft', 'skill-vocab', 'skill-vocab-soft', 4.5],
+    ['vocab on surface', 'skill-vocab', 'surface', 4.5],
     // --- control-identifying borders and focus rings: 3:1 (SC 1.4.11)
     ['border-strong on canvas', 'border-strong', 'canvas', 3.0],
     ['border-strong on surface', 'border-strong', 'surface', 3.0],

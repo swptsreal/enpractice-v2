@@ -273,10 +273,10 @@ describe('IeltsListPage — the card', () => {
         const hardTag = listening.getByText('Khó');
 
         /* Only Chip tones that already have a measured pair in tokens.css are used
-           (`npm run verify:contrast`): teal/teal-soft, info/info-soft,
+           (`npm run verify:contrast`): skill-reading, skill-listening,
            correct/correct-soft, wrong/wrong-soft. */
-        expect(readingTag.className).toContain('--teal-soft');
-        expect(listeningTag.className).toContain('--info-soft');
+        expect(readingTag.className).toContain('--skill-reading-soft');
+        expect(listeningTag.className).toContain('--skill-listening-soft');
         expect(easyTag.className).toContain('--correct-soft');
         expect(hardTag.className).toContain('--wrong-soft');
 

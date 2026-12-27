@@ -108,18 +108,27 @@
 </div>
 </header>
 <main class="shell__content shell__content--wide" id="main">
-    <section class="card card--hero pad-x result-hero">
+    <section class="card card--hero card--edge journal-paper pad-x result-hero">
         <div class="grow">
-            <span class="t-micro muted">Band ước tính</span>
+            <div class="row g8 wrap" style="margin-bottom:6px">
+                <span class="chip chip--writing"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true"><path d="M4 20l3.5-.8L20 6.7a2 2 0 0 0-2.8-2.8L4.8 16.5z"/><path d="M15.5 5.5 18.5 8.5"/></svg> Writing</span>
+                <span class="t-micro muted">Band ước tính</span>
+            </div>
             <div class="row g12 baseline"><span class="t-display" style="font-family:var(--font-mono);color:var(--teal)">6.5</span>
             <span class="chip chip--correct"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg> +1.0 so với bài trước</span></div>
             <p class="t-body soft">Lập luận rõ và có ví dụ. Lỗi chính là lặp từ và một số câu quá dài.</p>
         </div>
-        <div><img class="lexi lexi--lg " data-mood="happy"
-        src="assets/lexi-yeah.webp" width="120" height="125"
-        loading="lazy" decoding="async" role="img" aria-label="Lexi" /></div>
+        <span class="passport-stamp hide-lg">
+            <img class="art-img art-img--sm " src="assets/stamp-passport.webp" width="44" height="44" loading="lazy" decoding="async" aria-hidden="true" />
+            <span><strong class="t-label" style="display:block">Band 6.5</strong><span class="t-micro">Writing</span></span>
+        </span>
+        <img class="lexi lexi--lg " data-mood="congrats"
+        src="assets/lexi-congratulation.webp" width="120" height="134"
+        loading="lazy" decoding="async" role="img" aria-label="Lexi chúc mừng" />
     </section>
 
     <div class="grid g-4" style="margin-top:16px">
@@ -252,6 +261,22 @@
     function announce(text) { if (live) live.textContent = text; }
 
     document.addEventListener('click', function (e) {
+        var lexiTap = e.target.closest('[data-lexi-tap]');
+        if (lexiTap) {
+            lexiTap.classList.remove('is-hopping');
+            void lexiTap.offsetWidth;
+            lexiTap.classList.add('is-hopping');
+            var bubbleId = lexiTap.dataset.lexiBubble;
+            var msgs = (lexiTap.dataset.lexiMsgs || '').split('|').filter(Boolean);
+            if (bubbleId && msgs.length) {
+                var idx = (Number(lexiTap.dataset.lexiIdx || 0) + 1) % msgs.length;
+                lexiTap.dataset.lexiIdx = String(idx);
+                var bEl = document.getElementById(bubbleId);
+                if (bEl) bEl.textContent = msgs[idx];
+                announce(msgs[idx]);
+            }
+            return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) {
             var group = tab.closest('[data-tabs]');

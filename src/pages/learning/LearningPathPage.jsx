@@ -26,10 +26,11 @@ import {
 } from 'lucide-react';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, ProgressBar } from '../../components/ui/Primitives';
+import { Chip, ProgressBar, PassportStamp } from '../../components/ui/Primitives';
 import { PathNode } from '../../components/ui/PathNode';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Lexi } from '../../components/mascot/Lexi';
+import { getLexiRankMood } from '../../components/mascot/lexiMoods';
 import { cn } from '../../lib/cn';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
 import { useCredit } from '../../contexts/CreditContextCore';
@@ -555,6 +556,8 @@ function IeltsPathPanel({ switcher }) {
                                         <span className="flex min-w-0 flex-wrap items-center gap-2">
                                             {activeStage.status === 'LOCKED' ? (
                                                 <Lock size={15} className="text-[var(--ink-muted)]" aria-hidden="true" />
+                                            ) : activeStage.status === 'COMPLETED' ? (
+                                                <PassportStamp compact tone="teal" title={t('ieltsPath.doneLabel')} />
                                             ) : null}
                                             <strong className="t-label">{activeStage.title}</strong>
                                             {activeStage.status === 'LOCKED' ? (
@@ -619,7 +622,11 @@ function IeltsPathPanel({ switcher }) {
                                                         {index > 0 ? (
                                                             <span
                                                                 aria-hidden="true"
-                                                                className="h-7 w-1.5 rounded-full bg-[var(--border)]"
+                                                                className={cn(
+                                                                    'flight-trail',
+                                                                    visibleStageNodes[index - 1]?.state ===
+                                                                        IELTS_NODE_STATES.DONE && 'flight-trail--done'
+                                                                )}
                                                             />
                                                         ) : null}
 
@@ -661,7 +668,7 @@ function IeltsPathPanel({ switcher }) {
                                                             </div>
                                                             {node.recommendedNext ? (
                                                                 <span className="hidden shrink-0 sm:inline-flex">
-                                                                    <Lexi mood="excited" size="xs" />
+                                                                    <Lexi mood="studyChill" size="sm" interactive />
                                                                 </span>
                                                             ) : null}
                                                         </div>
@@ -694,34 +701,41 @@ function IeltsPathPanel({ switcher }) {
                                 </Button>
                             </div>
 
-                            {/* Card 1: Track Overview + Pacing + Integrated Exam Sprint Toggle */}
-                            <Card as="section" level="edge" padding="md">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <Chip tone="teal">
-                                        {t('ieltsPath.bandChip', {
-                                            range: formatBandRange(track.targetBandMin, track.targetBandMax),
-                                        })}
-                                    </Chip>
-                                    {data?.hasDiagnostic && data?.latestDiagnosticBandMin ? (
-                                        <Chip tone="amber" icon={Star}>
-                                            {formatBandRangeDash(
-                                                data.latestDiagnosticBandMin,
-                                                data.latestDiagnosticBandMax
-                                            )}
-                                        </Chip>
-                                    ) : null}
-                                </div>
-
-                                <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                                    <h2 className="t-h3 truncate">{track.title}</h2>
-                                    <span className="t-micro shrink-0 font-mono font-extrabold tabular-nums">
-                                        {`${track.completedNodes ?? 0}/${track.totalNodes ?? 0} · ${track.progressPercent ?? 0}%`}
-                                    </span>
+                            {/* Card 1: Track Overview + Lexi Band Rank + Pacing + Integrated Exam Sprint Toggle */}
+                            <Card as="section" level="edge" padding="md" journal>
+                                <div className="flex items-center gap-3">
+                                    <Lexi
+                                        mood={getLexiRankMood(track.targetBandMax ?? track.targetBandMin)}
+                                        size="md"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <Chip tone="teal">
+                                                {t('ieltsPath.bandChip', {
+                                                    range: formatBandRange(track.targetBandMin, track.targetBandMax),
+                                                })}
+                                            </Chip>
+                                            {data?.hasDiagnostic && data?.latestDiagnosticBandMin ? (
+                                                <Chip tone="amber" icon={Star}>
+                                                    {formatBandRangeDash(
+                                                        data.latestDiagnosticBandMin,
+                                                        data.latestDiagnosticBandMax
+                                                    )}
+                                                </Chip>
+                                            ) : null}
+                                        </div>
+                                        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                                            <h2 className="t-h3 truncate">{track.title}</h2>
+                                            <span className="t-micro shrink-0 font-mono font-extrabold tabular-nums">
+                                                {`${track.progressPercent ?? 0}%`}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                                 <ProgressBar
                                     value={track.progressPercent ?? 0}
                                     tone="amber"
-                                    className="mt-1.5"
+                                    className="mt-2"
                                     label={t('ieltsPath.trackProgress')}
                                 />
 
@@ -826,6 +840,7 @@ function IeltsPathPanel({ switcher }) {
                                         <Chip tone="amber" icon={Sparkles}>
                                             {t('ieltsPath.remedialShortTitle')}
                                         </Chip>
+                                        <Lexi mood="think" size="xs" />
                                     </div>
                                     {remedialDrills.length > 0 ? (
                                         <div className="flex flex-col gap-2">
@@ -861,7 +876,7 @@ function IeltsPathPanel({ switcher }) {
                                                 return (
                                                     <Chip
                                                         key={`${c.skill}-${c.criterionCode}`}
-                                                        tone="amber"
+                                                        tone={isSpeaking ? 'speaking' : 'writing'}
                                                         icon={CriterionIcon}
                                                         aria-label={`${c.skill} ${c.criterionCode} ${c.averageScore}/${c.targetScore}`}
                                                     >
@@ -916,7 +931,7 @@ function IeltsPathPanel({ switcher }) {
                                     className="border-2 border-dashed border-[var(--teal)] bg-[var(--teal-soft)]"
                                 >
                                     <div className="flex items-center gap-2.5">
-                                        <Lexi mood="explain" size="xs" />
+                                        <Lexi mood="reading" size="xs" />
                                         <div className="min-w-0 flex-1">
                                             <strong className="t-label block">{t('ieltsPath.diagShortTitle')}</strong>
                                             <span className="t-micro muted block font-mono tabular-nums">~10p</span>

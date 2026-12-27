@@ -1,6 +1,6 @@
 /* Screens 04–06 — Daily learning. */
 import { shell, icon, stat, bar, emptyState, accountHeader, lexiFab, lexiPanel } from '../assets/shell.js';
-import { lexi } from '../assets/lexi.js';
+import { lexi, art } from '../assets/lexi.js';
 
 export const screens = {
 
@@ -67,21 +67,29 @@ export const screens = {
         <main class="shell__content shell__content--wide" id="main">
 
             <!-- Lexi greeting + the single primary decision synced directly from active IELTS Path -->
-            <section class="card card--edge pad-x greet">
-                <div class="greet__lexi" data-lexi="happy" data-size="xl" data-label="Lexi"></div>
+            <section class="card card--hero card--edge journal-paper pad-x greet">
+                <button type="button" class="greet__lexi lexi-tap" data-lexi-tap data-lexi-bubble="home-lexi-note"
+                    data-lexi-msgs="Còn 20 phút là đủ cho hôm nay · mình làm bước tiếp theo nhé!|Chuỗi 12 ngày giữ nhịp rất đều!|Hoàn thành Chặng 2 sẽ đóng dấu tem mới!"
+                    aria-label="Chạm vào Lexi để đổi lời động viên">
+                    ${lexi({ mood: 'hi', size: 'lg' })}
+                </button>
                 <div class="grow">
                     <div class="row g8 wrap" style="margin-bottom:10px">
-                        <span class="chip chip--teal">${icon('target', 14)} IELTS Core 5.5–6.5</span>
+                        <span class="chip chip--reading">${icon('target', 14)} IELTS Core 5.5–6.5</span>
                         <span class="chip chip--amber">Chặng 2 / 4</span>
                         <span class="chip chip--correct">Miễn phí</span>
                     </div>
                     <h2 class="t-h2">Chiến thuật &amp; Drill: True / False / Not Given</h2>
-                    <p class="t-body muted" style="margin-top:4px">Bước tiếp theo trong lộ trình IELTS · khoảng 8 phút · +25 XP</p>
+                    <p class="t-body muted" id="home-lexi-note" style="margin-top:4px">Bước tiếp theo trong lộ trình IELTS · khoảng 8 phút · +25 XP</p>
                     <div class="row g12 wrap" style="margin-top:16px">
                         <a class="btn btn--primary btn--lg" href="06g-ielts-strategy-lesson.html">${icon('play', 18)} Học tiếp ngay</a>
                         <a class="btn btn--ghost btn--lg" href="06-path.html">Xem toàn bộ lộ trình ${icon('arrowRight', 16)}</a>
                     </div>
                 </div>
+                <span class="passport-stamp hide-lg">
+                    ${art({ name: 'stampPassport', size: 'sm' })}
+                    <span><strong class="t-label" style="display:block">Chặng 1 ✓</strong><span class="t-micro">Đã đóng dấu</span></span>
+                </span>
             </section>
 
             <div class="home-stats">
@@ -101,13 +109,13 @@ export const screens = {
                     <div style="margin:12px 0">${bar(25)}</div>
                     <ul class="stack g8">
                         ${[
-                            ['check', 'Ôn 12 từ đến hạn', 'Xong · +30 XP', true],
-                            ['headphones', 'Listening Section 2', '8 phút · chưa làm', false],
-                            ['pen', 'Writing Task 2 — Environment', 'AI chấm · tốn 1 credit', false],
-                            ['mic', 'Speaking Part 2 — Describe a place', '5 phút · ghi âm', false],
-                        ].map(([ic, t, m, done]) => `
+                            ['book',       'vocab',     'Ôn 12 từ đến hạn', 'Xong · +30 XP', true],
+                            ['headphones', 'listening', 'Listening Section 2', '8 phút · chưa làm', false],
+                            ['pen',        'writing',   'Writing Task 2 — Environment', 'AI chấm · tốn 1 credit', false],
+                            ['mic',        'speaking',  'Speaking Part 2 — Describe a place', '5 phút · ghi âm', false],
+                        ].map(([ic, tone, t, m, done]) => `
                             <li class="task ${done ? 'task--done' : ''}">
-                                <span class="task__ic">${icon(ic, 18)}</span>
+                                <span class="skill-ic skill-ic--sm skill-ic--${tone}">${icon(ic, 18)}</span>
                                 <span class="grow"><strong class="t-label" style="display:block">${t}</strong><span class="t-micro muted">${m}</span></span>
                                 ${done ? `<span style="color:var(--correct)">${icon('check', 18)}</span>` : `<a class="btn btn--ghost btn--sm" href="06-path.html">Làm</a>`}
                             </li>`).join('')}
@@ -117,7 +125,10 @@ export const screens = {
                 <div class="stack g16">
                     <!-- Weak skills, honest data -->
                     <section class="card card--edge pad-x">
-                        <h2 class="t-h3">Cần cải thiện</h2>
+                        <div class="between g8">
+                            <h2 class="t-h3">Cần cải thiện</h2>
+                            ${lexi({ mood: 'think', size: 'xs' })}
+                        </div>
                         <ul class="stack g12" style="margin-top:12px">
                             ${[
                                 ['Matching Headings', 42, 'wrong'],
@@ -134,7 +145,10 @@ export const screens = {
 
                     <!-- Streak heatmap, calm ink not a dare -->
                     <section class="card card--edge pad-x">
-                        <div class="between"><h2 class="t-h3">Nhịp học 5 tuần</h2><span class="t-micro muted">2 ngày nghỉ phép còn lại</span></div>
+                        <div class="between wrap g8">
+                            <span class="row g8 center">${art({ name: 'badgeLantern', size: 'xs' })}<h2 class="t-h3">Nhịp học 5 tuần</h2></span>
+                            <span class="t-micro muted">2 ngày nghỉ phép còn lại</span>
+                        </div>
                         <div class="heat" style="margin-top:12px" role="img" aria-label="Mật độ học 5 tuần gần nhất">
                             ${Array.from({ length: 35 }, (_, i) => {
                                 const lvl = [0,1,2,3,2,1,0][i % 7];
@@ -153,12 +167,12 @@ export const screens = {
                 </div>
                 <div class="grid g-auto" style="margin-top:12px">
                     ${[
-                        ['18-ielts-take.html', 'headphones', 'Listening Section 3', '12 phút'],
-                        ['09-vocabulary-take.html', 'book', 'Test từ vựng chủ đề Education', '8 phút'],
-                        ['22-writing-take.html', 'pen', 'Writing Task 1 — Bar chart', '20 phút'],
-                    ].map(([h, ic, t, m]) => `
+                        ['18-ielts-take.html',     'headphones', 'listening', 'Listening Section 3', '12 phút'],
+                        ['09-vocabulary-take.html','book',       'vocab',     'Test từ vựng chủ đề Education', '8 phút'],
+                        ['22-writing-take.html',   'pen',        'writing',   'Writing Task 1 — Bar chart', '20 phút'],
+                    ].map(([h, ic, tone, t, m]) => `
                         <a class="rec" href="${h}">
-                            <span class="rec__ic">${icon(ic, 20)}</span>
+                            <span class="skill-ic skill-ic--sm skill-ic--${tone}">${icon(ic, 18)}</span>
                             <span class="grow"><strong class="t-label" style="display:block">${t}</strong><span class="t-micro muted">${m}</span></span>
                             ${icon('arrowRight', 16)}
                         </a>`).join('')}
@@ -435,25 +449,26 @@ export const screens = {
                             <span class="chip chip--amber">1 / 6</span>
                         </div>
 
-                        <!-- Interactive alternating path nodes + inline Action Card (1A) -->
+                        <!-- Interactive alternating path nodes + dashed Flight Trail + inline Action Card (1A) -->
                         <div class="path" data-tabs="in">
                             ${[
-                                ['in-1', 'done', 'check', 'Chiến thuật · Overview & PEEL', '3p', 'done', false, false, false, false],
-                                ['in-2', 'current', 'play', 'Chiến thuật · True / False / NG', '3p', '0', true, true, true, false],
-                                ['in-3', 'open', 'book', 'Từ vựng · Academic B2', '5p', '0', false, false, false, false],
-                                ['in-4', 'open', 'target', 'Reading Drill · TFNG', '8p', '0', false, false, true, false],
-                                ['in-5', 'open', 'pen', 'Writing Task 1 · Biểu đồ cột', '20p', '1', false, false, false, false],
-                                ['in-6', 'milestone', 'trophy', 'Checkpoint Chặng 2', '18p', '0', false, false, false, true],
-                            ].map(([id, state, ic, t, dur, cost, selected, showLexi, priorityFix, capstone], i) => `
-                                ${i > 0 ? '<span class="path__seg"></span>' : ''}
+                                ['in-1', 'done', 'check', 'Chiến thuật · Overview & PEEL', '3p', 'done', false, false, false, false, 'writing'],
+                                ['in-2', 'current', 'play', 'Chiến thuật · True / False / NG', '3p', '0', true, true, true, false, 'reading'],
+                                ['in-3', 'open', 'book', 'Từ vựng · Academic B2', '5p', '0', false, false, false, false, 'vocab'],
+                                ['in-4', 'open', 'target', 'Reading Drill · TFNG', '8p', '0', false, false, true, false, 'reading'],
+                                ['in-5', 'open', 'pen', 'Writing Task 1 · Biểu đồ cột', '20p', '1', false, false, false, false, 'writing'],
+                                ['in-6', 'milestone', 'trophy', 'Checkpoint Chặng 2', '18p', '0', false, false, false, true, ''],
+                            ].map(([id, state, ic, t, dur, cost, selected, showLexi, priorityFix, capstone, skillTone], i) => `
+                                ${i > 0 ? `<span class="path__seg path__seg--flight ${i === 1 ? 'path__seg--done' : ''}" aria-hidden="true"></span>` : ''}
                                 <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
                                     <button class="path__node path__node--${state === 'open' ? 'open' : state}" type="button" data-tab="${id}"
                                         aria-selected="${selected ? 'true' : 'false'}" aria-label="${t} — ${dur}">
                                         ${state === 'current' ? '<span class="path__ring" aria-hidden="true"></span>' : ''}
-                                        ${icon(ic, state === 'milestone' ? 30 : 24)}
+                                        ${capstone ? art({ name: 'stampPassport', size: 'sm' }) : icon(ic, 24)}
                                     </button>
                                     <div class="path__label grow">
-                                        ${(priorityFix || capstone) ? `<span class="row g4 wrap ${i % 2 ? 'path__chips--right' : ''}" style="margin-bottom:4px">
+                                        ${(priorityFix || capstone || skillTone) ? `<span class="row g4 wrap ${i % 2 ? 'path__chips--right' : ''}" style="margin-bottom:4px">
+                                            ${skillTone ? `<span class="chip chip--${skillTone}">${skillTone === 'reading' ? 'Reading' : skillTone === 'writing' ? 'Writing' : 'Từ vựng'}</span>` : ''}
                                             ${priorityFix ? `<span class="chip chip--amber">${icon('sparkle', 12)} Ưu tiên</span>` : ''}
                                             ${capstone ? `<span class="chip chip--teal">${icon('trophy', 12)} Capstone</span>` : ''}
                                         </span>` : ''}
@@ -467,7 +482,7 @@ export const screens = {
                                                     : ''}
                                         </span>
                                     </div>
-                                    ${showLexi ? '<span class="path__lexi" data-lexi="excited" data-size="xs"></span>' : ''}
+                                    ${showLexi ? `<button type="button" class="path__lexi lexi-tap" data-lexi-tap aria-label="Lexi đang đồng hành">${lexi({ mood: 'studyChill', size: 'sm' })}</button>` : ''}
                                 </div>
                                 <div class="inode-pop" data-panel="${id}" ${selected ? '' : 'hidden'}>
                                     <div class="card card--raised pad">
@@ -500,7 +515,10 @@ export const screens = {
                     <!-- ============ STAGE 1 (COMPLETED) ============ -->
                     <section id="istage-1" data-panel="istage-1" role="tabpanel" aria-labelledby="istage-1-tab" style="margin-top:14px" hidden>
                         <div class="rowbox between wrap g8" style="margin-bottom:14px">
-                            <strong class="t-label">Chặng 1 · Reading &amp; Listening</strong>
+                            <span class="row g8 center">
+                                <span class="passport-stamp passport-stamp--teal" style="padding:4px 10px 4px 6px">${art({ name: 'stampPassport', size: 'xs' })}<strong class="t-micro">Đã đóng dấu</strong></span>
+                                <strong class="t-label">Chặng 1 · Reading &amp; Listening</strong>
+                            </span>
                             <span class="chip chip--correct">${icon('check', 14)} 6 / 6</span>
                         </div>
                         <div class="stack g8">
@@ -581,17 +599,22 @@ export const screens = {
                         <button class="btn btn--ghost btn--sm" type="button" data-dismiss="ipath-aside">${icon('cross', 15)} Đóng</button>
                     </div>
 
-                    <!-- Card 1: Track Overview + Pacing + Integrated Exam Sprint Toggle -->
-                    <section class="card card--edge pad">
-                        <div class="between wrap g8">
-                            <span class="chip chip--teal">Band 5.5 → 6.5</span>
-                            <span class="chip chip--amber">${icon('star', 13)} +310 XP</span>
+                    <!-- Card 1: Track Overview + Lexi Band Rank + Pacing + Integrated Exam Sprint Toggle -->
+                    <section class="card card--edge journal-paper pad">
+                        <div class="row g12 center">
+                            ${lexi({ mood: 'rankTryhard', size: 'md', label: 'Lexi Band 5.5 đến 6.5' })}
+                            <div class="grow" style="min-width:0">
+                                <div class="row g4 wrap">
+                                    <span class="chip chip--teal">5.5 → 6.5</span>
+                                    <span class="chip chip--amber">${icon('star', 13)} +310</span>
+                                </div>
+                                <div class="between wrap g4" style="margin-top:6px">
+                                    <h2 class="t-h3">IELTS Core</h2>
+                                    <span class="t-micro mono" style="font-weight:800">29%</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="between wrap g8" style="margin-top:10px">
-                            <h2 class="t-h3">IELTS Core</h2>
-                            <span class="t-micro mono" style="font-weight:800">7/24 · 29%</span>
-                        </div>
-                        <div style="margin-top:6px">${bar(29, 'amber')}</div>
+                        <div style="margin-top:8px">${bar(29, 'amber')}</div>
 
                         <!-- Icon-first 2-tile pacing metrics -->
                         <div class="grid g-2" style="margin-top:12px">
@@ -631,6 +654,7 @@ export const screens = {
                     <section class="card card--edge pad" style="border-color:var(--amber)" aria-label="Ưu tiên sửa lỗi">
                         <div class="between wrap g8" style="margin-bottom:10px">
                             <span class="chip chip--amber">${icon('sparkle', 13)} Ưu tiên sửa</span>
+                            ${lexi({ mood: 'think', size: 'xs' })}
                         </div>
                         <div class="stack g8">
                             <div class="rowbox between g8">
@@ -642,15 +666,15 @@ export const screens = {
                             </div>
                         </div>
                         <div class="row g8 wrap" style="margin-top:10px">
-                            <span class="chip chip--amber" aria-label="Writing TR 5.0/6.5">${icon('pen', 12)} TR 5.0/6.5</span>
-                            <span class="chip chip--amber" aria-label="Speaking GRA 4.5/6.5">${icon('mic', 12)} GRA 4.5/6.5</span>
+                            <span class="chip chip--writing" aria-label="Writing TR 5.0/6.5">${icon('pen', 12)} TR 5.0/6.5</span>
+                            <span class="chip chip--speaking" aria-label="Speaking GRA 4.5/6.5">${icon('mic', 12)} GRA 4.5/6.5</span>
                         </div>
                     </section>
 
                     <!-- Card 3: Single contextual slot (Diagnostic OR Track-Completed Progression) -->
                     <section class="card card--flat pad ipath-diag" aria-label="Đánh giá đầu vào IELTS">
                         <div class="row g12">
-                            <span data-lexi="explain" data-size="xs"></span>
+                            ${lexi({ mood: 'reading', size: 'xs' })}
                             <div class="grow" style="min-width:0">
                                 <strong class="t-label" style="display:block">Đo đầu vào</strong>
                                 <span class="t-micro mono muted">~10p</span>
@@ -708,6 +732,10 @@ export const screens = {
 .istage__badge--done { background: var(--correct-soft); color: var(--correct); }
 .istage__badge--cur  { background: var(--teal); color: var(--on-teal); }
 .path { display: flex; flex-direction: column; align-items: center; }
+.path__seg--flight { width: 0; height: 34px; background: transparent; border-left: 3px dashed var(--border-strong); border-radius: 0; }
+.path__seg--done { border-left-color: var(--correct); }
+.path__seg--flight { width: 0; height: 34px; background: transparent; border-left: 3px dashed var(--border-strong); border-radius: 0; }
+.path__seg--done   { border-left-color: var(--teal); }
 .path__row { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
 .path__chips--right { justify-content: flex-end; }
@@ -988,8 +1016,8 @@ export const screens = {
         back: '06-path.html',
         container: 'focus',
         body: `
-            <section class="card card--hero pad-x result-head">
-                <div data-lexi="celebrate" data-size="lg" data-label="Lexi chúc mừng"></div>
+            <section class="card card--hero card--edge journal-paper pad-x result-head">
+                ${lexi({ mood: 'congrats', size: 'lg', label: 'Lexi chúc mừng' })}
                 <div class="grow">
                     <span class="chip chip--teal">Mức khởi điểm ước tính (R &amp; L)</span>
                     <h2 class="t-display" style="font-size:2rem;margin-top:8px">Band 5.5 – 6.0</h2>
@@ -997,11 +1025,15 @@ export const screens = {
                         Bạn nắm khá chắc dạng chọn đáp án đơn, nhưng còn mất điểm ở True/False/Not Given và Multiple Choice.
                     </p>
                     <div class="row g8 wrap" style="margin-top:12px">
-                        <span class="chip chip--correct">${icon('book', 14)} Reading 80% (4/5)</span>
-                        <span class="chip chip--amber">${icon('headphones', 14)} Listening 60% (3/5)</span>
+                        <span class="chip chip--reading">${icon('book', 14)} Reading 80% (4/5)</span>
+                        <span class="chip chip--listening">${icon('headphones', 14)} Listening 60% (3/5)</span>
                         <span class="chip">${icon('clock', 14)} 9 phút</span>
                     </div>
                 </div>
+                <span class="passport-stamp passport-stamp--teal hide-lg">
+                    ${art({ name: 'stampPassport', size: 'sm' })}
+                    <span><strong class="t-label" style="display:block">5.5 – 6.0</strong><span class="t-micro">Đầu vào</span></span>
+                </span>
             </section>
 
             <section class="card card--edge pad-x" style="margin-top:16px">
@@ -1062,8 +1094,8 @@ export const screens = {
         back: '06-path.html',
         container: 'focus',
         body: `
-            <section class="card card--hero pad-x result-head">
-                <div data-lexi="approve" data-size="lg" data-label="Lexi tổng kết tiến độ"></div>
+            <section class="card card--hero card--edge journal-paper pad-x result-head">
+                ${lexi({ mood: 'rankTryhard', size: 'lg', label: 'Lexi cấp độ 4.5 đến 6.5' })}
                 <div class="grow">
                     <div class="row g8 wrap">
                         <span class="chip chip--teal">Mục tiêu Band 6.5</span>
@@ -1076,6 +1108,10 @@ export const screens = {
                         <span class="chip">${icon('clock', 14)} 30 phút/ngày</span>
                     </div>
                 </div>
+                <span class="passport-stamp hide-lg">
+                    ${art({ name: 'stampPassport', size: 'sm' })}
+                    <span><strong class="t-label" style="display:block">2 / 4 tem</strong><span class="t-micro">IELTS Core</span></span>
+                </span>
             </section>
 
             <section class="card card--edge pad-x" style="margin-top:16px">
@@ -1085,14 +1121,17 @@ export const screens = {
                 </div>
                 <div class="grid g-2" style="margin-top:12px">
                     ${[
-                        ['book', 'Reading', 'Band 6.0', 'Gần đạt mục tiêu', 'chip--teal', '18-ielts-take.html', 'Luyện Reading'],
-                        ['headphones', 'Listening', 'Band 5.5', 'Cần cải thiện', 'chip--amber', '18-ielts-take.html', 'Luyện Listening'],
-                        ['pen', 'Writing', 'Chưa đo', 'Chưa có bài chấm', '', '22-writing-take.html', 'Luyện Writing'],
-                        ['mic', 'Speaking', 'Chưa đo', 'Chưa có bài chấm', '', '25-speaking-take.html', 'Luyện Speaking'],
-                    ].map(([ic, name, band, status, tone, href, cta]) => `
+                        ['book',       'reading',   'Reading',   'Band 6.0', 'Gần đạt mục tiêu', 'chip--reading',   '18-ielts-take.html',   'Luyện Reading'],
+                        ['headphones', 'listening', 'Listening', 'Band 5.5', 'Cần cải thiện',    'chip--listening', '18-ielts-take.html',   'Luyện Listening'],
+                        ['pen',        'writing',   'Writing',   'Chưa đo',  'Chưa có bài chấm', '',                '22-writing-take.html', 'Luyện Writing'],
+                        ['mic',        'speaking',  'Speaking',  'Chưa đo',  'Chưa có bài chấm', '',                '25-speaking-take.html','Luyện Speaking'],
+                    ].map(([ic, skillTone, name, band, status, tone, href, cta]) => `
                         <div class="rowbox stack g8">
                             <div class="between wrap g8">
-                                <span class="row g8"><strong class="t-label">${icon(ic, 16)} ${name}</strong></span>
+                                <span class="row g8 center">
+                                    <span class="skill-ic skill-ic--sm skill-ic--${skillTone}">${icon(ic, 18)}</span>
+                                    <strong class="t-label">${name}</strong>
+                                </span>
                                 <span class="chip ${tone}">${status}</span>
                             </div>
                             <div class="between wrap g8">
@@ -1220,9 +1259,9 @@ export const screens = {
             </section>
 
             <!-- Compact Placement Test banner (shown only when learner has NOT taken placement yet) -->
-            <section class="card card--flat pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
+            <section class="card card--flat journal-paper pad vplace-banner" style="margin-bottom:14px" aria-label="Gợi ý kiểm tra trình độ">
                 <div class="row g12 wrap">
-                    <span data-lexi="explain" data-size="xs"></span>
+                    ${lexi({ mood: 'reading', size: 'xs', label: 'Lexi đọc sách' })}
                     <div class="grow" style="min-width:180px">
                         <strong class="t-label" style="display:block">Chưa rõ bắt đầu từ lộ trình nào?</strong>
                         <span class="t-micro muted">Đo nhanh trình độ từ vựng A2–C1 · 16 câu</span>
@@ -1250,7 +1289,7 @@ export const screens = {
                     ['vp-2', 'done', 'check', 'Bài 2 · Năng lượng & bảo tồn', 'Xong · 83%', false],
                     ['vp-3', 'current', 'play', 'Bài 3 · Ô nhiễm & hệ sinh thái', '6 từ · 4 phút', true],
                 ].map(([id, state, ic, t, m, selected], i) => `
-                    ${i > 0 ? '<span class="path__seg"></span>' : ''}
+                    ${i > 0 ? `<span class="path__seg path__seg--flight ${state === 'done' || i === 1 ? 'path__seg--done' : ''}" aria-hidden="true"></span>` : ''}
                     <div class="path__row ${i % 2 ? 'path__row--right' : ''}">
                         <button class="path__node path__node--${state}" type="button" data-tab="${id}"
                             aria-selected="${selected ? 'true' : 'false'}" aria-label="${t} — ${m}">
@@ -1261,7 +1300,7 @@ export const screens = {
                             <strong class="t-label">${t}</strong>
                             <span class="t-micro muted">${m}</span>
                         </div>
-                        ${state === 'current' ? '<span class="path__lexi" data-lexi="excited" data-size="sm"></span>' : ''}
+                        ${state === 'current' ? `<span class="path__lexi">${lexi({ mood: 'studyChill', size: 'sm', label: 'Lexi học cùng bạn' })}</span>` : ''}
                     </div>`).join('')}
 
                 <!-- Contextual Action Card (swaps when tapping any node along the continuous stream) -->
@@ -1334,7 +1373,7 @@ export const screens = {
                 </div>
 
                 <!-- Lesson 4: Checkpoint Environment -->
-                <span class="path__seg"></span>
+                <span class="path__seg path__seg--flight" aria-hidden="true"></span>
                 <div class="path__row path__row--right">
                     <button class="path__node path__node--milestone" type="button" data-tab="vp-4"
                         aria-selected="false" aria-label="Kiểm tra cuối chủ đề · Environment — Đạt ≥ 80%">
@@ -1384,7 +1423,7 @@ export const screens = {
                                     <span class="vfinish__cefr">${cefr}</span>
                                 </a>
                                </div>`
-                            : '<span class="path__seg"></span>'}
+                            : '<span class="path__seg path__seg--flight" aria-hidden="true"></span>'}
                         <div class="path__row ${(i + 5) % 2 ? 'path__row--right' : ''}">
                             <button class="path__node path__node--${state}" type="button" aria-label="${t} — ${m}">
                                 ${icon(ic, state === 'milestone' ? 34 : 28)}
@@ -1412,6 +1451,8 @@ export const screens = {
 .vtrack-opt__bar { display: block; width: 132px; margin-top: 6px; }
 .vtrack-opt__bar .bar { height: 8px; }
 .path { display: flex; flex-direction: column; align-items: center; }
+.path__seg--flight { width: 0; height: 34px; background: transparent; border-left: 3px dashed var(--border-strong); border-radius: 0; }
+.path__seg--done { border-left-color: var(--correct); }
 .path__row { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 480px; }
 .path__row--right { flex-direction: row-reverse; text-align: right; }
 .path__label strong { display: block; }

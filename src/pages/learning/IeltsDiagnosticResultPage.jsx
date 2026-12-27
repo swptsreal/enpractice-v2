@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, Clock, Headphones, Sparkles } from 'lucide-react'
 import { ieltsPathApi } from '../../api';
 import { Card, RowBox } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, PassportStamp, ProgressBar, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Lexi } from '../../components/mascot/Lexi';
 import { useSetPageHeaderSubtitle } from '../../app/PageHeaderContextCore';
@@ -60,10 +60,11 @@ export default function IeltsDiagnosticResultPage() {
                         as="section"
                         level="edge"
                         radius="hero"
+                        journal
                         padding="xl"
                         className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left"
                     >
-                        <Lexi mood="celebrate" size="lg" />
+                        <Lexi mood="congrats" size="lg" interactive />
                         <div className="min-w-0 flex-1">
                             <Chip tone="teal">{t('ieltsPath.diagResultBandBadge')}</Chip>
                             <h2 className="t-display mt-2 text-3xl">
@@ -72,14 +73,14 @@ export default function IeltsDiagnosticResultPage() {
                                 })}
                             </h2>
                             <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
-                                <Chip tone="correct" icon={BookOpen}>
+                                <Chip tone="reading" icon={BookOpen}>
                                     {t('ieltsPath.diagResultReadingChip', {
                                         pct: Math.round(Number(result.readingAccuracy ?? 0)),
                                         correct: result.readingCorrect ?? 0,
                                         total: result.readingTotal ?? 0,
                                     })}
                                 </Chip>
-                                <Chip tone="amber" icon={Headphones}>
+                                <Chip tone="listening" icon={Headphones}>
                                     {t('ieltsPath.diagResultListeningChip', {
                                         pct: Math.round(Number(result.listeningAccuracy ?? 0)),
                                         correct: result.listeningCorrect ?? 0,
@@ -91,6 +92,12 @@ export default function IeltsDiagnosticResultPage() {
                                 ) : null}
                             </div>
                         </div>
+                        <PassportStamp
+                            tone="teal"
+                            label={formatBandRangeDash(result.estimatedBandMin, result.estimatedBandMax)}
+                            sublabel={t('ieltsPath.diagResultBandBadge')}
+                            className="hidden shrink-0 lg:inline-flex"
+                        />
                     </Card>
 
                     {/* Breakdown by Question Type */}

@@ -27,7 +27,7 @@ export function AsyncBoundary({
     emptyTitle,
     emptyBody,
     emptyAction = null,
-    emptyMood = 'sleepy',
+    emptyMood = 'sleepySoft',
     onRetry,
     children,
 }) {

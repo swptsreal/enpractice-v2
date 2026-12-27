@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Clock, RefreshCw, FileText, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Loader2, Clock, RefreshCw, FileText, AlertTriangle, PenLine } from 'lucide-react';
 import { Lexi } from '../../components/mascot/Lexi';
 import { Card } from '../../components/ui/Card';
 import { Button, ButtonLink } from '../../components/ui/Button';
-import { Chip, Stat, SkeletonCard } from '../../components/ui/Primitives';
+import { Chip, PassportStamp, Stat, SkeletonCard } from '../../components/ui/Primitives';
 import { AsyncBoundary } from '../../components/ui/AsyncBoundary';
 import { Markdown } from '../../components/ui/Markdown';
 import { formatDateTime } from '../../lib/datetime';
@@ -90,8 +90,8 @@ export default function WritingResultPage() {
                 <div className="flex flex-col gap-4">
                     {/* --- grading in progress ------------------------------- */}
                     {grading ? (
-                        <Card level="hero" padding="xl" className="flex flex-col items-center gap-4 text-center">
-                            <Lexi mood="thinking" size="lg" label={t('writing.gradingLexi')} />
+                        <Card level="edge" radius="hero" journal padding="xl" className="flex flex-col items-center gap-4 text-center">
+                            <Lexi mood="think" size="lg" label={t('writing.gradingLexi')} />
                             <h1 className="t-h2">{t('writing.gradingTitle')}</h1>
                             <p className="t-body soft">{t('writing.gradingBody')}</p>
                             <p className="t-micro muted inline-flex items-center gap-2">
@@ -126,10 +126,11 @@ export default function WritingResultPage() {
                     {/* --- the marked result --------------------------------- */}
                     {isGraded(submission?.status) ? (
                         <>
-                            <Card level="hero" padding="xl" className="flex flex-col items-center gap-5 md:flex-row md:text-left">
+                            <Card level="edge" radius="hero" journal padding="xl" className="flex flex-col items-center gap-5 md:flex-row md:text-left">
                                 <Lexi
-                                    mood={(band ?? 0) >= 6.5 ? 'celebrate' : 'explain'}
+                                    mood={(band ?? 0) >= 6.5 ? 'congrats' : 'think'}
                                     size="lg"
+                                    interactive
                                     label={t('writing.lexiResult')}
                                 />
                                 <div className="min-w-0 flex-1">
@@ -138,10 +139,17 @@ export default function WritingResultPage() {
                                         <span className="font-mono text-5xl font-bold tabular-nums text-[var(--teal)]">
                                             {band != null ? Number(band).toFixed(1) : '—'}
                                         </span>
-                                        <Chip tone="neutral">{t(`writing.type.${submission.taskType}`)}</Chip>
+                                        <Chip tone="writing" icon={PenLine}>{t(`writing.type.${submission.taskType}`)}</Chip>
                                     </div>
                                     <p className="t-body soft mt-2">{t('writing.bandEstimateNote')}</p>
                                 </div>
+                                {band != null ? (
+                                    <PassportStamp
+                                        label={Number(band).toFixed(1)}
+                                        sublabel={t('ielts.skill.writing')}
+                                        className="hidden shrink-0 lg:inline-flex"
+                                    />
+                                ) : null}
                             </Card>
 
                             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

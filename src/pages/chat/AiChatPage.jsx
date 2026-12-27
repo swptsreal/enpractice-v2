@@ -238,8 +238,8 @@ export default function AiChatPage() {
     return (
         <div className="mx-auto flex h-[calc(100dvh-var(--shell-header)-var(--shell-tabbar)-24px)] lg:h-[calc(100dvh-var(--shell-header)-60px)] w-full min-w-0 max-w-[960px] flex-col gap-3">
             {/* --- header: back, Lexi xs, title/subtitle (hidden on mobile) --- */}
-            <div className="hidden lg:flex shrink-0 items-center gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_var(--edge)_0_0_var(--border)]">
-                <Lexi mood="idle" size="xs" />
+            <div className="journal-paper hidden lg:flex shrink-0 items-center gap-3 rounded-[var(--r-card)] border-2 border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_var(--edge)_0_0_var(--border)]">
+                <Lexi mood="think" size="xs" interactive />
                 <div className="min-w-0 flex-1">
                     <h2 className="t-label truncate text-[var(--ink)]">
                         {t("aiChat.title")}
