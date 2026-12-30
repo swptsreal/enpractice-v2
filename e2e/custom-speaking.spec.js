@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { stubLiveSpeech } from './helpers/fakeSpeech.js';
 import {
     collectPageProblems,
     expectBodyHasContent,
@@ -398,7 +397,17 @@ test.describe('custom speaking', () => {
     }) => {
         const problems = collectPageProblems(page);
         const state = {};
-        await stubLiveSpeech(page);
+        await page.route('**/api/speech/transcriptions', (route) =>
+            route.fulfill({
+                json: envelope({
+                    text: 'I love coastal towns.',
+                    language: 'en',
+                    provider: 'openai',
+                    model: 'gpt-4o-transcribe',
+                    durationMs: 2500,
+                }),
+            })
+        );
         await stubCustomSpeaking(page, state);
         await gotoWithRetry(page, '/custom-speaking/conversation/c1');
 
@@ -414,17 +423,14 @@ test.describe('custom speaking', () => {
         await expect(page.getByPlaceholder('Trả lời Lexi…')).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Cho tôi một câu hỏi khó hơn' })).toHaveCount(0);
 
-        await page.evaluate(() => window.__emitSpeech('some wrong words'));
-        await expect(page.getByText('some wrong words')).toBeVisible();
         await page.getByRole('button', { name: 'Hủy ghi âm' }).click();
         await expect(page.getByPlaceholder('Trả lời Lexi…')).toHaveValue('Draft I already typed');
         expect(state.turnBody).toBeUndefined();
 
-        /* Recording + Send sends the recognised transcript, not the stale draft. */
+        /* Recording + Send transcribes via fallback server STT and sends the transcript, not the stale draft. */
         await page.getByRole('button', { name: 'Nói' }).click();
         await expect(page.getByText('Đang nhận diện')).toBeVisible();
-        await page.evaluate(() => window.__emitSpeech('I love coastal towns.'));
-        await expect(page.getByText('I love coastal towns.')).toBeVisible();
+        await page.waitForTimeout(800);
         await page.getByRole('button', { name: /Gửi/ }).click();
 
         await expect.poll(() => state.turnBody?.transcript).toBe('I love coastal towns.');

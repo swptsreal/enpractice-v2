@@ -50,3 +50,6 @@ COMMIT_MSG.txt
 e2e/.auth/
 e2e/.artifacts/
 e2e/__screenshots__/
+
+.wrangler/
+tmp/

@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { stubLiveSpeech, stubNoSpeechRecognition } from './helpers/fakeSpeech.js';
 import {
     collectPageProblems,
     expectNoProblems,
@@ -110,12 +109,12 @@ test.describe('the AI coach takes voice and gives voice', () => {
         expectNoProblems(problems);
     });
 
-    test('the live composer records with a waveform and recognition popover, and cancel restores the draft', async ({
+    test('the composer records with a waveform and recognition popover, and cancel restores the draft', async ({
         page,
     }) => {
         const problems = collectPageProblems(page);
         await stubTts(page);
-        await stubLiveSpeech(page);
+        await stubStt(page, { text: 'How do I improve my reading score?' });
 
         await gotoWithRetry(page, '/ai-chat');
         const input = page.getByPlaceholder(/Hỏi Lexi/);
@@ -131,9 +130,6 @@ test.describe('the AI coach takes voice and gives voice', () => {
             page.getByRole('button', { name: 'Làm sao để cải thiện Matching Headings?' })
         ).toHaveCount(0);
 
-        await page.evaluate(() => window.__emitSpeech('How do I improve my reading score?'));
-        await expect(page.getByText('How do I improve my reading score?')).toBeVisible();
-
         await page.getByRole('button', { name: 'Hủy ghi âm' }).click();
         await expect(page.getByPlaceholder(/Hỏi Lexi/)).toHaveValue('Draft I already typed');
         await expect(page.getByRole('button', { name: 'Hủy ghi âm' })).toHaveCount(0);
@@ -147,7 +143,6 @@ test.describe('the AI coach takes voice and gives voice', () => {
     }) => {
         const problems = collectPageProblems(page);
         await stubTts(page);
-        await stubNoSpeechRecognition(page);
         await stubStt(page, { status: 429 });
 
         await gotoWithRetry(page, '/ai-chat');

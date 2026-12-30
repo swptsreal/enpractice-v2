@@ -9,10 +9,11 @@ import {
     useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, Headphones, Mic, MicOff, RefreshCw, Square } from 'lucide-react';
+import { Check, Copy, Headphones, Loader2, Mic, MicOff, RefreshCw, Square } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Primitives';
 import { LiveRecordingWaveform } from '../../components/speech/LiveRecordingWaveform';
+import { VoiceModelDownloadPopup } from '../../components/speech/VoiceModelDownloadPopup';
 import { cn } from '../../lib/cn';
 import { useChatVoiceRecorder } from './useChatVoiceRecorder';
 import { MAX_STREAM_TTS_CHARS, speakStreaming, stopSpeaking } from '../../utils/ttsHelper';
@@ -303,6 +304,12 @@ export const ChatComposerField = forwardRef(function ChatComposerField(
         );
     }
 
+    const download = voice.download;
+    const micPreparing = Boolean(voice.micPreparing);
+    const preparingAria = t('voiceModel.micPreparingAria', {
+        percent: download?.progress ?? 0,
+    });
+
     return (
         <>
             {voice.transcribing ? (
@@ -319,6 +326,17 @@ export const ChatComposerField = forwardRef(function ChatComposerField(
                 >
                     {voiceError}
                 </Chip>
+            ) : micPreparing ? (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    iconOnly
+                    aria-label={preparingAria}
+                    title={preparingAria}
+                    onClick={() => download?.show?.()}
+                >
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                </Button>
             ) : voice.sttSupported ? (
                 <Button
                     type="button"
@@ -341,6 +359,16 @@ export const ChatComposerField = forwardRef(function ChatComposerField(
                     maxLength={maxLength}
                 />
             </label>
+            {download ? (
+                <VoiceModelDownloadPopup
+                    visible={download.visible}
+                    progress={download.progress}
+                    downloadedMb={download.downloadedMb}
+                    totalMb={download.totalMb}
+                    phase={download.phase}
+                    onHide={download.hide}
+                />
+            ) : null}
         </>
     );
 });

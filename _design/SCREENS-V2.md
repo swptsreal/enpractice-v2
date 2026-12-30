@@ -796,6 +796,14 @@ way back into the app. The fix is the split above.
   - There is no stop-then-edit phase: pressing **Gửi** stops recognition and sends the
     recognised transcript in one action; it is disabled while there is no recognised text. The
     normal text composer remains available whenever the learner is not recording.
+  - **TinyASR WASM + mandatory first-run download popup:** on browsers supporting WASM SIMD +
+    `AudioWorklet` + `DecompressionStream`, the screen downloads and caches the TinyASR voice
+    bundle (`en-ru-uk` + `vi` + `tinylid` + `silero_vad`, ~71 MB from R2) once in Cache API.
+    While downloading, a compact non-blocking popup notifies the learner with progress (`MB` / `%`)
+    and ONLY a **Ẩn** (Hide) action — no Cancel — so typing stays uninterrupted while download
+    continues in the background. The mic control becomes ready for recording only once the model
+    is loaded (tapping it while downloading re-opens the popup). If the browser is unsupported or
+    download/WASM fails, recording falls back seamlessly to `POST /api/speech/transcriptions`.
 - **Finishing posts `/finish` and goes to 27e.** So does the last allowed turn: the backend
   completes the conversation when `userTurnCount` reaches `maxUserTurns` (50 in the live response,
   not the 10 its env var suggests), so the UI reads that number and navigates instead of offering
@@ -997,7 +1005,14 @@ them had none, so a `TITLE` or `BACKGROUND` row used to render with no type at a
   - A read-only popover, **exactly as wide as the composer**, sits directly above the composer in the suggestion strip's place: suggestions are hidden/overlaid while recording because the learner has no reason to pick one mid-question, so the popover adds no vertical chrome. It shows the live recognised text (final words plus current interim words), auto-scrolling to the newest words, capped to two lines so long text does not stretch the layout vertically, with a "Đang nhận diện" state before any words arrive.
   - The mic control becomes the cancel control: pressing it again aborts recording immediately, discards the recognised text, closes the popover and restores the composer, including any typed draft that was there before recording started.
   - Pressing **Gửi** stops recognition and sends the recognised transcript in one action, keeping the existing cost on the send button; it is disabled while there is no recognised text. There is no stop-then-edit phase, and the normal text composer remains available whenever the learner is not recording.
-  - Live interim text uses the browser Web Speech API (as on 27c). Where the browser cannot recognise speech live but can record, the existing server-STT fallback remains for the final transcript; a failed or over-quota server transcription still shows the short error/retry chip. The input still does the whole job when voice is unavailable.
+  - Live recognition uses **TinyASR WASM** (`en-ru-uk` + `vi` + `tinylid` + `silero_vad`,
+    hosted on Cloudflare R2 and cached once in Cache API). On first run before cache is ready,
+    downloading is mandatory: a compact non-blocking popup shows progress (`MB` / `%`) with ONLY
+    a **Ẩn** (Hide) button (no Cancel) while download continues in the background; the mic control
+    only becomes usable for recording once the model is loaded (pressing it while downloading
+    re-opens the popup). If the browser cannot run WASM or download/WASM fails, recording falls
+    back automatically to the existing server-STT endpoint (`POST /api/speech/transcriptions`).
+    The input still does the whole job when voice is unavailable.
   - The mic/composer component is shared with the floating LexiPanel (36b), so the panel inherits the same recording state.
 - **Bubbles:** Lexi bubble is white (`var(--surface)`) with left tail (`.bubble--left`), display font; learner bubble is system teal (`var(--teal-soft)`, border `var(--teal)`) with right tail (`.bubble--right`).
 - **Lexi's first message carries real data** ("Tuần này bạn mạnh Listening, yếu Matching Headings") so the coach demonstrates that it knows the user before asking for a question.

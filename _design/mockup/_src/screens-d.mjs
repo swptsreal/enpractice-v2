@@ -1607,9 +1607,12 @@ span.bubble__audio { padding: 4px 6px; }
 .chat__input .btn { flex: 0 0 auto; white-space: nowrap; }
 .chat__input label { min-width: 0; }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto; }
+.asr-pop { position: fixed; right: 16px; bottom: 84px; z-index: 35; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.asr-pop__ic { width: 40px; height: 40px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
 @media (max-width: 639px) {
     .exam__bar { gap: 8px; padding: 8px 10px; }
     .finish-label { display: none; }
+    .asr-pop { right: 12px; left: 12px; width: auto; bottom: calc(var(--shell-tabbar) + 84px); }
 }
 ` },
 
@@ -1673,6 +1676,26 @@ span.bubble__audio { padding: 4px 6px; }
         </form>
         <p class="t-micro muted" style="text-align:center;padding-bottom:8px">Hội thoại đã trừ 1 credit khi bắt đầu · còn 12 credit</p>
     </div>
+    <!-- First-run mandatory voice model download popup (non-blocking, ONLY Hide button, no cancel).
+         Shown once while TinyASR WASM models (~71 MB) download & cache in Cache API; mic stays
+         in preparing state until ready, and clicking mic while hidden reopens this popup. -->
+    <aside class="asr-pop" role="status" aria-live="polite" aria-label="Đang chuẩn bị micro">
+        <div class="row g12">
+            <span class="asr-pop__ic" aria-hidden="true">${icon('mic', 18)}</span>
+            <div class="grow" style="min-width:0">
+                <strong class="t-label" style="display:block">Đang chuẩn bị micro</strong>
+                <span class="t-micro muted" style="display:block">Tải gói giọng nói một lần (~71 MB), lưu trên thiết bị.</span>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button">Ẩn</button>
+        </div>
+        <div class="stack g4" style="margin-top:10px">
+            <div class="between t-micro muted">
+                <span class="mono">34.2 / 71.0 MB</span>
+                <span class="mono">48%</span>
+            </div>
+            <div class="bar"><span class="bar__fill" style="width:48%"></span></div>
+        </div>
+    </aside>
     <div class="chat__bar only-mobile"></div>
 </div>`,
   style: `
@@ -1706,9 +1729,12 @@ span.bubble__audio { padding: 4px 6px; }
 @keyframes recwave { 0%,100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
 @keyframes recdot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto; }
+.asr-pop { position: fixed; right: 16px; bottom: 84px; z-index: 35; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.asr-pop__ic { width: 40px; height: 40px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
 @media (max-width: 639px) {
     .exam__bar { gap: 8px; padding: 8px 10px; }
     .finish-label { display: none; }
+    .asr-pop { right: 12px; left: 12px; width: auto; bottom: calc(var(--shell-tabbar) + 84px); }
 }
 ` },
 
@@ -4289,7 +4315,9 @@ span.bubble__audio { padding: 4px 6px; }
 .chat__input .input { border: 0; }
 .chat__input .input:focus { outline: none; }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 1023px) { .chat .exam__bar { display: none !important; } }
+.asr-pop { position: fixed; right: 16px; bottom: 84px; z-index: 35; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.asr-pop__ic { width: 40px; height: 40px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+@media (max-width: 1023px) { .chat .exam__bar { display: none !important; } .asr-pop { right: 12px; left: 12px; width: auto; bottom: calc(var(--shell-tabbar) + 84px); } }
 @media (min-width: 1024px) { .chat .exam__bar.only-lg { display: flex !important; } }
 ` },
 
@@ -4364,6 +4392,24 @@ span.bubble__audio { padding: 4px 6px; }
             <button class="btn btn--primary" type="submit">${icon('arrowRight', 18)} Gửi · 1 credit</button>
         </form>
     </div>
+    <!-- First-run mandatory voice model download popup (non-blocking, ONLY Hide button, no cancel). -->
+    <aside class="asr-pop" role="status" aria-live="polite" aria-label="Đang chuẩn bị micro">
+        <div class="row g12">
+            <span class="asr-pop__ic" aria-hidden="true">${icon('mic', 18)}</span>
+            <div class="grow" style="min-width:0">
+                <strong class="t-label" style="display:block">Đang chuẩn bị micro</strong>
+                <span class="t-micro muted" style="display:block">Tải gói giọng nói một lần (~71 MB), lưu trên thiết bị.</span>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button">Ẩn</button>
+        </div>
+        <div class="stack g4" style="margin-top:10px">
+            <div class="between t-micro muted">
+                <span class="mono">34.2 / 71.0 MB</span>
+                <span class="mono">48%</span>
+            </div>
+            <div class="bar"><span class="bar__fill" style="width:48%"></span></div>
+        </div>
+    </aside>
     <div class="chat__bar only-mobile"></div>
 </div>`,
   style: `
@@ -4401,7 +4447,9 @@ span.bubble__audio { padding: 4px 6px; }
 @keyframes recwave { 0%,100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
 @keyframes recdot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 1023px) { .chat .exam__bar { display: none !important; } }
+.asr-pop { position: fixed; right: 16px; bottom: 84px; z-index: 35; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.asr-pop__ic { width: 40px; height: 40px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
+@media (max-width: 1023px) { .chat .exam__bar { display: none !important; } .asr-pop { right: 12px; left: 12px; width: auto; bottom: calc(var(--shell-tabbar) + 84px); } }
 @media (min-width: 1024px) { .chat .exam__bar.only-lg { display: flex !important; } }
 ` },
 

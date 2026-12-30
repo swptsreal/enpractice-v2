@@ -24,9 +24,12 @@ span.bubble__audio { padding: 4px 6px; }
 .chat__input .btn { flex: 0 0 auto; white-space: nowrap; }
 .chat__input label { min-width: 0; }
 .chat__bar { height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto; }
+.asr-pop { position: fixed; right: 16px; bottom: 84px; z-index: 35; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; background: var(--surface); border: 2px solid var(--border-strong); border-radius: var(--r-card); box-shadow: 0 6px 0 -2px var(--border), 0 16px 32px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.asr-pop__ic { width: 40px; height: 40px; border-radius: var(--r-control); background: var(--teal-soft); color: var(--teal); display: inline-grid; place-items: center; flex-shrink: 0; }
 @media (max-width: 639px) {
     .exam__bar { gap: 8px; padding: 8px 10px; }
     .finish-label { display: none; }
+    .asr-pop { right: 12px; left: 12px; width: auto; bottom: calc(var(--shell-tabbar) + 84px); }
 }
 </style>
 </head>

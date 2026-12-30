@@ -1059,6 +1059,15 @@ export default {
         suggestion3: 'Why did my Writing essay score low?',
         suggestion4: 'What should I practise if I only have 20 minutes a day?',
     },
+    voiceModel: {
+        title: 'Preparing microphone',
+        description: 'One-time voice package download (~71 MB), saved on device.',
+        initializing: 'Initialising speech recognition…',
+        hide: 'Hide',
+        sizeProgress: '{{loaded}} / {{total}} MB',
+        progressAria: 'Voice package download progress {{percent}}%',
+        micPreparingAria: 'Preparing microphone ({{percent}}%) — tap to view progress',
+    },
     leaderboard: {
         headerSubtitle: 'Study XP · {{count}} participants',
         headerSubtitleEmpty: 'Study XP',

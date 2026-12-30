@@ -4265,6 +4265,15 @@ export default {
         suggestion3: "Vì sao bài Writing của mình bị điểm thấp?",
         suggestion4: "Nên luyện gì nếu chỉ có 20 phút mỗi ngày?",
     },
+    voiceModel: {
+        title: "Đang chuẩn bị micro",
+        description: "Tải gói giọng nói một lần (~71 MB), lưu trên thiết bị.",
+        initializing: "Đang khởi tạo bộ nhận diện giọng nói…",
+        hide: "Ẩn",
+        sizeProgress: "{{loaded}} / {{total}} MB",
+        progressAria: "Tiến độ tải gói giọng nói {{percent}}%",
+        micPreparingAria: "Đang chuẩn bị micro ({{percent}}%) — nhấn để xem tiến độ",
+    },
     challenges: {
         title: "Thử thách tuần",
         subtitle: "Mục tiêu tự chọn mỗi tuần · không bắt buộc",

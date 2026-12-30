@@ -9,8 +9,9 @@ import { Chip, SkeletonCard } from '../../components/ui/Primitives';
 import { Markdown } from '../../components/ui/Markdown';
 import { LiveRecordingWaveform } from '../../components/speech/LiveRecordingWaveform';
 import { RecordingTranscriptPopover } from '../../components/speech/RecordingTranscriptPopover';
+import { VoiceModelDownloadPopup } from '../../components/speech/VoiceModelDownloadPopup';
 import { cn } from '../../lib/cn';
-import { useSpeechRecording } from '../../hooks/useSpeechRecording';
+import { useHybridVoiceRecorder } from '../../features/speech/useHybridVoiceRecorder';
 import { useCredit } from '../../contexts/CreditContextCore';
 import { CREDIT_ACTIONS } from '../../features/credits/creditConstants';
 import { getCreditCostDisplay } from '../../features/credits/creditPolicy';
@@ -74,14 +75,18 @@ export default function CustomSpeakingConversationPage() {
 
     const {
         recording,
+        transcribing,
         transcript,
         timer,
         sttSupported,
+        liveSupported,
+        micPreparing,
+        download,
         mediaStream,
-        startRecording,
-        stopRecording,
-        cancelRecording,
-    } = useSpeechRecording();
+        start: startRecording,
+        stopAndGetTranscript,
+        cancel: cancelRecording,
+    } = useHybridVoiceRecorder({ language: 'en' });
 
     const [draft, setDraft] = useState('');
     const [playingKey, setPlayingKey] = useState(null);
@@ -161,8 +166,7 @@ export default function CustomSpeakingConversationPage() {
 
         if (recording) {
             const seconds = timer;
-            const recognized = String(stopRecording() || '').trim();
-            cancelRecording();
+            const recognized = String((await stopAndGetTranscript()) || '').trim();
             if (!recognized) return;
             setDraft('');
             const data = await session.sendTurn({ transcript: recognized, timeSpentSeconds: seconds });
@@ -184,6 +188,10 @@ export default function CustomSpeakingConversationPage() {
     }
 
     function onMicClick() {
+        if (micPreparing) {
+            download?.show?.();
+            return;
+        }
         if (recording) {
             /* Pressing the mic again aborts the recording: discard the recognised text and
                restore the composer with any draft that was there before. */
@@ -382,24 +390,44 @@ export default function CustomSpeakingConversationPage() {
                 onSubmit={onSend}
                 className={cn('chat__input shrink-0', recording && 'border-[var(--teal)]')}
             >
-                <button
-                    type="button"
-                    aria-label={
-                        recording ? t('customSpeaking.cancelRecording') : t('customSpeaking.record')
-                    }
-                    title={
-                        recording ? t('customSpeaking.cancelRecording') : t('customSpeaking.record')
-                    }
-                    onClick={onMicClick}
-                    className={cn(
-                        'inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--r-control)] transition-colors',
-                        recording
-                            ? 'bg-[var(--wrong)] text-white'
-                            : 'text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]'
-                    )}
-                >
-                    {recording ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
-                </button>
+                {transcribing ? (
+                    <Chip tone="neutral" role="status">
+                        {t('aiChat.transcribing')}
+                    </Chip>
+                ) : (
+                    <button
+                        type="button"
+                        aria-label={
+                            micPreparing
+                                ? t('voiceModel.micPreparingAria', { percent: download?.progress ?? 0 })
+                                : recording
+                                  ? t('customSpeaking.cancelRecording')
+                                  : t('customSpeaking.record')
+                        }
+                        title={
+                            micPreparing
+                                ? t('voiceModel.micPreparingAria', { percent: download?.progress ?? 0 })
+                                : recording
+                                  ? t('customSpeaking.cancelRecording')
+                                  : t('customSpeaking.record')
+                        }
+                        onClick={onMicClick}
+                        className={cn(
+                            'inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--r-control)] transition-colors',
+                            recording
+                                ? 'bg-[var(--wrong)] text-white'
+                                : 'text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]'
+                        )}
+                    >
+                        {micPreparing ? (
+                            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                        ) : recording ? (
+                            <MicOff size={18} aria-hidden="true" />
+                        ) : (
+                            <Mic size={18} aria-hidden="true" />
+                        )}
+                    </button>
+                )}
 
                 {recording ? (
                     <LiveRecordingWaveform
@@ -423,10 +451,12 @@ export default function CustomSpeakingConversationPage() {
                     variant="primary"
                     size="md"
                     disabled={
-                        session.sending || (recording ? !transcript.trim() : !draft.trim())
+                        session.sending ||
+                        transcribing ||
+                        (recording ? liveSupported && !transcript.trim() : !draft.trim())
                     }
                 >
-                    {session.sending ? (
+                    {session.sending || transcribing ? (
                         <Loader2 size={18} className="animate-spin" aria-hidden="true" />
                     ) : (
                         <ArrowRight size={18} aria-hidden="true" />
@@ -434,6 +464,17 @@ export default function CustomSpeakingConversationPage() {
                     <span>{t('customSpeaking.send')}</span>
                 </Button>
             </form>
+
+            {download ? (
+                <VoiceModelDownloadPopup
+                    visible={download.visible}
+                    progress={download.progress}
+                    downloadedMb={download.downloadedMb}
+                    totalMb={download.totalMb}
+                    phase={download.phase}
+                    onHide={download.hide}
+                />
+            ) : null}
 
             <p className="t-micro muted shrink-0 text-center">
                 {cost

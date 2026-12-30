@@ -70,17 +70,24 @@ vi.mock('../../hooks/useCreditAction', () => ({
 
 let speechState = {
     recording: false,
+    transcribing: false,
     transcript: '',
     timer: 12,
     sttSupported: true,
+    liveSupported: true,
+    micPreparing: false,
+    downloadVisible: false,
+    downloadProgress: 100,
     mediaStream: null,
 };
 const speechSubscribers = new Set();
 const startRecordingMock = vi.fn();
 const stopRecordingMock = vi.fn();
 const cancelRecordingMock = vi.fn();
+const hideDownloadMock = vi.fn();
+const showDownloadMock = vi.fn();
 
-vi.mock('../../hooks/useSpeechRecording', async () => {
+vi.mock('../../features/speech/useHybridVoiceRecorder', async () => {
     const { useEffect, useState } = await import('react');
     return {
         __speech: {
@@ -91,15 +98,20 @@ vi.mock('../../hooks/useSpeechRecording', async () => {
             reset() {
                 speechState = {
                     recording: false,
+                    transcribing: false,
                     transcript: '',
                     timer: 12,
                     sttSupported: true,
+                    liveSupported: true,
+                    micPreparing: false,
+                    downloadVisible: false,
+                    downloadProgress: 100,
                     mediaStream: null,
                 };
                 for (const notify of speechSubscribers) notify();
             },
         },
-        useSpeechRecording: () => {
+        useHybridVoiceRecorder: () => {
             const [, force] = useState(0);
             useEffect(() => {
                 const notify = () => force((n) => n + 1);
@@ -107,28 +119,51 @@ vi.mock('../../hooks/useSpeechRecording', async () => {
                 return () => speechSubscribers.delete(notify);
             }, []);
             return {
+                engineMode: speechState.micPreparing ? 'wasm-preparing' : 'wasm',
                 recording: speechState.recording,
+                transcribing: speechState.transcribing,
                 transcript: speechState.transcript,
-                setTranscript: (value) => {
-                    speechState = { ...speechState, transcript: value };
-                },
                 timer: speechState.timer,
                 sttSupported: speechState.sttSupported,
+                liveSupported: speechState.liveSupported,
+                micPreparing: speechState.micPreparing,
                 mediaStream: speechState.mediaStream,
-                audioChunksRef: { current: [] },
-                startRecording: () => {
+                download: {
+                    visible: speechState.downloadVisible,
+                    progress: speechState.downloadProgress,
+                    downloadedMb: 35,
+                    totalMb: 71,
+                    phase: 'downloading',
+                    hide: () => {
+                        hideDownloadMock();
+                        speechState = { ...speechState, downloadVisible: false };
+                        force((n) => n + 1);
+                    },
+                    show: () => {
+                        showDownloadMock();
+                        speechState = { ...speechState, downloadVisible: true };
+                        force((n) => n + 1);
+                    },
+                },
+                start: () => {
+                    if (speechState.micPreparing) {
+                        showDownloadMock();
+                        speechState = { ...speechState, downloadVisible: true };
+                        force((n) => n + 1);
+                        return;
+                    }
                     startRecordingMock();
                     speechState = { ...speechState, recording: true, transcript: '', timer: 0 };
                     force((n) => n + 1);
                 },
-                stopRecording: () => {
+                stopAndGetTranscript: async () => {
                     const text = speechState.transcript;
                     stopRecordingMock();
                     speechState = { ...speechState, recording: false };
                     force((n) => n + 1);
                     return text;
                 },
-                cancelRecording: () => {
+                cancel: () => {
                     cancelRecordingMock();
                     speechState = { ...speechState, recording: false, transcript: '', timer: 0 };
                     force((n) => n + 1);
@@ -139,7 +174,7 @@ vi.mock('../../hooks/useSpeechRecording', async () => {
 });
 
 const { i18nReady } = await import('../../i18n');
-const { __speech } = await import('../../hooks/useSpeechRecording');
+const { __speech } = await import('../../features/speech/useHybridVoiceRecorder');
 const { default: CustomSpeakingPage } = await import('./CustomSpeakingPage');
 const { default: CustomSpeakingConversationPage } = await import('./CustomSpeakingConversationPage');
 const { default: CustomSpeakingHistoryPage } = await import('./CustomSpeakingHistoryPage');
@@ -618,6 +653,26 @@ describe('CustomSpeakingConversationPage — the chat', () => {
         expect(cancelRecordingMock).toHaveBeenCalled();
         expect(await screen.findByPlaceholderText(/Trả lời Lexi/)).toHaveValue('Draft I already typed');
         expect(submitCustomConversationTurn).not.toHaveBeenCalled();
+    });
+
+    it('shows the Hide-only voice download popup while preparing and re-opens it when mic is tapped', async () => {
+        __speech.set({ micPreparing: true, downloadVisible: true, downloadProgress: 49 });
+        getCustomConversation.mockResolvedValue(envelope(conversation()));
+        const user = userEvent.setup();
+        renderChat();
+
+        expect(await screen.findByText('Đang chuẩn bị micro')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ẩn' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Hủy tải/ })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Ẩn' }));
+        expect(hideDownloadMock).toHaveBeenCalledTimes(1);
+        expect(screen.queryByText('Đang chuẩn bị micro')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Đang chuẩn bị micro \(49%\)/ }));
+        expect(showDownloadMock).toHaveBeenCalledTimes(1);
+        expect(startRecordingMock).not.toHaveBeenCalled();
+        expect(await screen.findByText('Đang chuẩn bị micro')).toBeInTheDocument();
     });
 
     it('sends a turn and renders the NEXT AI message from the same response', async () => {
